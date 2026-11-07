@@ -2,7 +2,7 @@ import { gsap } from 'gsap';
 import { calcularPoseDoBraco, COMPRIMENTO_DO_BRACO, type Ombro, type Ponto, type PoseDoBraco } from './cinematica';
 import { resolverExpressoes } from './expressoes';
 import { ALTURA_DA_CENA, ALTURA_DO_OMBRO, LARGURA_DA_CENA, montarMarcacaoDoPersonagem } from './marcacao';
-import type { Expressao, FichaDePersonagem, FormaDaBoca, Lado, NomeDaExpressao, Visema } from './tipos';
+import type { EfeitoVisual, Expressao, FichaDePersonagem, FormaDaBoca, Lado, NomeDaExpressao, Visema } from './tipos';
 import { sequenciaDeVisemas } from './visemas';
 
 interface EstadoDoBraco extends PoseDoBraco {
@@ -27,9 +27,11 @@ export class Personagem {
   private olharPadrao: [number, number] = [0, 0];
   private falando = false;
   private destruido = false;
+  private efeitoMostrado: EfeitoVisual | null = null;
   private temporizadorDaPiscada?: ReturnType<typeof setTimeout>;
   private linhaDaPalavra?: gsap.core.Timeline;
   private linhaDoGesto?: gsap.core.Timeline;
+  private linhaDoPulo?: gsap.core.Timeline;
 
   constructor(raiz: SVGSVGElement, ficha: FichaDePersonagem, prefixo = ficha.codigo) {
     this.raiz = raiz;
@@ -67,6 +69,7 @@ export class Personagem {
   }
 
   definirExpressao(nome: NomeDaExpressao): void {
+    if (this.destruido) return;
     const expressao = this.expressoes[nome];
     this.expressaoAtual = nome;
 
@@ -87,17 +90,20 @@ export class Personagem {
 
   /** Olhar usado quando a expressão não define um (ex.: um personagem olhando para o outro no palco). */
   definirOlharPadrao(olhar: [number, number]): void {
+    if (this.destruido) return;
     this.olharPadrao = olhar;
     this.definirExpressao(this.expressaoAtual);
   }
 
   mostrarBoca(forma: FormaDaBoca | `visema-${Visema}`): void {
+    if (this.destruido) return;
     this.raiz.querySelectorAll<SVGElement>('[data-boca]').forEach(elemento => {
       elemento.style.opacity = elemento.getAttribute('data-boca') === forma ? '1' : '0';
     });
   }
 
   animarPalavra(palavra: string, segundosPorLetra: number): void {
+    if (this.destruido) return;
     this.linhaDaPalavra?.kill();
     const linha = gsap.timeline();
     for (const mudanca of sequenciaDeVisemas(palavra, segundosPorLetra)) {
@@ -107,6 +113,8 @@ export class Personagem {
   }
 
   comecarAFalar(): void {
+    if (this.destruido) return;
+    this.pararGesto();
     this.falando = true;
     const gesto = this.expressoes[this.expressaoAtual].gesto;
     const lado = this.bracoQueGesticula;
@@ -123,31 +131,34 @@ export class Personagem {
   }
 
   pararDeFalar(): void {
+    if (this.destruido) return;
     this.falando = false;
     this.linhaDaPalavra?.kill();
     this.linhaDaPalavra = undefined;
-    this.linhaDoGesto?.kill();
-    this.linhaDoGesto = undefined;
+    this.pararGesto();
     this.definirExpressao(this.expressaoAtual);
   }
 
   comemorar(): void {
+    if (this.destruido) return;
+    this.pararGesto();
     this.definirExpressao('feliz');
     this.lancarConfete();
     const { esquerdo, direito } = this.bracos;
     this.moverBracoPara('esquerdo', { x: esquerdo.ombroNoSvg.x - 36, y: 166 }, false, 0.25, 'back.out(2)');
     this.moverBracoPara('direito', { x: direito.ombroNoSvg.x + 36, y: 166 }, false, 0.25, 'back.out(2)');
     const corpo = this.parte('corpo');
-    gsap.timeline()
+    this.linhaDoPulo = gsap.timeline()
       .to(corpo, { scaleY: 0.92, scaleX: 1.05, duration: 0.1 })
       .to(corpo, { y: -30, scaleY: 1.03, scaleX: 0.98, duration: 0.24, ease: 'power2.out' })
       .to(corpo, { y: 0, scaleY: 1, scaleX: 1, duration: 0.24, ease: 'power2.in' })
       .to(corpo, { scaleY: 0.95, scaleX: 1.03, duration: 0.07 })
       .to(corpo, { scaleY: 1, scaleX: 1, duration: 0.35, ease: 'elastic.out(1, .4)' })
-      .call(() => this.definirExpressao('feliz'));
+      .call(() => { if (this.expressaoAtual === 'feliz') this.definirExpressao('feliz'); });
   }
 
   lamentar(): void {
+    if (this.destruido) return;
     this.definirExpressao('triste');
     gsap.to(this.parte('cabeca'), { keyframes: { x: [0, -7, 7, -5, 5, 0] }, duration: 0.55, ease: 'none' });
   }
@@ -157,6 +168,7 @@ export class Personagem {
     clearTimeout(this.temporizadorDaPiscada);
     this.linhaDaPalavra?.kill();
     this.linhaDoGesto?.kill();
+    this.linhaDoPulo?.kill();
     gsap.killTweensOf([this.bracos.esquerdo, this.bracos.direito]);
     gsap.killTweensOf(this.raiz.querySelectorAll('*'));
     this.raiz.innerHTML = '';
@@ -206,12 +218,20 @@ export class Personagem {
     this.moverBraco(lado, calcularPoseDoBraco(this.bracos[lado].ombroNoSvg, alvo, cotoveloParaDentro), duracao, suavizacao);
   }
 
+  /** Encerra a linha do gesto de fala, se houver uma em andamento. */
+  private pararGesto(): void {
+    this.linhaDoGesto?.kill();
+    this.linhaDoGesto = undefined;
+  }
+
   private posicionarBracos(expressao: Expressao): void {
     const gesticulando = (lado: Lado) => this.falando && this.linhaDoGesto !== undefined && this.bracoQueGesticula === lado;
     if (expressao.gesto === 'queixo') {
+      if (this.bracoQueGesticula === 'esquerdo') this.pararGesto();
       this.moverBracoPara('esquerdo', { x: 168, y: 238 }, true, 0.4, 'back.out(1.4)');
       if (!gesticulando('direito')) this.moverBraco('direito', this.bracos.direito.repouso, 0.4, 'power2.inOut');
     } else if (expressao.gesto === 'rosto') {
+      this.pararGesto();
       this.moverBracoPara('esquerdo', { x: 142, y: 206 }, false, 0.4, 'back.out(1.6)');
       this.moverBracoPara('direito', { x: 218, y: 206 }, false, 0.4, 'back.out(1.6)');
     } else {
@@ -222,6 +242,9 @@ export class Personagem {
   }
 
   private mostrarEfeito(expressao: Expressao): void {
+    if (expressao.efeito === this.efeitoMostrado) {
+      return;
+    }
     for (const [parte, efeito] of [['efeito-duvida', 'duvida'], ['efeito-espanto', 'espanto']] as const) {
       const elemento = this.parte(parte);
       if (expressao.efeito === efeito) {
@@ -230,6 +253,7 @@ export class Personagem {
         gsap.to(elemento, { opacity: 0, duration: 0.15 });
       }
     }
+    this.efeitoMostrado = expressao.efeito;
   }
 
   private lancarConfete(): void {

@@ -35,6 +35,14 @@ function bocasVisiveis(svg: SVGSVGElement): (string | null)[] {
     .map(elemento => elemento.getAttribute('data-boca'));
 }
 
+/** As linhas do tempo de gesto de fala são criadas com `{ repeat: -1, yoyo: true }`, o que as distingue das demais. */
+function linhasDeGesto(): ReturnType<typeof gsap.timeline>[] {
+  return vi.mocked(gsap.timeline).mock.calls
+    .map((args, indice) => ({ args, indice }))
+    .filter(({ args }) => args[0]?.repeat === -1)
+    .map(({ indice }) => vi.mocked(gsap.timeline).mock.results[indice].value);
+}
+
 describe('Personagem', () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -96,5 +104,51 @@ describe('Personagem', () => {
 
     expect(vi.mocked(gsap.timeline).mock.calls.length).toBe(chamadasAntes);
     expect(svg.innerHTML).toBe('');
+  });
+
+  it('interrompe o gesto de fala ao comemorar', () => {
+    const svg = criarSvg();
+    const personagem = new Personagem(svg, lia);
+
+    personagem.comecarAFalar();
+    const [linha] = linhasDeGesto();
+    personagem.comemorar();
+
+    expect(linha.kill).toHaveBeenCalled();
+  });
+
+  it('não acumula gestos ao começar a falar de novo', () => {
+    const svg = criarSvg();
+    const personagem = new Personagem(svg, lia);
+
+    personagem.comecarAFalar();
+    const [primeira] = linhasDeGesto();
+    personagem.comecarAFalar();
+
+    expect(primeira.kill).toHaveBeenCalled();
+  });
+
+  it('ignora chamadas depois de destruído', () => {
+    const svg = criarSvg();
+    const personagem = new Personagem(svg, lia);
+
+    personagem.destruir();
+
+    expect(() => personagem.definirExpressao('feliz')).not.toThrow();
+    expect(() => personagem.comemorar()).not.toThrow();
+    expect(() => personagem.comecarAFalar()).not.toThrow();
+  });
+
+  it('não refaz o efeito quando a expressão se repete', () => {
+    const svg = criarSvg();
+    const personagem = new Personagem(svg, lia);
+
+    personagem.definirExpressao('confusa');
+    personagem.definirExpressao('confusa');
+
+    const elementoDuvida = svg.querySelector('[data-parte="efeito-duvida"]');
+    const chamadas = vi.mocked(gsap.fromTo).mock.calls.filter(([elemento]) => elemento === elementoDuvida);
+
+    expect(chamadas).toHaveLength(1);
   });
 });

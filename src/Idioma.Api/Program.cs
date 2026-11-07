@@ -4,24 +4,24 @@ using Idioma.Api.Usuarios;
 using Idioma.Infraestrutura;
 using Idioma.Infraestrutura.Dados;
 
-var builder = WebApplication.CreateBuilder(args);
+var construtor = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
-builder.Services.AddOpenApi();
-builder.Services.AdicionarAplicacao();
-builder.Services.AdicionarInfraestrutura();
-builder.Services.AddSingleton<IUsuarioAtual, UsuarioUnico>();
+construtor.Services.AddControllers();
+construtor.Services.AddOpenApi();
+construtor.Services.AdicionarAplicacao();
+construtor.Services.AdicionarInfraestrutura();
+construtor.Services.AddSingleton<IUsuarioAtual, UsuarioUnico>();
 
-var app = builder.Build();
+var aplicacao = construtor.Build();
 
-app.Services.PrepararBanco(app.Configuration);
+aplicacao.Services.PrepararBanco(aplicacao.Configuration);
 
-if (app.Environment.IsDevelopment())
+if (aplicacao.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    aplicacao.MapOpenApi();
 }
 
-app.MapControllers();
-app.Run();
+aplicacao.MapControllers();
+aplicacao.Run();
 
 public partial class Program;

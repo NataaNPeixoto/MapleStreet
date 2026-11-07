@@ -22,7 +22,7 @@ describe('montarTelaInicial', () => {
   it('mostra um card por tema, na ordem recebida, com os personagens', () => {
     const html = montarTelaInicial(exemplo);
 
-    const ordem = [...html.matchAll(/data-tema="([^"]+)"/g)].map(m => m[1]);
+    const ordem = [...html.matchAll(/data-tema="([^"]+)"/g)].map(correspondencia => correspondencia[1]);
     expect(ordem).toEqual(['cafe', 'restaurante']);
     expect(html).toContain('Lia, Marcus');
   });

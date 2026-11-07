@@ -141,6 +141,7 @@ export class Personagem {
 
   comemorar(): void {
     if (this.destruido) return;
+    this.linhaDoPulo?.kill();
     this.pararGesto();
     this.definirExpressao('feliz');
     this.lancarConfete();

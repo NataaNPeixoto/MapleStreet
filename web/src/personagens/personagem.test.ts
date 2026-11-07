@@ -139,6 +139,22 @@ describe('Personagem', () => {
     expect(() => personagem.comecarAFalar()).not.toThrow();
   });
 
+  it('não sobrepõe pulos ao comemorar duas vezes', () => {
+    const svg = criarSvg();
+    const personagem = new Personagem(svg, lia);
+
+    const indiceAntes = vi.mocked(gsap.timeline).mock.results.length;
+    personagem.comemorar();
+    const chamadaDoPulo = vi.mocked(gsap.timeline).mock.calls
+      .map((args, indice) => ({ args, indice }))
+      .find(({ args, indice }) => indice >= indiceAntes && args[0] === undefined);
+    const linhaDoPrimeiroPulo = vi.mocked(gsap.timeline).mock.results[chamadaDoPulo!.indice].value;
+
+    personagem.comemorar();
+
+    expect(linhaDoPrimeiroPulo.kill).toHaveBeenCalled();
+  });
+
   it('não refaz o efeito quando a expressão se repete', () => {
     const svg = criarSvg();
     const personagem = new Personagem(svg, lia);

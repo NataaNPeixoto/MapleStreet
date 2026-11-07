@@ -6,6 +6,12 @@ using Idioma.Dominio.Entidades;
 
 namespace Idioma.Testes.Aplicacao;
 
+internal sealed class UsuariosFalsos(Usuario? usuario) : IRepositorioDeUsuarios
+{
+    public Task<Usuario?> ObterComNivelETemas(int usuarioId, CancellationToken cancelamento)
+        => Task.FromResult(usuario?.Id == usuarioId ? usuario : null);
+}
+
 internal sealed class HistoriasFalsas(params Historia[] historias) : IRepositorioDeHistorias
 {
     public Task<Historia?> ObterBaseDoTema(string codigoDoTema, CancellationToken cancelamento)

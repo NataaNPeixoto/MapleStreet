@@ -58,4 +58,16 @@ public class ObterProximaHistoriaTestes
 
         Assert.Null(historia);
     }
+
+    [Fact]
+    public async Task Obter_por_id_respeita_o_dono_da_historia()
+    {
+        var historia = CriarHistoriaDoCafe();
+        var caso = new ObterHistoria(new HistoriasFalsas(historia));
+
+        Assert.Equal(7, (await caso.Executar(1, 7))!.Id);
+        historia.UsuarioId = 2;
+        Assert.Null(await caso.Executar(1, 7));
+        Assert.Null(await caso.Executar(1, 99));
+    }
 }

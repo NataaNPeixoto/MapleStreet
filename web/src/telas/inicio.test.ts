@@ -33,4 +33,11 @@ describe('montarTelaInicial', () => {
     expect(html).not.toContain('<script>');
     expect(html).toContain('&lt;script&gt;');
   });
+
+  it('cada card leva à história do tema', () => {
+    const html = montarTelaInicial(exemplo);
+
+    expect(html).toContain('href="/historia.html?tema=cafe"');
+    expect(html).toContain('href="/historia.html?tema=restaurante"');
+  });
 });

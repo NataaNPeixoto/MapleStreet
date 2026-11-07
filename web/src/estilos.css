@@ -29,4 +29,8 @@ body {
 .tema p { margin: 0 0 8px; color: var(--suave); line-height: 1.45; }
 .tema small { color: var(--suave); font-weight: 700; }
 
+.tema-link { display: block; color: inherit; text-decoration: none; }
+.tema:has(.tema-link:hover) { border-color: var(--destaque); }
+.tema-link:focus-visible { outline: 3px solid var(--destaque); outline-offset: 4px; border-radius: 12px; }
+
 .erro { background: #FCE6E6; color: #C24A4A; border-radius: 12px; padding: 12px; font-weight: 700; }

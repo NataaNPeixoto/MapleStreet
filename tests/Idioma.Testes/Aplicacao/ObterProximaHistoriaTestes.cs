@@ -12,19 +12,6 @@ public class ObterProximaHistoriaTestes
           "vocabulario": [] }
         """;
 
-    private sealed class RepositorioFalso(Historia? historia) : IRepositorioDeHistorias
-    {
-        public Task<Historia?> ObterBaseDoTema(string codigoDoTema, CancellationToken cancelamento)
-            => Task.FromResult(historia?.Tema?.Codigo == codigoDoTema ? historia : null);
-
-        // Provisório: trocado por HistoriasFalsas na Tarefa 3 do plano da entrega 04.
-        public Task<Historia?> ObterPorId(int id, CancellationToken cancelamento)
-            => Task.FromResult(historia?.Id == id ? historia : null);
-
-        public Task<IReadOnlyList<Historia>> ListarBasesProntas(CancellationToken cancelamento)
-            => Task.FromResult<IReadOnlyList<Historia>>(historia is null ? [] : [historia]);
-    }
-
     private static Historia CriarHistoriaDoCafe() => new()
     {
         Id = 7,
@@ -45,7 +32,7 @@ public class ObterProximaHistoriaTestes
     [Fact]
     public async Task Devolve_a_historia_com_o_tema_e_o_conteudo_lido()
     {
-        var historia = await new ObterProximaHistoria(new RepositorioFalso(CriarHistoriaDoCafe())).Executar("cafe");
+        var historia = await new ObterProximaHistoria(new HistoriasFalsas(CriarHistoriaDoCafe())).Executar("cafe");
 
         Assert.NotNull(historia);
         Assert.Equal(7, historia.Id);
@@ -57,7 +44,7 @@ public class ObterProximaHistoriaTestes
     [Fact]
     public async Task Lista_o_protagonista_primeiro()
     {
-        var historia = await new ObterProximaHistoria(new RepositorioFalso(CriarHistoriaDoCafe())).Executar("cafe");
+        var historia = await new ObterProximaHistoria(new HistoriasFalsas(CriarHistoriaDoCafe())).Executar("cafe");
 
         Assert.Equal(
             new[] { new PersonagemDaHistoriaDto("lia", "Lia", true), new PersonagemDaHistoriaDto("marcus", "Marcus", false) },
@@ -67,7 +54,7 @@ public class ObterProximaHistoriaTestes
     [Fact]
     public async Task Retorna_nulo_quando_o_tema_nao_tem_historia()
     {
-        var historia = await new ObterProximaHistoria(new RepositorioFalso(CriarHistoriaDoCafe())).Executar("trabalho");
+        var historia = await new ObterProximaHistoria(new HistoriasFalsas(CriarHistoriaDoCafe())).Executar("trabalho");
 
         Assert.Null(historia);
     }

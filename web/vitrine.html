@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Idioma · Vitrine do elenco</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" />
+  </head>
+  <body>
+    <main class="vitrine">
+      <h1>Vitrine do elenco</h1>
+      <nav class="vitrine-elenco" id="elenco" aria-label="Personagem"></nav>
+      <section class="vitrine-palco">
+        <svg id="palco" role="img" aria-label="Personagem"></svg>
+      </section>
+      <section class="vitrine-controles">
+        <div class="vitrine-grupo" id="expressoes" aria-label="Expressões"></div>
+        <div class="vitrine-grupo">
+          <button type="button" id="falar">Demonstrar fala</button>
+          <button type="button" id="comemorar">Acertou</button>
+          <button type="button" id="lamentar">Errou</button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/vitrine.ts"></script>
+  </body>
+</html>

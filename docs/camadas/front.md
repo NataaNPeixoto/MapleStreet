@@ -4,6 +4,8 @@ Aplicação no navegador em **TypeScript + Vite**, sem framework de UI. As telas
 
 Versões: TypeScript 7, Vite 8 e Vitest 5 (travadas pelo `package-lock.json`).
 
+Dependência de execução: GSAP 3, sob a licença "Standard no charge" (gratuita, inclusive para uso comercial; a restrição é não criar ferramentas que concorram com o editor visual de animação da Webflow, o que não se aplica aqui).
+
 ## Estrutura
 
 | Pasta/arquivo | Responsabilidade |
@@ -14,8 +16,10 @@ Versões: TypeScript 7, Vite 8 e Vitest 5 (travadas pelo `package-lock.json`).
 | `src/telas/` | Uma função por tela (`montarTelaInicial`) |
 | `src/util/html.ts` | `escaparHtml`: todo texto vindo da API passa por aqui antes de virar HTML |
 | `src/estilos.css` | Estilos e paleta |
+| `src/personagens/` | Kit de personagens SVG + GSAP (ver [personagens.md](personagens.md)) |
+| `vitrine.html`, `src/vitrine.ts` | Vitrine do elenco, segunda entrada do Vite |
 
-Nas próximas entregas entram `src/personagens/` (kit SVG + GSAP) e `src/historia/` (motor da história).
+Na próxima entrega entra `src/historia/` (motor da história).
 
 ## Desenvolvimento
 
@@ -26,7 +30,7 @@ npm test --prefix web      # Vitest
 npm run build --prefix web # checagem de tipos + build de produção em web/dist
 ```
 
-O Vite repassa `/api` para `http://localhost:5100`, então a API precisa estar rodando.
+O Vite repassa `/api` para `http://localhost:5100`, então a API precisa estar rodando. A vitrine do elenco fica em `http://localhost:5173/vitrine.html`. Os testes do kit que precisam de DOM usam happy-dom, declarado no topo do arquivo de teste (`// @vitest-environment happy-dom`).
 
 ## Segurança
 

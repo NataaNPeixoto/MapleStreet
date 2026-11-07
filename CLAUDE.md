@@ -10,6 +10,7 @@ dotnet test                              # requer LocalDB (MSSQLLocalDB)
 dotnet run --project src/Idioma.Api      # http://localhost:5100
 npm install --prefix web
 npm run dev --prefix web                 # http://localhost:5173 (proxy /api -> 5100)
+# vitrine do elenco: http://localhost:5173/vitrine.html
 npm test --prefix web
 npm run build --prefix web              # checagem de tipos + build (Node ^22.12 / 24 / >=26)
 dotnet ef migrations add Nome --project src/Idioma.Infraestrutura --startup-project src/Idioma.Api --output-dir Dados/Migracoes

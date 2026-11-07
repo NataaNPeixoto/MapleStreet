@@ -6,7 +6,7 @@ Expõe os casos de uso por HTTP e monta a aplicação.
 
 | Método e rota | Caso de uso | Resposta |
 |---|---|---|
-| `GET /api/inicio` | `ObterInicio` | `200` com `InicioDto`; `404` se o usuário atual não existir |
+| `GET /api/inicio` | `ObterInicio` | `200` com `InicioDto`; `404` se o usuário atual não existir ou não tiver nível atual |
 
 Exemplo de resposta:
 

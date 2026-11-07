@@ -188,7 +188,7 @@ flowchart LR
 
 O front fica em `web/` (Vite + TypeScript, sem framework de UI), com as pastas `personagens/` (kit e fichas), `historia/` (motor e interações), `telas/` (início, história, histórico), `api/` (cliente HTTP) e `audio/`. Bibliotecas: GSAP (animação) e Floating UI (tooltips); o áudio usa `HTMLAudioElement`.
 
-Em desenvolvimento, o Vite faz proxy de `/api` para a API. A API escuta também na rede local para testes no celular.
+Em desenvolvimento, o Vite faz proxy de `/api` para a API. Para testes no celular, o Vite escuta na rede local e repassa `/api` para a API, que continua escutando só em `localhost`.
 
 ### 6.3 Modelo de dados
 

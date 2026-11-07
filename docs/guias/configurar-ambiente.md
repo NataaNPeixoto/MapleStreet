@@ -11,6 +11,8 @@
 
 O LocalDB vem com o Visual Studio ou com o instalador do SQL Server Express (opção "LocalDB").
 
+Se o `dotnet ef` avisar que a ferramenta é mais antiga que o runtime, atualize com `dotnet tool update -g dotnet-ef`.
+
 ## Primeira execução
 
 ```powershell

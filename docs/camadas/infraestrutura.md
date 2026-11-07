@@ -28,3 +28,7 @@ A API aplica as migrations pendentes ao iniciar (`PrepararBanco`). Para aplicar 
 ## Registro
 
 `AdicionarInfraestrutura()` registra o `DbContext` e os repositórios. A connection string é lida quando o `DbContext` é criado, o que permite aos testes de integração apontar para outro banco.
+
+## Pacotes
+
+`System.Security.Cryptography.Pkcs` está fixado em 10.0.14 no `.csproj` para substituir a versão com alertas de segurança que o `Microsoft.Data.SqlClient` traz. Quando o SqlClient trouxer uma versão corrigida, essa referência pode sair.

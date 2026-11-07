@@ -1,0 +1,18 @@
+# 003 — Voz neural da Azure com cache
+
+**Situação:** aceita (2026-11-06)
+
+## Contexto
+Pronúncia é central no estudo; vozes robóticas atrapalham. O projeto precisa de custo zero.
+
+## Decisão
+Azure AI Speech no plano gratuito (F0), com voz neural por personagem. Cada fala é sintetizada uma única vez e guardada em disco, com os visemas, sob a chave voz + texto + velocidade. A versão lenta só é gerada quando pedida.
+
+## Alternativas consideradas
+- **Voz do navegador (Web Speech API):** grátis e sem backend, mas a qualidade varia por navegador e aparelho; as vozes boas só existem no Edge.
+- **Google Cloud TTS:** qualidade parecida, mas sem visemas com tempo, o que dificulta o lip sync.
+
+## Consequências
+- Voz consistente em qualquer navegador e no celular.
+- Visemas permitem lip sync exato nos personagens.
+- O cache faz a cota gratuita durar e torna o replay gratuito.

@@ -1,0 +1,29 @@
+using Idioma.Dominio.Entidades;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace Idioma.Infraestrutura.Dados.Configuracoes;
+
+public sealed class TemaPersonagemConfiguracao : IEntityTypeConfiguration<TemaPersonagem>
+{
+    public void Configure(EntityTypeBuilder<TemaPersonagem> participacao)
+    {
+        participacao.ToTable("TemasPersonagens");
+        participacao.HasKey(p => new { p.TemaId, p.PersonagemId });
+        participacao.HasOne(p => p.Tema).WithMany(t => t.Personagens).HasForeignKey(p => p.TemaId);
+        participacao.HasOne(p => p.Personagem).WithMany(p => p.Temas).HasForeignKey(p => p.PersonagemId);
+
+        participacao.HasData(
+            new { TemaId = 1, PersonagemId = 1, Protagonista = true },
+            new { TemaId = 1, PersonagemId = 6, Protagonista = false },
+            new { TemaId = 2, PersonagemId = 1, Protagonista = true },
+            new { TemaId = 2, PersonagemId = 2, Protagonista = false },
+            new { TemaId = 2, PersonagemId = 7, Protagonista = false },
+            new { TemaId = 3, PersonagemId = 1, Protagonista = true },
+            new { TemaId = 3, PersonagemId = 5, Protagonista = false },
+            new { TemaId = 3, PersonagemId = 8, Protagonista = false },
+            new { TemaId = 4, PersonagemId = 1, Protagonista = true },
+            new { TemaId = 4, PersonagemId = 9, Protagonista = false },
+            new { TemaId = 4, PersonagemId = 10, Protagonista = false });
+    }
+}

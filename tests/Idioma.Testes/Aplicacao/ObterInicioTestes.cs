@@ -69,4 +69,14 @@ public class ObterInicioTestes
 
         Assert.Null(inicio);
     }
+
+    [Fact]
+    public async Task Retorna_nulo_quando_o_usuario_nao_tem_nivel_atual()
+    {
+        var obterInicio = new ObterInicio(new RepositorioFalso(new Usuario { Id = 1, Nome = "Natan" }));
+
+        var inicio = await obterInicio.Executar(1);
+
+        Assert.Null(inicio);
+    }
 }

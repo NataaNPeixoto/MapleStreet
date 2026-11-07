@@ -1,0 +1,215 @@
+import type { Emocao, Fala, Historia } from '../api/tipos';
+import { montarAbertura, montarFala, montarInteracao, montarNarracao, montarResumo, type InteracaoMontada, type LadoDaFala } from './elementos';
+import { Narrador } from './fala';
+import { ehInteracao, MotorDaHistoria, textoDaFala, type Interacao } from './motor';
+import { Palco } from './palco';
+import { tocarSomDeAcerto, tocarSomDeErro } from './sons';
+
+type EstadoDoRodape = 'neutro' | 'acertou' | 'errou';
+
+const ICONE_DE_SAIR = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4 L16 16 M16 4 L4 16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+
+/** A tela de uma história: palco, histórico de falas e rodapé, conduzidos pelo motor. */
+export class TelaDaHistoria {
+  private readonly historia: Historia;
+  private readonly motor: MotorDaHistoria;
+  private readonly narrador = new Narrador();
+  private readonly palco: Palco;
+  private readonly historico: HTMLElement;
+  private readonly rodape: HTMLElement;
+  private readonly mensagem: HTMLElement;
+  private readonly botaoPrincipal: HTMLButtonElement;
+  private readonly barraDeProgresso: HTMLElement;
+  private readonly progresso: HTMLElement;
+  private readonly traducao: HTMLElement;
+  private lento = false;
+  private aoClicarNoPrincipal: () => void = () => {};
+  private falaAtual?: HTMLElement;
+
+  constructor(raiz: HTMLElement, historia: Historia) {
+    // O Palco mede os pontos de giro dos personagens a partir do SVG já renderizado:
+    // a raiz precisa estar anexada e visível no documento antes de montá-lo.
+    if (!raiz.isConnected) {
+      throw new Error('A raiz da tela da história precisa estar anexada ao documento antes de montar o palco.');
+    }
+    this.historia = historia;
+    this.motor = new MotorDaHistoria(historia.conteudo);
+    raiz.classList.add('tela-historia');
+    raiz.innerHTML = `
+      <header class="barra-superior">
+        <a class="botao-sair" href="/" aria-label="Sair da história">${ICONE_DE_SAIR}</a>
+        <div class="progresso" role="progressbar" aria-label="Progresso da história" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+        <button type="button" class="botao-devagar" aria-pressed="false">Devagar</button>
+      </header>
+      <section class="palco" aria-label="Cena"></section>
+      <main class="historico" aria-live="polite"></main>
+      <footer class="rodape">
+        <div class="rodape-mensagem"></div>
+        <button type="button" class="botao-principal">Começar</button>
+      </footer>
+      <div class="traducao" role="tooltip"></div>`;
+
+    this.historico = raiz.querySelector('.historico')!;
+    this.rodape = raiz.querySelector('.rodape')!;
+    this.mensagem = raiz.querySelector('.rodape-mensagem')!;
+    this.botaoPrincipal = raiz.querySelector('.botao-principal')!;
+    this.progresso = raiz.querySelector('.progresso')!;
+    this.barraDeProgresso = this.progresso.querySelector('i')!;
+    this.traducao = raiz.querySelector('.traducao')!;
+    this.palco = new Palco(raiz.querySelector('.palco')!, historia.personagens, historia.tema.codigo);
+
+    this.botaoPrincipal.addEventListener('click', () => { if (!this.botaoPrincipal.disabled) this.aoClicarNoPrincipal(); });
+    const botaoDevagar = raiz.querySelector<HTMLButtonElement>('.botao-devagar')!;
+    botaoDevagar.addEventListener('click', () => {
+      this.lento = !this.lento;
+      botaoDevagar.setAttribute('aria-pressed', String(this.lento));
+    });
+    document.addEventListener('keydown', evento => {
+      const alvo = document.activeElement?.tagName;
+      if (evento.key === 'Enter' && alvo !== 'INPUT' && alvo !== 'BUTTON' && !this.botaoPrincipal.disabled) this.botaoPrincipal.click();
+    });
+    this.ligarTraducao();
+  }
+
+  iniciar(): void {
+    this.historico.append(montarAbertura(this.historia.conteudo.tituloPt, this.historia.tema.nome));
+    this.definirRodape('neutro', 'Começar', true);
+    this.aoClicarNoPrincipal = () => this.proximo();
+    this.atualizarProgresso();
+  }
+
+  private proximo(): void {
+    const passo = this.motor.avancar();
+    this.atualizarProgresso();
+    if (!passo) {
+      this.finalizar();
+      return;
+    }
+    if (passo.tipo === 'narracao') {
+      this.adicionar(montarNarracao(passo.texto));
+      this.definirRodape('neutro', 'Continuar', true);
+      this.aoClicarNoPrincipal = () => this.proximo();
+    } else if (passo.tipo === 'fala') {
+      this.definirRodape('neutro', 'Continuar', false);
+      this.aoClicarNoPrincipal = () => this.proximo();
+      void this.encenar(passo).then(() => {
+        if (this.motor.passoAtual === passo) this.botaoPrincipal.disabled = false;
+      });
+    } else if (ehInteracao(passo)) {
+      this.mostrarInteracao(passo);
+    }
+  }
+
+  /** Mostra a fala no histórico e a faz ser dita no palco. O botão de ouvir repete a fala. */
+  private encenar(fala: Fala): Promise<void> {
+    const participante = this.historia.personagens.find(p => p.codigo === fala.falante);
+    const lado: LadoDaFala = participante?.protagonista ? 'esquerda' : 'direita';
+    const montada = montarFala(fala, participante?.nome ?? fala.falante, lado);
+    const dizer = () => this.falar(fala.falante, textoDaFala(fala), fala.emocao, montada.marcarPalavraDita);
+    montada.botaoOuvir.addEventListener('click', () => void dizer());
+    this.falaAtual?.classList.remove('fala-atual');
+    montada.elemento.classList.add('fala-atual');
+    this.falaAtual = montada.elemento;
+    this.adicionar(montada.elemento);
+    return dizer();
+  }
+
+  private async falar(codigo: string, texto: string, emocao?: Emocao, aoMudarDePalavra?: (posicao: number) => void): Promise<void> {
+    const personagem = this.palco.personagem(codigo);
+    if (emocao) personagem.definirExpressao(emocao);
+    this.palco.marcarFalante(codigo);
+    try {
+      await this.narrador.falar(personagem, texto, { lento: this.lento, aoMudarDePalavra });
+    } finally {
+      this.palco.marcarFalante(null);
+    }
+  }
+
+  private mostrarInteracao(interacao: Interacao): void {
+    this.definirRodape('neutro', 'Verificar', false);
+    const ouvir = interacao.tipo === 'escuta' ? () => void this.falar(interacao.falante, interacao.audio) : undefined;
+    const montada: InteracaoMontada = montarInteracao(
+      interacao,
+      () => { this.botaoPrincipal.disabled = montada.obterResposta() === null; },
+      ouvir,
+    );
+    this.adicionar(montada.elemento);
+    montada.focar();
+    if (ouvir) setTimeout(ouvir, 300);
+    this.aoClicarNoPrincipal = () => this.verificar(interacao, montada);
+  }
+
+  private verificar(interacao: Interacao, montada: InteracaoMontada): void {
+    const resposta = montada.obterResposta();
+    if (!resposta) return;
+    const resultado = this.motor.responder(resposta);
+    montada.mostrarResultado(resultado, resposta);
+    if (resultado.correta) {
+      this.palco.protagonista.comemorar();
+      tocarSomDeAcerto();
+    } else {
+      this.palco.protagonista.lamentar();
+      tocarSomDeErro();
+    }
+    this.definirRodape(
+      resultado.correta ? 'acertou' : 'errou',
+      'Continuar',
+      !resultado.falaSeguinte,
+      resultado.correta ? 'Muito bem!' : `Resposta certa: ${resultado.respostaCerta}`,
+    );
+    this.aoClicarNoPrincipal = () => this.proximo();
+    const seguinte = resultado.falaSeguinte;
+    if (seguinte) {
+      setTimeout(() => {
+        void this.encenar(seguinte).then(() => {
+          if (this.motor.passoAtual === interacao) this.botaoPrincipal.disabled = false;
+        });
+      }, 700);
+    }
+  }
+
+  private finalizar(): void {
+    this.adicionar(montarResumo(this.motor.acertos, this.motor.totalDeInteracoes, this.motor.termosErrados));
+    this.palco.protagonista.comemorar();
+    this.definirRodape('acertou', 'Voltar ao início', true, 'História concluída!');
+    this.aoClicarNoPrincipal = () => { window.location.href = '/'; };
+  }
+
+  private definirRodape(estado: EstadoDoRodape, rotulo: string, habilitado: boolean, mensagem = ''): void {
+    this.rodape.className = estado === 'neutro' ? 'rodape' : `rodape rodape-${estado}`;
+    this.botaoPrincipal.textContent = rotulo;
+    this.botaoPrincipal.disabled = !habilitado;
+    this.mensagem.textContent = mensagem;
+  }
+
+  private adicionar(elemento: HTMLElement): void {
+    this.historico.append(elemento);
+    requestAnimationFrame(() => { this.historico.scrollTop = this.historico.scrollHeight; });
+  }
+
+  private atualizarProgresso(): void {
+    const porcentagem = Math.round(this.motor.progresso * 100);
+    this.barraDeProgresso.style.width = `${porcentagem}%`;
+    this.progresso.setAttribute('aria-valuenow', String(porcentagem));
+  }
+
+  /** Tradução do trecho ao passar o mouse (desktop) ou tocar (celular). */
+  private ligarTraducao(): void {
+    const mostrar = (trecho: HTMLElement) => {
+      const area = trecho.getBoundingClientRect();
+      this.traducao.textContent = trecho.dataset.traducao ?? '';
+      this.traducao.style.left = `${Math.min(window.innerWidth - 80, Math.max(80, area.left + area.width / 2))}px`;
+      this.traducao.style.top = `${area.top}px`;
+      this.traducao.classList.add('visivel');
+    };
+    const esconder = () => this.traducao.classList.remove('visivel');
+    const trechoDoEvento = (evento: Event) => (evento.target as HTMLElement).closest<HTMLElement>('.trecho');
+    this.historico.addEventListener('mouseover', evento => { const trecho = trechoDoEvento(evento); if (trecho) mostrar(trecho); });
+    this.historico.addEventListener('mouseout', evento => { if (trechoDoEvento(evento)) esconder(); });
+    this.historico.addEventListener('click', evento => { const trecho = trechoDoEvento(evento); if (trecho) mostrar(trecho); });
+    this.historico.addEventListener('focusin', evento => { const trecho = trechoDoEvento(evento); if (trecho) mostrar(trecho); });
+    this.historico.addEventListener('focusout', esconder);
+    this.historico.addEventListener('scroll', esconder, { passive: true });
+    document.addEventListener('pointerdown', evento => { if (!trechoDoEvento(evento)) esconder(); });
+  }
+}

@@ -17,6 +17,6 @@ public class InicioApiTestes(FabricaDaApi fabrica)
         Assert.Equal("Natan", inicio.Usuario.Nome);
         Assert.Equal("A2", inicio.Nivel.Codigo);
         Assert.Equal(new[] { "cafe", "restaurante", "saude", "trabalho" }, inicio.Temas.Select(t => t.Codigo));
-        Assert.Equal(new[] { "Lia", "Marcus" }, inicio.Temas[0].Personagens.Select(p => p.Nome));
+        Assert.Equal(new[] { "lia", "marcus" }, inicio.Temas[0].Personagens.Select(p => p.Codigo));
     }
 }

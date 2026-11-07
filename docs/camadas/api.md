@@ -7,8 +7,9 @@ Expõe os casos de uso por HTTP e monta a aplicação.
 | Método e rota | Caso de uso | Resposta |
 |---|---|---|
 | `GET /api/inicio` | `ObterInicio` | `200` com `InicioDto`; `404` se o usuário atual não existir ou não tiver nível atual |
+| `GET /api/temas/{codigo}/proxima-historia` | `ObterProximaHistoria` | `200` com `HistoriaDto`; `404` se o tema não existir ou não tiver história-base |
 
-Exemplo de resposta:
+Exemplo de resposta de `/api/inicio`:
 
 ```json
 {
@@ -18,6 +19,30 @@ Exemplo de resposta:
     { "codigo": "cafe", "nome": "Café", "descricao": "Pedidos rápidos e conversa no café da esquina da Maple Street.",
       "minimoDeHistorias": 3, "personagens": ["Lia", "Marcus"] }
   ]
+}
+```
+
+Exemplo de resposta de `/api/temas/cafe/proxima-historia` (resumida):
+
+```json
+{
+  "id": 1,
+  "titulo": "O primeiro café na Maple Street",
+  "tema": { "codigo": "cafe", "nome": "Café" },
+  "personagens": [
+    { "codigo": "lia", "nome": "Lia", "protagonista": true },
+    { "codigo": "marcus", "nome": "Marcus", "protagonista": false }
+  ],
+  "conteudo": {
+    "titulo": "A first coffee on Maple Street",
+    "tituloPt": "O primeiro café na Maple Street",
+    "situacao": "perguntar uma recomendação",
+    "passos": [
+      { "tipo": "narracao", "texto": "Lia acabou de se mudar para a Maple Street..." },
+      { "tipo": "fala", "falante": "marcus", "emocao": "feliz", "trechos": [ { "en": "Good morning!", "pt": "Bom dia!" } ] }
+    ],
+    "vocabulario": [ { "en": "neighborhood", "pt": "bairro", "reforco": false } ]
+  }
 }
 ```
 
@@ -48,4 +73,4 @@ Enquanto não há login, `UsuarioUnico` responde sempre o usuário 1. Quando o l
 
 `tests/Idioma.Testes/Api/` sobe a API inteira com `WebApplicationFactory` (`FabricaDaApi`) contra o banco `IdiomaTestes`, recriado a cada execução.
 
-Hoje existe uma única classe de testes de API. Quando surgir a segunda, agrupar todas numa coleção do xUnit (`[Collection("Api")]` com `ICollectionFixture<FabricaDaApi>`), para que não recriem o banco `IdiomaTestes` em paralelo.
+As classes de teste de API ficam na coleção `Api` (`ColecaoDaApi`, com `[CollectionDefinition("Api")]` e `ICollectionFixture<FabricaDaApi>`): compartilham uma única `FabricaDaApi`, recriam o banco `IdiomaTestes` uma vez e não rodam em paralelo.

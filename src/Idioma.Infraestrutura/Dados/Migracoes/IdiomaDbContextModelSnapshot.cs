@@ -22,6 +22,63 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Idioma.Dominio.Entidades.Historia", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Conteudo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CriadaEm")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Origem")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Situacao")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("TemaId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int?>("UsuarioId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.HasIndex("TemaId", "Origem", "Situacao");
+
+                    b.ToTable("Historias", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Conteudo = "{\n  \"titulo\": \"A first coffee on Maple Street\",\n  \"tituloPt\": \"O primeiro café na Maple Street\",\n  \"situacao\": \"perguntar uma recomendação\",\n  \"passos\": [\n    { \"tipo\": \"narracao\", \"texto\": \"Lia acabou de se mudar para a Maple Street. Hoje ela entra pela primeira vez no café da esquina.\" },\n    { \"tipo\": \"fala\", \"falante\": \"marcus\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Good morning!\", \"pt\": \"Bom dia!\" }, { \"en\": \"Welcome to\", \"pt\": \"Bem-vinda ao\" }, { \"en\": \"Maple Café.\", \"pt\": \"Maple Café.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Hi!\", \"pt\": \"Oi!\" }, { \"en\": \"I'm Lia.\", \"pt\": \"Eu sou a Lia.\" }, { \"en\": \"I just moved\", \"pt\": \"Eu acabei de me mudar\" }, { \"en\": \"here.\", \"pt\": \"para cá.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"marcus\", \"emocao\": \"surpresa\", \"trechos\": [\n      { \"en\": \"Oh,\", \"pt\": \"Ah,\" }, { \"en\": \"welcome to\", \"pt\": \"bem-vinda ao\" }, { \"en\": \"the neighborhood!\", \"pt\": \"bairro!\" } ] },\n    { \"tipo\": \"compreensao\", \"termo\": \"neighborhood\", \"pergunta\": \"Por que o Marcus dá as boas-vindas ao bairro?\",\n      \"opcoes\": [\"A Lia acabou de se mudar\", \"A Lia é a nova funcionária do café\", \"Hoje é o aniversário da Lia\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"marcus\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"What would you like\", \"pt\": \"O que você gostaria\" }, { \"en\": \"to drink?\", \"pt\": \"de beber?\" } ] },\n    { \"tipo\": \"suaVez\", \"termo\": \"recommend\", \"pergunta\": \"O que a Lia deveria responder?\",\n      \"opcoes\": [\"Hmm... what do you recommend?\", \"I live on Maple Street.\", \"Good night!\"], \"correta\": 0,\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"confusa\", \"trechos\": [\n        { \"en\": \"Hmm...\", \"pt\": \"Hum...\" }, { \"en\": \"what do you\", \"pt\": \"o que você\" }, { \"en\": \"recommend?\", \"pt\": \"recomenda?\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"marcus\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Try our\", \"pt\": \"Experimente o nosso\" }, { \"en\": \"cinnamon latte.\", \"pt\": \"latte de canela.\" }, { \"en\": \"It's very popular!\", \"pt\": \"Ele é muito popular!\" } ] },\n    { \"tipo\": \"escuta\", \"termo\": \"cinnamon latte\", \"falante\": \"marcus\", \"audio\": \"cinnamon latte\",\n      \"pergunta\": \"Ouça e escolha o que o Marcus recomendou\", \"opcoes\": [\"chocolate milk\", \"cinnamon latte\", \"lemon tea\"], \"correta\": 1 },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Sounds great!\", \"pt\": \"Parece ótimo!\" }, { \"en\": \"One cinnamon latte,\", \"pt\": \"Um latte de canela,\" }, { \"en\": \"please.\", \"pt\": \"por favor.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"marcus\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"That's\", \"pt\": \"São\" }, { \"en\": \"four dollars.\", \"pt\": \"quatro dólares.\" } ] },\n    { \"tipo\": \"completar\", \"termo\": \"here you are\", \"pergunta\": \"A Lia entrega o dinheiro. Complete a fala dela:\",\n      \"textoAntes\": \"Here you\", \"textoDepois\": \".\", \"respostas\": [\"are\"], \"dica\": \"Em português: \\\"Aqui está.\\\"\",\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"feliz\", \"trechos\": [ { \"en\": \"Here you are.\", \"pt\": \"Aqui está.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"marcus\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Thank you!\", \"pt\": \"Obrigado!\" }, { \"en\": \"Have a nice day,\", \"pt\": \"Tenha um ótimo dia,\" }, { \"en\": \"Lia!\", \"pt\": \"Lia!\" } ] }\n  ],\n  \"vocabulario\": [\n    { \"en\": \"neighborhood\", \"pt\": \"bairro\", \"reforco\": false },\n    { \"en\": \"recommend\", \"pt\": \"recomendar\", \"reforco\": false },\n    { \"en\": \"cinnamon latte\", \"pt\": \"latte de canela\", \"reforco\": false },\n    { \"en\": \"here you are\", \"pt\": \"aqui está\", \"reforco\": false }\n  ]\n}",
+                            CriadaEm = new DateTime(2026, 11, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Origem = "Base",
+                            Situacao = "Pronta",
+                            TemaId = 1,
+                            Titulo = "O primeiro café na Maple Street"
+                        });
+                });
+
             modelBuilder.Entity("Idioma.Dominio.Entidades.Nivel", b =>
                 {
                     b.Property<int>("Id")
@@ -439,6 +496,22 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                             NivelAtualId = 1,
                             Nome = "Natan"
                         });
+                });
+
+            modelBuilder.Entity("Idioma.Dominio.Entidades.Historia", b =>
+                {
+                    b.HasOne("Idioma.Dominio.Entidades.Tema", "Tema")
+                        .WithMany()
+                        .HasForeignKey("TemaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Idioma.Dominio.Entidades.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Tema");
                 });
 
             modelBuilder.Entity("Idioma.Dominio.Entidades.Tema", b =>

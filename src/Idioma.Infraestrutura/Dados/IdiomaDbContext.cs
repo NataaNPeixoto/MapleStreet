@@ -10,6 +10,7 @@ public sealed class IdiomaDbContext(DbContextOptions<IdiomaDbContext> opcoes) : 
     public DbSet<Tema> Temas => Set<Tema>();
     public DbSet<Personagem> Personagens => Set<Personagem>();
     public DbSet<TemaPersonagem> TemasPersonagens => Set<TemaPersonagem>();
+    public DbSet<Historia> Historias => Set<Historia>();
 
     protected override void OnModelCreating(ModelBuilder modelo)
         => modelo.ApplyConfigurationsFromAssembly(typeof(IdiomaDbContext).Assembly);

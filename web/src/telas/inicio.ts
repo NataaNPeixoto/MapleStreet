@@ -2,11 +2,14 @@ import type { Inicio, TemaResumo } from '../api/tipos';
 import { escaparHtml } from '../util/html';
 
 function montarCardDeTema(tema: TemaResumo): string {
+  const codigo = escaparHtml(tema.codigo);
   return `
-    <li class="tema" data-tema="${escaparHtml(tema.codigo)}">
-      <h2>${escaparHtml(tema.nome)}</h2>
-      <p>${escaparHtml(tema.descricao)}</p>
-      <small>${escaparHtml(tema.personagens.join(', '))} · mínimo de ${tema.minimoDeHistorias} histórias</small>
+    <li class="tema" data-tema="${codigo}">
+      <a class="tema-link" href="/historia.html?tema=${encodeURIComponent(tema.codigo)}">
+        <h2>${escaparHtml(tema.nome)}</h2>
+        <p>${escaparHtml(tema.descricao)}</p>
+        <small>${escaparHtml(tema.personagens.join(', '))} · mínimo de ${tema.minimoDeHistorias} histórias</small>
+      </a>
     </li>`;
 }
 

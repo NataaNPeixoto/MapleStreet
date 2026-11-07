@@ -22,6 +22,7 @@ npm run dev --prefix web                 # front em http://localhost:5173
 | [camadas/api.md](camadas/api.md) | Endpoints, configuração e inicialização |
 | [camadas/front.md](camadas/front.md) | Estrutura do front, telas e testes |
 | [camadas/personagens.md](camadas/personagens.md) | Kit de personagens: fichas, esqueleto, expressões, fala |
+| [camadas/historia.md](camadas/historia.md) | Tela da história: motor, palco, voz, interações |
 | [decisoes/](decisoes/) | Registro das decisões de arquitetura (ADRs) |
 | [guias/](guias/) | Passo a passo de tarefas comuns |
 | [planos/](planos/) | Planos de implementação de cada entrega |

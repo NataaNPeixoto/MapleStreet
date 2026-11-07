@@ -12,6 +12,7 @@ export default defineConfig({
       input: {
         inicio: fileURLToPath(new URL('./index.html', import.meta.url)),
         vitrine: fileURLToPath(new URL('./vitrine.html', import.meta.url)),
+        historia: fileURLToPath(new URL('./historia.html', import.meta.url)),
       },
     },
   },

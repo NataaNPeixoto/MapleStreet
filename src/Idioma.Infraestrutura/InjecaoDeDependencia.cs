@@ -1,3 +1,4 @@
+using Idioma.Aplicacao.Historias;
 using Idioma.Aplicacao.Usuarios;
 using Idioma.Infraestrutura.Dados;
 using Microsoft.EntityFrameworkCore;
@@ -14,6 +15,7 @@ public static class InjecaoDeDependencia
             opcoes.UseSqlServer(provedor.GetRequiredService<IConfiguration>().GetConnectionString("Idioma")));
 
         servicos.AddScoped<IRepositorioDeUsuarios, RepositorioDeUsuarios>();
+        servicos.AddScoped<IRepositorioDeHistorias, RepositorioDeHistorias>();
         return servicos;
     }
 }

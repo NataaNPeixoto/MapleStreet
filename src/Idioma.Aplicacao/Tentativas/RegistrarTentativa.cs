@@ -47,7 +47,7 @@ public sealed class RegistrarTentativa(
         {
             UsuarioId = usuarioId,
             HistoriaId = historia.Id,
-            IniciadaEm = nova.IniciadaEm,
+            IniciadaEm = EmUtc(nova.IniciadaEm),
             ConcluidaEm = agora,
             Acertos = acertos,
             TotalDeInteracoes = respostas.Count,
@@ -66,6 +66,14 @@ public sealed class RegistrarTentativa(
         await unidadeDeTrabalho.Salvar(cancelamento);
         return new ResultadoDaTentativaDto(acertos, respostas.Count, tentativa.XpGanho, termosErrados);
     }
+
+    /// O JSON com fuso (`-03:00`) chega como hora local; sem fuso, assume-se que já está em UTC.
+    private static DateTime EmUtc(DateTime data) => data.Kind switch
+    {
+        DateTimeKind.Local => data.ToUniversalTime(),
+        DateTimeKind.Unspecified => DateTime.SpecifyKind(data, DateTimeKind.Utc),
+        _ => data,
+    };
 
     private static void ValidarRespostas(IReadOnlyList<RespostaEnviadaDto> enviadas, List<(Passo passo, int indice)> interacoes)
     {

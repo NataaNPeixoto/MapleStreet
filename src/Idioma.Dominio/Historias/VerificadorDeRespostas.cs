@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -25,7 +24,8 @@ public static partial class VerificadorDeRespostas
     public static string Normalizar(string texto)
     {
         var decomposto = texto.ToLowerInvariant().Normalize(NormalizationForm.FormD);
-        var semAcentos = new string(decomposto.Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark).ToArray());
+        // Mesma faixa do front (U+0300 a U+036F): outras marcas caem na limpeza abaixo e viram espaço.
+        var semAcentos = MarcasDeAcento().Replace(decomposto, "");
         var apostrofos = Apostrofos().Replace(semAcentos, "'");
         var limpo = ForaDoPermitido().Replace(apostrofos, " ");
         return Espacos().Replace(limpo, " ").Trim();
@@ -46,6 +46,9 @@ public static partial class VerificadorDeRespostas
         var digitado = Normalizar(texto);
         return digitado.Length > 0 && completar.Respostas.Any(certa => Normalizar(certa) == digitado);
     }
+
+    [GeneratedRegex(@"[\u0300-\u036f]")]
+    private static partial Regex MarcasDeAcento();
 
     [GeneratedRegex("[‘’ʼ`´]")]
     private static partial Regex Apostrofos();

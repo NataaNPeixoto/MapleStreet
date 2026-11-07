@@ -36,7 +36,9 @@ public class RegistrarTentativaTestes
     {
         var resultado = await CriarCaso().Executar(1, 5, Respostas(0, "ARE"));
 
-        Assert.Equal(new ResultadoDaTentativaDto(2, 2, 20, []), resultado);
+        Assert.NotNull(resultado);
+        Assert.Equal((2, 2, 20), (resultado.Acertos, resultado.TotalDeInteracoes, resultado.XpGanho));
+        Assert.Empty(resultado.TermosErrados);
         var tentativa = Assert.Single(tentativas.Todas);
         Assert.Equal((1, 5, 2, 2, 20), (tentativa.UsuarioId, tentativa.HistoriaId, tentativa.Acertos, tentativa.TotalDeInteracoes, tentativa.XpGanho));
         Assert.Equal(Agora, tentativa.ConcluidaEm);
@@ -66,6 +68,18 @@ public class RegistrarTentativaTestes
         Assert.Equal(2, palavras.Todas.Count);
         var vizinhanca = palavras.Todas.Single(p => p.Termo == "neighborhood");
         Assert.Equal((3, 1, Agora), (vizinhanca.VezesVista, vizinhanca.VezesErrada, vizinhanca.UltimaVez));
+    }
+
+    [Fact]
+    public async Task Inicio_com_fuso_e_gravado_em_utc()
+    {
+        var inicioLocal = Agora.AddMinutes(-3).ToLocalTime();
+
+        await CriarCaso().Executar(1, 5, Respostas(0, "are") with { IniciadaEm = inicioLocal });
+
+        var iniciadaEm = Assert.Single(tentativas.Todas).IniciadaEm;
+        Assert.Equal(DateTimeKind.Utc, iniciadaEm.Kind);
+        Assert.Equal(Agora.AddMinutes(-3), iniciadaEm);
     }
 
     [Fact]

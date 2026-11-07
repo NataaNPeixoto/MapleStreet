@@ -14,6 +14,12 @@ public class VerificadorDeRespostasTestes
     [InlineData("café", "cafe")]
     [InlineData("Room 7", "room 7")]
     [InlineData("Here  you're", "here you're")]
+    [InlineData("You`re", "you're")]
+    [InlineData("You´re", "you're")]
+    [InlineData("Youʼre", "you're")]
+    [InlineData("", "")]
+    // Como no front, só as marcas de U+0300 a U+036F somem; as demais viram espaço.
+    [InlineData("a\u0483b", "a b")]
     public void Normaliza_como_o_front(string texto, string esperado)
     {
         Assert.Equal(esperado, VerificadorDeRespostas.Normalizar(texto));

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Idioma.Dominio.Historias;
 
 namespace Idioma.Testes.Dominio;
@@ -62,11 +63,9 @@ public class SerializacaoDaHistoriaTestes
     [Fact]
     public void Ida_e_volta_preserva_o_conteudo()
     {
-        var primeira = SerializacaoDaHistoria.Escrever(SerializacaoDaHistoria.Ler(Exemplo));
+        var escrito = SerializacaoDaHistoria.Escrever(SerializacaoDaHistoria.Ler(Exemplo));
 
-        var segunda = SerializacaoDaHistoria.Escrever(SerializacaoDaHistoria.Ler(primeira));
-
-        Assert.Equal(primeira, segunda);
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(Exemplo), JsonNode.Parse(escrito)));
     }
 
     [Fact]

@@ -28,7 +28,8 @@ public sealed class HistoriaConfiguracao : IEntityTypeConfiguration<Historia>
             Origem = OrigemDaHistoria.Base,
             Situacao = SituacaoDaHistoria.Pronta,
             Titulo = HistoriaBaseDoCafe.Titulo,
-            Conteudo = HistoriaBaseDoCafe.Json,
+            // Normaliza o final de linha: a raw string herda o CRLF/LF do checkout e a seed precisa ser estável.
+            Conteudo = HistoriaBaseDoCafe.Json.ReplaceLineEndings("\n"),
             CriadaEm = new DateTime(2026, 11, 7, 0, 0, 0, DateTimeKind.Utc),
         });
     }

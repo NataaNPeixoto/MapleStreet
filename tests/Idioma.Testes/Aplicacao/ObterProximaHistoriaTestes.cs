@@ -16,6 +16,13 @@ public class ObterProximaHistoriaTestes
     {
         public Task<Historia?> ObterBaseDoTema(string codigoDoTema, CancellationToken cancelamento)
             => Task.FromResult(historia?.Tema?.Codigo == codigoDoTema ? historia : null);
+
+        // Provisório: trocado por HistoriasFalsas na Tarefa 3 do plano da entrega 04.
+        public Task<Historia?> ObterPorId(int id, CancellationToken cancelamento)
+            => Task.FromResult(historia?.Id == id ? historia : null);
+
+        public Task<IReadOnlyList<Historia>> ListarBasesProntas(CancellationToken cancelamento)
+            => Task.FromResult<IReadOnlyList<Historia>>(historia is null ? [] : [historia]);
     }
 
     private static Historia CriarHistoriaDoCafe() => new()

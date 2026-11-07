@@ -123,6 +123,34 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                         });
                 });
 
+            modelBuilder.Entity("Idioma.Dominio.Entidades.PalavraDoUsuario", b =>
+                {
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Termo")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Traducao")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime>("UltimaVez")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("VezesErrada")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VezesVista")
+                        .HasColumnType("int");
+
+                    b.HasKey("UsuarioId", "Termo");
+
+                    b.ToTable("PalavrasDosUsuarios", (string)null);
+                });
+
             modelBuilder.Entity("Idioma.Dominio.Entidades.Personagem", b =>
                 {
                     b.Property<int>("Id")
@@ -256,6 +284,27 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                             Nome = "Mrs. Carter",
                             Personalidade = "Chefe do estúdio de design. Exigente, mas justa."
                         });
+                });
+
+            modelBuilder.Entity("Idioma.Dominio.Entidades.RespostaDaTentativa", b =>
+                {
+                    b.Property<int>("TentativaId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IndiceDoPasso")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Correta")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("RespostaDada")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("TentativaId", "IndiceDoPasso");
+
+                    b.ToTable("RespostasDasTentativas", (string)null);
                 });
 
             modelBuilder.Entity("Idioma.Dominio.Entidades.Tema", b =>
@@ -463,6 +512,44 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                         });
                 });
 
+            modelBuilder.Entity("Idioma.Dominio.Entidades.Tentativa", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Acertos")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("ConcluidaEm")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("HistoriaId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("IniciadaEm")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("TotalDeInteracoes")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("XpGanho")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HistoriaId");
+
+                    b.HasIndex("UsuarioId", "ConcluidaEm");
+
+                    b.ToTable("Tentativas", (string)null);
+                });
+
             modelBuilder.Entity("Idioma.Dominio.Entidades.Usuario", b =>
                 {
                     b.Property<int>("Id")
@@ -514,6 +601,24 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                     b.Navigation("Tema");
                 });
 
+            modelBuilder.Entity("Idioma.Dominio.Entidades.PalavraDoUsuario", b =>
+                {
+                    b.HasOne("Idioma.Dominio.Entidades.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Idioma.Dominio.Entidades.RespostaDaTentativa", b =>
+                {
+                    b.HasOne("Idioma.Dominio.Entidades.Tentativa", null)
+                        .WithMany("Respostas")
+                        .HasForeignKey("TentativaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Idioma.Dominio.Entidades.Tema", b =>
                 {
                     b.HasOne("Idioma.Dominio.Entidades.Nivel", "Nivel")
@@ -544,6 +649,23 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                     b.Navigation("Tema");
                 });
 
+            modelBuilder.Entity("Idioma.Dominio.Entidades.Tentativa", b =>
+                {
+                    b.HasOne("Idioma.Dominio.Entidades.Historia", "Historia")
+                        .WithMany()
+                        .HasForeignKey("HistoriaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Idioma.Dominio.Entidades.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Historia");
+                });
+
             modelBuilder.Entity("Idioma.Dominio.Entidades.Usuario", b =>
                 {
                     b.HasOne("Idioma.Dominio.Entidades.Nivel", "NivelAtual")
@@ -568,6 +690,11 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
             modelBuilder.Entity("Idioma.Dominio.Entidades.Tema", b =>
                 {
                     b.Navigation("Personagens");
+                });
+
+            modelBuilder.Entity("Idioma.Dominio.Entidades.Tentativa", b =>
+                {
+                    b.Navigation("Respostas");
                 });
 #pragma warning restore 612, 618
         }

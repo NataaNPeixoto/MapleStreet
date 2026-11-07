@@ -1,0 +1,86 @@
+# Kit de personagens (`web/src/personagens/`)
+
+Os personagens são desenhados em SVG no próprio código e animados com GSAP (ver [ADR 004](../decisoes/004-personagens-em-svg-com-gsap.md)). Um **esqueleto comum** recebe uma **ficha** por personagem: o esqueleto sabe piscar, falar, mudar de expressão e gesticular; a ficha diz como o personagem é.
+
+## Arquivos
+
+| Arquivo | Responsabilidade |
+|---|---|
+| `tipos.ts` | Tipos do kit: ficha, expressão, formas de boca, visemas |
+| `expressoes.ts` | As 5 expressões base e a mescla com o que a ficha sobrescreve |
+| `visemas.ts` | Formato da boca para cada letra e a sequência de formatos de uma palavra |
+| `cinematica.ts` | Cinemática inversa: os ângulos de ombro e cotovelo para a mão chegar a um ponto |
+| `marcacao.ts` | Monta o SVG de uma ficha (chamado uma única vez, na montagem) |
+| `personagem.ts` | Classe `Personagem`: anima um personagem montado num `<svg>` |
+| `fichas/` | Uma ficha por personagem e o `ELENCO` |
+
+## A ficha (`FichaDePersonagem`)
+
+| Campo | O que define |
+|---|---|
+| `codigo`, `nome` | Identificação; o código é o mesmo da tabela `Personagens` do banco |
+| `escala` | Tamanho relativo, a partir do chão (o Theo é 0,84) |
+| `pele` | Cores da pele, pálpebra, orelha (também usada nas mãos), pescoço, nariz e bochecha |
+| `sobrancelha` | Cor e espessura |
+| `bracos` | Posição dos ombros, largura, cor da manga; `mangaLonga` e `punho` para mangas compridas |
+| `expressoesProprias` | Ajustes numa expressão (a neutra do Oliver tem pálpebras baixas e sorriso torto) |
+| `camadas` | Trechos de SVG próprios do personagem: pernas, costas, tronco, frente do tronco, nuca, rosto, brincos, sob o rosto, cabelo frontal, sobre o rosto |
+
+A cena tem `viewBox="0 0 360 570"`, chão em y = 552, ombros em y = 262 e olhos em (152, 172) e (208, 172). As camadas precisam respeitar essas medidas para encaixar no esqueleto.
+
+## O esqueleto
+
+As peças animadas são marcadas com `data-parte`: `corpo`, `tronco-superior`, `cabeca`, `olho-esquerdo`/`olho-direito`, `pupila`, `palpebra`, `sobrancelha-esquerda`/`sobrancelha-direita`, `braco-*`/`antebraco-*`, `dedo`, `efeito-duvida`, `efeito-espanto`, `confete`, `sombra`. As formas de boca são marcadas com `data-boca` (`repouso`, `sorriso`, ..., `visema-A`...). Os recortes dos olhos usam ids com prefixo, para que vários personagens convivam na mesma página.
+
+A marcação é gerada uma vez. Depois, a classe só altera atributos e transformações das peças, sem remontar o SVG.
+
+## Expressões
+
+| Expressão | Sobrancelhas | Olhos | Boca | Gesto e efeito |
+|---|---|---|---|---|
+| Neutra | normais | abertos | repouso | — |
+| Feliz | levantadas | abertos | sorriso | — |
+| Triste | pontas internas para cima | pálpebras a 35% | tristeza | olhar para baixo |
+| Confusa | uma sobe, outra desce | pálpebras a 12% | dúvida | mão esquerda no queixo, "?" |
+| Surpresa | bem levantadas | 15% maiores | espanto | mãos no rosto, linhas de espanto |
+
+## Braços
+
+Cada braço tem dois segmentos (62 + 60). `calcularPoseDoBraco` recebe o ombro, um ponto-alvo e se o cotovelo deve ficar para dentro ou para fora, e devolve os ângulos. Os ângulos ficam presos a uma faixa por braço, para que a animação nunca gire o braço por trás do corpo.
+
+## Fala
+
+`animarPalavra(palavra, segundosPorLetra)` troca a boca pelos visemas estimados a partir das letras (`visemas.ts`). `comecarAFalar()` liga o gesto de fala no `bracoQueGesticula` e impede que mudanças de expressão tirem a boca de fala; `pararDeFalar()` volta à boca da expressão. Na entrega 05, os visemas virão da Azure com o tempo exato.
+
+Gestos que usam as mãos (mão no queixo com o braço esquerdo gesticulando, mãos no rosto) e `comemorar()` interrompem o gesto de fala; ele só volta na próxima chamada de `comecarAFalar()`.
+
+## API da classe `Personagem`
+
+| Membro | Uso |
+|---|---|
+| `new Personagem(svg, ficha, prefixo?)` | Monta o personagem no `<svg>` (define o `viewBox` se não houver) e começa a respirar e piscar |
+| `expressao` | Expressão atual |
+| `definirExpressao(nome)` | Troca de expressão (sobrancelhas, olhos, boca, cabeça, braços, efeitos) |
+| `definirOlharPadrao([x, y])` | Para onde o personagem olha quando a expressão não define (ex.: para o outro personagem) |
+| `bracoQueGesticula` | `'esquerdo'` ou `'direito'`, conforme o lado do palco |
+| `mostrarBoca(forma)` | Mostra uma forma de boca ou visema |
+| `animarPalavra(palavra, segundosPorLetra)` | Lip sync de uma palavra |
+| `comecarAFalar()` / `pararDeFalar()` | Liga e desliga o modo de fala |
+| `comemorar()` / `lamentar()` | Reações a acerto e erro. Um novo `comemorar()` interrompe o pulo anterior. |
+| `destruir()` | Para timers e animações e limpa o `<svg>`. Depois de destruído, os métodos públicos não fazem nada. |
+
+## Cuidados ao usar
+
+- Monte o personagem num `<svg>` já visível na página: os pontos de giro das peças são calculados a partir do tamanho delas, e um elemento escondido (`display: none`) gera giros errados.
+- Os testes da classe usam o GSAP substituído por um dublê; bugs de animação só aparecem no navegador. Depois de mudar `personagem.ts`, confira na vitrine.
+- Ainda não há tratamento de `prefers-reduced-motion` (respiração e piscadas continuam ligadas).
+
+## Vitrine
+
+`http://localhost:5173/vitrine.html` mostra o elenco: troca de personagem, as 5 expressões, demonstração de fala (sem som) e as reações. É a forma de conferir o visual depois de qualquer mudança no kit. O botão de fala fica desativado enquanto a frase é demonstrada.
+
+## Testes
+
+- Funções puras (`expressoes`, `visemas`, `cinematica`, `marcacao`, `fichas`): Vitest em ambiente Node.
+- `personagem.test.ts`: roda com happy-dom e com o GSAP substituído por um dublê; verifica o estado do SVG (peças montadas, boca visível) e o ciclo de vida, não a animação.
+- A animação em si é conferida na vitrine.

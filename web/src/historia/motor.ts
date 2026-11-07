@@ -14,6 +14,7 @@ export interface RespostaRegistrada {
   indiceDoPasso: number;
   termo: string;
   correta: boolean;
+  resposta: RespostaDoAluno;
 }
 
 const TIPOS_DE_INTERACAO: ReadonlySet<Passo['tipo']> = new Set(['compreensao', 'suaVez', 'escuta', 'completar']);
@@ -130,7 +131,7 @@ export class MotorDaHistoria {
       throw new Error('Esta interação já foi respondida.');
     }
     const resultado = verificarResposta(passo, resposta);
-    this.registradas.push({ indiceDoPasso: this.indiceAtual, termo: passo.termo, correta: resultado.correta });
+    this.registradas.push({ indiceDoPasso: this.indiceAtual, termo: passo.termo, correta: resultado.correta, resposta });
     return resultado;
   }
 }

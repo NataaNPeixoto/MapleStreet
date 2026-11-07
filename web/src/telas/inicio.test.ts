@@ -2,12 +2,26 @@ import { describe, expect, it } from 'vitest';
 import type { Inicio } from '../api/tipos';
 import { montarTelaInicial } from './inicio';
 
+const lia = { codigo: 'lia', nome: 'Lia' };
+const marcus = { codigo: 'marcus', nome: 'Marcus' };
+const ben = { codigo: 'ben', nome: 'Ben' };
+const oliver = { codigo: 'oliver', nome: 'Oliver' };
+
 const exemplo: Inicio = {
   usuario: { nome: 'Natan' },
-  nivel: { codigo: 'A2', nome: 'Básico' },
+  nivel: { codigo: 'A2', nome: 'Básico', temasConcluidos: 0, totalDeTemas: 2 },
+  xpTotal: 0,
+  palavrasParaReforcar: 0,
+  continuar: null,
   temas: [
-    { codigo: 'cafe', nome: 'Café', descricao: 'Pedidos no balcão', minimoDeHistorias: 3, personagens: ['Lia', 'Marcus'] },
-    { codigo: 'restaurante', nome: 'Restaurante', descricao: 'Jantar fora', minimoDeHistorias: 3, personagens: ['Lia', 'Ben', 'Oliver'] },
+    {
+      codigo: 'cafe', nome: 'Café', descricao: 'Pedidos no balcão', minimoDeHistorias: 3, acertoMinimo: 0.8,
+      historiasConcluidas: 0, acertoMedio: null, concluido: false, temHistoria: true, personagens: [lia, marcus],
+    },
+    {
+      codigo: 'restaurante', nome: 'Restaurante', descricao: 'Jantar fora', minimoDeHistorias: 3, acertoMinimo: 0.8,
+      historiasConcluidas: 0, acertoMedio: null, concluido: false, temHistoria: true, personagens: [lia, ben, oliver],
+    },
   ],
 };
 

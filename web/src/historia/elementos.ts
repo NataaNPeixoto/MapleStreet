@@ -157,12 +157,17 @@ export function montarInteracao(interacao: Interacao, aoMudarResposta: () => voi
   };
 }
 
-export function montarResumo(acertos: number, total: number, termosErrados: string[]): HTMLElement {
+export function montarResumo(acertos: number, total: number, termosErrados: string[], xpGanho?: number): HTMLElement {
   const resumo = criar('section', 'resumo');
   const numero = criar('div', 'numero');
   numero.append(criar('b', '', `${acertos}/${total}`), criar('span', '', 'Acertos'));
   const numeros = criar('div', 'numeros');
   numeros.append(numero);
+  if (xpGanho !== undefined) {
+    const numeroDeXp = criar('div', 'numero');
+    numeroDeXp.append(criar('b', '', `+${xpGanho}`), criar('span', '', 'XP'));
+    numeros.append(numeroDeXp);
+  }
   const revisao = termosErrados.length > 0
     ? criar('p', 'resumo-texto', `Vão voltar nas próximas histórias: ${termosErrados.join(', ')}`)
     : criar('p', 'resumo-texto', 'Nenhum erro: nada para revisar desta vez.');

@@ -149,8 +149,8 @@ describe('MotorDaHistoria', () => {
     expect(motor.acertos).toBe(1);
     expect(motor.termosErrados).toEqual(['welcome']);
     expect(motor.respostas).toEqual([
-      { indiceDoPasso: 2, termo: 'welcome', correta: false },
-      { indiceDoPasso: 3, termo: 'here you are', correta: true },
+      { indiceDoPasso: 2, termo: 'welcome', correta: false, resposta: { tipo: 'opcao', indice: 1 } },
+      { indiceDoPasso: 3, termo: 'here you are', correta: true, resposta: { tipo: 'texto', valor: 'are' } },
     ]);
   });
 });

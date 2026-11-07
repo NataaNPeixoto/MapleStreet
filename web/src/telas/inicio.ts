@@ -8,7 +8,7 @@ function montarCardDeTema(tema: TemaResumo): string {
       <a class="tema-link" href="/historia.html?tema=${encodeURIComponent(tema.codigo)}">
         <h2>${escaparHtml(tema.nome)}</h2>
         <p>${escaparHtml(tema.descricao)}</p>
-        <small>${escaparHtml(tema.personagens.join(', '))} · mínimo de ${tema.minimoDeHistorias} histórias</small>
+        <small>${escaparHtml(tema.personagens.map(p => p.nome).join(', '))} · mínimo de ${tema.minimoDeHistorias} histórias</small>
       </a>
     </li>`;
 }

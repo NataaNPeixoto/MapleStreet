@@ -1,4 +1,5 @@
-import type { Emocao, Fala, Historia } from '../api/tipos';
+import { registrarTentativa } from '../api/cliente';
+import type { Emocao, Fala, Historia, RespostaEnviada } from '../api/tipos';
 import { montarAbertura, montarFala, montarInteracao, montarNarracao, montarResumo, type InteracaoMontada, type LadoDaFala } from './elementos';
 import { Narrador } from './fala';
 import { ehInteracao, MotorDaHistoria, textoDaFala, type Interacao } from './motor';
@@ -31,6 +32,8 @@ export class TelaDaHistoria {
   private momentoDaUltimaTroca = 0;
   private falasEmAndamento = 0;
   private aoSilenciar: (() => void)[] = [];
+  private iniciadaEm?: Date;
+  private resumoAtual?: HTMLElement;
 
   constructor(raiz: HTMLElement, historia: Historia) {
     // O Palco mede os pontos de giro dos personagens a partir do SVG já renderizado:
@@ -92,6 +95,9 @@ export class TelaDaHistoria {
   }
 
   private proximo(): void {
+    if (!this.motor.comecou) {
+      this.iniciadaEm = new Date();
+    }
     const passo = this.motor.avancar();
     this.atualizarProgresso();
     if (!passo) {
@@ -196,10 +202,39 @@ export class TelaDaHistoria {
   }
 
   private finalizar(): void {
-    this.adicionar(montarResumo(this.motor.acertos, this.motor.totalDeInteracoes, this.motor.termosErrados));
     this.palco.protagonista.comemorar();
-    this.definirRodape('acertou', 'Voltar ao início', true, 'História concluída!');
-    this.aoClicarNoPrincipal = () => { window.location.href = '/'; };
+    void this.salvarTentativa();
+  }
+
+  /** Confere de novo no servidor o que vale para o progresso; o "Tentar de novo" chama este mesmo método. */
+  private async salvarTentativa(): Promise<void> {
+    this.definirRodape('neutro', 'Salvando…', false);
+    const respostas: RespostaEnviada[] = this.motor.respostas.map(resposta => ({
+      indiceDoPasso: resposta.indiceDoPasso,
+      opcao: resposta.resposta.tipo === 'opcao' ? resposta.resposta.indice : null,
+      texto: resposta.resposta.tipo === 'texto' ? resposta.resposta.valor : null,
+    }));
+
+    try {
+      const resultado = await registrarTentativa(this.historia.id, {
+        iniciadaEm: (this.iniciadaEm ?? new Date()).toISOString(),
+        respostas,
+      });
+      this.mostrarResumo(montarResumo(resultado.acertos, resultado.totalDeInteracoes, resultado.termosErrados, resultado.xpGanho));
+      this.definirRodape('acertou', 'Voltar ao início', true, 'História concluída!');
+      this.aoClicarNoPrincipal = () => { window.location.href = '/'; };
+    } catch {
+      this.mostrarResumo(montarResumo(this.motor.acertos, this.motor.totalDeInteracoes, this.motor.termosErrados));
+      this.definirRodape('errou', 'Tentar de novo', true, 'Não foi possível salvar o resultado.');
+      this.aoClicarNoPrincipal = () => void this.salvarTentativa();
+    }
+  }
+
+  /** Troca o resumo mostrado sem duplicar (a tentativa pode ser salva mais de uma vez em "Tentar de novo"). */
+  private mostrarResumo(resumo: HTMLElement): void {
+    this.resumoAtual?.remove();
+    this.resumoAtual = resumo;
+    this.adicionar(resumo);
   }
 
   private definirRodape(estado: EstadoDoRodape, rotulo: string, habilitado: boolean, mensagem = ''): void {

@@ -33,18 +33,22 @@ function carregar(indice: number): void {
   atual = new Personagem(palco, ELENCO[indice]);
   marcarAtivo(elenco, indice);
   marcarAtivo(expressoes, 0);
+  palco.setAttribute('aria-label', ELENCO[indice].nome);
+  document.querySelector<HTMLButtonElement>('#falar')!.disabled = false;
 }
 
 function demonstrarFala(): void {
   const personagem = atual;
   if (!personagem) return;
+  const botao = document.querySelector<HTMLButtonElement>('#falar')!;
+  botao.disabled = true;
   personagem.comecarAFalar();
   let inicio = 0;
   for (const palavra of FRASE_DE_DEMONSTRACAO.split(' ')) {
     setTimeout(() => { if (atual === personagem) personagem.animarPalavra(palavra, SEGUNDOS_POR_LETRA); }, inicio * 1000);
     inicio += palavra.replace(/[^a-z]/gi, '').length * SEGUNDOS_POR_LETRA + (/[.!?,]$/.test(palavra) ? 0.25 : 0.08);
   }
-  setTimeout(() => { if (atual === personagem) personagem.pararDeFalar(); }, inicio * 1000);
+  setTimeout(() => { if (atual === personagem) personagem.pararDeFalar(); botao.disabled = false; }, inicio * 1000);
 }
 
 ELENCO.forEach((ficha, indice) => elenco.append(criarBotao(ficha.nome, () => carregar(indice))));

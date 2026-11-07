@@ -1,0 +1,81 @@
+import type { PersonagemDaHistoria } from '../api/tipos';
+import { obterFicha } from '../personagens/fichas';
+import { Personagem } from '../personagens/personagem';
+import { CENARIOS } from './cenarios';
+
+const ESPACO_SVG = 'http://www.w3.org/2000/svg';
+/** Recorte do personagem no palco: da cabeça à cintura. */
+const RECORTE_DO_PALCO = '20 40 320 345';
+
+interface Ator {
+  personagem: Personagem;
+  elemento: HTMLElement;
+}
+
+/** Os personagens de uma história lado a lado sobre o cenário do tema. */
+export class Palco {
+  private readonly raiz: HTMLElement;
+  private readonly atores = new Map<string, Ator>();
+  private readonly codigoDoProtagonista: string;
+
+  constructor(raiz: HTMLElement, participantes: PersonagemDaHistoria[], codigoDoTema: string) {
+    this.raiz = raiz;
+    raiz.classList.add('palco', `palco-${codigoDoTema}`);
+    raiz.innerHTML = CENARIOS[codigoDoTema] ?? '';
+
+    const ordenados = [...participantes].sort((a, b) => Number(b.protagonista) - Number(a.protagonista));
+    ordenados.forEach((participante, indice) => {
+      const ficha = obterFicha(participante.codigo);
+      if (!ficha) {
+        throw new Error(`O personagem "${participante.codigo}" não tem ficha no kit.`);
+      }
+      const lado = indice === 0 ? 'esquerda' : 'direita';
+      const elemento = document.createElement('div');
+      elemento.className = `ator ator-${lado}`;
+      elemento.dataset.personagem = participante.codigo;
+      elemento.style.setProperty('--posicao', String(Math.max(0, indice - 1)));
+      const nome = document.createElement('span');
+      nome.className = 'ator-nome';
+      nome.textContent = participante.nome;
+      const svg = document.createElementNS(ESPACO_SVG, 'svg');
+      svg.setAttribute('viewBox', RECORTE_DO_PALCO);
+      svg.setAttribute('preserveAspectRatio', 'xMidYMax meet');
+      svg.setAttribute('role', 'img');
+      svg.setAttribute('aria-label', participante.nome);
+      elemento.append(nome, svg);
+      raiz.append(elemento);
+
+      const personagem = new Personagem(svg, ficha, `palco-${participante.codigo}`);
+      personagem.bracoQueGesticula = lado === 'esquerda' ? 'direito' : 'esquerdo';
+      personagem.definirOlharPadrao(lado === 'esquerda' ? [3, 0] : [-3, 0]);
+      this.atores.set(participante.codigo, { personagem, elemento });
+    });
+    this.codigoDoProtagonista = ordenados[0]?.codigo ?? '';
+  }
+
+  get protagonista(): Personagem {
+    return this.personagem(this.codigoDoProtagonista);
+  }
+
+  personagem(codigo: string): Personagem {
+    const ator = this.atores.get(codigo);
+    if (!ator) {
+      throw new Error(`O personagem "${codigo}" não está no palco.`);
+    }
+    return ator.personagem;
+  }
+
+  marcarFalante(codigo: string | null): void {
+    for (const [codigoDoAtor, ator] of this.atores) {
+      ator.elemento.classList.toggle('falando', codigoDoAtor === codigo);
+    }
+  }
+
+  destruir(): void {
+    for (const ator of this.atores.values()) {
+      ator.personagem.destruir();
+    }
+    this.atores.clear();
+    this.raiz.innerHTML = '';
+  }
+}

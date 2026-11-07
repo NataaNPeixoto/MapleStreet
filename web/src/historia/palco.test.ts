@@ -1,0 +1,89 @@
+// @vitest-environment happy-dom
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('gsap', () => {
+  const criarAnimacao = () => {
+    const animacao: Record<string, unknown> = { kill: vi.fn() };
+    animacao.to = vi.fn(() => animacao);
+    animacao.call = vi.fn(() => animacao);
+    return animacao;
+  };
+  return { gsap: { set: vi.fn(), to: vi.fn(criarAnimacao), fromTo: vi.fn(criarAnimacao), timeline: vi.fn(criarAnimacao), killTweensOf: vi.fn() } };
+});
+
+import { Palco } from './palco';
+
+const participantes = [
+  { codigo: 'marcus', nome: 'Marcus', protagonista: false },
+  { codigo: 'lia', nome: 'Lia', protagonista: true },
+];
+
+function criarRaiz(): HTMLElement {
+  const raiz = document.createElement('section');
+  document.body.append(raiz);
+  return raiz;
+}
+
+describe('Palco', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    document.body.innerHTML = '';
+  });
+
+  it('põe o protagonista à esquerda e os demais à direita', () => {
+    const raiz = criarRaiz();
+
+    new Palco(raiz, participantes, 'cafe');
+
+    const atores = [...raiz.querySelectorAll<HTMLElement>('.ator')];
+    expect(atores.map(ator => ator.dataset.personagem)).toEqual(['lia', 'marcus']);
+    expect(atores[0].classList.contains('ator-esquerda')).toBe(true);
+    expect(atores[1].classList.contains('ator-direita')).toBe(true);
+    expect(atores[0].querySelector('.ator-nome')?.textContent).toBe('Lia');
+  });
+
+  it('usa um prefixo próprio por personagem nos ids do SVG', () => {
+    const raiz = criarRaiz();
+
+    new Palco(raiz, participantes, 'cafe');
+
+    expect(raiz.querySelector('#palco-lia-recorte-olho-esquerdo')).not.toBeNull();
+    expect(raiz.querySelector('#palco-marcus-recorte-olho-esquerdo')).not.toBeNull();
+  });
+
+  it('monta o cenário do tema e configura os gestos pelo lado', () => {
+    const raiz = criarRaiz();
+
+    const palco = new Palco(raiz, participantes, 'cafe');
+
+    expect(raiz.classList.contains('palco-cafe')).toBe(true);
+    expect(raiz.querySelector('.cenario-balcao')).not.toBeNull();
+    expect(palco.protagonista.bracoQueGesticula).toBe('direito');
+    expect(palco.personagem('marcus').bracoQueGesticula).toBe('esquerdo');
+  });
+
+  it('marca só quem está falando', () => {
+    const raiz = criarRaiz();
+    const palco = new Palco(raiz, participantes, 'cafe');
+
+    palco.marcarFalante('marcus');
+    expect([...raiz.querySelectorAll('.ator.falando')].map(ator => (ator as HTMLElement).dataset.personagem)).toEqual(['marcus']);
+
+    palco.marcarFalante(null);
+    expect(raiz.querySelectorAll('.ator.falando')).toHaveLength(0);
+  });
+
+  it('recusa personagem sem ficha e personagem fora do palco', () => {
+    expect(() => new Palco(criarRaiz(), [{ codigo: 'ninguem', nome: 'X', protagonista: true }], 'cafe')).toThrow('não tem ficha');
+    expect(() => new Palco(criarRaiz(), participantes, 'cafe').personagem('grace')).toThrow('não está no palco');
+  });
+
+  it('limpa tudo ao ser destruído', () => {
+    const raiz = criarRaiz();
+    const palco = new Palco(raiz, participantes, 'cafe');
+
+    palco.destruir();
+
+    expect(raiz.innerHTML).toBe('');
+  });
+});

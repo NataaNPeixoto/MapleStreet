@@ -17,7 +17,11 @@ public sealed class ObterHistorico(IRepositorioDeTentativas tentativas)
                 grupo.First().Historia!.Tema!.Codigo,
                 grupo.First().Historia!.Tema!.Nome,
                 grupo.OrderByDescending(t => t.ConcluidaEm)
-                    .Select(t => new HistoriaJogadaDto(t.HistoriaId, t.Historia!.Titulo, t.ConcluidaEm, t.Acertos, t.TotalDeInteracoes, t.XpGanho))
+                    // Gravada em UTC, mas o banco a devolve sem Kind: marcada como UTC, o JSON sai com "Z"
+                    // e o navegador não a confunde com hora local (o que trocaria o dia à noite).
+                    .Select(t => new HistoriaJogadaDto(
+                        t.HistoriaId, t.Historia!.Titulo, DateTime.SpecifyKind(t.ConcluidaEm, DateTimeKind.Utc),
+                        t.Acertos, t.TotalDeInteracoes, t.XpGanho))
                     .ToList()))
             .ToList();
         return new HistoricoDto(temas);

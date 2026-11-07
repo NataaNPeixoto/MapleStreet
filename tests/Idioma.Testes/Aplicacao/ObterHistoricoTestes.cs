@@ -30,6 +30,21 @@ public class ObterHistoricoTestes
     }
 
     [Fact]
+    public async Task Marca_a_data_de_conclusao_como_UTC()
+    {
+        // O banco devolve DateTime sem Kind; sem a marca, o JSON sai sem "Z" e o navegador lê como hora local.
+        var tentativas = new TentativasFalsas();
+        var tentativa = Jogada(1, "cafe", 1, 1, 8, 3);
+        tentativa.ConcluidaEm = new DateTime(2026, 11, 8, 1, 30, 0, DateTimeKind.Unspecified);
+        tentativas.Todas.Add(tentativa);
+
+        var jogada = (await new ObterHistorico(tentativas).Executar(1)).Temas[0].Historias[0];
+
+        Assert.Equal(DateTimeKind.Utc, jogada.ConcluidaEm.Kind);
+        Assert.Equal(new DateTime(2026, 11, 8, 1, 30, 0), jogada.ConcluidaEm);
+    }
+
+    [Fact]
     public async Task Sem_tentativas_o_historico_e_vazio()
     {
         Assert.Empty((await new ObterHistorico(new TentativasFalsas()).Executar(1)).Temas);

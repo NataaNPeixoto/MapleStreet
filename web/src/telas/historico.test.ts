@@ -18,6 +18,14 @@ describe('montarTelaDoHistorico', () => {
     expect(html).toContain('aria-current="page"');
   });
 
+  it('mostra o dia no horário de Brasília (jogada às 22h30 de 07/11 chega como 01:30Z de 08/11)', () => {
+    const html = montarTelaDoHistorico({ temas: [{ codigo: 'cafe', nome: 'Café', historias: [
+      { historiaId: 1, titulo: 'T', concluidaEm: '2026-11-08T01:30:00Z', acertos: 3, totalDeInteracoes: 4, xpGanho: 25 },
+    ] }] });
+
+    expect(html).toContain('07/11/2026');
+  });
+
   it('sem histórias, convida a jogar a primeira', () => {
     const html = montarTelaDoHistorico({ temas: [] });
 

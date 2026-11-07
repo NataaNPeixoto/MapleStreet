@@ -20,7 +20,8 @@
 /* Anula o layout da tela inicial (#app/body) nesta página. */
 html, body { height: 100%; }
 body.pagina-historia { margin: 0; background: var(--fundo-pagina); color: var(--tinta); font-family: "Nunito", "Segoe UI", system-ui, sans-serif; }
-body.pagina-historia button { font: inherit; color: inherit; }
+/* :where() zera a especificidade: as classes dos botões (.botao-principal, .opcao...) precisam vencer este reset. */
+:where(body.pagina-historia) button { font: inherit; color: inherit; }
 body.pagina-historia button:focus-visible,
 body.pagina-historia input:focus-visible { outline: 3px solid var(--destaque); outline-offset: 2px; }
 
@@ -145,7 +146,7 @@ body.pagina-historia input:focus-visible { outline: 3px solid var(--destaque); o
 
 .traducao {
   position: fixed; z-index: 20; background: var(--tinta); color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 14px; font-weight: 700;
-  pointer-events: none; transform: translate(-50%, calc(-100% - 8px)); opacity: 0; transition: opacity .12s; white-space: nowrap;
+  pointer-events: none; transform: translate(-50%, calc(-100% - 8px)); opacity: 0; transition: opacity .12s; width: max-content; max-width: calc(100vw - 16px);
 }
 .traducao.visivel { opacity: 1; }
 

@@ -27,7 +27,8 @@ Em desenvolvimento, o documento OpenAPI fica em `http://localhost:5100/openapi/v
 
 1. Registra controllers, OpenAPI, Aplicação, Infraestrutura e o usuário atual (`UsuarioUnico`).
 2. Prepara o banco (`PrepararBanco`): aplica migrations se `Banco:AplicarMigracoesAoIniciar` for `true`.
-3. Mapeia os controllers.
+3. Em desenvolvimento, publica o documento OpenAPI (`MapOpenApi`).
+4. Mapeia os controllers.
 
 ## Configuração (`appsettings.json`)
 

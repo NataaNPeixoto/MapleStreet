@@ -9,6 +9,7 @@ flowchart LR
   AP --> D[Idioma.Dominio]
   A --> I[Idioma.Infraestrutura]
   I --> AP
+  I --> D
   I --> DB[(SQL Server LocalDB)]
 ```
 

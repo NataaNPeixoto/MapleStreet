@@ -48,7 +48,17 @@ function demonstrarFala(): void {
     setTimeout(() => { if (atual === personagem) personagem.animarPalavra(palavra, SEGUNDOS_POR_LETRA); }, inicio * 1000);
     inicio += palavra.replace(/[^a-z]/gi, '').length * SEGUNDOS_POR_LETRA + (/[.!?,]$/.test(palavra) ? 0.25 : 0.08);
   }
-  setTimeout(() => { if (atual === personagem) personagem.pararDeFalar(); botao.disabled = false; }, inicio * 1000);
+  setTimeout(() => {
+    if (atual !== personagem) return;
+    personagem.pararDeFalar();
+    botao.disabled = false;
+  }, inicio * 1000);
+}
+
+function reagir(reacao: (personagem: Personagem) => void): void {
+  if (!atual) return;
+  reacao(atual);
+  marcarAtivo(expressoes, NOMES_DAS_EXPRESSOES.indexOf(atual.expressao));
 }
 
 ELENCO.forEach((ficha, indice) => elenco.append(criarBotao(ficha.nome, () => carregar(indice))));
@@ -57,7 +67,7 @@ NOMES_DAS_EXPRESSOES.forEach((nome, indice) => expressoes.append(criarBotao(ROTU
   marcarAtivo(expressoes, indice);
 })));
 document.querySelector('#falar')!.addEventListener('click', demonstrarFala);
-document.querySelector('#comemorar')!.addEventListener('click', () => atual?.comemorar());
-document.querySelector('#lamentar')!.addEventListener('click', () => atual?.lamentar());
+document.querySelector('#comemorar')!.addEventListener('click', () => reagir(personagem => personagem.comemorar()));
+document.querySelector('#lamentar')!.addEventListener('click', () => reagir(personagem => personagem.lamentar()));
 
 carregar(0);

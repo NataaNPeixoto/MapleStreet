@@ -4,6 +4,8 @@ Aplicação no navegador em **TypeScript + Vite**, sem framework de UI. As telas
 
 Versões: TypeScript 7, Vite 8 e Vitest 5 (travadas pelo `package-lock.json`).
 
+Dependência de execução: GSAP 3, sob a licença "Standard no charge" (gratuita, inclusive para uso comercial; a restrição é não criar ferramentas que concorram com o editor visual de animação da Webflow, o que não se aplica aqui).
+
 ## Estrutura
 
 | Pasta/arquivo | Responsabilidade |

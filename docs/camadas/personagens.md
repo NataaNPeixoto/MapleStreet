@@ -30,7 +30,7 @@ A cena tem `viewBox="0 0 360 570"`, chão em y = 552, ombros em y = 262 e olhos 
 
 ## O esqueleto
 
-As peças animadas são marcadas com `data-parte`: `corpo`, `tronco-superior`, `cabeca`, `olho-esquerdo`/`olho-direito`, `pupila`, `palpebra`, `sobrancelha-esquerda`/`sobrancelha-direita`, `braco-*`/`antebraco-*`, `dedo`, `efeito-duvida`, `efeito-espanto`, `confete`, `sombra`. As formas de boca são marcadas com `data-boca` (`repouso`, `sorriso`, ..., `visema-A`...). Os recortes dos olhos usam ids com prefixo, para que vários personagens convivam na mesma página.
+As peças são marcadas com `data-parte`: `corpo`, `pernas`, `tronco-superior`, `cabeca`, `boca`, `olho-esquerdo`/`olho-direito`, `pupila`, `palpebra`, `sobrancelha-esquerda`/`sobrancelha-direita`, `braco-*`/`antebraco-*`, `dedo`, `efeito-duvida`, `efeito-espanto`, `confete`, `sombra`. As formas de boca são marcadas com `data-boca` (`repouso`, `sorriso`, ..., `visema-A`...). Os recortes dos olhos usam ids com prefixo, para que vários personagens convivam na mesma página.
 
 A marcação é gerada uma vez. Depois, a classe só altera atributos e transformações das peças, sem remontar o SVG.
 

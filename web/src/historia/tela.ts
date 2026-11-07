@@ -7,6 +7,9 @@ import { tocarSomDeAcerto, tocarSomDeErro } from './sons';
 
 type EstadoDoRodape = 'neutro' | 'acertou' | 'errou';
 
+/** Cliques no botão principal logo depois de ele mudar de papel são ignorados (ex.: o 2º clique de um duplo clique em "Verificar" pularia o resultado). */
+const MS_DE_PROTECAO_DO_BOTAO = 350;
+
 const ICONE_DE_SAIR = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4 L16 16 M16 4 L4 16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
 
 /** A tela de uma história: palco, histórico de falas e rodapé, conduzidos pelo motor. */
@@ -25,6 +28,9 @@ export class TelaDaHistoria {
   private lento = false;
   private aoClicarNoPrincipal: () => void = () => {};
   private falaAtual?: HTMLElement;
+  private momentoDaUltimaTroca = 0;
+  private falasEmAndamento = 0;
+  private aoSilenciar: (() => void)[] = [];
 
   constructor(raiz: HTMLElement, historia: Historia) {
     // O Palco mede os pontos de giro dos personagens a partir do SVG já renderizado:
@@ -44,7 +50,7 @@ export class TelaDaHistoria {
       <section class="palco" aria-label="Cena"></section>
       <main class="historico" aria-live="polite"></main>
       <footer class="rodape">
-        <div class="rodape-mensagem"></div>
+        <div class="rodape-mensagem" role="status"></div>
         <button type="button" class="botao-principal">Começar</button>
       </footer>
       <div class="traducao" role="tooltip"></div>`;
@@ -58,15 +64,22 @@ export class TelaDaHistoria {
     this.traducao = raiz.querySelector('.traducao')!;
     this.palco = new Palco(raiz.querySelector('.palco')!, historia.personagens, historia.tema.codigo);
 
-    this.botaoPrincipal.addEventListener('click', () => { if (!this.botaoPrincipal.disabled) this.aoClicarNoPrincipal(); });
+    this.botaoPrincipal.addEventListener('click', () => {
+      if (this.botaoPrincipal.disabled || performance.now() - this.momentoDaUltimaTroca < MS_DE_PROTECAO_DO_BOTAO) return;
+      this.aoClicarNoPrincipal();
+    });
     const botaoDevagar = raiz.querySelector<HTMLButtonElement>('.botao-devagar')!;
     botaoDevagar.addEventListener('click', () => {
       this.lento = !this.lento;
       botaoDevagar.setAttribute('aria-pressed', String(this.lento));
     });
+    // Enter aciona o botão principal (inclusive de dentro do campo do "Completar"); botões e links mantêm o próprio Enter.
+    // Página de uma tela só: os ouvintes em `document` vivem tanto quanto a página.
     document.addEventListener('keydown', evento => {
       const alvo = document.activeElement?.tagName;
-      if (evento.key === 'Enter' && alvo !== 'INPUT' && alvo !== 'BUTTON' && !this.botaoPrincipal.disabled) this.botaoPrincipal.click();
+      if (evento.key !== 'Enter' || evento.repeat || alvo === 'BUTTON' || alvo === 'A' || this.botaoPrincipal.disabled) return;
+      evento.preventDefault();
+      this.botaoPrincipal.click();
     });
     this.ligarTraducao();
   }
@@ -92,7 +105,7 @@ export class TelaDaHistoria {
     } else if (passo.tipo === 'fala') {
       this.definirRodape('neutro', 'Continuar', false);
       this.aoClicarNoPrincipal = () => this.proximo();
-      void this.encenar(passo).then(() => {
+      void this.encenar(passo).then(() => this.quandoSilenciar()).then(() => {
         if (this.motor.passoAtual === passo) this.botaoPrincipal.disabled = false;
       });
     } else if (ehInteracao(passo)) {
@@ -118,11 +131,25 @@ export class TelaDaHistoria {
     const personagem = this.palco.personagem(codigo);
     if (emocao) personagem.definirExpressao(emocao);
     this.palco.marcarFalante(codigo);
+    this.falasEmAndamento++;
     try {
       await this.narrador.falar(personagem, texto, { lento: this.lento, aoMudarDePalavra });
     } finally {
-      this.palco.marcarFalante(null);
+      // Uma fala interrompida por outra (ex.: "ouvir de novo") termina depois que a nova já começou:
+      // só desmarca o falante e avisa o silêncio quando nenhuma fala segue em andamento.
+      this.falasEmAndamento--;
+      if (this.falasEmAndamento === 0) {
+        this.palco.marcarFalante(null);
+        const avisar = this.aoSilenciar;
+        this.aoSilenciar = [];
+        avisar.forEach(aviso => aviso());
+      }
     }
+  }
+
+  /** Resolve quando nenhuma fala está em andamento: o "Continuar" não libera enquanto o "ouvir de novo" de outra fala toca por cima da atual. */
+  private quandoSilenciar(): Promise<void> {
+    return this.falasEmAndamento === 0 ? Promise.resolve() : new Promise(resolver => this.aoSilenciar.push(resolver));
   }
 
   private mostrarInteracao(interacao: Interacao): void {
@@ -161,7 +188,7 @@ export class TelaDaHistoria {
     const seguinte = resultado.falaSeguinte;
     if (seguinte) {
       setTimeout(() => {
-        void this.encenar(seguinte).then(() => {
+        void this.encenar(seguinte).then(() => this.quandoSilenciar()).then(() => {
           if (this.motor.passoAtual === interacao) this.botaoPrincipal.disabled = false;
         });
       }, 700);
@@ -180,10 +207,17 @@ export class TelaDaHistoria {
     this.botaoPrincipal.textContent = rotulo;
     this.botaoPrincipal.disabled = !habilitado;
     this.mensagem.textContent = mensagem;
+    this.momentoDaUltimaTroca = performance.now();
+    // A mensagem pode mudar a altura do rodapé (no celular ela ocupa uma linha própria) e encolher o histórico.
+    this.rolarParaOFim();
   }
 
   private adicionar(elemento: HTMLElement): void {
     this.historico.append(elemento);
+    this.rolarParaOFim();
+  }
+
+  private rolarParaOFim(): void {
     requestAnimationFrame(() => { this.historico.scrollTop = this.historico.scrollHeight; });
   }
 
@@ -198,7 +232,9 @@ export class TelaDaHistoria {
     const mostrar = (trecho: HTMLElement) => {
       const area = trecho.getBoundingClientRect();
       this.traducao.textContent = trecho.dataset.traducao ?? '';
-      this.traducao.style.left = `${Math.min(window.innerWidth - 80, Math.max(80, area.left + area.width / 2))}px`;
+      // Mantém o balão inteiro dentro da tela, mesmo com traduções longas perto das bordas.
+      const metade = this.traducao.offsetWidth / 2 + 8;
+      this.traducao.style.left = `${Math.min(window.innerWidth - metade, Math.max(metade, area.left + area.width / 2))}px`;
       this.traducao.style.top = `${area.top}px`;
       this.traducao.classList.add('visivel');
     };

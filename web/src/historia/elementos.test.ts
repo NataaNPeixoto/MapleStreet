@@ -125,6 +125,11 @@ describe('montarInteracao', () => {
     expect(campo.disabled).toBe(true);
   });
 
+  it('o campo do completar mostra "concluir" na tecla Enter do teclado virtual', () => {
+    const campo = montarInteracao(completar, () => {}).elemento.querySelector<HTMLInputElement>('input')!;
+    expect(campo.getAttribute('enterkeyhint')).toBe('done');
+  });
+
   it('a escuta tem botão para ouvir de novo', () => {
     const ouvir = vi.fn();
     const escuta: Interacao = { tipo: 'escuta', termo: 'l', falante: 'marcus', audio: 'latte', pergunta: 'Ouça', opcoes: ['latte', 'tea'], correta: 0 };

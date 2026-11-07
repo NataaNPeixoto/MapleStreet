@@ -105,6 +105,7 @@ export function montarInteracao(interacao: Interacao, aoMudarResposta: () => voi
     campo.autocomplete = 'off';
     campo.spellcheck = false;
     campo.setAttribute('autocapitalize', 'none');
+    campo.setAttribute('enterkeyhint', 'done');
     campo.setAttribute('aria-label', 'Palavra que falta');
     campo.addEventListener('input', aoMudarResposta);
     lacuna.append(`${interacao.textoAntes} `, campo, interacao.textoDepois);

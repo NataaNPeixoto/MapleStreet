@@ -10,7 +10,7 @@ Personagens desenhados em SVG em camadas, no próprio código, animados com GSAP
 
 ## Alternativas consideradas
 - **Rive:** animação de esqueleto muito fluida (é o que o Duolingo usa), mas a arte é montada num editor externo e há limites no plano gratuito.
-- **Lottie:** animações leves, mas dependem do After Effects, que é pago.
+- **Lottie:** animações leves, mas o caminho usual de criação passa pelo After Effects, que é pago; as alternativas gratuitas são menos maduras.
 - **Imagens estáticas do Canva:** simples, mas sem lip sync nem gestos.
 
 ## Consequências

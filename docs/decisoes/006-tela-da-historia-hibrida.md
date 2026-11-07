@@ -16,3 +16,4 @@ Palco com os personagens no topo e histórico de falas com rolagem embaixo, como
 ## Consequências
 - Personagens e leitura convivem na mesma tela.
 - O ritmo é do aluno.
+- O palco fica menor (cerca de um terço da tela no celular), o que limita o tamanho dos personagens e dos gestos.

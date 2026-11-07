@@ -3,6 +3,7 @@
 | Termo | Significado |
 |---|---|
 | **CEFR** | Quadro Europeu Comum de Referência para Línguas: escala A1, A2, B1, B2, C1, C2. O app usa os níveis como espinha dorsal da progressão. |
+| **Trilhos** | Os limites fixos que o projeto impõe à IA ao gerar uma história: cenário e situações do tema, personagens, regras do nível e vocabulário-alvo. |
 | **Nível** | Um degrau da escala CEFR. Define regras de gramática e vocabulário para a IA. |
 | **Tema** | Um cenário dentro de um nível (Café, Restaurante...). Os temas de um nível são de escolha livre. |
 | **História** | Um diálogo interativo entre personagens, com narração, falas e interações. |

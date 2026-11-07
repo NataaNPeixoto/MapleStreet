@@ -16,3 +16,5 @@ Azure AI Speech no plano gratuito (F0), com voz neural por personagem. Cada fala
 - Voz consistente em qualquer navegador e no celular.
 - Visemas permitem lip sync exato nos personagens.
 - O cache faz a cota gratuita durar e torna o replay gratuito.
+- Dependência da Azure: trocar de provedor de voz depois exige gerar o áudio de novo.
+- O áudio de toda a história é gerado antes de ela ficar pronta, gastando cota mesmo que o aluno não chegue a jogá-la.

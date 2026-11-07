@@ -16,3 +16,5 @@ O backend mantém uma história pronta por tema. Quando o aluno termina uma, um 
 - O aluno nunca espera.
 - Há tempo para validar com calma e tentar de novo.
 - A geração respeita com folga os limites por minuto do plano gratuito.
+- Mais uma peça com estado (fila e serviço em segundo plano) para manter e depurar.
+- Se a geração atrasar ou falhar repetidamente, o aluno recebe uma história-base em vez de uma nova.

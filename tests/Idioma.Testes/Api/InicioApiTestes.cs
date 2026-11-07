@@ -1,0 +1,21 @@
+using System.Net.Http.Json;
+using Idioma.Aplicacao.Inicio;
+
+namespace Idioma.Testes.Api;
+
+public class InicioApiTestes(FabricaDaApi fabrica) : IClassFixture<FabricaDaApi>
+{
+    [Fact]
+    public async Task Inicio_retorna_o_usuario_o_nivel_A2_e_os_quatro_temas_em_ordem()
+    {
+        var cliente = fabrica.CreateClient();
+
+        var inicio = await cliente.GetFromJsonAsync<InicioDto>("/api/inicio");
+
+        Assert.NotNull(inicio);
+        Assert.Equal("Natan", inicio.Usuario.Nome);
+        Assert.Equal("A2", inicio.Nivel.Codigo);
+        Assert.Equal(new[] { "cafe", "restaurante", "saude", "trabalho" }, inicio.Temas.Select(t => t.Codigo));
+        Assert.Equal(new[] { "Lia", "Marcus" }, inicio.Temas[0].Personagens);
+    }
+}

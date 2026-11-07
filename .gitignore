@@ -12,14 +12,18 @@ TestResults/
 # Front
 node_modules/
 web/dist/
+coverage/
 
 # Áudio gerado em tempo de execução
 audios/
 
 # Segredos e ambiente
 .env
-appsettings.Development.local.json
 
 # Sistema
 Thumbs.db
 .DS_Store
+
+# Editores
+.vscode/
+.idea/

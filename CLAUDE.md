@@ -1,0 +1,26 @@
+# Idioma
+
+App pessoal de prática de inglês no modo *Stories*, com histórias geradas por IA. Especificação: `docs/especificacao/2026-11-06-especificacao-inicial.md`. Documentação: `docs/README.md`.
+
+## Comandos
+
+```powershell
+dotnet build
+dotnet test                              # requer LocalDB (MSSQLLocalDB)
+dotnet run --project src/Idioma.Api      # http://localhost:5100
+npm install --prefix web
+npm run dev --prefix web                 # http://localhost:5173 (proxy /api -> 5100)
+npm test --prefix web
+npm run build --prefix web              # checagem de tipos + build (Node ^22.12 / 24 / >=26)
+dotnet ef migrations add Nome --project src/Idioma.Infraestrutura --startup-project src/Idioma.Api --output-dir Dados/Migracoes
+```
+
+## Regras do projeto
+
+- **Tudo em português, sem acento:** classes, métodos, propriedades, variáveis, tabelas, rotas, arquivos e o schema JSON da IA. Exceções só para nomes impostos pelo framework e para o conteúdo em inglês ensinado.
+- **Camadas:** Dominio ← Aplicacao ← Infraestrutura/Api. Entidades não saem da Aplicação; a API devolve DTOs.
+- **Entregas graduais:** uma branch por entrega (`entrega/NN-nome`, roteiro na spec §13), integrada na `main` por PR no GitHub. Cada entrega tem plano em `docs/planos/`.
+- **Documentação junto com o código:** uma tarefa só termina com a documentação da camada afetada atualizada em `docs/` (em português). Decisões novas viram ADR em `docs/decisoes/`.
+- **Testes:** xUnit em `tests/Idioma.Testes` (unidade com dublês; integração com `FabricaDaApi` e banco `IdiomaTestes`); Vitest no front.
+- **Segredos** (Gemini, Azure) só em user-secrets.
+- Mensagens de commit em português.

@@ -1,0 +1,37 @@
+# Front (`web/`)
+
+Aplicação no navegador em **TypeScript + Vite**, sem framework de UI. As telas são funções que recebem dados e devolvem HTML, o que as mantém simples de testar.
+
+Versões: TypeScript 7, Vite 8 e Vitest 5 (travadas pelo `package-lock.json`).
+
+## Estrutura
+
+| Pasta/arquivo | Responsabilidade |
+|---|---|
+| `src/main.ts` | Ponto de entrada: busca os dados e monta a tela |
+| `src/api/tipos.ts` | Tipos das respostas da API (espelham os DTOs da Aplicação) |
+| `src/api/cliente.ts` | Chamadas HTTP à API |
+| `src/telas/` | Uma função por tela (`montarTelaInicial`) |
+| `src/util/html.ts` | `escaparHtml`: todo texto vindo da API passa por aqui antes de virar HTML |
+| `src/estilos.css` | Estilos e paleta |
+
+Nas próximas entregas entram `src/personagens/` (kit SVG + GSAP) e `src/historia/` (motor da história).
+
+## Desenvolvimento
+
+```powershell
+npm install --prefix web   # primeira vez
+npm run dev --prefix web   # http://localhost:5173 (e no celular, pelo IP do PC na porta 5173)
+npm test --prefix web      # Vitest
+npm run build --prefix web # checagem de tipos + build de produção em web/dist
+```
+
+O Vite repassa `/api` para `http://localhost:5100`, então a API precisa estar rodando.
+
+## Segurança
+
+Todo texto vindo da API é escapado com `escaparHtml` antes de entrar no HTML, para que um nome ou descrição nunca vire código na página.
+
+## Tela inicial (provisória)
+
+Mostra o usuário, o nível e um card por tema com descrição e personagens. A versão definitiva, com progresso e o cartão "Continuar", é da entrega 04.

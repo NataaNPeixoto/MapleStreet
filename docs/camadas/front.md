@@ -18,8 +18,10 @@ Dependência de execução: GSAP 3, sob a licença "Standard no charge" (gratuit
 | `src/estilos.css` | Estilos e paleta |
 | `src/personagens/` | Kit de personagens SVG + GSAP (ver [personagens.md](personagens.md)) |
 | `vitrine.html`, `src/vitrine.ts` | Vitrine do elenco, segunda entrada do Vite |
+| `src/historia/` | Tela da história: motor, palco, voz, interações (ver [historia.md](historia.md)) |
+| `historia.html`, `src/historia.ts` | Página da história, terceira entrada do Vite |
 
-Na próxima entrega entra `src/historia/` (motor da história).
+Os cards da tela inicial levam a `historia.html?tema=<codigo>`.
 
 ## Desenvolvimento
 

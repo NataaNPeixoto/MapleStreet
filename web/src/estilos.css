@@ -5,6 +5,11 @@
   --suave: #7F7386;
   --linha: #E7DCCD;
   --destaque: #8E5BB5;
+  --destaque-suave: #E3D3EF;
+  --acerto: #4CC384;
+  --acerto-escuro: #349A63;
+  --erro: #F06464;
+  --erro-escuro: #C24A4A;
 }
 
 * { box-sizing: border-box; }
@@ -16,21 +21,102 @@ body {
   font-family: "Nunito", "Segoe UI", system-ui, sans-serif;
 }
 
-#app { max-width: 820px; margin: 0 auto; padding: 16px; }
+#app { max-width: 720px; margin: 0 auto; padding: 16px; padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
 
-.cabecalho { display: flex; align-items: center; gap: 10px; font-weight: 800; }
-.selo-nivel { background: var(--destaque); color: #fff; border-radius: 99px; padding: 3px 10px; font-weight: 900; }
+/* Cabeçalho */
+.cabecalho { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 800; margin-bottom: 14px; }
+.cabecalho h1 { margin: 0; font-size: 22px; font-weight: 900; }
+.selo-nivel { background: var(--destaque); color: #fff; border-radius: 99px; padding: 3px 10px; font-weight: 900; font-size: 13px; }
+.ola { flex: 1; }
+.pilula { display: inline-flex; align-items: center; gap: 4px; border: 2px solid var(--linha); background: #fff; border-radius: 99px; padding: 2px 10px; font-weight: 800; font-size: 12.5px; color: var(--suave); }
 
-.conteudo h1 { font-size: 24px; font-weight: 900; }
+.conteudo { display: flex; flex-direction: column; gap: 14px; }
 
-.temas { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-.tema { background: var(--superficie); border: 2px solid var(--linha); border-bottom-width: 4px; border-radius: 16px; padding: 14px; }
-.tema h2 { margin: 0 0 4px; font-size: 18px; }
-.tema p { margin: 0 0 8px; color: var(--suave); line-height: 1.45; }
-.tema small { color: var(--suave); font-weight: 700; }
+/* Cartão "continuar" */
+.continuar {
+  background: #fff; border: 2px solid var(--destaque-suave); border-radius: 18px; padding: 12px;
+  display: flex; gap: 10px; align-items: center; color: inherit; text-decoration: none;
+}
+.continuar:hover, .continuar:focus-visible { border-color: var(--destaque); }
+.continuar:focus-visible { outline: 3px solid var(--destaque); outline-offset: 2px; }
+.avatares { display: flex; flex: none; }
+.avatar {
+  width: 44px; height: 44px; border-radius: 50%; background: var(--superficie);
+  border: 2px solid #fff; overflow: hidden; margin-left: -14px;
+}
+.avatares .avatar:first-child { margin-left: 0; }
+.continuar-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.continuar-texto b { font-size: 15px; }
+.continuar-texto small { color: var(--suave); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.botao-jogar {
+  background: var(--acerto); color: #fff; border-radius: 14px; padding: 9px 14px;
+  font-weight: 900; font-size: 13px; box-shadow: 0 3px 0 var(--acerto-escuro); text-transform: uppercase; flex: none;
+}
 
-.tema-link { display: block; color: inherit; text-decoration: none; }
-.tema:has(.tema-link:hover) { border-color: var(--destaque); }
-.tema-link:focus-visible { outline: 3px solid var(--destaque); outline-offset: 4px; border-radius: 12px; }
+/* Cartão do nível e barras de progresso */
+.cartao-nivel { background: #fff; border: 2px solid var(--linha); border-radius: 18px; padding: 12px; display: grid; gap: 8px; }
+.cartao-nivel .linha { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.cartao-nivel b { font-size: 16px; }
+.cartao-nivel small { color: var(--suave); font-weight: 700; white-space: nowrap; }
+
+.barra { height: 8px; background: var(--linha); border-radius: 99px; overflow: hidden; }
+.barra i { display: block; height: 100%; background: var(--acerto); border-radius: 99px; }
+
+.secao { font-size: 11px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); margin: 4px 0 0; }
+
+/* Temas em cards */
+.temas { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+@media (min-width: 480px) { .temas { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); } }
+
+.tema {
+  background: #fff; border: 2px solid var(--linha); border-bottom-width: 4px; border-radius: 16px;
+  padding: 10px; display: grid; gap: 6px;
+}
+.tema-link { display: grid; gap: 6px; color: inherit; text-decoration: none; }
+.tema:has(.tema-link:hover), .tema:has(.tema-link:focus-visible) { border-color: var(--destaque); }
+.tema-link:focus-visible { outline: 3px solid var(--destaque); outline-offset: 2px; border-radius: 10px; }
+.tema b { font-size: 13.5px; line-height: 1.25; }
+.tema small { font-size: 11.5px; color: var(--suave); font-weight: 700; }
+.tema.concluido small { color: var(--acerto-escuro); }
+.tema.em-breve { opacity: .55; }
+.tema.bloqueado { opacity: .55; grid-template-columns: auto 1fr; align-items: center; }
+
+.icone-do-tema {
+  width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+  font-weight: 900; color: #fff; font-size: 13px; background: var(--destaque);
+}
+
+/* Navegação inferior */
+.navegacao {
+  position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 32px;
+  background: #fff; border-top: 2px solid var(--linha); padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px));
+}
+.aba { color: var(--suave); font-weight: 800; font-size: 13px; text-decoration: none; }
+.aba.ativa { color: var(--destaque); }
+
+/* Histórico */
+.historico-do-tema { display: flex; flex-direction: column; gap: 8px; }
+.historico-do-tema h2 { display: flex; align-items: center; gap: 8px; font-size: 16px; margin: 0; }
+.jogadas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.jogada {
+  background: #fff; border: 2px solid var(--linha); border-radius: 14px; padding: 10px 12px;
+  display: flex; align-items: center; gap: 10px;
+}
+.jogada-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.jogada-texto small { color: var(--suave); font-weight: 700; font-size: 12px; }
+.botao-rejogar {
+  flex: none; background: var(--destaque); color: #fff; border-radius: 12px; padding: 7px 12px;
+  font-weight: 800; font-size: 12.5px; text-decoration: none;
+}
+.vazio { color: var(--suave); line-height: 1.5; }
+.vazio a { color: var(--destaque); font-weight: 800; }
+
+/* Página de erro da história */
+.erro-da-pagina { max-width: 420px; margin: 40px auto; padding: 0 16px; text-align: center; color: var(--suave); }
+.erro-da-pagina p { font-weight: 700; }
+.botao-voltar {
+  display: inline-block; margin-top: 8px; background: var(--destaque); color: #fff; border-radius: 14px;
+  padding: 10px 16px; font-weight: 800; text-decoration: none;
+}
 
 .erro { background: #FCE6E6; color: #C24A4A; border-radius: 12px; padding: 12px; font-weight: 700; }

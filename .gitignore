@@ -1,0 +1,25 @@
+# Brainstorm local (servidor de mockups)
+.superpowers/
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+
+# Front
+node_modules/
+web/dist/
+
+# Áudio gerado em tempo de execução
+audios/
+
+# Segredos e ambiente
+.env
+appsettings.Development.local.json
+
+# Sistema
+Thumbs.db
+.DS_Store

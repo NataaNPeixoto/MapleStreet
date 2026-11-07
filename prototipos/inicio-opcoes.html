@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tela Inicial — Opções</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #EFE7DC; color: #33263B; font-family: "Nunito", "Segoe UI", system-ui, sans-serif; padding: 24px 16px 40px; }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  h1 { font-size: 24px; margin: 0 0 4px; font-weight: 900; }
+  .sub { margin: 0 0 22px; color: #7F7386; line-height: 1.5; max-width: 70ch; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; align-items: start; }
+  .opt-card { display: flex; flex-direction: column; gap: 12px; }
+  .opt-card h2 { margin: 0; font-size: 18px; font-weight: 900; }
+  .opt-card p { margin: 0; color: #6E6276; line-height: 1.5; font-size: 14.5px; }
+
+  .ph { width: 100%; max-width: 340px; height: 680px; margin: 0 auto; border: 8px solid #2B2233; border-radius: 30px; background: #FBF7F1; overflow: hidden; display: flex; flex-direction: column; }
+  .hdr { display: flex; align-items: center; gap: 8px; padding: 12px 14px; }
+  .lvl { background: #8E5BB5; color: #fff; font-weight: 900; font-size: 13px; border-radius: 99px; padding: 3px 10px; }
+  .pill { display: inline-flex; align-items: center; gap: 4px; border: 2px solid #E7DCCD; background: #fff; border-radius: 99px; padding: 2px 9px; font-weight: 800; font-size: 12.5px; color: #6E6276; }
+  .grow { flex: 1; }
+  .body { flex: 1; overflow: hidden; padding: 0 14px 14px; display: flex; flex-direction: column; gap: 12px; }
+  .cta { background: #fff; border: 2px solid #E3D3EF; border-radius: 18px; padding: 12px; display: flex; gap: 10px; align-items: center; }
+  .cta .t { flex: 1; }
+  .cta b { display: block; font-size: 15px; }
+  .cta small { color: #7F7386; font-size: 12.5px; }
+  .go { background: #4CC384; color: #fff; border-radius: 14px; padding: 9px 14px; font-weight: 900; font-size: 13px; box-shadow: 0 3px 0 #349A63; text-transform: uppercase; }
+  .tabbar { display: flex; justify-content: space-around; border-top: 2px solid #E7DCCD; padding: 8px 0 10px; font-size: 11px; font-weight: 800; color: #9A8FA3; }
+  .tabbar span.on { color: #8E5BB5; }
+  .face { width: 38px; height: 38px; flex: none; }
+  .bar { height: 8px; background: #E7DCCD; border-radius: 99px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: #4CC384; border-radius: 99px; }
+  .muted { color: #9A8FA3; }
+
+  /* A: mapa da rua */
+  .street { position: relative; flex: 1; border-radius: 18px; overflow: hidden; background: linear-gradient(#DCEBF5 0 46%, #CFE3C2 46% 100%); }
+  .road { position: absolute; left: 0; right: 0; top: 58%; height: 64px; background: #8B8F98; }
+  .road::after { content: ""; position: absolute; left: 0; right: 0; top: 30px; border-top: 4px dashed #F4EBD6; }
+  .bld { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .roof { width: 0; height: 0; border-left: 46px solid transparent; border-right: 46px solid transparent; border-bottom: 26px solid var(--r); }
+  .house { width: 92px; height: 70px; background: var(--w); border-radius: 0 0 6px 6px; position: relative; display: grid; place-items: center; }
+  .house .door { position: absolute; bottom: 0; left: 36px; width: 20px; height: 30px; background: var(--r); border-radius: 6px 6px 0 0; }
+  .house .sign { font-size: 10px; font-weight: 900; color: #33263B; background: #fff; border-radius: 6px; padding: 1px 5px; position: absolute; top: 8px; }
+  .bld .lab { background: #fff; border-radius: 99px; padding: 2px 8px; font-size: 11.5px; font-weight: 900; white-space: nowrap; box-shadow: 0 2px 0 rgba(0,0,0,.06); }
+  .bld .st { font-size: 11px; font-weight: 800; }
+  .bld.cur .house { outline: 4px solid #8E5BB5; outline-offset: 3px; }
+  .lock-street { position: absolute; right: 10px; bottom: 10px; background: rgba(255,255,255,.85); border-radius: 12px; padding: 6px 9px; font-size: 11.5px; font-weight: 800; color: #6E6276; }
+
+  /* B: cards */
+  .lvlcard { background: #fff; border: 2px solid #E7DCCD; border-radius: 18px; padding: 12px; display: grid; gap: 8px; }
+  .lvlcard .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .lvlcard b { font-size: 16px; }
+  .themes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .th { background: #fff; border: 2px solid #E7DCCD; border-bottom-width: 4px; border-radius: 16px; padding: 10px; display: grid; gap: 6px; }
+  .th.cur { border-color: #8E5BB5; }
+  .th .ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 900; color: #fff; font-size: 13px; }
+  .th b { font-size: 13.5px; line-height: 1.25; }
+  .th small { font-size: 11.5px; color: #7F7386; font-weight: 700; }
+  .locked { opacity: .55; }
+  .sec { font-size: 11px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: #9A8FA3; }
+
+  /* C: trilha */
+  .path { flex: 1; position: relative; display: flex; flex-direction: column; gap: 14px; padding-top: 4px; }
+  .unit { background: #8E5BB5; color: #fff; border-radius: 16px; padding: 9px 12px; }
+  .unit b { display: block; font-size: 14px; } .unit small { opacity: .85; font-size: 12px; }
+  .unit.g { background: #4F7E41; } .unit.o { background: #C9572A; }
+  .nodes { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .node { width: 58px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; color: #fff; box-shadow: 0 5px 0 rgba(0,0,0,.15); }
+  .node.done { background: #4CC384; } .node.now { background: #8E5BB5; outline: 5px solid #E3D3EF; } .node.lock { background: #D9D0C5; color: #A79BAE; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Como deve ser a tela inicial?</h1>
+  <p class="sub">Mesmo momento nas três: você está no nível A2, que tem 4 temas, e está no meio do tema do café (2 de 3 histórias, 85% de acerto). A próxima história já está pronta na reserva.</p>
+
+  <div class="grid">
+
+    <section class="opt-card">
+      <div class="ph">
+        <div class="hdr"><span class="lvl">A2</span><span class="grow"></span><span class="pill">120 XP</span><span class="pill">3 p/ revisar</span></div>
+        <div class="body">
+          <div class="cta">
+            <svg class="face" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#EFE5D8"/><circle cx="20" cy="22" r="12" fill="#E09A6A"/><path d="M8 18 C8 8 32 8 32 18 C28 14 12 14 8 18Z" fill="#4B3022"/><path d="M14 26 C16 23 24 23 26 26 C24 27 16 27 14 26Z" fill="#4B3022"/></svg>
+            <div class="t"><b>Próxima no café</b><small>Marcus e Oliver · nova</small></div><span class="go">Jogar</span>
+          </div>
+          <div class="street">
+            <div class="road"></div>
+            <div class="bld cur" style="left:14px; top:30px; --r:#5E8F4E; --w:#F4EBD6"><div class="roof"></div><div class="house"><span class="sign">CAFÉ</span><span class="door"></span></div><span class="lab">Café e restaurante</span><span class="st" style="color:#8E5BB5">2/3 · 85%</span></div>
+            <div class="bld" style="right:14px; top:30px; --r:#C9572A; --w:#F6E2C8"><div class="roof"></div><div class="house"><span class="sign">MARKET</span><span class="door"></span></div><span class="lab">Mercado e compras</span><span class="st muted">0/3</span></div>
+            <div class="bld" style="left:14px; top:300px; --r:#3E9E8E; --w:#EAF3F1"><div class="roof"></div><div class="house"><span class="sign">PHARMACY</span><span class="door"></span></div><span class="lab">Saúde e farmácia</span><span class="st muted">0/3</span></div>
+            <div class="bld" style="right:14px; top:300px; --r:#4F7FCF; --w:#E3ECF8"><div class="roof"></div><div class="house"><span class="sign">BUS</span><span class="door"></span></div><span class="lab">Transporte</span><span class="st" style="color:#349A63">3/3 · concluído</span></div>
+            <span class="lock-street">B1: Downtown · bloqueado</span>
+          </div>
+        </div>
+        <div class="tabbar"><span class="on">Início</span><span>Revisar</span><span>Histórico</span><span>Perfil</span></div>
+      </div>
+      <h2>A) Mapa da Maple Street</h2>
+      <p>Cada tema é um lugar da rua (café, mercado, farmácia, ponto de ônibus), e cada nível é um bairro novo (A2 = Maple Street, B1 = Downtown). É a que mais tem a cara do projeto, mas cada nível novo pede uma ilustração nova.</p>
+    </section>
+
+    <section class="opt-card">
+      <div class="ph">
+        <div class="hdr"><span class="lvl">A2</span><span class="grow"></span><span class="pill">120 XP</span><span class="pill">3 p/ revisar</span></div>
+        <div class="body">
+          <div class="cta">
+            <svg class="face" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#EFE5D8"/><circle cx="20" cy="22" r="12" fill="#E09A6A"/><path d="M8 18 C8 8 32 8 32 18 C28 14 12 14 8 18Z" fill="#4B3022"/><path d="M14 26 C16 23 24 23 26 26 C24 27 16 27 14 26Z" fill="#4B3022"/></svg>
+            <div class="t"><b>Próxima no café</b><small>Marcus e Oliver · nova</small></div><span class="go">Jogar</span>
+          </div>
+          <div class="lvlcard">
+            <div class="row"><b>Nível A2</b><small class="muted">1 de 4 temas concluídos</small></div>
+            <div class="bar"><i style="width:25%"></i></div>
+          </div>
+          <span class="sec">Temas do A2</span>
+          <div class="themes">
+            <div class="th cur"><span class="ic" style="background:#5E8F4E">CAF</span><b>Café e restaurante</b><div class="bar"><i style="width:66%"></i></div><small>2/3 · 85% acerto</small></div>
+            <div class="th"><span class="ic" style="background:#C9572A">MER</span><b>Mercado e compras</b><div class="bar"><i style="width:0"></i></div><small>Nenhuma ainda</small></div>
+            <div class="th"><span class="ic" style="background:#3E9E8E">SAÚ</span><b>Saúde e farmácia</b><div class="bar"><i style="width:0"></i></div><small>Nenhuma ainda</small></div>
+            <div class="th"><span class="ic" style="background:#4F7FCF">TRA</span><b>Transporte</b><div class="bar"><i style="width:100%"></i></div><small style="color:#349A63">Concluído · 92%</small></div>
+          </div>
+          <span class="sec">Próximo nível</span>
+          <div class="th locked" style="grid-template-columns:auto 1fr; align-items:center"><span class="ic" style="background:#9A8FA3">B1</span><b>Nível B1 · conclua os 4 temas do A2</b></div>
+        </div>
+        <div class="tabbar"><span class="on">Início</span><span>Revisar</span><span>Histórico</span><span>Perfil</span></div>
+      </div>
+      <h2>B) Cards por tema</h2>
+      <p>Um cartão de "continuar" em destaque, o progresso do nível e os temas em cards com progresso e acerto. É a mais clara e a mais fácil de crescer (é só somar cards), mas é a menos marcante visualmente.</p>
+    </section>
+
+    <section class="opt-card">
+      <div class="ph">
+        <div class="hdr"><span class="lvl">A2</span><span class="grow"></span><span class="pill">120 XP</span><span class="pill">3 p/ revisar</span></div>
+        <div class="body">
+          <div class="path">
+            <div class="unit g"><b>Café e restaurante</b><small>2 de 3 histórias</small></div>
+            <div class="nodes"><span class="node done" style="margin-left:-60px">✓</span><span class="node done" style="margin-left:40px">✓</span><span class="node now" style="margin-left:-30px">▶</span></div>
+            <div class="unit o"><b>Mercado e compras</b><small>bloqueado até terminar o café</small></div>
+            <div class="nodes"><span class="node lock" style="margin-left:50px">3</span><span class="node lock" style="margin-left:-40px">4</span><span class="node lock">5</span></div>
+            <div class="unit"><b>Saúde e farmácia</b><small>bloqueado</small></div>
+          </div>
+        </div>
+        <div class="tabbar"><span class="on">Início</span><span>Revisar</span><span>Histórico</span><span>Perfil</span></div>
+      </div>
+      <h2>C) Trilha</h2>
+      <p>Um caminho vertical de bolinhas, uma por história, agrupadas por tema, como no Duolingo. É bem conhecida, mas é linear: os temas viram uma fila, e isso contradiz a escolha livre de tema dentro do nível que decidimos.</p>
+    </section>
+
+  </div>
+</div>
+</body>
+</html>

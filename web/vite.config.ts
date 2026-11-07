@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
@@ -5,6 +6,14 @@ export default defineConfig({
     host: true,
     port: 5173,
     proxy: { '/api': 'http://localhost:5100' },
+  },
+  build: {
+    rollupOptions: {
+      input: {
+        inicio: fileURLToPath(new URL('./index.html', import.meta.url)),
+        vitrine: fileURLToPath(new URL('./vitrine.html', import.meta.url)),
+      },
+    },
   },
   test: { environment: 'node' },
 });

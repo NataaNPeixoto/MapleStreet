@@ -15,6 +15,8 @@ public class ObterInicioTestes
     private readonly TentativasFalsas tentativas = new();
     private readonly PalavrasFalsas palavras = new();
     private readonly Historia historiaDoCafe;
+    private readonly Tema cafe;
+    private readonly Tema trabalho;
     private readonly Usuario usuario;
 
     public ObterInicioTestes()
@@ -22,12 +24,12 @@ public class ObterInicioTestes
         var lia = new Personagem { Id = 1, Codigo = "lia", Nome = "Lia" };
         var marcus = new Personagem { Id = 2, Codigo = "marcus", Nome = "Marcus" };
 
-        var cafe = new Tema
+        cafe = new Tema
         {
             Id = 1, Codigo = "cafe", Nome = "Café", Descricao = "Pedido no balcão", MinimoDeHistorias = 3, AcertoMinimo = 0.8m, Ordem = 1,
             Personagens = [new TemaPersonagem { Personagem = marcus }, new TemaPersonagem { Personagem = lia, Protagonista = true }]
         };
-        var trabalho = new Tema
+        trabalho = new Tema
         {
             Id = 2, Codigo = "trabalho", Nome = "Trabalho", Descricao = "Reunião no escritório", MinimoDeHistorias = 3, AcertoMinimo = 0.8m, Ordem = 2
         };
@@ -40,11 +42,23 @@ public class ObterInicioTestes
         };
     }
 
-    private ObterInicio CriarCaso(bool semNivel = false)
+    private ObterInicio CriarCaso(bool semNivel = false, params Historia[] outrasHistorias)
     {
         var usuarioFinal = semNivel ? new Usuario { Id = 1, Nome = "Natan" } : usuario;
-        return new ObterInicio(new UsuariosFalsos(usuarioFinal), tentativas, palavras, new HistoriasFalsas(historiaDoCafe));
+        return new ObterInicio(new UsuariosFalsos(usuarioFinal), tentativas, palavras, new HistoriasFalsas([historiaDoCafe, .. outrasHistorias]));
     }
+
+    private Historia HistoriaDoTrabalho() => new()
+    {
+        Id = 2, TemaId = trabalho.Id, Tema = trabalho, Titulo = "A reunião",
+        Origem = OrigemDaHistoria.Base, Situacao = SituacaoDaHistoria.Pronta, Conteudo = ConteudoMinimo,
+    };
+
+    private void Jogou(Historia historia, int acertos, int total, int dia)
+        => tentativas.Todas.Add(new Tentativa
+        {
+            UsuarioId = 1, HistoriaId = historia.Id, Historia = historia, Acertos = acertos, TotalDeInteracoes = total, ConcluidaEm = new DateTime(2026, 11, dia),
+        });
 
     [Fact]
     public async Task Sem_tentativas_mostra_tudo_zerado_e_sugere_o_primeiro_tema_com_historia()
@@ -74,6 +88,43 @@ public class ObterInicioTestes
         Assert.Equal((25, 1), (inicio!.XpTotal, inicio.PalavrasParaReforcar));
         Assert.Equal((1, (decimal?)0.75m, false), (inicio.Temas[0].HistoriasConcluidas, inicio.Temas[0].AcertoMedio, inicio.Temas[0].Concluido));
         Assert.Equal("cafe", inicio.Continuar!.CodigoDoTema);
+    }
+
+    [Fact]
+    public async Task Continuar_prefere_o_tema_jogado_por_ultimo()
+    {
+        var historiaDoTrabalho = HistoriaDoTrabalho();
+        Jogou(historiaDoCafe, 1, 4, dia: 5);
+        Jogou(historiaDoTrabalho, 1, 4, dia: 6);
+
+        var inicio = await CriarCaso(outrasHistorias: historiaDoTrabalho).Executar(1);
+
+        Assert.Equal("trabalho", inicio!.Continuar!.CodigoDoTema);
+        Assert.Equal("A reunião", inicio.Continuar.TituloDaHistoria);
+    }
+
+    [Fact]
+    public async Task Tema_jogado_por_ultimo_ja_concluido_cede_ao_primeiro_nao_concluido()
+    {
+        cafe.MinimoDeHistorias = 1;
+        Jogou(historiaDoCafe, 4, 4, dia: 6);
+
+        var inicio = await CriarCaso(outrasHistorias: HistoriaDoTrabalho()).Executar(1);
+
+        Assert.True(inicio!.Temas.Single(t => t.Codigo == "cafe").Concluido);
+        Assert.Equal((1, 2), (inicio.Nivel.TemasConcluidos, inicio.Nivel.TotalDeTemas));
+        Assert.Equal("trabalho", inicio.Continuar!.CodigoDoTema);
+    }
+
+    [Fact]
+    public async Task Sem_tema_nao_concluido_com_historia_nao_ha_continuar()
+    {
+        cafe.MinimoDeHistorias = 1;
+        Jogou(historiaDoCafe, 4, 4, dia: 6);
+
+        var inicio = await CriarCaso().Executar(1);
+
+        Assert.Null(inicio!.Continuar);
     }
 
     [Fact]

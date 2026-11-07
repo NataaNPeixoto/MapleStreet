@@ -14,6 +14,8 @@ export class Narrador {
   private vozes: SpeechSynthesisVoice[] = [];
   private idDaFala = 0;
   private encerrarAtual?: () => void;
+  /** Mantém uma referência forte ao enunciado em andamento: no Chrome, sem essa referência, o enunciado pode ser coletado pelo GC e perder os eventos. */
+  private enunciadoAtual?: SpeechSynthesisUtterance;
   private readonly temSintese = typeof window !== 'undefined' && 'speechSynthesis' in window;
 
   constructor() {
@@ -36,17 +38,24 @@ export class Narrador {
     const plano = planejarPalavras(texto, opcoes.lento);
     const segundosPorLetra = opcoes.lento ? SEGUNDOS_POR_LETRA_LENTO : SEGUNDOS_POR_LETRA;
 
+    if (this.temSintese && this.vozes.length === 0) {
+      this.vozes = speechSynthesis.getVoices();
+    }
+
     return new Promise(resolver => {
       const temporizadores: ReturnType<typeof setTimeout>[] = [];
       let terminou = false;
       let recebeuLimites = false;
       let comecou = false;
       let simulando = false;
+      let temporizadorDeFimDaSimulacao: ReturnType<typeof setTimeout> | undefined;
 
       const encerrar = () => {
         if (terminou) return;
         terminou = true;
         temporizadores.forEach(clearTimeout);
+        // A fala nunca chegou a começar de verdade: cancela para não deixar áudio sem dono.
+        if (!comecou && this.temSintese) speechSynthesis.cancel();
         personagem.pararDeFalar();
         opcoes.aoMudarDePalavra?.(-1);
         resolver();
@@ -65,7 +74,10 @@ export class Narrador {
         for (const palavra of plano.palavras) {
           temporizadores.push(setTimeout(() => { if (!recebeuLimites) animar(palavra); }, palavra.inicio * 1000));
         }
-        if (encerrarNoFim) temporizadores.push(setTimeout(encerrar, plano.duracao * 1000 + 150));
+        if (encerrarNoFim) {
+          temporizadorDeFimDaSimulacao = setTimeout(encerrar, plano.duracao * 1000 + 150);
+          temporizadores.push(temporizadorDeFimDaSimulacao);
+        }
       };
 
       personagem.comecarAFalar();
@@ -79,20 +91,42 @@ export class Narrador {
       enunciado.voice = voz;
       enunciado.lang = voz.lang;
       enunciado.rate = opcoes.lento ? 0.7 : 1;
+      this.enunciadoAtual = enunciado;
       enunciado.onstart = () => {
-        if (id !== this.idDaFala) return;
+        if (terminou || id !== this.idDaFala) return;
         comecou = true;
+        // A voz começou de verdade (ainda que atrasada): a simulação não encerra mais a fala, só o onend.
+        if (temporizadorDeFimDaSimulacao !== undefined) {
+          clearTimeout(temporizadorDeFimDaSimulacao);
+          temporizadorDeFimDaSimulacao = undefined;
+        }
         temporizadores.push(setTimeout(() => { if (!recebeuLimites) simular(false); }, 250));
+        // Vigia: se onend/onerror nunca chegarem, encerra mesmo assim.
+        temporizadores.push(setTimeout(() => {
+          if (terminou || id !== this.idDaFala) return;
+          encerrar();
+        }, (plano.duracao / enunciado.rate) * 2000 + 3000));
       };
       enunciado.onboundary = evento => {
-        if (id !== this.idDaFala || (evento.name && evento.name !== 'word')) return;
+        if (terminou || id !== this.idDaFala || (evento.name && evento.name !== 'word')) return;
         recebeuLimites = true;
         const palavra = plano.palavras.find(p => evento.charIndex >= p.posicao && evento.charIndex < p.posicao + p.palavra.length)
           ?? plano.palavras.find(p => p.posicao >= evento.charIndex);
         if (palavra) animar(palavra);
       };
-      enunciado.onend = () => { if (id === this.idDaFala) encerrar(); };
-      enunciado.onerror = () => { if (id === this.idDaFala) encerrar(); };
+      enunciado.onend = () => {
+        if (terminou || id !== this.idDaFala) return;
+        encerrar();
+      };
+      enunciado.onerror = evento => {
+        if (terminou || id !== this.idDaFala) return;
+        if (!comecou && evento.error !== 'interrupted' && evento.error !== 'canceled') {
+          // Erro antes de começar (ex.: voz indisponível no momento): cai para a simulação em vez de travar a fala.
+          simular(true);
+        } else {
+          encerrar();
+        }
+      };
       speechSynthesis.speak(enunciado);
       temporizadores.push(setTimeout(() => { if (!comecou && id === this.idDaFala) simular(true); }, 1500));
     });

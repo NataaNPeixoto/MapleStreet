@@ -20,15 +20,22 @@ export class Palco {
 
   constructor(raiz: HTMLElement, participantes: PersonagemDaHistoria[], codigoDoTema: string) {
     this.raiz = raiz;
-    raiz.classList.add('palco', `palco-${codigoDoTema}`);
-    raiz.innerHTML = CENARIOS[codigoDoTema] ?? '';
 
     const ordenados = [...participantes].sort((a, b) => Number(b.protagonista) - Number(a.protagonista));
-    ordenados.forEach((participante, indice) => {
+    // Valida todas as fichas antes de criar qualquer personagem: se uma faltar, nenhum ator fica vivo.
+    const fichas = ordenados.map(participante => {
       const ficha = obterFicha(participante.codigo);
       if (!ficha) {
         throw new Error(`O personagem "${participante.codigo}" não tem ficha no kit.`);
       }
+      return ficha;
+    });
+
+    raiz.classList.add('palco', `palco-${codigoDoTema}`);
+    raiz.innerHTML = CENARIOS[codigoDoTema] ?? '';
+
+    ordenados.forEach((participante, indice) => {
+      const ficha = fichas[indice];
       const lado = indice === 0 ? 'esquerda' : 'direita';
       const elemento = document.createElement('div');
       elemento.className = `ator ator-${lado}`;

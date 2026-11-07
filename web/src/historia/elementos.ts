@@ -1,6 +1,8 @@
 import type { Fala } from '../api/tipos';
 import type { Interacao, RespostaDoAluno, ResultadoDaResposta } from './motor';
 
+let contadorDeTraducao = 0;
+
 export type LadoDaFala = 'esquerda' | 'direita';
 
 const ICONE_DE_SOM = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
@@ -54,7 +56,11 @@ export function montarFala(fala: Fala, nomeDoFalante: string, lado: LadoDaFala):
     const elementoDoTrecho = criar('span', 'trecho', trecho.en);
     elementoDoTrecho.dataset.traducao = trecho.pt;
     elementoDoTrecho.tabIndex = 0;
-    texto.append(elementoDoTrecho);
+    const idDaTraducao = `traducao-${++contadorDeTraducao}`;
+    elementoDoTrecho.setAttribute('aria-describedby', idDaTraducao);
+    const traducao = criar('span', 'sr-only', trecho.pt);
+    traducao.id = idDaTraducao;
+    texto.append(elementoDoTrecho, traducao);
     intervalos.push({ trecho: elementoDoTrecho, inicio: posicao, fim: posicao + trecho.en.length });
     posicao += trecho.en.length;
   });
@@ -120,9 +126,14 @@ export function montarInteracao(interacao: Interacao, aoMudarResposta: () => voi
   const botoes = interacao.opcoes.map((texto, indice) => {
     const botao = criar('button', 'opcao', texto);
     botao.type = 'button';
+    botao.setAttribute('aria-pressed', 'false');
     botao.addEventListener('click', () => {
       escolhida = indice;
-      botoes.forEach((outro, posicao) => outro.classList.toggle('selecionada', posicao === indice));
+      botoes.forEach((outro, posicao) => {
+        const selecionada = posicao === indice;
+        outro.classList.toggle('selecionada', selecionada);
+        outro.setAttribute('aria-pressed', String(selecionada));
+      });
       aoMudarResposta();
     });
     return botao;
@@ -136,6 +147,7 @@ export function montarInteracao(interacao: Interacao, aoMudarResposta: () => voi
       botoes.forEach((botao, indice) => {
         botao.disabled = true;
         botao.classList.remove('selecionada');
+        botao.setAttribute('aria-pressed', 'false');
         if (indice === interacao.correta) botao.classList.add('certa');
         else if (indice === escolhida && !resultado.correta) botao.classList.add('errada');
       });

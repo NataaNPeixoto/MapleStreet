@@ -3,6 +3,9 @@ let contexto: AudioContext | null = null;
 function tocarNotas(frequencias: number[], forma: OscillatorType, duracao: number, volume: number): void {
   try {
     contexto ??= new AudioContext();
+    if (contexto.state === 'suspended') {
+      void contexto.resume();
+    }
     frequencias.forEach((frequencia, indice) => {
       const oscilador = contexto!.createOscillator();
       const ganho = contexto!.createGain();

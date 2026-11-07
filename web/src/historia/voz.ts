@@ -30,7 +30,9 @@ export function escolherVoz<T extends VozDisponivel>(vozes: T[], perfil: PerfilD
   const genero = perfil.feminina ? NOMES_FEMININOS : NOMES_MASCULINOS;
   const pelaPreferencia = (lista: T[]) => {
     for (const nome of perfil.preferencias) {
-      const voz = lista.find(candidata => candidata.name.toLowerCase().includes(nome));
+      const expressao = new RegExp(`\\b${nome}\\b`, 'i');
+      // Casa só no nome da voz (antes do " - "), nunca no idioma/país (ex.: "ana" não deve casar com "Canada").
+      const voz = lista.find(candidata => expressao.test(candidata.name.split(' - ')[0]));
       if (voz) return voz;
     }
     return undefined;

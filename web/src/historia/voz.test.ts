@@ -22,9 +22,22 @@ describe('escolherVoz', () => {
   });
 
   it('não confunde "female" com "male"', () => {
-    const semNaturais = vozes.filter(voz => !/natural/i.test(voz.name));
+    const comFemaleAntesDoDavid = [
+      { name: 'Google UK English Female', lang: 'en-GB' },
+      { name: 'Microsoft David - English (United States)', lang: 'en-US' },
+      { name: 'Microsoft Zira - English (United States)', lang: 'en-US' },
+    ];
 
-    expect(escolherVoz(semNaturais, { preferencias: [], feminina: false })?.name).toContain('David');
+    expect(escolherVoz(comFemaleAntesDoDavid, { preferencias: [], feminina: false })?.name).toContain('David');
+  });
+
+  it('casa a preferência só no nome da voz, com fronteira de palavra, nunca no idioma/país', () => {
+    const vozesComPaisParecido = [
+      { name: 'Microsoft Clara Online (Natural) - English (Canada)', lang: 'en-CA' },
+      { name: 'Microsoft Guy Online (Natural) - English (United States)', lang: 'en-US' },
+    ];
+
+    expect(escolherVoz(vozesComPaisParecido, { preferencias: ['ana'], feminina: false })?.name).toContain('Guy');
   });
 
   it('ignora vozes que não são em inglês e devolve nulo sem nenhuma', () => {

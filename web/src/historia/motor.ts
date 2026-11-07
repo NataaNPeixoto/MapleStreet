@@ -26,17 +26,31 @@ export function textoDaFala(fala: Fala): string {
   return fala.trechos.map(trecho => trecho.en).join(' ');
 }
 
+const APOSTROFOS_VARIANTES = /[‘’ʼ`´]/g;
+
 export function normalizarResposta(texto: string): string {
-  return texto.toLowerCase().replace(/[^a-z' ]/g, ' ').replace(/\s+/g, ' ').trim();
+  return texto
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(APOSTROFOS_VARIANTES, "'")
+    .replace(/[^a-z0-9' ]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Evita colar `textoDepois` numa letra ou dígito ao montar a frase completa (ex.: "are" + "today." -> "are today."). */
+export function comEspacoSeNecessario(textoDepois: string): string {
+  return /^[a-z0-9]/i.test(textoDepois) ? ` ${textoDepois}` : textoDepois;
 }
 
 export function verificarResposta(interacao: Interacao, resposta: RespostaDoAluno): ResultadoDaResposta {
   if (interacao.tipo === 'completar') {
-    const correta = resposta.tipo === 'texto'
-      && interacao.respostas.some(certa => normalizarResposta(certa) === normalizarResposta(resposta.valor));
+    const normalizada = resposta.tipo === 'texto' ? normalizarResposta(resposta.valor) : '';
+    const correta = normalizada !== '' && interacao.respostas.some(certa => normalizarResposta(certa) === normalizada);
     return {
       correta,
-      respostaCerta: `${interacao.textoAntes} ${interacao.respostas[0]}${interacao.textoDepois}`,
+      respostaCerta: `${interacao.textoAntes} ${interacao.respostas[0]}${comEspacoSeNecessario(interacao.textoDepois)}`,
       falaSeguinte: interacao.falaSeguinte,
     };
   }

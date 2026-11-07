@@ -29,6 +29,19 @@ describe('funções do motor', () => {
     expect(normalizarResposta("Here  you're")).toBe("here you're");
   });
 
+  it('ignora acentos e converte variantes de apóstrofo para o reto', () => {
+    expect(normalizarResposta('café')).toBe('cafe');
+    expect(normalizarResposta('You’re')).toBe("you're");
+    expect(normalizarResposta('You`re')).toBe("you're");
+    expect(normalizarResposta('You´re')).toBe("you're");
+    expect(normalizarResposta('Youʼre')).toBe("you're");
+  });
+
+  it('mantém dígitos na normalização', () => {
+    expect(normalizarResposta('8')).toBe('8');
+    expect(normalizarResposta('7')).toBe('7');
+  });
+
   it('verifica uma interação de opções', () => {
     const compreensao = conteudo.passos[2];
     if (!ehInteracao(compreensao)) throw new Error('esperava interação');
@@ -44,6 +57,36 @@ describe('funções do motor', () => {
 
     expect(verificarResposta(completar, { tipo: 'texto', valor: 'Are.' })).toEqual({ correta: true, respostaCerta: 'Here you are.', falaSeguinte: fala });
     expect(verificarResposta(completar, { tipo: 'texto', valor: 'is' }).correta).toBe(false);
+  });
+
+  it('não aceita resposta cuja normalização fica vazia', () => {
+    const completar = conteudo.passos[3];
+    if (!ehInteracao(completar)) throw new Error('esperava interação');
+
+    expect(verificarResposta(completar, { tipo: 'texto', valor: '!!' }).correta).toBe(false);
+    expect(verificarResposta(completar, { tipo: 'texto', valor: '8' }).correta).toBe(false);
+  });
+
+  it('aceita qualquer uma das respostas corretas quando há mais de uma', () => {
+    const completarComDuasRespostas = {
+      tipo: 'completar' as const, termo: 't', pergunta: 'P', textoAntes: 'I', textoDepois: '.',
+      respostas: ['am', "'m"], dica: '', falaSeguinte: fala,
+    };
+
+    expect(verificarResposta(completarComDuasRespostas, { tipo: 'texto', valor: 'am' }).correta).toBe(true);
+    expect(verificarResposta(completarComDuasRespostas, { tipo: 'texto', valor: "'m" }).correta).toBe(true);
+    expect(verificarResposta(completarComDuasRespostas, { tipo: 'texto', valor: 'is' }).correta).toBe(false);
+  });
+
+  it('separa com espaço quando o texto depois do completar colaria em letra ou dígito', () => {
+    const completarColado = {
+      tipo: 'completar' as const, termo: 't', pergunta: 'P', textoAntes: 'Here you', textoDepois: 'today.',
+      respostas: ['are'], dica: '', falaSeguinte: fala,
+    };
+
+    const resultado = verificarResposta(completarColado, { tipo: 'texto', valor: 'are' });
+
+    expect(resultado.respostaCerta).toBe('Here you are today.');
   });
 });
 

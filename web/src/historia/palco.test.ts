@@ -78,6 +78,17 @@ describe('Palco', () => {
     expect(() => new Palco(criarRaiz(), participantes, 'cafe').personagem('grace')).toThrow('não está no palco');
   });
 
+  it('valida todas as fichas antes de criar qualquer personagem: nenhum ator fica vivo se uma faltar', () => {
+    const raiz = criarRaiz();
+    const participantesComSegundoInvalido = [
+      { codigo: 'lia', nome: 'Lia', protagonista: true },
+      { codigo: 'ninguem', nome: 'X', protagonista: false },
+    ];
+
+    expect(() => new Palco(raiz, participantesComSegundoInvalido, 'cafe')).toThrow('não tem ficha');
+    expect(raiz.querySelectorAll('.ator')).toHaveLength(0);
+  });
+
   it('limpa tudo ao ser destruído', () => {
     const raiz = criarRaiz();
     const palco = new Palco(raiz, participantes, 'cafe');

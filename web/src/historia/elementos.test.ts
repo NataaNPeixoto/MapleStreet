@@ -2,7 +2,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Fala } from '../api/tipos';
 import { montarFala, montarInteracao, montarNarracao, montarResumo } from './elementos';
-import type { Interacao } from './motor';
+import { textoDaFala, type Interacao } from './motor';
+import { planejarPalavras } from './voz';
 
 const fala: Fala = { falante: 'marcus', emocao: 'feliz', trechos: [{ en: 'Try our', pt: 'Experimente o nosso' }, { en: '<b>latte</b>', pt: 'latte' }] };
 
@@ -33,6 +34,43 @@ describe('montarFala', () => {
     montada.marcarPalavraDita(-1);
     expect(montada.elemento.querySelectorAll('.trecho.dito')).toHaveLength(0);
   });
+
+  it('cada trecho tem uma tradução em sr-only ligada por aria-describedby, sem mexer no texto do trecho', () => {
+    const { elemento } = montarFala(fala, 'Marcus', 'direita');
+
+    const trechos = [...elemento.querySelectorAll<HTMLElement>('.trecho')];
+    expect(trechos.map(trecho => trecho.textContent)).toEqual(['Try our', '<b>latte</b>']);
+
+    trechos.forEach((trecho, indice) => {
+      const id = trecho.getAttribute('aria-describedby');
+      expect(id).toBeTruthy();
+      const traducao = elemento.querySelector(`#${id}`);
+      expect(traducao?.classList.contains('sr-only')).toBe(true);
+      expect(traducao?.textContent).toBe(fala.trechos[indice].pt);
+    });
+  });
+
+  it('cada palavra dita cai em exatamente um trecho; a posição do espaço entre trechos não marca nenhum', () => {
+    const montada = montarFala(fala, 'Marcus', 'direita');
+    const texto = textoDaFala(fala);
+    const { palavras } = planejarPalavras(texto, false);
+
+    for (const palavra of palavras) {
+      montada.marcarPalavraDita(palavra.posicao);
+      expect(montada.elemento.querySelectorAll('.trecho.dito')).toHaveLength(1);
+    }
+
+    // Só a posição do espaço que separa os trechos (não qualquer espaço dentro de um trecho) não deve marcar nada.
+    let posicao = 0;
+    fala.trechos.forEach((trecho, indice) => {
+      if (indice > 0) {
+        montada.marcarPalavraDita(posicao);
+        expect(montada.elemento.querySelectorAll('.trecho.dito')).toHaveLength(0);
+        posicao += 1;
+      }
+      posicao += trecho.en.length;
+    });
+  });
 });
 
 describe('montarNarracao', () => {
@@ -49,10 +87,14 @@ describe('montarInteracao', () => {
     expect(montada.elemento.querySelector('.interacao-tipo')?.textContent).toBe('Compreensão');
     expect(montada.obterResposta()).toBeNull();
 
-    montada.elemento.querySelectorAll<HTMLButtonElement>('.opcao')[2].click();
+    const opcoesAntesDoClique = montada.elemento.querySelectorAll<HTMLButtonElement>('.opcao');
+    expect([...opcoesAntesDoClique].every(opcao => opcao.getAttribute('aria-pressed') === 'false')).toBe(true);
+
+    opcoesAntesDoClique[2].click();
 
     expect(aoMudar).toHaveBeenCalled();
     expect(montada.obterResposta()).toEqual({ tipo: 'opcao', indice: 2 });
+    expect(opcoesAntesDoClique[2].getAttribute('aria-pressed')).toBe('true');
   });
 
   it('marca a certa e a escolhida errada, e trava as opções', () => {
@@ -65,6 +107,7 @@ describe('montarInteracao', () => {
     expect(opcoes[1].classList.contains('certa')).toBe(true);
     expect(opcoes[0].classList.contains('errada')).toBe(true);
     expect([...opcoes].every(opcao => opcao.disabled)).toBe(true);
+    expect([...opcoes].every(opcao => opcao.getAttribute('aria-pressed') === 'false')).toBe(true);
   });
 
   it('no completar a resposta é o texto digitado e o erro mostra a palavra certa', () => {

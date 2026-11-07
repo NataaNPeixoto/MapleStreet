@@ -36,7 +36,7 @@ Em desenvolvimento, o documento OpenAPI fica em `http://localhost:5100/openapi/v
 |---|---|
 | `ConnectionStrings:Idioma` | Banco da aplicação (LocalDB) |
 | `Banco:AplicarMigracoesAoIniciar` | Aplica migrations pendentes ao subir |
-| `Banco:RecriarAoIniciar` | Apaga e recria o banco ao subir. Só os testes de integração ligam isso. |
+| `Banco:RecriarAoIniciar` | Apaga e recria o banco ao subir. Só é aceito no ambiente `Testes` (os testes de integração); em qualquer outro ambiente a API não sobe. |
 
 A API escuta em `http://localhost:5100` (`Properties/launchSettings.json`).
 

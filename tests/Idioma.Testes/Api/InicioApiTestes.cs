@@ -3,7 +3,8 @@ using Idioma.Aplicacao.Inicio;
 
 namespace Idioma.Testes.Api;
 
-public class InicioApiTestes(FabricaDaApi fabrica) : IClassFixture<FabricaDaApi>
+[Collection("Api")]
+public class InicioApiTestes(FabricaDaApi fabrica)
 {
     [Fact]
     public async Task Inicio_retorna_o_usuario_o_nivel_A2_e_os_quatro_temas_em_ordem()

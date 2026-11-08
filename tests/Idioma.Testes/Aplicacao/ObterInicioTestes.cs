@@ -1,82 +1,135 @@
 using Idioma.Aplicacao.Inicio;
-using Idioma.Aplicacao.Usuarios;
 using Idioma.Dominio.Entidades;
+using Idioma.Dominio.Historias;
 
 namespace Idioma.Testes.Aplicacao;
 
 public class ObterInicioTestes
 {
-    private sealed class RepositorioFalso(Usuario? usuario) : IRepositorioDeUsuarios
-    {
-        public Task<Usuario?> ObterComNivelETemas(int usuarioId, CancellationToken cancelamento)
-            => Task.FromResult(usuario?.Id == usuarioId ? usuario : null);
-    }
+    private const string ConteudoMinimo = """
+        { "titulo": "T", "tituloPt": "T pt", "situacao": "s",
+          "passos": [ { "tipo": "narracao", "texto": "N" } ],
+          "vocabulario": [] }
+        """;
 
-    private static Usuario CriarUsuarioComDoisTemas()
+    private readonly TentativasFalsas tentativas = new();
+    private readonly PalavrasFalsas palavras = new();
+    private readonly Historia historiaDoCafe;
+    private readonly Tema cafe;
+    private readonly Tema trabalho;
+    private readonly Usuario usuario;
+
+    public ObterInicioTestes()
     {
         var lia = new Personagem { Id = 1, Codigo = "lia", Nome = "Lia" };
         var marcus = new Personagem { Id = 2, Codigo = "marcus", Nome = "Marcus" };
-        var ben = new Personagem { Id = 3, Codigo = "garcom", Nome = "Ben", Figurante = true };
 
-        var restaurante = new Tema
+        cafe = new Tema
         {
-            Codigo = "restaurante", Nome = "Restaurante", Descricao = "Jantar fora", MinimoDeHistorias = 3, Ordem = 2,
-            Personagens = [new TemaPersonagem { Personagem = ben }, new TemaPersonagem { Personagem = lia, Protagonista = true }]
-        };
-        var cafe = new Tema
-        {
-            Codigo = "cafe", Nome = "Café", Descricao = "Pedido no balcão", MinimoDeHistorias = 3, Ordem = 1,
+            Id = 1, Codigo = "cafe", Nome = "Café", Descricao = "Pedido no balcão", MinimoDeHistorias = 3, AcertoMinimo = 0.8m, Ordem = 1,
             Personagens = [new TemaPersonagem { Personagem = marcus }, new TemaPersonagem { Personagem = lia, Protagonista = true }]
         };
-
-        return new Usuario
+        trabalho = new Tema
         {
-            Id = 1, Nome = "Natan",
-            NivelAtual = new Nivel { Codigo = "A2", Nome = "Básico", Temas = [restaurante, cafe] }
+            Id = 2, Codigo = "trabalho", Nome = "Trabalho", Descricao = "Reunião no escritório", MinimoDeHistorias = 3, AcertoMinimo = 0.8m, Ordem = 2
+        };
+
+        usuario = new Usuario { Id = 1, Nome = "Natan", NivelAtual = new Nivel { Codigo = "A2", Nome = "Básico", Temas = [trabalho, cafe] } };
+        historiaDoCafe = new Historia
+        {
+            Id = 1, TemaId = cafe.Id, Tema = cafe, Titulo = "O primeiro café",
+            Origem = OrigemDaHistoria.Base, Situacao = SituacaoDaHistoria.Pronta, Conteudo = ConteudoMinimo,
         };
     }
 
-    [Fact]
-    public async Task Retorna_usuario_nivel_e_temas_na_ordem_do_nivel()
+    private ObterInicio CriarCaso(bool semNivel = false, params Historia[] outrasHistorias)
     {
-        var obterInicio = new ObterInicio(new RepositorioFalso(CriarUsuarioComDoisTemas()));
+        var usuarioFinal = semNivel ? new Usuario { Id = 1, Nome = "Natan" } : usuario;
+        return new ObterInicio(new UsuariosFalsos(usuarioFinal), tentativas, palavras, new HistoriasFalsas([historiaDoCafe, .. outrasHistorias]));
+    }
 
-        var inicio = await obterInicio.Executar(1);
+    private Historia HistoriaDoTrabalho() => new()
+    {
+        Id = 2, TemaId = trabalho.Id, Tema = trabalho, Titulo = "A reunião",
+        Origem = OrigemDaHistoria.Base, Situacao = SituacaoDaHistoria.Pronta, Conteudo = ConteudoMinimo,
+    };
+
+    private void Jogou(Historia historia, int acertos, int total, int dia)
+        => tentativas.Todas.Add(new Tentativa
+        {
+            UsuarioId = 1, HistoriaId = historia.Id, Historia = historia, Acertos = acertos, TotalDeInteracoes = total, ConcluidaEm = new DateTime(2026, 11, dia),
+        });
+
+    [Fact]
+    public async Task Sem_tentativas_mostra_tudo_zerado_e_sugere_o_primeiro_tema_com_historia()
+    {
+        var inicio = await CriarCaso().Executar(1);
 
         Assert.NotNull(inicio);
-        Assert.Equal("Natan", inicio.Usuario.Nome);
-        Assert.Equal("A2", inicio.Nivel.Codigo);
-        Assert.Equal(new[] { "cafe", "restaurante" }, inicio.Temas.Select(t => t.Codigo));
+        Assert.Equal((0, 0), (inicio.XpTotal, inicio.PalavrasParaReforcar));
+        Assert.Equal(new NivelDto("A2", "Básico", 0, 2), inicio.Nivel with { Nome = "Básico" });
+        Assert.Equal("cafe", inicio.Continuar!.CodigoDoTema);
+        Assert.Equal("O primeiro café", inicio.Continuar.TituloDaHistoria);
+        Assert.Equal([new PersonagemResumoDto("lia", "Lia"), new PersonagemResumoDto("marcus", "Marcus")], inicio.Continuar.Personagens);
+        Assert.Equal([true, false], inicio.Temas.Select(t => t.TemHistoria));
+        Assert.Equal((0, (decimal?)null, false), (inicio.Temas[0].HistoriasConcluidas, inicio.Temas[0].AcertoMedio, inicio.Temas[0].Concluido));
     }
 
     [Fact]
-    public async Task Lista_o_protagonista_primeiro_e_depois_os_demais_por_nome()
+    public async Task Soma_o_xp_conta_as_palavras_fracas_e_calcula_o_progresso_do_tema()
     {
-        var obterInicio = new ObterInicio(new RepositorioFalso(CriarUsuarioComDoisTemas()));
+        tentativas.Todas.Add(new Tentativa { UsuarioId = 1, HistoriaId = 1, Historia = historiaDoCafe, Acertos = 3, TotalDeInteracoes = 4, XpGanho = 25, ConcluidaEm = new DateTime(2026, 11, 7) });
+        tentativas.Todas.Add(new Tentativa { UsuarioId = 2, HistoriaId = 1, Historia = historiaDoCafe, Acertos = 4, TotalDeInteracoes = 4, XpGanho = 30, ConcluidaEm = new DateTime(2026, 11, 7) });
+        palavras.Todas.Add(new PalavraDoUsuario { UsuarioId = 1, Termo = "recommend", VezesVista = 1, VezesErrada = 1 });
+        palavras.Todas.Add(new PalavraDoUsuario { UsuarioId = 1, Termo = "latte", VezesVista = 1, VezesErrada = 0 });
 
-        var inicio = await obterInicio.Executar(1);
+        var inicio = await CriarCaso().Executar(1);
 
-        Assert.Equal(new[] { "Lia", "Marcus" }, inicio!.Temas[0].Personagens);
-        Assert.Equal(new[] { "Lia", "Ben" }, inicio.Temas[1].Personagens);
+        Assert.Equal((25, 1), (inicio!.XpTotal, inicio.PalavrasParaReforcar));
+        Assert.Equal((1, (decimal?)0.75m, false), (inicio.Temas[0].HistoriasConcluidas, inicio.Temas[0].AcertoMedio, inicio.Temas[0].Concluido));
+        Assert.Equal("cafe", inicio.Continuar!.CodigoDoTema);
     }
 
     [Fact]
-    public async Task Retorna_nulo_quando_o_usuario_nao_existe()
+    public async Task Continuar_prefere_o_tema_jogado_por_ultimo()
     {
-        var obterInicio = new ObterInicio(new RepositorioFalso(null));
+        var historiaDoTrabalho = HistoriaDoTrabalho();
+        Jogou(historiaDoCafe, 1, 4, dia: 5);
+        Jogou(historiaDoTrabalho, 1, 4, dia: 6);
 
-        var inicio = await obterInicio.Executar(99);
+        var inicio = await CriarCaso(outrasHistorias: historiaDoTrabalho).Executar(1);
 
-        Assert.Null(inicio);
+        Assert.Equal("trabalho", inicio!.Continuar!.CodigoDoTema);
+        Assert.Equal("A reunião", inicio.Continuar.TituloDaHistoria);
     }
 
     [Fact]
-    public async Task Retorna_nulo_quando_o_usuario_nao_tem_nivel_atual()
+    public async Task Tema_jogado_por_ultimo_ja_concluido_cede_ao_primeiro_nao_concluido()
     {
-        var obterInicio = new ObterInicio(new RepositorioFalso(new Usuario { Id = 1, Nome = "Natan" }));
+        cafe.MinimoDeHistorias = 1;
+        Jogou(historiaDoCafe, 4, 4, dia: 6);
 
-        var inicio = await obterInicio.Executar(1);
+        var inicio = await CriarCaso(outrasHistorias: HistoriaDoTrabalho()).Executar(1);
 
-        Assert.Null(inicio);
+        Assert.True(inicio!.Temas.Single(t => t.Codigo == "cafe").Concluido);
+        Assert.Equal((1, 2), (inicio.Nivel.TemasConcluidos, inicio.Nivel.TotalDeTemas));
+        Assert.Equal("trabalho", inicio.Continuar!.CodigoDoTema);
+    }
+
+    [Fact]
+    public async Task Sem_tema_nao_concluido_com_historia_nao_ha_continuar()
+    {
+        cafe.MinimoDeHistorias = 1;
+        Jogou(historiaDoCafe, 4, 4, dia: 6);
+
+        var inicio = await CriarCaso().Executar(1);
+
+        Assert.Null(inicio!.Continuar);
+    }
+
+    [Fact]
+    public async Task Usuario_sem_nivel_devolve_nulo()
+    {
+        Assert.Null(await CriarCaso(semNivel: true).Executar(1));
     }
 }

@@ -8,19 +8,88 @@ Expõe os casos de uso por HTTP e monta a aplicação.
 |---|---|---|
 | `GET /api/inicio` | `ObterInicio` | `200` com `InicioDto`; `404` se o usuário atual não existir ou não tiver nível atual |
 | `GET /api/temas/{codigo}/proxima-historia` | `ObterProximaHistoria` | `200` com `HistoriaDto`; `404` se o tema não existir ou não tiver história-base |
+| `GET /api/historias/{id}` | `ObterHistoria` | `200` com `HistoriaDto`; `404` se a história não existir ou pertencer a outro usuário |
+| `POST /api/historias/{id}/tentativas` | `RegistrarTentativa` | `200` com `ResultadoDaTentativaDto`; `400` se as respostas não cobrirem exatamente as interações da história ou alguma resposta for inválida para o seu passo; `404` se a história não existir ou pertencer a outro usuário |
+| `GET /api/historico` | `ObterHistorico` | `200` com `HistoricoDto` (sempre; sem tentativas, `temas` vem vazio) |
 
 Exemplo de resposta de `/api/inicio`:
 
 ```json
 {
   "usuario": { "nome": "Natan" },
-  "nivel": { "codigo": "A2", "nome": "Básico" },
+  "nivel": { "codigo": "A2", "nome": "Básico", "temasConcluidos": 0, "totalDeTemas": 4 },
+  "xpTotal": 20,
+  "palavrasParaReforcar": 2,
+  "continuar": {
+    "codigoDoTema": "cafe",
+    "nomeDoTema": "Café",
+    "tituloDaHistoria": "O primeiro café na Maple Street",
+    "personagens": [
+      { "codigo": "lia", "nome": "Lia" },
+      { "codigo": "marcus", "nome": "Marcus" }
+    ]
+  },
   "temas": [
-    { "codigo": "cafe", "nome": "Café", "descricao": "Pedidos rápidos e conversa no café da esquina da Maple Street.",
-      "minimoDeHistorias": 3, "personagens": ["Lia", "Marcus"] }
+    {
+      "codigo": "cafe", "nome": "Café", "descricao": "Pedidos rápidos e conversa no café da esquina da Maple Street.",
+      "minimoDeHistorias": 3, "acertoMinimo": 0.8,
+      "historiasConcluidas": 1, "acertoMedio": 0.5, "concluido": false, "temHistoria": true,
+      "personagens": [
+        { "codigo": "lia", "nome": "Lia" },
+        { "codigo": "marcus", "nome": "Marcus" }
+      ]
+    },
+    {
+      "codigo": "trabalho", "nome": "Trabalho", "descricao": "...",
+      "minimoDeHistorias": 3, "acertoMinimo": 0.8,
+      "historiasConcluidas": 0, "acertoMedio": null, "concluido": false, "temHistoria": false,
+      "personagens": [ { "codigo": "lia", "nome": "Lia" } ]
+    }
   ]
 }
 ```
+
+`continuar` vem `null` quando não há nenhum tema com história ainda não concluído. `acertoMedio` vem `null` enquanto o tema não tem nenhuma tentativa.
+
+Exemplo de corpo de `POST /api/historias/1/tentativas` e da resposta (os índices são os passos de interação da história-base do café — compreensão, sua vez, escuta e completar, na ordem em que aparecem no roteiro):
+
+```json
+// corpo (NovaTentativaDto): uma RespostaEnviadaDto por passo de interação da história
+{
+  "iniciadaEm": "2026-11-07T12:00:00Z",
+  "respostas": [
+    { "indiceDoPasso": 4, "opcao": 0, "texto": null },
+    { "indiceDoPasso": 6, "opcao": 1, "texto": null },
+    { "indiceDoPasso": 8, "opcao": 1, "texto": null },
+    { "indiceDoPasso": 11, "opcao": null, "texto": "is" }
+  ]
+}
+```
+
+```json
+// resposta 200 (ResultadoDaTentativaDto): a resposta do passo 6 (sua vez) errou e a do 11 (completar, "is" não é aceita) também
+{ "acertos": 2, "totalDeInteracoes": 4, "xpGanho": 20, "termosErrados": ["recommend", "here you are"] }
+```
+
+Exemplo de resposta de `GET /api/historico`:
+
+```json
+{
+  "temas": [
+    {
+      "codigo": "cafe", "nome": "Café",
+      "historias": [
+        { "historiaId": 1, "titulo": "O primeiro café na Maple Street", "concluidaEm": "2026-11-07T14:58:12Z",
+          "acertos": 2, "totalDeInteracoes": 3, "xpGanho": 20 }
+      ]
+    }
+  ]
+}
+```
+
+`concluidaEm` sempre vem em UTC, com `Z` no final (ver [aplicacao.md](aplicacao.md)); o front formata essa data no fuso `America/Sao_Paulo` (ver [front.md](front.md)).
+
+`GET /api/historias/{id}` devolve o mesmo formato de `/api/temas/{codigo}/proxima-historia`, pelo id em vez do tema — é o endpoint que o Histórico usa para reabrir uma história já jogada.
 
 Exemplo de resposta de `/api/temas/cafe/proxima-historia` (resumida):
 

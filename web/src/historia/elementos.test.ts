@@ -151,4 +151,11 @@ describe('montarResumo', () => {
   it('sem erros, diz que não há nada para revisar', () => {
     expect(montarResumo(4, 4, []).textContent).toContain('nada para revisar');
   });
+
+  it('mostra o XP ganho quando informado', () => {
+    const resumo = montarResumo(3, 4, [], 25);
+
+    expect(resumo.querySelectorAll('.numero')).toHaveLength(2);
+    expect(resumo.textContent).toContain('+25');
+  });
 });

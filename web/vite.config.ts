@@ -13,6 +13,7 @@ export default defineConfig({
         inicio: fileURLToPath(new URL('./index.html', import.meta.url)),
         vitrine: fileURLToPath(new URL('./vitrine.html', import.meta.url)),
         historia: fileURLToPath(new URL('./historia.html', import.meta.url)),
+        historico: fileURLToPath(new URL('./historico.html', import.meta.url)),
       },
     },
   },

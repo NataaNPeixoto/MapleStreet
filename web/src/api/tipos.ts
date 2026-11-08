@@ -1,6 +1,14 @@
+export interface PersonagemResumo {
+  codigo: string;
+  nome: string;
+}
+
 export interface Inicio {
   usuario: { nome: string };
-  nivel: { codigo: string; nome: string };
+  nivel: { codigo: string; nome: string; temasConcluidos: number; totalDeTemas: number };
+  xpTotal: number;
+  palavrasParaReforcar: number;
+  continuar: { codigoDoTema: string; nomeDoTema: string; tituloDaHistoria: string; personagens: PersonagemResumo[] } | null;
   temas: TemaResumo[];
 }
 
@@ -9,7 +17,12 @@ export interface TemaResumo {
   nome: string;
   descricao: string;
   minimoDeHistorias: number;
-  personagens: string[];
+  acertoMinimo: number;
+  historiasConcluidas: number;
+  acertoMedio: number | null;
+  concluido: boolean;
+  temHistoria: boolean;
+  personagens: PersonagemResumo[];
 }
 
 export type Emocao = 'neutra' | 'feliz' | 'triste' | 'confusa' | 'surpresa';
@@ -75,4 +88,35 @@ export interface Historia {
   tema: { codigo: string; nome: string };
   personagens: PersonagemDaHistoria[];
   conteudo: ConteudoDaHistoria;
+}
+
+export interface RespostaEnviada {
+  indiceDoPasso: number;
+  opcao: number | null;
+  texto: string | null;
+}
+
+export interface NovaTentativa {
+  iniciadaEm: string;
+  respostas: RespostaEnviada[];
+}
+
+export interface ResultadoDaTentativa {
+  acertos: number;
+  totalDeInteracoes: number;
+  xpGanho: number;
+  termosErrados: string[];
+}
+
+export interface HistoriaJogada {
+  historiaId: number;
+  titulo: string;
+  concluidaEm: string;
+  acertos: number;
+  totalDeInteracoes: number;
+  xpGanho: number;
+}
+
+export interface Historico {
+  temas: { codigo: string; nome: string; historias: HistoriaJogada[] }[];
 }

@@ -1,6 +1,6 @@
 # Idioma — documentação
 
-App pessoal para praticar inglês com histórias interativas (modo *Stories*), geradas por IA dentro de trilhos definidos pelo projeto. A especificação completa está em [especificacao/2026-11-06-especificacao-inicial.md](especificacao/2026-11-06-especificacao-inicial.md).
+App pessoal para praticar inglês com histórias interativas (modo *Stories*), geradas por IA dentro de trilhos definidos pelo projeto. Jogar uma história até o fim conta para o progresso: o servidor confere as respostas de novo e o progresso de cada tema é calculado das tentativas, sem uma tabela própria (ver [ADR 009](decisoes/009-progresso-calculado-das-tentativas.md)). A especificação completa está em [especificacao/2026-11-06-especificacao-inicial.md](especificacao/2026-11-06-especificacao-inicial.md).
 
 ## Como rodar
 
@@ -9,6 +9,7 @@ Pré-requisitos e configuração: [guias/configurar-ambiente.md](guias/configura
 ```powershell
 dotnet run --project src/Idioma.Api      # API em http://localhost:5100
 npm run dev --prefix web                 # front em http://localhost:5173
+# tela inicial: http://localhost:5173/; histórico: http://localhost:5173/historico.html
 ```
 
 ## Mapa da documentação

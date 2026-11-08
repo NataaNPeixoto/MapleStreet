@@ -1,43 +1,82 @@
 import { describe, expect, it } from 'vitest';
 import type { Inicio } from '../api/tipos';
-import { montarTelaInicial } from './inicio';
+import { descreverProgresso, montarTelaInicial } from './inicio';
+
+const lia = { codigo: 'lia', nome: 'Lia' };
+const marcus = { codigo: 'marcus', nome: 'Marcus' };
+
+const tema = (codigo: string, extra: Partial<Inicio['temas'][number]> = {}): Inicio['temas'][number] => ({
+  codigo, nome: codigo, descricao: `Descrição ${codigo}`, minimoDeHistorias: 3, acertoMinimo: 0.8,
+  historiasConcluidas: 0, acertoMedio: null, concluido: false, temHistoria: true, personagens: [lia], ...extra,
+});
 
 const exemplo: Inicio = {
   usuario: { nome: 'Natan' },
-  nivel: { codigo: 'A2', nome: 'Básico' },
+  nivel: { codigo: 'A2', nome: 'Básico', temasConcluidos: 1, totalDeTemas: 4 },
+  xpTotal: 120,
+  palavrasParaReforcar: 3,
+  continuar: { codigoDoTema: 'cafe', nomeDoTema: 'Café', tituloDaHistoria: 'O primeiro café', personagens: [lia, marcus] },
   temas: [
-    { codigo: 'cafe', nome: 'Café', descricao: 'Pedidos no balcão', minimoDeHistorias: 3, personagens: ['Lia', 'Marcus'] },
-    { codigo: 'restaurante', nome: 'Restaurante', descricao: 'Jantar fora', minimoDeHistorias: 3, personagens: ['Lia', 'Ben', 'Oliver'] },
+    tema('cafe', { nome: 'Café', historiasConcluidas: 2, acertoMedio: 0.85, personagens: [lia, marcus] }),
+    tema('restaurante', { temHistoria: false }),
+    tema('saude'),
+    tema('trabalho', { historiasConcluidas: 3, acertoMedio: 0.92, concluido: true }),
   ],
 };
 
+describe('descreverProgresso', () => {
+  it('cobre os quatro estados do tema', () => {
+    expect(descreverProgresso(exemplo.temas[0])).toBe('2/3 · 85% de acerto');
+    expect(descreverProgresso(exemplo.temas[1])).toBe('Em breve');
+    expect(descreverProgresso(exemplo.temas[2])).toBe('Nenhuma ainda');
+    expect(descreverProgresso(exemplo.temas[3])).toBe('Concluído · 92%');
+  });
+});
+
 describe('montarTelaInicial', () => {
-  it('mostra o nome do usuário e o nível', () => {
+  it('mostra nível, XP e palavras para reforçar no cabeçalho', () => {
     const html = montarTelaInicial(exemplo);
 
-    expect(html).toContain('Olá, Natan');
-    expect(html).toContain('Nível A2 · Básico');
+    expect(html).toContain('A2');
+    expect(html).toContain('120 XP');
+    expect(html).toContain('3 para reforçar');
   });
 
-  it('mostra um card por tema, na ordem recebida, com os personagens', () => {
+  it('tem o cartão continuar com a história e os avatares', () => {
     const html = montarTelaInicial(exemplo);
 
-    const ordem = [...html.matchAll(/data-tema="([^"]+)"/g)].map(correspondencia => correspondencia[1]);
-    expect(ordem).toEqual(['cafe', 'restaurante']);
-    expect(html).toContain('Lia, Marcus');
-  });
-
-  it('escapa HTML vindo da API', () => {
-    const html = montarTelaInicial({ ...exemplo, usuario: { nome: '<script>x</script>' } });
-
-    expect(html).not.toContain('<script>');
-    expect(html).toContain('&lt;script&gt;');
-  });
-
-  it('cada card leva à história do tema', () => {
-    const html = montarTelaInicial(exemplo);
-
+    expect(html).toContain('O primeiro café');
     expect(html).toContain('href="/historia.html?tema=cafe"');
-    expect(html).toContain('href="/historia.html?tema=restaurante"');
+    expect(html).toContain('data-avatar="lia"');
+    expect(html).toContain('data-avatar="marcus"');
+  });
+
+  it('mostra o progresso do nível', () => {
+    expect(montarTelaInicial(exemplo)).toContain('1 de 4 temas concluídos');
+  });
+
+  it('só os temas com história viram links', () => {
+    const html = montarTelaInicial(exemplo);
+
+    expect(html).toContain('href="/historia.html?tema=saude"');
+    expect(html).not.toContain('href="/historia.html?tema=restaurante"');
+  });
+
+  it('mostra o próximo nível bloqueado e a navegação com Início ativo', () => {
+    const html = montarTelaInicial(exemplo);
+
+    expect(html).toContain('conclua os 4 temas do A2');
+    expect(html).toContain('aria-current="page"');
+  });
+
+  it('sem história sugerida, não mostra o cartão continuar', () => {
+    expect(montarTelaInicial({ ...exemplo, continuar: null })).not.toContain('class="continuar"');
+  });
+
+  it('escapa o texto vindo da API', () => {
+    const html = montarTelaInicial({ ...exemplo, usuario: { nome: '<script>' }, temas: [tema('x', { nome: '<b>X</b>' })] });
+
+    expect(html).not.toContain('<b>X</b>');
+    expect(html).toContain('&lt;b&gt;X&lt;/b&gt;');
   });
 });

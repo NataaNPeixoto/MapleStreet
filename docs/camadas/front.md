@@ -13,15 +13,20 @@ Dependência de execução: GSAP 3, sob a licença "Standard no charge" (gratuit
 | `src/main.ts` | Ponto de entrada: busca os dados e monta a tela |
 | `src/api/tipos.ts` | Tipos das respostas da API (espelham os DTOs da Aplicação) |
 | `src/api/cliente.ts` | Chamadas HTTP à API |
-| `src/telas/` | Uma função por tela (`montarTelaInicial`) |
+| `src/telas/inicio.ts` | Monta a tela inicial em cards (`montarTelaInicial`, `descreverProgresso`) |
+| `src/telas/historico.ts` | Monta a tela de Histórico (`montarTelaDoHistorico`) |
+| `src/telas/aparencia.ts` | Sigla e cor de cada tema nos cards (`aparenciaDoTema`) |
+| `src/telas/avatares.ts` | Monta o rosto dos personagens do kit nos `<svg data-avatar>` da tela inicial (`montarAvatares`) |
+| `src/telas/navegacao.ts` | Barra de navegação fixa no rodapé (`montarNavegacao`), comum à tela inicial e ao Histórico |
 | `src/util/html.ts` | `escaparHtml`: todo texto vindo da API passa por aqui antes de virar HTML |
 | `src/estilos.css` | Estilos e paleta |
 | `src/personagens/` | Kit de personagens SVG + GSAP (ver [personagens.md](personagens.md)) |
 | `vitrine.html`, `src/vitrine.ts` | Vitrine do elenco, segunda entrada do Vite |
-| `src/historia/` | Tela da história: motor, palco, voz, interações (ver [historia.md](historia.md)) |
-| `historia.html`, `src/historia.ts` | Página da história, terceira entrada do Vite |
+| `src/historia/` | Tela da história: motor, palco, voz, interações, registro da tentativa (ver [historia.md](historia.md)) |
+| `historia.html`, `src/historia.ts` | Página da história, terceira entrada do Vite. Abre a próxima história de um tema (`?tema=<codigo>`) ou uma história específica para rejogar (`?id=<id>`) |
+| `historico.html`, `src/historico.ts` | Página do Histórico, quarta entrada do Vite |
 
-Os cards da tela inicial levam a `historia.html?tema=<codigo>`.
+O cartão "Continuar" e os cards de tema com história levam a `historia.html?tema=<codigo>`; o botão "Jogar de novo" do Histórico leva a `historia.html?id=<id>`.
 
 ## Desenvolvimento
 
@@ -38,6 +43,21 @@ O Vite repassa `/api` para `http://localhost:5100`, então a API precisa estar r
 
 Todo texto vindo da API é escapado com `escaparHtml` antes de entrar no HTML, para que um nome ou descrição nunca vire código na página.
 
-## Tela inicial (provisória)
+## Tela inicial
 
-Mostra o usuário, o nível e um card por tema com descrição e personagens. A versão definitiva, com progresso e o cartão "Continuar", é da entrega 04.
+Layout definitivo em cards (opção B validada no brainstorm, `prototipos/inicio-opcoes.html`): no celular ocupa a tela; no desktop, coluna central de até 720px com a grade de temas em 2 colunas ou mais, conforme o espaço.
+
+- **Cabeçalho:** selo do nível, nome do usuário, XP total e quantas palavras precisam de reforço.
+- **Cartão "Continuar":** a próxima história sugerida (`continuar` do `InicioDto`), com os avatares dos personagens montados pelo kit; só aparece quando a API devolve um tema sugerido.
+- **Progresso do nível:** barra com quantos temas (de todos do nível) já foram concluídos.
+- **Cards de tema:** um por tema do nível, na ordem de `Tema.Ordem`. Cada card mostra a sigla/cor do tema (`aparenciaDoTema`), uma barra de progresso e o texto de `descreverProgresso` — "Em breve" (sem história-base ainda), "Nenhuma ainda" (tem história, zero tentativas), "X/N · Y% de acerto" (em andamento) ou "Concluído · Y%". Só os temas com história (`temHistoria`) são links; os demais ficam com `aria-disabled`.
+- **Próximo nível:** card sempre bloqueado, "Em breve · conclua os N temas do [nível]" (o B1 chega na entrega 08).
+- **Barra de navegação:** fixa no rodapé, com as abas Início e Histórico (`montarNavegacao`).
+
+A barra de progresso de um card de tema é `historiasConcluidas / minimoDeHistorias` (ou 1 quando `concluido`), sem considerar o acerto médio — ver a limitação conhecida no [ADR 009](../decisoes/009-progresso-calculado-das-tentativas.md): com o mínimo de histórias atingido e acerto abaixo do mínimo, a barra aparece cheia sem o tema estar de fato concluído.
+
+Os avatares (`montarAvatares`, `src/telas/avatares.ts`) recortam o rosto do kit de personagens no viewBox do SVG (`RECORTE_DO_ROSTO`, hoje `'95 40 170 170'`) e são montados depois que a tela inicial já está no DOM — o kit mede o SVG renderizado (ver [personagens.md](personagens.md)).
+
+## Histórico
+
+`historico.html` lista, por tema, cada história já jogada (data no fuso `America/Sao_Paulo`, acertos e XP ganho) com um botão "Jogar de novo" que abre `historia.html?id=<id>`. Sem nenhuma tentativa, convida a escolher um tema no início.

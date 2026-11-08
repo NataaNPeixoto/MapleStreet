@@ -1,0 +1,113 @@
+using Idioma.Aplicacao.Comum;
+using Idioma.Aplicacao.Tentativas;
+using Idioma.Dominio.Entidades;
+using Idioma.Dominio.Historias;
+
+namespace Idioma.Testes.Aplicacao;
+
+public class RegistrarTentativaTestes
+{
+    private static readonly DateTime Agora = new(2026, 11, 7, 15, 0, 0, DateTimeKind.Utc);
+
+    private static readonly ConteudoDaHistoria Conteudo = new(
+        "T", "T pt", "s",
+        [
+            new PassoDeNarracao("N"),
+            new PassoDeCompreensao("neighborhood", "P?", ["A", "B"], 0),
+            new PassoDeFala("marcus", Emocao.Feliz, [new Trecho("Hi", "Oi")]),
+            new PassoDeCompletar("here you are", "C", "Here you", ".", ["are"], "", new Fala("lia", Emocao.Feliz, [new Trecho("Here you are.", "Aqui está.")])),
+        ],
+        [new TermoDoVocabulario("Neighborhood", "bairro", false), new TermoDoVocabulario("here you are", "aqui está", false)]);
+
+    private readonly TentativasFalsas tentativas = new();
+    private readonly PalavrasFalsas palavras = new();
+    private readonly UnidadeDeTrabalhoFalsa unidade = new();
+
+    private RegistrarTentativa CriarCaso(int? donoDaHistoria = null) => new(
+        new HistoriasFalsas(new Historia { Id = 5, UsuarioId = donoDaHistoria, Conteudo = SerializacaoDaHistoria.Escrever(Conteudo) }),
+        tentativas, palavras, unidade, new RelogioFixo(Agora));
+
+    private static NovaTentativaDto Respostas(int? opcao, string? texto) => new(
+        Agora.AddMinutes(-3),
+        [new RespostaEnviadaDto(1, opcao, null), new RespostaEnviadaDto(3, null, texto)]);
+
+    [Fact]
+    public async Task Confere_as_respostas_no_servidor_e_calcula_o_xp()
+    {
+        var resultado = await CriarCaso().Executar(1, 5, Respostas(0, "ARE"));
+
+        Assert.NotNull(resultado);
+        Assert.Equal((2, 2, 20), (resultado.Acertos, resultado.TotalDeInteracoes, resultado.XpGanho));
+        Assert.Empty(resultado.TermosErrados);
+        var tentativa = Assert.Single(tentativas.Todas);
+        Assert.Equal((1, 5, 2, 2, 20), (tentativa.UsuarioId, tentativa.HistoriaId, tentativa.Acertos, tentativa.TotalDeInteracoes, tentativa.XpGanho));
+        Assert.Equal(Agora, tentativa.ConcluidaEm);
+        Assert.Equal(["0", "ARE"], tentativa.Respostas.Select(r => r.RespostaDada));
+        Assert.Equal(1, unidade.VezesSalvo);
+    }
+
+    [Fact]
+    public async Task Erro_conta_na_palavra_e_volta_no_resultado()
+    {
+        var resultado = await CriarCaso().Executar(1, 5, Respostas(1, "is"));
+
+        Assert.Equal(0, resultado!.Acertos);
+        Assert.Equal(10, resultado.XpGanho);
+        Assert.Equal(["neighborhood", "here you are"], resultado.TermosErrados);
+        var vizinhanca = palavras.Todas.Single(p => p.Termo == "neighborhood");
+        Assert.Equal((1, 1, "bairro"), (vizinhanca.VezesVista, vizinhanca.VezesErrada, vizinhanca.Traducao));
+    }
+
+    [Fact]
+    public async Task Atualiza_palavras_existentes_sem_duplicar()
+    {
+        palavras.Todas.Add(new PalavraDoUsuario { UsuarioId = 1, Termo = "neighborhood", Traducao = "bairro", VezesVista = 2, VezesErrada = 1 });
+
+        await CriarCaso().Executar(1, 5, Respostas(0, "are"));
+
+        Assert.Equal(2, palavras.Todas.Count);
+        var vizinhanca = palavras.Todas.Single(p => p.Termo == "neighborhood");
+        Assert.Equal((3, 1, Agora), (vizinhanca.VezesVista, vizinhanca.VezesErrada, vizinhanca.UltimaVez));
+    }
+
+    [Fact]
+    public async Task Inicio_com_fuso_e_gravado_em_utc()
+    {
+        var inicioLocal = Agora.AddMinutes(-3).ToLocalTime();
+
+        await CriarCaso().Executar(1, 5, Respostas(0, "are") with { IniciadaEm = inicioLocal });
+
+        var iniciadaEm = Assert.Single(tentativas.Todas).IniciadaEm;
+        Assert.Equal(DateTimeKind.Utc, iniciadaEm.Kind);
+        Assert.Equal(Agora.AddMinutes(-3), iniciadaEm);
+    }
+
+    [Fact]
+    public async Task Historia_inexistente_ou_de_outro_usuario_devolve_nulo()
+    {
+        Assert.Null(await CriarCaso().Executar(1, 99, Respostas(0, "are")));
+        Assert.Null(await CriarCaso(donoDaHistoria: 2).Executar(1, 5, Respostas(0, "are")));
+        Assert.Empty(tentativas.Todas);
+    }
+
+    [Theory]
+    [InlineData("faltando")]
+    [InlineData("repetida")]
+    [InlineData("fora")]
+    [InlineData("nao-interacao")]
+    [InlineData("opcao-invalida")]
+    public async Task Respostas_que_nao_batem_com_as_interacoes_sao_rejeitadas(string caso)
+    {
+        RespostaEnviadaDto[] respostas = caso switch
+        {
+            "faltando" => [new(1, 0, null)],
+            "repetida" => [new(1, 0, null), new(1, 0, null), new(3, null, "are")],
+            "fora" => [new(1, 0, null), new(3, null, "are"), new(9, 0, null)],
+            "nao-interacao" => [new(0, 0, null), new(1, 0, null), new(3, null, "are")],
+            _ => [new(1, 7, null), new(3, null, "are")],
+        };
+
+        await Assert.ThrowsAsync<ErroDeValidacao>(() => CriarCaso().Executar(1, 5, new NovaTentativaDto(Agora, respostas)));
+        Assert.Empty(tentativas.Todas);
+    }
+}

@@ -1,4 +1,6 @@
+using Idioma.Aplicacao.Comum;
 using Idioma.Aplicacao.Historias;
+using Idioma.Aplicacao.Tentativas;
 using Idioma.Aplicacao.Usuarios;
 using Idioma.Infraestrutura.Dados;
 using Microsoft.EntityFrameworkCore;
@@ -16,6 +18,9 @@ public static class InjecaoDeDependencia
 
         servicos.AddScoped<IRepositorioDeUsuarios, RepositorioDeUsuarios>();
         servicos.AddScoped<IRepositorioDeHistorias, RepositorioDeHistorias>();
+        servicos.AddScoped<IUnidadeDeTrabalho>(provedor => provedor.GetRequiredService<IdiomaDbContext>());
+        servicos.AddScoped<IRepositorioDeTentativas, RepositorioDeTentativas>();
+        servicos.AddScoped<IRepositorioDePalavras, RepositorioDePalavras>();
         return servicos;
     }
 }

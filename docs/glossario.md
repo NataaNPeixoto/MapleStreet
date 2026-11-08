@@ -16,6 +16,8 @@
 | **Visema** | Formato da boca correspondente a um som. A Azure envia os visemas com o tempo exato de cada um, o que permite o lip sync. |
 | **Reserva** | A história já gerada, validada e com áudio pronto que fica esperando o aluno em cada tema. |
 | **História-base** | História escrita à mão, usada quando a geração por IA falha. |
-| **Palavra de reforço** | Termo que o aluno errou e que volta obrigatoriamente nas próximas histórias. |
+| **Tentativa** | Uma vez em que o aluno jogou uma história até o fim: quando começou e terminou, quantos acertos teve e o XP ganho. O progresso de um tema é calculado a partir das tentativas do usuário, sem uma tabela própria (ver [ADR 009](decisoes/009-progresso-calculado-das-tentativas.md)). |
+| **XP** | Pontos de experiência ganhos ao terminar uma história: 10 pela história mais 5 por acerto. Somados, formam o XP total mostrado no cabeçalho da tela inicial. |
+| **Palavra para reforçar** | Termo que o aluno já errou ao menos uma vez e cuja taxa de erro (vezes errada / vezes vista) é de pelo menos 25%. Ainda não volta obrigatoriamente nas próximas histórias — isso chega a partir da entrega 07. |
 | **Entrega** | Etapa do roteiro de desenvolvimento, com branch própria e critério de pronto. |
 | **ADR** | Architecture Decision Record: registro de uma decisão de arquitetura, com motivo e alternativas. |

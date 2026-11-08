@@ -12,6 +12,7 @@ npm install --prefix web
 npm run dev --prefix web                 # http://localhost:5173 (proxy /api -> 5100)
 # vitrine do elenco: http://localhost:5173/vitrine.html
 # história: http://localhost:5173/historia.html?tema=cafe (com a API rodando)
+# histórico: http://localhost:5173/historico.html
 npm test --prefix web
 npm run build --prefix web              # checagem de tipos + build (Node ^22.12 / 24 / >=26)
 dotnet ef migrations add Nome --project src/Idioma.Infraestrutura --startup-project src/Idioma.Api --output-dir Dados/Migracoes

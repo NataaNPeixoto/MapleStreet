@@ -1,6 +1,6 @@
 # Tela da história (`web/src/historia/`)
 
-A página `historia.html?tema=<codigo>` busca a próxima história do tema na API e a conduz passo a passo: palco com os personagens animados no topo, histórico das falas com rolagem e um rodapé com um único botão (ver [ADR 006](../decisoes/006-tela-da-historia-hibrida.md)).
+A página `historia.html` busca a história na API — a próxima história de um tema (`?tema=<codigo>`) ou uma história específica para rejogar, aberta a partir do Histórico (`?id=<id>`, ver [front.md](front.md)) — e a conduz passo a passo: palco com os personagens animados no topo, histórico das falas com rolagem e um rodapé com um único botão (ver [ADR 006](../decisoes/006-tela-da-historia-hibrida.md)). Ao fim, registra a tentativa na API (ver "Resumo e registro da tentativa" abaixo).
 
 ## Arquivos
 
@@ -22,7 +22,7 @@ A página `historia.html?tema=<codigo>` busca a próxima história do tema na AP
 2. **Narração**: aparece no histórico; "Continuar" liberado na hora.
 3. **Fala**: aparece no histórico e é dita no palco (expressão da fala, boca, trecho destacado, braço gesticulando). "Continuar" só libera quando o áudio termina.
 4. **Interação**: o cartão entra no histórico e o botão vira "Verificar", liberado quando há resposta. Ao verificar: o rodapé fica verde ou vermelho, a protagonista comemora ou lamenta, um som toca e, no erro, a resposta certa aparece. Em "Sua vez" e "Completar", a fala seguinte é encenada antes de liberar o "Continuar".
-5. **Resumo**: acertos e os termos errados (que voltarão nas próximas histórias a partir da entrega 07); "Voltar ao início".
+5. **Resumo**: acertos, XP ganho e os termos errados (que voltarão nas próximas histórias a partir da entrega 07); "Voltar ao início".
 
 ## Motor (`motor.ts`)
 
@@ -32,6 +32,14 @@ A página `historia.html?tema=<codigo>` busca a próxima história do tema na AP
 
 - **Compreensão**, **Sua vez**, **Escuta**: a resposta certa é o índice `correta`; em "Sua vez" o resultado inclui a `falaSeguinte` a encenar.
 - **Completar**: a resposta digitada passa por `normalizarResposta` (minúsculas, acentos removidos via `normalize('NFD')`, apóstrofos curvos unificados em `'`, dígitos preservados, demais símbolos trocados por espaço) e é comparada com as `respostas` normalizadas da mesma forma; uma resposta vazia nunca é considerada correta. A frase completa de exibição (`respostaCerta`) junta `textoAntes` + resposta + `textoDepois`, inserindo um espaço antes de `textoDepois` quando ele começa com letra ou dígito (`comEspacoSeNecessario`), para não colar palavras (ex.: "are" + "today." → "are today.").
+
+## Resumo e registro da tentativa
+
+Ao chegar ao fim da história (`TelaDaHistoria.finalizar`/`salvarTentativa`), a tela monta a lista de respostas a partir de `motor.respostas` (cada `RespostaRegistrada` guarda a `resposta` dada, de tipo `opcao` ou `texto`) e chama `registrarTentativa(historiaId, { iniciadaEm, respostas })` — `POST /api/historias/{id}/tentativas` (ver [api.md](../api.md) e [aplicacao.md](../aplicacao.md)). `iniciadaEm` é o instante em que o aluno clicou em "Começar" pela primeira vez.
+
+- **Sucesso:** o resumo (`montarResumo`) usa os números devolvidos pelo servidor — acertos, total de interações, termos errados e XP ganho —, porque é a conferência do servidor que vale para o progresso, não o placar do motor no navegador (ver [ADR 009](../decisoes/009-progresso-calculado-das-tentativas.md)). O rodapé fica verde com "História concluída!" e o botão vira "Voltar ao início".
+- **Erro** (ex.: a API não respondeu): o resumo usa os números do motor, sem XP (`montarResumo` sem o quarto argumento). O rodapé fica vermelho com "Não foi possível salvar o resultado." e o botão vira "Tentar de novo", que chama `salvarTentativa` de novo. Antes de mostrar o novo resumo, o anterior é removido (`mostrarResumo`), para não duplicar o card na tela.
+- **Limitação conhecida:** esse reenvio não é idempotente — se o primeiro `POST` chegou a ser processado pelo servidor mas a resposta se perdeu no caminho, "Tentar de novo" grava a mesma história jogada uma segunda vez. Não há confirmação nem deduplicação; ver [ADR 009](../decisoes/009-progresso-calculado-das-tentativas.md).
 
 ## Voz (provisória, `voz.ts` e `fala.ts`)
 

@@ -17,12 +17,12 @@ flowchart LR
 |---|---|---|
 | `Idioma.Dominio` | Entidades e regras de negócio puras | nada |
 | `Idioma.Aplicacao` | Casos de uso, DTOs, interfaces para o mundo externo (repositórios, usuário atual) | Dominio |
-| `Idioma.Infraestrutura` | Implementa as interfaces da Aplicação: EF Core, banco, (depois) Gemini e Azure | Aplicacao, Dominio |
+| `Idioma.Infraestrutura` | Implementa as interfaces da Aplicação: EF Core, banco, voz Kokoro local (ADR 010), (depois) Gemini | Aplicacao, Dominio |
 | `Idioma.Api` | Expõe os casos de uso por HTTP e monta a injeção de dependência | Aplicacao, Infraestrutura |
 | `Idioma.Testes` | Testes de unidade e de integração | todos |
 | `web/` | Interface no navegador | só a API, por HTTP |
 
-A regra central: **as dependências apontam para dentro**. O Domínio não sabe que existe banco; a Aplicação declara do que precisa (`IRepositorioDeUsuarios`) e a Infraestrutura entrega. Isso permite testar os casos de uso com implementações falsas e trocar integrações (Gemini, Azure) sem mexer nas regras.
+A regra central: **as dependências apontam para dentro**. O Domínio não sabe que existe banco; a Aplicação declara do que precisa (`IRepositorioDeUsuarios`) e a Infraestrutura entrega. Isso permite testar os casos de uso com implementações falsas e trocar integrações (Gemini, voz) sem mexer nas regras.
 
 ## O caminho de uma requisição: `GET /api/inicio`
 

@@ -25,5 +25,5 @@ dotnet ef migrations add Nome --project src/Idioma.Infraestrutura --startup-proj
 - **Entregas graduais:** uma branch por entrega (`entrega/NN-nome`, roteiro na spec §13), integrada na `main` por PR no GitHub. Cada entrega tem plano em `docs/planos/`.
 - **Documentação junto com o código:** uma tarefa só termina com a documentação da camada afetada atualizada em `docs/` (em português). Decisões novas viram ADR em `docs/decisoes/`.
 - **Testes:** xUnit em `tests/Idioma.Testes` (unidade com dublês; integração com `FabricaDaApi` e banco `IdiomaTestes`); Vitest no front.
-- **Segredos** (Gemini, Azure) só em user-secrets.
+- **Segredos** (Gemini) só em user-secrets. A voz (Kokoro, ver [ADR 010](docs/decisoes/010-voz-local-com-kokoro.md)) roda localmente, sem chave nenhuma.
 - Mensagens de commit em português.

@@ -14,7 +14,7 @@ O diferencial em relação ao conteúdo estático é que **as histórias são ge
 
 ### Princípios
 
-- **Custo zero para uso pessoal.** Somente planos gratuitos (Gemini, Azure Speech F0) e execução local.
+- **Custo zero para uso pessoal.** Plano gratuito do Gemini e voz neural local (Kokoro, sem conta nem cota — ver [ADR 010](../decisoes/010-voz-local-com-kokoro.md)); execução local.
 - **Pronúncia em primeiro lugar.** Vozes neurais de boa qualidade; o áudio é o centro da experiência.
 - **Ritmo do aluno.** Nada avança sozinho: cada fala espera o aluno.
 - **Entregas graduais.** O projeto cresce em entregas pequenas, cada uma utilizável, documentada e testada.
@@ -29,8 +29,8 @@ O diferencial em relação ao conteúdo estático é que **as histórias são ge
 | Nível A2 com 4 temas: Café, Restaurante, Saúde e farmácia, Trabalho | Outros níveis e temas (Mercado é o próximo) |
 | Modo Stories com 4 tipos de interação | Aba "Revisar" como modo separado |
 | Geração com Gemini + validação + revisor + histórias-base | Login (o usuário único já existe no banco) |
-| Reserva de 1 história pronta por tema, gerada em segundo plano | Publicação na Azure (App Service F1 + Azure SQL) |
-| Voz neural Azure com cache, visemas e "devagar" sob demanda | Mapa ilustrado da rua na tela inicial |
+| Reserva de 1 história pronta por tema, gerada em segundo plano | Publicação na nuvem |
+| Voz neural local (Kokoro) com cache, visemas e "devagar" sob demanda — ver [ADR 010](../decisoes/010-voz-local-com-kokoro.md), em vigor desde 2026-11-20 (a decisão original era Azure AI Speech, [ADR 003](../decisoes/003-voz-azure-com-cache.md)) | Mapa ilustrado da rua na tela inicial |
 | Progresso por tema, acerto, XP e palavras para reforçar | Reconhecimento de fala do aluno |
 | Tela inicial com cards por tema + Histórico | Ofensiva (streak), conquistas, ranking |
 | 6 personagens fixos em SVG + figurantes do kit | Outros sotaques (a partir de B1) |
@@ -136,12 +136,12 @@ As fichas de personalidade e o jeito de falar de cada personagem entram no promp
 - **Animações de base:** respiração, piscadas aleatórias, olhar; gesto de fala; reações de acerto (pulo com confete) e erro (balançar a cabeça).
 - **Ficha por personagem:** cores de pele e detalhes, cabelo, roupas, acessórios, escala, posição dos ombros, braço que gesticula, sobreposições de expressão.
 - **Figurantes:** saem do mesmo esqueleto trocando a ficha.
-- **Lip sync:** no app real, guiado pelos visemas com tempo exato enviados pela Azure; nas entregas anteriores à 05, estimado pelo texto.
+- **Lip sync:** no app real, guiado pelos visemas com tempo exato calculados a partir dos fonemas que o Kokoro devolve (ver [ADR 010](../decisoes/010-voz-local-com-kokoro.md)); nas entregas anteriores à 05, estimado pelo texto.
 - O Canva é usado só para conceito visual; o SVG é a arte final.
 
 ### 5.3 Vozes
 
-Cada personagem tem uma voz neural Azure em inglês americano escolhida no início da entrega 05 (as vozes "Natural" do Edge correspondem às vozes neurais da Azure e podem ser usadas para escolher). Figurantes usam vozes da mesma lista.
+Cada personagem tem uma voz neural do Kokoro em inglês americano, escolhida na entrega 05 (ver [ADR 010](../decisoes/010-voz-local-com-kokoro.md)): Lia `af_heart`, Oliver `am_adam`, Grace `af_sarah`, Theo `af_sky`, Priya `af_nicole`, Marcus `am_michael`; os figurantes do kit usam vozes da mesma lista — garçom Ben `am_eric`, farmacêutico Mr. Lee `am_onyx`, colega Maya `af_jessica`, chefe Mrs. Carter `af_kore`. Trocar a voz de um personagem depois é só mudar o seed (`PersonagemConfiguracao`) e gerar uma nova migration (ou um `UPDATE` direto no banco local); como o hash do cache de áudio inclui a voz, o áudio antigo simplesmente deixa de ser usado.
 
 ---
 
@@ -158,13 +158,13 @@ flowchart LR
     A[Idioma.Api<br/>ASP.NET Core]
     AP[Idioma.Aplicacao<br/>casos de uso]
     D[Idioma.Dominio<br/>entidades e regras]
-    I[Idioma.Infraestrutura<br/>EF Core, Gemini, Azure Speech, arquivos]
+    I[Idioma.Infraestrutura<br/>EF Core, Gemini, voz Kokoro local, arquivos]
     R[[ServicoDeReserva<br/>segundo plano]]
     DB[(SQL Server<br/>Express/LocalDB)]
-    F[(Pasta de áudio<br/>MP3 + visemas)]
+    F[(Pasta de áudio<br/>WAV + fonemas)]
+    K[(Modelo Kokoro-82M<br/>ONNX, local)]
   end
   G[Gemini API]
-  S[Azure AI Speech F0]
 
   W -- HTTP/JSON --> A
   A --> AP --> D
@@ -173,7 +173,7 @@ flowchart LR
   I --> DB
   I --> F
   I --> G
-  I --> S
+  I --> K
 ```
 
 ### 6.2 Solução .NET
@@ -181,8 +181,8 @@ flowchart LR
 | Projeto | Responsabilidade | Depende de |
 |---|---|---|
 | `Idioma.Dominio` | Entidades, enums, regras puras (conclusão de tema, cálculo de XP, seleção de palavras fracas) | — |
-| `Idioma.Aplicacao` | Casos de uso, DTOs, interfaces de serviços externos (`IGeradorDeHistorias`, `ISintetizadorDeVoz`), validador de histórias | Dominio |
-| `Idioma.Infraestrutura` | `IdiomaDbContext` e migrations, repositórios, cliente Gemini, cliente Azure Speech, armazenamento de áudio | Aplicacao, Dominio |
+| `Idioma.Aplicacao` | Casos de uso, DTOs, interfaces de serviços externos (`IGeradorDeHistorias`, `IGeradorDeVoz`), validador de histórias | Dominio |
+| `Idioma.Infraestrutura` | `IdiomaDbContext` e migrations, repositórios, cliente Gemini, gerador de voz Kokoro (ONNX Runtime local), armazenamento de áudio em disco | Aplicacao, Dominio |
 | `Idioma.Api` | Controllers, configuração, injeção de dependência, `ServicoDeReserva` (hosted service) | Aplicacao, Infraestrutura |
 | `Idioma.Testes` | Testes de unidade (Dominio, Aplicacao) e de integração (Api) | todos |
 
@@ -197,16 +197,17 @@ Em desenvolvimento, o Vite faz proxy de `/api` para a API. Para testes no celula
 | `Usuario` | Id, Nome, NivelAtualId, CriadoEm |
 | `Nivel` | Id, Codigo (`A2`), Nome, Ordem, Regras (texto para o prompt) |
 | `Tema` | Id, NivelId, Codigo, Nome, Descricao, Cenario, Situacoes, VocabularioAlvo, MinimoDeHistorias, AcertoMinimo, Ordem |
-| `Personagem` | Id, Codigo, Nome, Personalidade, JeitoDeFalar, VozAzure, Figurante |
+| `Personagem` | Id, Codigo, Nome, Personalidade, JeitoDeFalar, Voz (nome da voz Kokoro, ex. `af_heart`), Figurante |
 | `TemaPersonagem` | TemaId, PersonagemId, Protagonista (chave composta) |
 | `Historia` | Id, TemaId, UsuarioId, Origem (Gerada/Base), Situacao (Gerando/Pronta/Jogada/Descartada), Titulo, Conteudo (JSON), CriadaEm |
 | `Tentativa` | Id, UsuarioId, HistoriaId, IniciadaEm, ConcluidaEm, Acertos, TotalDeInteracoes, XpGanho |
 | `RespostaDaTentativa` | TentativaId, IndiceDoPasso, RespostaDada, Correta (chave composta) |
 | `PalavraDoUsuario` | UsuarioId, Termo, Traducao, VezesVista, VezesErrada, UltimaVez (chave composta) |
-| `AudioGerado` | Hash, Voz, Texto, Velocidade, Caminho, Visemas (JSON), CriadoEm |
 | `RegistroDeGeracao` | Id, TemaId, NumeroDaTentativa, Sucesso, Erros, DuracaoEmMs, CriadoEm |
 
 O progresso de tema (histórias concluídas e acerto médio) é **calculado a partir das tentativas**, sem tabela própria. Níveis, temas e personagens entram por *seed*.
+
+**Áudio sem tabela própria:** a decisão original previa uma tabela `AudioGerado` (Hash, Voz, Texto, Velocidade, Caminho, Visemas, CriadoEm). Na implementação da entrega 05 (ver [ADR 010](../decisoes/010-voz-local-com-kokoro.md)) isso virou **arquivos em disco**: `%LOCALAPPDATA%\Idioma\audios\<2 primeiros hex do hash>\<hash>.wav` + `.json` (duração e fonemas), sem linha nenhuma no banco — o hash (voz + velocidade + texto) já identifica o arquivo, e não há consulta que precise filtrar ou listar áudios.
 
 ### 6.4 API
 
@@ -217,9 +218,8 @@ O progresso de tema (histórias concluídas e acerto médio) é **calculado a pa
 | `GET /api/historias/{id}` | Conteúdo completo de uma história, com o hash de áudio de cada fala |
 | `POST /api/historias/{id}/tentativas` | Registra respostas e resultado; atualiza palavras do usuário; pede reposição da reserva |
 | `GET /api/historico` | Histórias jogadas, por tema |
-| `GET /api/audios/{hash}` | Arquivo MP3 |
-| `GET /api/audios/{hash}/visemas` | Visemas com tempos |
-| `POST /api/audios/lento` | Gera (ou devolve do cache) a versão lenta de uma fala |
+| `POST /api/audios` | Prepara (gera ou devolve do cache) o áudio de uma fala: hash do WAV, duração e fonemas com tempos; `400` se o texto ou a voz forem inválidos, `503` se a voz ainda não estiver pronta |
+| `GET /api/audios/{hash}` | O WAV de um áudio já preparado (aceita `Range`, `206`); `404` se o hash for inválido ou não existir |
 
 ---
 
@@ -284,19 +284,21 @@ Falha → nova geração, até **3 tentativas**. Cada tentativa fica em `Registr
 
 ## 8. Áudio
 
-- **Azure AI Speech (F0)**, voz neural por personagem, via SSML.
-- Cada fala é sintetizada **uma vez**: chave de cache = hash de voz + texto + velocidade. O MP3 fica em disco e os **visemas** (id e tempo) ficam em `AudioGerado`.
-- O áudio de todas as falas de uma história é gerado antes de ela virar Pronta.
-- **Devagar:** a versão lenta (SSML `prosody rate`) é gerada só na primeira vez que o aluno pede.
-- O front toca o MP3 e anima a boca pelos visemas; o destaque de trechos usa os tempos de palavra.
-- Até a entrega 05, o front usa a voz do navegador (`speechSynthesis`) com lip sync estimado.
+**Desde a entrega 05** (ver [ADR 010](../decisoes/010-voz-local-com-kokoro.md); a decisão original era Azure AI Speech, [ADR 003](../decisoes/003-voz-azure-com-cache.md)):
+
+- **Kokoro-82M** (variante `timestamped`, modelo ONNX Apache-2.0) roda localmente na própria API via ONNX Runtime (`GeradorDeVozKokoro`), sem conta nem cota; baixado em segundo plano na primeira execução para `%LOCALAPPDATA%\Idioma\modelos\`.
+- Cada fala é sintetizada **uma vez**: chave de cache = SHA-256 de voz + velocidade + texto. O WAV (PCM16 mono 24 kHz) e os **fonemas** (símbolo IPA + início/fim em segundos) ficam em disco, em `%LOCALAPPDATA%\Idioma\audios\<2 primeiros hex do hash>\<hash>.wav`/`.json` — sem tabela própria no banco.
+- **Devagar:** a versão lenta (velocidade 0,75) é gerada só na primeira vez que o aluno pede (hash diferente da versão normal).
+- O front (`Narrador`, `web/src/historia/fala.ts`) toca o WAV com `<audio>` e anima a boca convertendo cada fonema num visema do kit (`web/src/historia/fonemas.ts`); o destaque de trechos usa o início de cada palavra, calculado a partir dos fonemas.
+- Enquanto o modelo está baixando ou carregando (ou se `Voz:Habilitada` for falso), a API responde `503` e o front cai para a voz do navegador (`speechSynthesis`) com lip sync estimado — o mesmo comportamento usado até a entrega 04. Isso também acontece se a síntese demorar mais que o tempo-limite de 8 s do `Narrador`.
+- **Custo de memória:** com o modelo carregado, a API usa ~0,9–1 GB de RAM — relevante para a hospedagem, quando o app for publicado.
 
 ---
 
 ## 9. Configuração e segredos
 
-- Chaves do Gemini e da Azure ficam em **user-secrets** do .NET em desenvolvimento; nunca no repositório.
-- `appsettings.json` guarda apenas valores não sensíveis (região da Azure, limites de geração, pasta de áudio, regras configuráveis).
+- A chave do Gemini fica em **user-secrets** do .NET em desenvolvimento; nunca no repositório. A voz (Kokoro, desde a entrega 05, [ADR 010](../decisoes/010-voz-local-com-kokoro.md)) roda localmente e não usa nenhuma chave nem segredo.
+- `appsettings.json` guarda apenas valores não sensíveis: limites de geração, a seção `Voz` (URL/caminho do modelo, pasta dos áudios, se a voz está habilitada) e regras configuráveis.
 - Connection string padrão para LocalDB/SQL Server Express.
 
 ---
@@ -304,9 +306,9 @@ Falha → nova geração, até **3 tentativas**. Cada tentativa fica em `Registr
 ## 10. Testes
 
 - **Unidade (xUnit):** regras de domínio (conclusão de tema e nível, XP, seleção de palavras fracas) e **validador de histórias** (um caso por regra, com JSONs de exemplo válidos e inválidos).
-- **Integração:** API com `WebApplicationFactory` e banco de teste; clientes Gemini e Azure substituídos por implementações falsas.
-- **Front (Vitest):** motor da história (estados, avanço, verificação de respostas, normalização do completar).
-- Testes de chamadas reais ao Gemini e à Azure ficam fora da suíte automática (execução manual).
+- **Integração:** API com `WebApplicationFactory` e banco de teste; cliente Gemini e gerador de voz (Kokoro) substituídos por implementações falsas — a voz real fica desligada (`Voz:Habilitada = false`) e nenhum teste automatizado baixa ou carrega o modelo.
+- **Front (Vitest):** motor da história (estados, avanço, verificação de respostas, normalização do completar), conversão de fonemas em visemas, pré-carga de áudios e o `Narrador`.
+- Testes de chamadas reais ao Gemini ficam fora da suíte automática (execução manual); o mesmo vale para a síntese real do Kokoro (o teste manual descrito no plano da entrega 05 cobre esse caminho).
 
 ---
 
@@ -325,7 +327,7 @@ docs/
   glossario.md              visema, reserva, palavra de reforço, CEFR...
 ```
 
-As decisões do brainstorm viram os primeiros ADRs (entre eles: geração por IA com trilhos, reserva em segundo plano, voz Azure com cache, personagens em SVG + GSAP em vez de Rive, front em TypeScript em vez de Blazor, layout híbrido da tela da história).
+As decisões do brainstorm viram os primeiros ADRs (entre eles: geração por IA com trilhos, reserva em segundo plano, voz Azure com cache — depois substituída pela voz Kokoro local, [ADR 010](../decisoes/010-voz-local-com-kokoro.md) —, personagens em SVG + GSAP em vez de Rive, front em TypeScript em vez de Blazor, layout híbrido da tela da história).
 
 ---
 
@@ -348,7 +350,7 @@ As decisões do brainstorm viram os primeiros ADRs (entre eles: geração por IA
 | 02 | `entrega/02-kit-personagens` | Kit SVG portado para TypeScript, fichas dos 6 personagens, página vitrine | Os 6 personagens aparecem animados com as 5 expressões |
 | 03 | `entrega/03-tela-historia` | Tela da história com uma história-base do Café servida pela API, 4 interações, voz do navegador | A história do café é jogável do início ao fim no desktop e no celular |
 | 04 | `entrega/04-progresso` | Tentativas, acerto, XP, conclusão de tema, palavras do usuário, tela inicial em cards, Histórico | Jogar uma história atualiza a tela inicial e o histórico |
-| 05 | `entrega/05-voz-azure` | Azure Speech, cache, visemas, lip sync real, "devagar" sob demanda, escolha das vozes | Falas tocam com voz neural e boca sincronizada |
+| 05 | `entrega/05-voz` | Voz Kokoro local (ADR 010, no lugar da Azure Speech do ADR 003), cache, fonemas/visemas, lip sync real, "devagar" sob demanda, escolha das vozes | Falas tocam com voz neural e boca sincronizada |
 | 06 | `entrega/06-geracao-ia` | Cliente Gemini, schema, validador, revisor, tentativas, fallback para história-base | Uma história nova gerada pela IA passa na validação e é jogável |
 | 07 | `entrega/07-reserva-reforco` | `ServicoDeReserva` e palavras fracas no prompt | Ao terminar uma história, a próxima fica pronta sem espera e reforça os erros |
 | 08 | `entrega/08-temas-a2` | Restaurante, Saúde e Trabalho completos: fundos de cenário, figurantes, histórias-base | Os 4 temas do A2 jogáveis; concluir os 4 libera o B1 (bloqueado como "em breve") |
@@ -364,7 +366,7 @@ Cada entrega tem seu próprio plano de implementação, escrito antes de começa
 | Mudança de limites ou regras do plano gratuito do Gemini | Cliente atrás de interface (`IGeradorDeHistorias`); reserva absorve lentidão; histórias-base garantem uso |
 | No plano gratuito, o Google pode usar os dados enviados | Nenhum dado pessoal no prompt além das palavras de vocabulário |
 | Qualidade irregular da IA | Schema obrigatório, validador, revisor por IA, até 3 tentativas, registro de falhas |
-| Cota da Azure F0 | Cache por hash, versão lenta só sob demanda |
+| Desempenho da síntese de voz local (Kokoro) | Cache por hash, versão lenta só sob demanda, uma síntese por vez, fallback para a voz do navegador se a API não responder a tempo (ver [ADR 010](../decisoes/010-voz-local-com-kokoro.md)) |
 | Arte em SVG aquém do conceito do Canva | Estilo flat definido desde o início; kit validado no brainstorm |
 | Crescimento de escopo | Escopo do MVP (§2) e entregas com critério de pronto |
 

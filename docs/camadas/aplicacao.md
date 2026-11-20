@@ -12,10 +12,15 @@ Orquestra os casos de uso. Conhece o domínio e declara, por interfaces, tudo o 
 | `IUnidadeDeTrabalho` | Gravar de uma vez tudo o que os repositórios alteraram (`Salvar`) | O próprio `IdiomaDbContext`, na Infraestrutura |
 | `IRepositorioDeTentativas` | Adicionar uma tentativa (`Adicionar`) e listar as do usuário, com a história e o tema de cada uma, da mais recente para a mais antiga (`ListarDoUsuario`) | `RepositorioDeTentativas` na Infraestrutura |
 | `IRepositorioDePalavras` | Listar as palavras do usuário com rastreamento (`ListarDoUsuario`) e adicionar uma nova (`Adicionar`) — as alterações são gravadas pela unidade de trabalho | `RepositorioDePalavras` na Infraestrutura |
+| `IGeradorDeVoz` | Sintetizar uma fala (texto + voz + velocidade → WAV + fonemas com tempos); `Pronto` diz se o modelo já está carregado | `GeradorDeVozKokoro` na Infraestrutura (ver [ADR 010](../decisoes/010-voz-local-com-kokoro.md)) |
+| `IArmazenamentoDeAudios` | Guardar e ler do cache em disco os áudios gerados, pelo hash do pedido | `ArmazenamentoDeAudiosEmDisco` na Infraestrutura |
+| `IRepositorioDePersonagens` | Achar a voz de um personagem pelo código (`ObterVoz`) | `RepositorioDePersonagens` na Infraestrutura |
 
 ## Outros tipos da camada
 
 - `ErroDeValidacao` (`Comum/ErroDeValidacao.cs`): exceção para dados enviados que não fazem sentido para a operação (ex.: respostas que não cobrem exatamente as interações da história). A API traduz essa exceção em `400` (ver [api.md](api.md)).
+- `TextoOuVozInvalidos` (`Audios/TextoOuVozInvalidos.cs`): o gerador de voz não conseguiu transformar o texto em fala (ex.: só emoji, ou nenhum fonema reconhecido) ou a voz pedida não existe; `PrepararAudio` converte essa exceção em `ErroDeValidacao` (400), para não vazar um tipo da Infraestrutura.
+- `VozIndisponivel` (`Audios/VozIndisponivel.cs`): o modelo de voz ainda está sendo baixado ou carregado; a API traduz em `503`.
 
 ## Casos de uso
 
@@ -64,6 +69,13 @@ Lista as tentativas do usuário agrupadas por tema, para a tela de Histórico.
 - Saída: `HistoricoDto` com um `HistoricoDoTemaDto` por tema que tem ao menos uma tentativa, na ordem do nível (`Tema.Ordem`); dentro de cada tema, as jogadas (`HistoriaJogadaDto`) da mais recente para a mais antiga.
 - Agrupa pelo id do tema (`Historia.Tema.Id`), não pelo objeto `Tema`: como as tentativas vêm sem rastreamento (`AsNoTracking`, ver [infraestrutura.md](infraestrutura.md)), cada uma pode trazer uma instância diferente do mesmo tema, e agrupar pela referência do objeto as separaria em grupos diferentes.
 - `ConcluidaEm` sai marcada como UTC (`DateTime.SpecifyKind(..., DateTimeKind.Utc)`): o EF Core devolve a coluna como `DateTime` sem `Kind` definido; sem marcar, o JSON saía sem o `Z` e o navegador podia interpretar a data como hora local, trocando o dia à noite. Regra geral do projeto: **datas saem da API em UTC com `Z`**; o front formata no fuso `America/Sao_Paulo` (ver [front.md](front.md)).
+
+### `PrepararAudio` e `ObterArquivoDeAudio` (`Audios/`)
+
+Preparam o áudio de uma fala, com cache por hash (ver [ADR 010](../decisoes/010-voz-local-com-kokoro.md) e [infraestrutura.md](infraestrutura.md)).
+
+- `PrepararAudio.Executar(PedidoDeAudioDto)`: o texto é aparado (`Trim`) e precisa ter de 1 a 300 caracteres (`TamanhoMaximoDoTexto`), senão `ErroDeValidacao`; a voz vem de `IRepositorioDePersonagens.ObterVoz` pelo código do personagem (personagem inexistente ou sem voz também lança `ErroDeValidacao`); a velocidade é `1.0` (`VelocidadeNormal`) ou `0.75` (`VelocidadeLenta`, quando `Lento`). O hash (`CalcularHash`, público, usado também pelos testes) é o SHA-256, em hexadecimal minúsculo, de `voz|velocidade(0.00)|texto`. Se já houver um áudio guardado com esse hash, devolve direto do cache — mesmo que o gerador não esteja pronto. Senão, exige `gerador.Pronto` (senão `VozIndisponivel`, 503), gera, guarda (`IArmazenamentoDeAudios.Guardar`) e devolve. Um `TextoOuVozInvalidos` do gerador vira `ErroDeValidacao`; uma duração zero também (texto sem nenhum som reconhecível).
+- `ObterArquivoDeAudio.Executar(hash)`: valida o formato do hash (`^[0-9a-f]{64}$`) antes de perguntar ao armazenamento; hash mal formado ou inexistente devolvem `null` (a API responde `404`).
 
 ### `MapeamentoDeHistoria` (interno, `Historias/MapeamentoDeHistoria.cs`)
 

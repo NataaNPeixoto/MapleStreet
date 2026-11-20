@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Idioma.Aplicacao.Comum;
+using Idioma.Aplicacao.Tentativas;
 using Idioma.Dominio.Entidades;
 using Idioma.Dominio.Historias;
 
@@ -8,8 +9,10 @@ namespace Idioma.Aplicacao.Geracao;
 /// Gera uma história nova com a IA (spec §7): até 3 tentativas de gerar, ler, validar e revisar.
 /// Cada tentativa vira um `RegistroDeGeracao`; a aprovada é salva `Pronta` para o usuário.
 /// Se todas falharem, nada muda para o usuário: a história-base continua valendo.
+/// O pedido leva as palavras que o usuário mais erra (`SelecionarPalavrasDeReforco`).
 public sealed class GerarHistoria(
     IRepositorioDeGeracao repositorio,
+    IRepositorioDePalavras palavras,
     IGeradorDeHistorias gerador,
     IRevisorDeHistorias revisor,
     IUnidadeDeTrabalho unidadeDeTrabalho,
@@ -25,7 +28,8 @@ public sealed class GerarHistoria(
         var tema = await repositorio.ObterTemaParaGeracao(codigoDoTema, cancelamento)
                    ?? throw new ErroDeValidacao($"O tema '{codigoDoTema}' não existe.");
         var situacoesRecentes = await repositorio.SituacoesRecentes(usuarioId, tema.Id, QuantidadeDeSituacoesRecentes, cancelamento);
-        var pedido = MontarPedido(tema, situacoesRecentes);
+        var palavrasDeReforco = SelecionarPalavrasDeReforco.Selecionar(await palavras.ListarDoUsuario(usuarioId, cancelamento));
+        var pedido = MontarPedido(tema, situacoesRecentes, palavrasDeReforco);
         var contexto = new ContextoDaValidacao(
             pedido.Participantes.Select(p => p.Codigo).ToList(),
             pedido.Participantes.Single(p => p.Protagonista).Codigo,
@@ -141,7 +145,7 @@ public sealed class GerarHistoria(
         };
     }
 
-    private static PedidoDeGeracao MontarPedido(Tema tema, IReadOnlyList<string> situacoesRecentes)
+    private static PedidoDeGeracao MontarPedido(Tema tema, IReadOnlyList<string> situacoesRecentes, IReadOnlyList<string> palavrasDeReforco)
     {
         var nivel = tema.Nivel ?? throw new InvalidOperationException("O tema precisa vir com o nível carregado.");
         var participantes = tema.Personagens
@@ -163,8 +167,7 @@ public sealed class GerarHistoria(
             Linhas(tema.VocabularioAlvo),
             participantes,
             situacoesRecentes,
-            // As palavras fracas do usuário entram na entrega 07.
-            PalavrasDeReforco: [],
+            palavrasDeReforco,
             ErrosDaTentativaAnterior: []);
     }
 

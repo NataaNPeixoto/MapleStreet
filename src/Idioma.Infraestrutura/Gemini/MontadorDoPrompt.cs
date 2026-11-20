@@ -49,7 +49,7 @@ public static class MontadorDoPrompt
             - Questions, comprehension options, hints, the narration and every "pt" are in Brazilian Portuguese; dialogue, "suaVez" and "escuta" options are in English.
             - Each character keeps their personality and way of speaking. Friendly, everyday situations, appropriate for all ages.
             - Write a NEW situation: do not repeat the recent situations listed in the request.
-            - If there are reinforcement words, use most of them naturally in the dialogue.
+            - REINFORCEMENT WORDS ARE REQUIRED: when the request lists reinforcement words (words the learner keeps getting wrong), use at least half of them (ideally all), word for word in the English lines of the dialogue ("fala" or "falaSeguinte"), not only in questions or options. When possible, make a reinforcement word the "termo" of an interaction and list it in "vocabulario" with "reforco": true.
 
             BEFORE ANSWERING, CHECK: no two interactions in a row; exactly one of each interaction type; 8 to 14 spoken lines; "falaSeguinte" of "suaVez" equals the correct option; "textoAntes" + " " + "respostas"[0] + "textoDepois" equals "falaSeguinte" of "completar"; both "falaSeguinte" have "falante": "{{protagonista.Codigo}}"; "audio" appears word for word in an earlier "fala" of the same "falante".
 
@@ -75,7 +75,7 @@ public static class MontadorDoPrompt
         AdicionarLista(texto, "Possible situations (choose one or a close variation)", pedido.Situacoes);
         AdicionarLista(texto, "Target vocabulary (use some of it)", pedido.VocabularioAlvo);
         AdicionarLista(texto, "Recent situations (do NOT repeat them)", pedido.SituacoesRecentes, "none");
-        AdicionarLista(texto, "Reinforcement words (use at least half of them in the dialogue)", pedido.PalavrasDeReforco, "none");
+        AdicionarLista(texto, "Reinforcement words (REQUIRED: use at least half of them, word for word, in the English lines of the dialogue)", pedido.PalavrasDeReforco, "none");
 
         if (pedido.ErrosDaTentativaAnterior.Count > 0)
         {

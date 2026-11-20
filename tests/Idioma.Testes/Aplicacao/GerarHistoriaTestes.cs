@@ -17,6 +17,7 @@ public class GerarHistoriaTestes
 
     private readonly GeracaoFalsa repositorio = new(CriarCafe());
     private readonly UnidadeDeTrabalhoFalsa unidade = new();
+    private readonly PalavrasFalsas palavras = new();
     private readonly RelogioManual relogio = new(Agora);
 
     private static Tema CriarCafe() => new()
@@ -38,7 +39,7 @@ public class GerarHistoriaTestes
     private (GerarHistoria Caso, GeradorFalso Gerador) Criar(RevisorFalso revisor, params object[] respostas)
     {
         var gerador = new GeradorFalso(() => relogio.Avancar(TempoDaIa), respostas);
-        return (new GerarHistoria(repositorio, gerador, revisor, unidade, relogio), gerador);
+        return (new GerarHistoria(repositorio, palavras, gerador, revisor, unidade, relogio), gerador);
     }
 
     [Fact]
@@ -188,5 +189,40 @@ public class GerarHistoriaTestes
         Assert.Equal(["pedir um muffin", "pagar com cartão"], pedido.SituacoesRecentes);
         Assert.Empty(pedido.PalavrasDeReforco);
         Assert.Empty(pedido.ErrosDaTentativaAnterior);
+    }
+
+    [Fact]
+    public async Task Pedido_leva_as_palavras_mais_fracas_do_usuario()
+    {
+        palavras.Todas.AddRange(
+        [
+            new PalavraDoUsuario { UsuarioId = 1, Termo = "recommend", VezesVista = 2, VezesErrada = 2 },
+            new PalavraDoUsuario { UsuarioId = 1, Termo = "neighborhood", VezesVista = 2, VezesErrada = 1 },
+            new PalavraDoUsuario { UsuarioId = 1, Termo = "latte", VezesVista = 5, VezesErrada = 0 },
+            new PalavraDoUsuario { UsuarioId = 2, Termo = "receipt", VezesVista = 1, VezesErrada = 1 },
+        ]);
+        var (caso, gerador) = Criar(new RevisorFalso(), Valido);
+
+        var resultado = await caso.Executar(1, "cafe");
+
+        Assert.True(resultado.Sucesso);
+        Assert.Equal(["recommend", "neighborhood"], Assert.Single(gerador.Pedidos).PalavrasDeReforco);
+    }
+
+    [Fact]
+    public async Task Historia_sem_as_palavras_de_reforco_e_reprovada_pelo_validador()
+    {
+        palavras.Todas.AddRange(
+        [
+            new PalavraDoUsuario { UsuarioId = 1, Termo = "receipt", VezesVista = 1, VezesErrada = 1 },
+            new PalavraDoUsuario { UsuarioId = 1, Termo = "napkin", VezesVista = 1, VezesErrada = 1 },
+        ]);
+        var (caso, gerador) = Criar(new RevisorFalso(), Valido, Valido, Valido);
+
+        var resultado = await caso.Executar(1, "cafe");
+
+        Assert.False(resultado.Sucesso);
+        Assert.All(repositorio.Registros, r => Assert.Contains("Reforço:", r.Erros));
+        Assert.All(gerador.Pedidos, p => Assert.Equal(["napkin", "receipt"], p.PalavrasDeReforco));
     }
 }

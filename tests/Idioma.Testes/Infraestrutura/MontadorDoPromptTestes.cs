@@ -74,7 +74,18 @@ public class MontadorDoPromptTestes
         Assert.Contains("The previous attempt was rejected", texto);
         Assert.Contains("- Passo 3: interações seguidas.", texto);
         Assert.Contains("- Falas: a história tem 6 falas.", texto);
+        Assert.Contains("Reinforcement words (REQUIRED", texto);
         Assert.Contains("- receipt", texto);
+    }
+
+    [Fact]
+    public void Instrucao_do_gerador_diz_que_o_reforco_e_obrigatorio_nas_falas_em_ingles()
+    {
+        var instrucao = MontadorDoPrompt.InstrucaoDoGerador(Pedido);
+
+        Assert.Contains("REINFORCEMENT WORDS ARE REQUIRED", instrucao);
+        Assert.Contains("word for word in the English lines", instrucao);
+        Assert.Contains("\"termo\" of an interaction", instrucao);
     }
 
     [Fact]

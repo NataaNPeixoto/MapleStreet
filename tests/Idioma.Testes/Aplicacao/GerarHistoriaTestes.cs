@@ -225,4 +225,70 @@ public class GerarHistoriaTestes
         Assert.All(repositorio.Registros, r => Assert.Contains("Reforço:", r.Erros));
         Assert.All(gerador.Pedidos, p => Assert.Equal(["napkin", "receipt"], p.PalavrasDeReforco));
     }
+
+    [Fact]
+    public async Task Excecao_inesperada_grava_o_registro_da_tentativa_e_e_repassada()
+    {
+        var (caso, gerador) = Criar(new RevisorFalso(), NaoEJson, new HttpRequestException("Conexão recusada."));
+
+        var erro = await Assert.ThrowsAsync<HttpRequestException>(() => caso.Executar(1, "cafe"));
+
+        Assert.Equal("Conexão recusada.", erro.Message);
+        Assert.Equal(2, gerador.Pedidos.Count);
+        Assert.Equal(2, repositorio.Registros.Count);
+        var registro = repositorio.Registros[1];
+        Assert.Equal((2, false, 1500), (registro.NumeroDaTentativa, registro.Sucesso, registro.DuracaoEmMs));
+        Assert.Equal("Erro inesperado (HttpRequestException): Conexão recusada.", registro.Erros);
+        Assert.Empty(repositorio.Historias);
+        Assert.Equal(1, unidade.VezesSalvo);
+    }
+
+    [Fact]
+    public async Task Excecao_inesperada_do_revisor_tambem_e_registrada()
+    {
+        var revisor = new RevisorQueFalha(new TimeoutException("Demorou demais."));
+        var gerador = new GeradorFalso(null, Valido);
+        var caso = new GerarHistoria(repositorio, palavras, gerador, revisor, unidade, relogio);
+
+        await Assert.ThrowsAsync<TimeoutException>(() => caso.Executar(1, "cafe"));
+
+        var registro = Assert.Single(repositorio.Registros);
+        Assert.Equal("Erro inesperado (TimeoutException): Demorou demais.", registro.Erros);
+        Assert.Equal(1, unidade.VezesSalvo);
+    }
+
+    [Fact]
+    public async Task Cancelamento_nao_grava_a_tentativa_em_andamento_e_salva_as_concluidas_sem_o_token()
+    {
+        using var cancelador = new CancellationTokenSource();
+        var chamadas = 0;
+        var gerador = new GeradorFalso(
+            () => { relogio.Avancar(TempoDaIa); if (++chamadas == 2) { cancelador.Cancel(); } },
+            NaoEJson,
+            new OperationCanceledException(cancelador.Token));
+        var caso = new GerarHistoria(repositorio, palavras, gerador, new RevisorFalso(), unidade, relogio);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => caso.Executar(1, "cafe", cancelador.Token));
+
+        var registro = Assert.Single(repositorio.Registros);
+        Assert.Equal(1, registro.NumeroDaTentativa);
+        Assert.Empty(repositorio.Historias);
+        Assert.Equal(CancellationToken.None, Assert.Single(unidade.Cancelamentos));
+    }
+
+    [Fact]
+    public async Task Cancelamento_que_nao_veio_do_chamador_conta_como_excecao_inesperada()
+    {
+        var (caso, _) = Criar(new RevisorFalso(), new TaskCanceledException("Tempo esgotado."));
+
+        await Assert.ThrowsAsync<TaskCanceledException>(() => caso.Executar(1, "cafe"));
+
+        Assert.Equal("Erro inesperado (TaskCanceledException): Tempo esgotado.", Assert.Single(repositorio.Registros).Erros);
+    }
+
+    private sealed class RevisorQueFalha(Exception erro) : IRevisorDeHistorias
+    {
+        public Task<IReadOnlyList<ProblemaDeRevisao>> Revisar(ConteudoDaHistoria conteudo, PedidoDeGeracao pedido, CancellationToken cancelamento)
+            => Task.FromException<IReadOnlyList<ProblemaDeRevisao>>(erro);
+    }
 }

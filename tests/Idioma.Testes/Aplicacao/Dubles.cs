@@ -74,9 +74,13 @@ internal sealed class UnidadeDeTrabalhoFalsa : IUnidadeDeTrabalho
 {
     public int VezesSalvo { get; private set; }
 
+    /// Os tokens recebidos em cada `Salvar`, em ordem.
+    public List<CancellationToken> Cancelamentos { get; } = [];
+
     public Task Salvar(CancellationToken cancelamento)
     {
         VezesSalvo++;
+        Cancelamentos.Add(cancelamento);
         return Task.CompletedTask;
     }
 }

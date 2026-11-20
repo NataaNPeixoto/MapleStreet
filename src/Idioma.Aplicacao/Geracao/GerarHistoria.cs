@@ -23,6 +23,8 @@ public sealed class GerarHistoria(
 
     /// Lança `ErroDeValidacao` se o tema não existir e `GeracaoIndisponivel` se a IA não responder
     /// (nesse caso, sem novas tentativas; os registros feitos até ali são gravados).
+    /// Uma exceção inesperada numa tentativa também é registrada e gravada antes de ser repassada;
+    /// o cancelamento pelo chamador grava só as tentativas concluídas.
     public async Task<ResultadoDaGeracaoDto> Executar(int usuarioId, string codigoDoTema, CancellationToken cancelamento = default)
     {
         var tema = await repositorio.ObterTemaParaGeracao(codigoDoTema, cancelamento)
@@ -47,6 +49,19 @@ public sealed class GerarHistoria(
             catch (GeracaoIndisponivel erro)
             {
                 repositorio.Adicionar(CriarRegistro(tema.Id, usuarioId, numero, inicio, sucesso: false, [$"Geração indisponível: {erro.Message}"]));
+                await unidadeDeTrabalho.Salvar(cancelamento);
+                throw;
+            }
+            catch (OperationCanceledException) when (cancelamento.IsCancellationRequested)
+            {
+                // A API está parando: a tentativa em andamento não vira registro (ficaria pela metade);
+                // as concluídas são gravadas mesmo assim, sem o token já cancelado.
+                await unidadeDeTrabalho.Salvar(CancellationToken.None);
+                throw;
+            }
+            catch (Exception erro)
+            {
+                repositorio.Adicionar(CriarRegistro(tema.Id, usuarioId, numero, inicio, sucesso: false, [$"Erro inesperado ({erro.GetType().Name}): {erro.Message}"]));
                 await unidadeDeTrabalho.Salvar(cancelamento);
                 throw;
             }

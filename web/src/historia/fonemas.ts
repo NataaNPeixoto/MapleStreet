@@ -70,6 +70,38 @@ export function linhaDosVisemas(fonemas: Fonema[]): MudancaDeVisema[] {
   return linha;
 }
 
+const ehPronunciavel = (palavra: string) => /[\p{L}\p{N}]/u.test(palavra);
+const temNumero = (palavra: string) => /\p{N}/u.test(palavra);
+
+/**
+ * Para cada palavra falada (na ordem de `inicioDasPalavras`), o índice da palavra escrita correspondente.
+ * O fonemizador nem sempre fala uma palavra por palavra escrita: travessões e reticências soltos não viram som
+ * (são pulados aqui) e números se expandem ("$5" → "five dollar", "3.50" → "three point five zero").
+ * Quando as contagens não batem, as palavras antes do primeiro número e depois do último seguem alinhadas
+ * uma a uma, e as do meio são distribuídas em proporção, para o destaque não escorregar até o fim da frase.
+ */
+export function alinharPalavras(quantidadeFalada: number, escritas: string[]): number[] {
+  const pronunciaveis = escritas.flatMap((palavra, indice) => (ehPronunciavel(palavra) ? [indice] : []));
+  const total = pronunciaveis.length;
+  if (quantidadeFalada === 0 || total === 0) return [];
+  if (quantidadeFalada === total) return pronunciaveis;
+
+  const distribuir = (deEscrita: number, faladas: number, escritasNoTrecho: number) =>
+    Array.from({ length: faladas }, (_, j) => pronunciaveis[deEscrita + Math.floor((j * escritasNoTrecho) / faladas)]);
+
+  const comNumero = pronunciaveis.map(indice => temNumero(escritas[indice]));
+  const antes = comNumero.indexOf(true);
+  const depois = total - 1 - comNumero.lastIndexOf(true);
+  const faladasNoMeio = quantidadeFalada - antes - depois;
+  if (antes === -1 || faladasNoMeio < 1) return distribuir(0, quantidadeFalada, total);
+
+  return [
+    ...pronunciaveis.slice(0, antes),
+    ...distribuir(antes, faladasNoMeio, total - antes - depois),
+    ...pronunciaveis.slice(total - depois),
+  ];
+}
+
 /** Tempo de início de cada palavra: o primeiro som depois de um espaço (ou do começo). */
 export function inicioDasPalavras(fonemas: Fonema[]): number[] {
   const inicios: number[] = [];

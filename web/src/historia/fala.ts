@@ -1,7 +1,7 @@
 import { enderecoDoAudio } from '../api/cliente';
 import type { AudioPreparado } from '../api/tipos';
 import type { Personagem } from '../personagens/personagem';
-import { inicioDasPalavras, linhaDosVisemas } from './fonemas';
+import { alinharPalavras, inicioDasPalavras, linhaDosVisemas } from './fonemas';
 import type { PrecargaDeAudios } from './precarga';
 import { escolherVoz, PERFIS_DE_VOZ, planejarPalavras, SEGUNDOS_POR_LETRA, SEGUNDOS_POR_LETRA_LENTO, type PerfilDeVoz, type PalavraPlanejada } from './voz';
 
@@ -17,7 +17,7 @@ type CriarAudio = (endereco: string) => HTMLAudioElement;
 
 const PERFIL_PADRAO: PerfilDeVoz = { preferencias: [], feminina: true };
 
-/** Se o servidor não entregar o áudio neste tempo, a fala vai pela voz do navegador (o áudio continua sendo gerado e fica no cache). */
+/** Se o áudio não começar a tocar neste tempo (preparo + carga), a fala vai pela voz do navegador (o áudio continua sendo gerado e fica no cache). */
 const MS_DE_ESPERA_PELO_AUDIO = 8000;
 /** Folga do vigia além da duração do áudio, caso o `ended` nunca chegue. */
 const MS_DE_FOLGA_DO_VIGIA = 3000;
@@ -89,7 +89,12 @@ export class Narrador {
         if (audio) {
           audio.removeEventListener('ended', aoTerminarOAudio);
           audio.removeEventListener('error', aoFalharOAudio);
+          // Pausar rejeita um play() pendente (o áudio atrasado não começa a tocar por cima do fallback);
+          // tirar o src e recarregar interrompe o download e solta o elemento.
           audio.pause();
+          audio.removeAttribute('src');
+          audio.load();
+          audio = undefined;
         }
       };
 
@@ -111,12 +116,15 @@ export class Narrador {
 
       const tocar = (preparado: AudioPreparado) => {
         if (terminou || id !== this.idDaFala) return;
-        clearTimeout(tempoLimite);
+        // O tempo-limite continua valendo até o play() resolver: um áudio que não carrega também cai no navegador.
         const linha = linhaDosVisemas(preparado.fonemas);
         const inicios = inicioDasPalavras(preparado.fonemas);
         const palavras = planejarPalavras(texto, false).palavras;
+        // As palavras faladas nem sempre batem uma a uma com as escritas (números, travessões): alinha antes.
+        const escritaDaFalada = alinharPalavras(inicios.length, palavras.map(palavra => palavra.palavra));
         let visemaAtual = -1;
         let palavraAtual = -1;
+        let escritaAtual = -1;
 
         const acompanhar = () => {
           if (terminou || !audio) return;
@@ -128,12 +136,14 @@ export class Narrador {
             personagem.mostrarBoca(`visema-${linha[indice].visema}`);
           }
           let palavra = palavraAtual;
-          while (palavra + 1 < inicios.length && inicios[palavra + 1] <= tempo) palavra++;
-          // O texto pode ter mais ou menos "palavras" que os fonemas (números, hífens): limita ao que existe no texto.
-          palavra = Math.min(palavra, palavras.length - 1);
-          if (palavra !== palavraAtual && palavra >= 0) {
+          while (palavra + 1 < escritaDaFalada.length && inicios[palavra + 1] <= tempo) palavra++;
+          if (palavra !== palavraAtual) {
             palavraAtual = palavra;
-            opcoes.aoMudarDePalavra?.(palavras[palavra].posicao);
+            const escrita = escritaDaFalada[palavra];
+            if (escrita !== escritaAtual) {
+              escritaAtual = escrita;
+              opcoes.aoMudarDePalavra?.(palavras[escrita].posicao);
+            }
           }
           quadro = requestAnimationFrame(acompanhar);
         };
@@ -143,6 +153,7 @@ export class Narrador {
         audio.addEventListener('error', aoFalharOAudio);
         audio.play().then(() => {
           if (terminou || id !== this.idDaFala) return;
+          clearTimeout(tempoLimite);
           comecou = true;
           personagem.comecarAFalar();
           vigia = setTimeout(encerrar, preparado.duracao * 1000 + MS_DE_FOLGA_DO_VIGIA);
@@ -150,7 +161,8 @@ export class Narrador {
         }, cairParaONavegador);
       };
 
-      precarga.obter(texto, codigoDoFalante, opcoes.lento).then(tocar, cairParaONavegador);
+      // O catch cobre também uma exceção dentro de `tocar` (ex.: resposta malformada): a fala nunca fica sem resolver.
+      precarga.obter(texto, codigoDoFalante, opcoes.lento).then(tocar).catch(cairParaONavegador);
     });
   }
 

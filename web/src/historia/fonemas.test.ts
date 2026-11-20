@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Fonema } from '../api/tipos';
-import { inicioDasPalavras, linhaDosVisemas, visemaDoFonema } from './fonemas';
+import { alinharPalavras, inicioDasPalavras, linhaDosVisemas, visemaDoFonema } from './fonemas';
 
 /** Monta fonemas a partir de pares [símbolo, duração], começando em `inicio`. */
 function montar(pares: [string, number][], inicio = 0): Fonema[] {
@@ -87,6 +87,44 @@ describe('linhaDosVisemas', () => {
 
   it('sem fonemas devolve lista vazia', () => {
     expect(linhaDosVisemas([])).toEqual([]);
+  });
+});
+
+describe('alinharPalavras', () => {
+  const palavras = (texto: string) => texto.split(' ');
+
+  it('contagens iguais: uma a uma', () => {
+    expect(alinharPalavras(3, palavras("Hi! I'm Lia."))).toEqual([0, 1, 2]);
+  });
+
+  it('pula travessões e reticências soltos, que não viram som', () => {
+    // Fonemas reais: "ˌI dˈOnt nˈO — mˈAbi ɐ lˈɑtˌA" (6 palavras faladas).
+    expect(alinharPalavras(6, palavras('I don\'t know — maybe a latte?'))).toEqual([0, 1, 2, 4, 5, 6]);
+  });
+
+  it('número que vira duas palavras: o antes e o depois continuam no lugar', () => {
+    // Fonemas reais: "wˌi ˈOpᵊn æt ˈAt θˈɜɹTi ˈɛvəɹi dˈA" (7 faladas, 6 escritas).
+    expect(alinharPalavras(7, palavras('We open at 8:30 every day.'))).toEqual([0, 1, 2, 3, 3, 4, 5]);
+  });
+
+  it('vários números: o trecho do meio é distribuído sem passar das pontas', () => {
+    // Fonemas reais: "ˌɪt kˈɔsts fˈIv dˈɑləɹ, ɔɹ θɹˈi pˈYnt fˈIv zˈɪɹO jˈʊɹOz" (10 faladas, 6 escritas).
+    const alinhadas = alinharPalavras(10, palavras('It costs $5, or 3.50 euros.'));
+    expect(alinhadas).toHaveLength(10);
+    expect(alinhadas.slice(0, 2)).toEqual([0, 1]);
+    expect(alinhadas.at(-1)).toBe(5);
+    expect(alinhadas.slice(2, 9).every(indice => indice >= 2 && indice <= 4)).toBe(true);
+    expect(alinhadas).toEqual([...alinhadas].sort((a, b) => a - b));
+  });
+
+  it('diferença sem número: distribui na proporção, do começo ao fim', () => {
+    const alinhadas = alinharPalavras(2, palavras('one two three four'));
+    expect(alinhadas).toEqual([0, 2]);
+  });
+
+  it('sem palavras faladas ou escritas devolve lista vazia', () => {
+    expect(alinharPalavras(0, ['Hi'])).toEqual([]);
+    expect(alinharPalavras(2, ['—'])).toEqual([]);
   });
 });
 

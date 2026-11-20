@@ -222,8 +222,11 @@ describe('Narrador', () => {
 /** Elemento de áudio falso: o teste decide quando o play resolve, quanto tempo passou e quando acaba. */
 class AudioFalso {
   currentTime = 0;
-  readonly src: string;
-  readonly pause = vi.fn();
+  src: string;
+  /** Como no navegador: pausar com um play() pendente rejeita esse play(). */
+  readonly pause = vi.fn(() => this.rejeitarPlay(new DOMException('interrompido', 'AbortError')));
+  readonly removeAttribute = vi.fn((nome: string) => { if (nome === 'src') this.src = ''; });
+  readonly load = vi.fn();
   private readonly ouvintes = new Map<string, (() => void)[]>();
   private resolverPlay!: () => void;
   private rejeitarPlay!: (erro: unknown) => void;
@@ -451,6 +454,66 @@ describe('Narrador com o áudio do servidor', () => {
 
     audios[1].disparar('ended');
     await expect(segunda).resolves.toBeUndefined();
+  });
+
+  it('ended solta o elemento de áudio (tira o src)', async () => {
+    const { narrador } = criarNarrador(() => Promise.resolve(AUDIO_HI_THERE));
+
+    const promessa = narrador.falar(criarPersonagemFalso(), 'Hi there', { lento: false, codigoDoFalante: 'lia' });
+    await vi.advanceTimersByTimeAsync(0);
+    await audios[0].comecar();
+    audios[0].disparar('ended');
+    await promessa;
+    expect(audios[0].removeAttribute).toHaveBeenCalledWith('src');
+    expect(audios[0].load).toHaveBeenCalled();
+  });
+
+  it('play() que não resolve em 8 s cai na voz do navegador e o áudio atrasado não toca junto', async () => {
+    const personagem = criarPersonagemFalso();
+    const { narrador } = criarNarrador(() => Promise.resolve(AUDIO_HI_THERE));
+
+    const promessa = narrador.falar(personagem, 'Hi there', { lento: false, codigoDoFalante: 'lia' });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(audios).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(8100);
+
+    expect(audios[0].pause).toHaveBeenCalled();
+    expect(audios[0].src).toBe('');
+    const enunciado = ultimoEnunciado();
+    enunciado.onstart?.();
+    enunciado.onend?.();
+    await promessa;
+    // Só a voz do navegador começou: a boca não foi movida pelo áudio do servidor.
+    expect(personagem.comecarAFalar).toHaveBeenCalledTimes(1);
+    expect(personagem.mostrarBoca).not.toHaveBeenCalled();
+    expect(quadros).toHaveLength(0);
+  });
+
+  it('resposta malformada do servidor cai na voz do navegador em vez de travar', async () => {
+    const { narrador } = criarNarrador(() => Promise.resolve({ hash: 'x', duracao: 1 } as unknown as AudioPreparado));
+
+    const promessa = narrador.falar(criarPersonagemFalso(), 'Hi there', { lento: false, codigoDoFalante: 'lia' });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(speechSynthesisFake.speak).toHaveBeenCalled();
+    const enunciado = ultimoEnunciado();
+    enunciado.onstart?.();
+    enunciado.onend?.();
+    await expect(promessa).resolves.toBeUndefined();
+  });
+
+  it('travessão no texto (sem som) não desloca o destaque das palavras seguintes', async () => {
+    // "Hi — there": o fonemizador fala só "Hi" e "there".
+    const { narrador } = criarNarrador(() => Promise.resolve(AUDIO_HI_THERE));
+    const aoMudarDePalavra = vi.fn();
+
+    void narrador.falar(criarPersonagemFalso(), 'Hi — there', { lento: false, codigoDoFalante: 'lia', aoMudarDePalavra });
+    await vi.advanceTimersByTimeAsync(0);
+    await audios[0].comecar();
+    for (const tempo of [0.15, 0.6]) {
+      audios[0].currentTime = tempo;
+      rodarQuadro();
+    }
+    expect(aoMudarDePalavra.mock.calls.map(chamada => chamada[0])).toEqual([0, 5]);
   });
 
   it('interromper enquanto o áudio ainda está sendo preparado resolve sem tocar', async () => {

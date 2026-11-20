@@ -1,6 +1,6 @@
 # 003 — Voz neural da Azure com cache
 
-**Situação:** aceita (2026-11-06)
+**Situação:** aceita (2026-11-06). Substituído pelo [ADR 010](010-voz-local-com-kokoro.md) em 2026-11-20 — a conta Microsoft necessária para a Azure AI Speech não pôde ser criada (verificação nunca chega); a voz passou a ser o Kokoro-82M rodando localmente.
 
 ## Contexto
 Pronúncia é central no estudo; vozes robóticas atrapalham. O projeto precisa de custo zero.

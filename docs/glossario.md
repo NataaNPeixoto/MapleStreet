@@ -13,7 +13,9 @@
 | **Protagonista** | Quem conduz as histórias de um tema (a Lia, no A2). |
 | **Figurante** | Personagem de apoio montado com o kit (garçom, farmacêutico, colega, chefe). |
 | **Kit de personagens** | Esqueleto SVG comum (olhos, boca, braços, expressões) mais uma ficha por personagem. |
-| **Visema** | Formato da boca correspondente a um som. A Azure envia os visemas com o tempo exato de cada um, o que permite o lip sync. |
+| **Visema** | Formato da boca correspondente a um som. Desde a entrega 05, o Kokoro devolve o fonema e o tempo exato de cada um, convertidos em visemas no front, o que permite o lip sync (ver [ADR 010](decisoes/010-voz-local-com-kokoro.md)). |
+| **Fonema** | Um som da fala, identificado por um símbolo IPA do fonemizador Misaki, com o intervalo de tempo (início e fim, em segundos) em que soa no áudio gerado pelo Kokoro. |
+| **Kokoro** | Modelo de voz neural (Kokoro-82M) que roda localmente, dentro da própria API, sem conta nem cota — gera o áudio de cada fala e a duração de cada fonema (ver [ADR 010](decisoes/010-voz-local-com-kokoro.md)). |
 | **Reserva** | A história já gerada, validada e com áudio pronto que fica esperando o aluno em cada tema. |
 | **História-base** | História escrita à mão, usada quando a geração por IA falha. |
 | **Tentativa** | Uma vez em que o aluno jogou uma história até o fim: quando começou e terminou, quantos acertos teve e o XP ganho. O progresso de um tema é calculado a partir das tentativas do usuário, sem uma tabela própria (ver [ADR 009](decisoes/009-progresso-calculado-das-tentativas.md)). |

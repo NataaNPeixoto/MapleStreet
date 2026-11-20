@@ -182,9 +182,9 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
-                    b.Property<string>("VozAzure")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                    b.Property<string>("Voz")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.HasKey("Id");
 
@@ -201,7 +201,8 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                             Figurante = false,
                             JeitoDeFalar = "Frases curtas e entusiasmadas; faz muitas perguntas; admite quando não entende.",
                             Nome = "Lia",
-                            Personalidade = "24 anos, designer recém-chegada à cidade. Curiosa, animada, meio atrapalhada."
+                            Personalidade = "24 anos, designer recém-chegada à cidade. Curiosa, animada, meio atrapalhada.",
+                            Voz = "af_heart"
                         },
                         new
                         {
@@ -210,7 +211,8 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                             Figurante = false,
                             JeitoDeFalar = "Ironia leve e comentários sobre comida; nunca é grosseiro.",
                             Nome = "Oliver",
-                            Personalidade = "32 anos, colega de apartamento da Lia, cozinheiro amador. Sarcástico, mas gentil."
+                            Personalidade = "32 anos, colega de apartamento da Lia, cozinheiro amador. Sarcástico, mas gentil.",
+                            Voz = "am_adam"
                         },
                         new
                         {
@@ -219,7 +221,8 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                             Figurante = false,
                             JeitoDeFalar = "Calma e calorosa; adora lembrar de viagens com \"When I was...\".",
                             Nome = "Grace",
-                            Personalidade = "63 anos, vizinha aposentada, ex-comissária de bordo. Contadora de histórias, viajada."
+                            Personalidade = "63 anos, vizinha aposentada, ex-comissária de bordo. Contadora de histórias, viajada.",
+                            Voz = "af_sarah"
                         },
                         new
                         {
@@ -228,7 +231,8 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                             Figurante = false,
                             JeitoDeFalar = "Frases muito simples e diretas; começa muitas falas com \"Why\" ou \"Can we\".",
                             Nome = "Theo",
-                            Personalidade = "10 anos, neto da Grace. Pergunta tudo."
+                            Personalidade = "10 anos, neto da Grace. Pergunta tudo.",
+                            Voz = "af_sky"
                         },
                         new
                         {
@@ -237,7 +241,8 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                             Figurante = false,
                             JeitoDeFalar = "Objetiva e tranquilizadora; dá instruções claras.",
                             Nome = "Priya",
-                            Personalidade = "29 anos, médica residente que mora no andar de cima. Prática, rápida, gentil no aperto."
+                            Personalidade = "29 anos, médica residente que mora no andar de cima. Prática, rápida, gentil no aperto.",
+                            Voz = "af_nicole"
                         },
                         new
                         {
@@ -246,7 +251,8 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                             Figurante = false,
                             JeitoDeFalar = "Simpático e falante; chama os clientes pelo nome; adora uma novidade do bairro.",
                             Nome = "Marcus",
-                            Personalidade = "47 anos, dono do café da esquina. Caloroso, fofoqueiro, conhece todo mundo."
+                            Personalidade = "47 anos, dono do café da esquina. Caloroso, fofoqueiro, conhece todo mundo.",
+                            Voz = "am_michael"
                         },
                         new
                         {
@@ -255,7 +261,8 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                             Figurante = true,
                             JeitoDeFalar = "Frases de atendimento: \"Are you ready to order?\", \"Anything else?\".",
                             Nome = "Ben",
-                            Personalidade = "Garçom do restaurante. Educado e eficiente."
+                            Personalidade = "Garçom do restaurante. Educado e eficiente.",
+                            Voz = "am_eric"
                         },
                         new
                         {
@@ -264,7 +271,8 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                             Figurante = true,
                             JeitoDeFalar = "Explica a posologia devagar e confirma se o cliente entendeu.",
                             Nome = "Mr. Lee",
-                            Personalidade = "Farmacêutico do bairro. Atencioso e cuidadoso."
+                            Personalidade = "Farmacêutico do bairro. Atencioso e cuidadoso.",
+                            Voz = "am_onyx"
                         },
                         new
                         {
@@ -273,7 +281,8 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                             Figurante = true,
                             JeitoDeFalar = "Informal e amigável; oferece ajuda.",
                             Nome = "Maya",
-                            Personalidade = "Colega de mesa da Lia no estúdio. Prestativa e bem-humorada."
+                            Personalidade = "Colega de mesa da Lia no estúdio. Prestativa e bem-humorada.",
+                            Voz = "af_jessica"
                         },
                         new
                         {
@@ -282,7 +291,8 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                             Figurante = true,
                             JeitoDeFalar = "Educada e direta; fala de prazos e reuniões.",
                             Nome = "Mrs. Carter",
-                            Personalidade = "Chefe do estúdio de design. Exigente, mas justa."
+                            Personalidade = "Chefe do estúdio de design. Exigente, mas justa.",
+                            Voz = "af_kore"
                         });
                 });
 

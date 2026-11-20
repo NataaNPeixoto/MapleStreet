@@ -11,6 +11,8 @@ Expõe os casos de uso por HTTP e monta a aplicação.
 | `GET /api/historias/{id}` | `ObterHistoria` | `200` com `HistoriaDto`; `404` se a história não existir ou pertencer a outro usuário |
 | `POST /api/historias/{id}/tentativas` | `RegistrarTentativa` | `200` com `ResultadoDaTentativaDto`; `400` se as respostas não cobrirem exatamente as interações da história ou alguma resposta for inválida para o seu passo; `404` se a história não existir ou pertencer a outro usuário |
 | `GET /api/historico` | `ObterHistorico` | `200` com `HistoricoDto` (sempre; sem tentativas, `temas` vem vazio) |
+| `POST /api/audios` | `PrepararAudio` | `200` com `AudioPreparadoDto`; `400` se o texto estiver vazio/>300 caracteres ou o personagem não tiver voz; `503` se a voz ainda não estiver pronta (modelo baixando ou carregando) |
+| `GET /api/audios/{hash}` | `ObterArquivoDeAudio` | `200` com o WAV (`audio/wav`, aceita `Range`/`206`, `Cache-Control: public, max-age=31536000, immutable`); `404` se o hash for inválido ou o áudio não existir |
 
 Exemplo de resposta de `/api/inicio`:
 
@@ -89,6 +91,27 @@ Exemplo de resposta de `GET /api/historico`:
 
 `concluidaEm` sempre vem em UTC, com `Z` no final (ver [aplicacao.md](aplicacao.md)); o front formata essa data no fuso `America/Sao_Paulo` (ver [front.md](front.md)).
 
+Exemplo de corpo de `POST /api/audios` e da resposta (ver [ADR 010](../decisoes/010-voz-local-com-kokoro.md) e [infraestrutura.md](infraestrutura.md)):
+
+```json
+// corpo (PedidoDeAudioDto)
+{ "texto": "Hi! I'm Lia. I just moved here.", "personagem": "lia", "lento": false }
+```
+
+```json
+// resposta 200 (AudioPreparadoDto): fonemas em IPA (fonemizador Misaki), início/fim em segundos
+{
+  "hash": "9f2b7a1c...64 caracteres hex",
+  "duracao": 2.02,
+  "fonemas": [
+    { "simbolo": "h", "inicio": 0.0, "fim": 0.08 },
+    { "simbolo": "aɪ", "inicio": 0.08, "fim": 0.22 }
+  ]
+}
+```
+
+O WAV correspondente fica em `GET /api/audios/9f2b7a1c.../` — mesmo hash da resposta acima. Uma segunda chamada com o mesmo texto, personagem e velocidade devolve do cache, sem gerar de novo.
+
 `GET /api/historias/{id}` devolve o mesmo formato de `/api/temas/{codigo}/proxima-historia`, pelo id em vez do tema — é o endpoint que o Histórico usa para reabrir uma história já jogada.
 
 Exemplo de resposta de `/api/temas/cafe/proxima-historia` (resumida):
@@ -131,6 +154,10 @@ Em desenvolvimento, o documento OpenAPI fica em `http://localhost:5100/openapi/v
 | `ConnectionStrings:Idioma` | Banco da aplicação (LocalDB) |
 | `Banco:AplicarMigracoesAoIniciar` | Aplica migrations pendentes ao subir |
 | `Banco:RecriarAoIniciar` | Apaga e recria o banco ao subir. Só é aceito no ambiente `Testes` (os testes de integração); em qualquer outro ambiente a API não sobe. |
+| `Voz:UrlDoModelo` | De onde baixar o modelo Kokoro, se ainda não existir localmente |
+| `Voz:CaminhoDoModelo` | Caminho do `.onnx`; vazio = `%LOCALAPPDATA%\Idioma\modelos\<nome do arquivo de UrlDoModelo>` |
+| `Voz:PastaDosAudios` | Pasta do cache de áudio; vazio = `%LOCALAPPDATA%\Idioma\audios` |
+| `Voz:Habilitada` | Falso desliga a voz (não baixa nem carrega o modelo); usado pelos testes de integração (`FabricaDaApi`) |
 
 A API escuta em `http://localhost:5100` (`Properties/launchSettings.json`).
 
@@ -143,3 +170,5 @@ Enquanto não há login, `UsuarioUnico` responde sempre o usuário 1. Quando o l
 `tests/Idioma.Testes/Api/` sobe a API inteira com `WebApplicationFactory` (`FabricaDaApi`) contra o banco `IdiomaTestes`, recriado a cada execução.
 
 As classes de teste de API ficam na coleção `Api` (`ColecaoDaApi`, com `[CollectionDefinition("Api")]` e `ICollectionFixture<FabricaDaApi>`): compartilham uma única `FabricaDaApi`, recriam o banco `IdiomaTestes` uma vez e não rodam em paralelo.
+
+`FabricaDaApi` desliga a voz real (`Voz:Habilitada = false`), aponta `Voz:PastaDosAudios` para uma pasta temporária própria (apagada no `Dispose`) e troca `IGeradorDeVoz` por `GeradorDeVozFalso` (`ConfigureTestServices`) — um dublê que conta as chamadas por texto, devolve um WAV mínimo válido e pode ser configurado para lançar uma falha (`Falha`) ou ficar não pronto (`Pronto = false`), sem nunca baixar ou carregar o modelo real.

@@ -50,7 +50,7 @@ Cada braço tem dois segmentos (62 + 60). `calcularPoseDoBraco` recebe o ombro, 
 
 ## Fala
 
-`animarPalavra(palavra, segundosPorLetra)` troca a boca pelos visemas estimados a partir das letras (`visemas.ts`). `comecarAFalar()` liga o gesto de fala no `bracoQueGesticula` e impede que mudanças de expressão tirem a boca de fala; `pararDeFalar()` volta à boca da expressão. Na entrega 05, os visemas virão da Azure com o tempo exato.
+`animarPalavra(palavra, segundosPorLetra)` troca a boca pelos visemas estimados a partir das letras (`visemas.ts`) — usado pelo fallback da voz do navegador. Desde a entrega 05, quando a fala toca com o áudio do servidor (Kokoro), `mostrarBoca('visema-X')` é chamado direto com o visema de cada fonema real, no tempo exato (`web/src/historia/fonemas.ts`, ver [ADR 010](../decisoes/010-voz-local-com-kokoro.md) e [historia.md](historia.md)) — mais preciso que a estimativa por letra. `comecarAFalar()` liga o gesto de fala no `bracoQueGesticula` e impede que mudanças de expressão tirem a boca de fala; `pararDeFalar()` volta à boca da expressão.
 
 Gestos que usam as mãos (mão no queixo com o braço esquerdo gesticulando, mãos no rosto) e `comemorar()` interrompem o gesto de fala; ele só volta na próxima chamada de `comecarAFalar()`.
 

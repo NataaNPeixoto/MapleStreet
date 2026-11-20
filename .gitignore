@@ -15,7 +15,8 @@ web/dist/
 coverage/
 
 # Áudio gerado em tempo de execução
-audios/
+/audios/
+/src/Idioma.Api/audios/
 
 # Segredos e ambiente
 .env

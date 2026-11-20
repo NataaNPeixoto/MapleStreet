@@ -1,6 +1,6 @@
 # Idioma — documentação
 
-App pessoal para praticar inglês com histórias interativas (modo *Stories*), geradas por IA dentro de trilhos definidos pelo projeto. Jogar uma história até o fim conta para o progresso: o servidor confere as respostas de novo e o progresso de cada tema é calculado das tentativas, sem uma tabela própria (ver [ADR 009](decisoes/009-progresso-calculado-das-tentativas.md)). A especificação completa está em [especificacao/2026-11-06-especificacao-inicial.md](especificacao/2026-11-06-especificacao-inicial.md).
+App pessoal para praticar inglês com histórias interativas (modo *Stories*), geradas por IA dentro de trilhos definidos pelo projeto. Jogar uma história até o fim conta para o progresso: o servidor confere as respostas de novo e o progresso de cada tema é calculado das tentativas, sem uma tabela própria (ver [ADR 009](decisoes/009-progresso-calculado-das-tentativas.md)). As falas tocam com voz neural gerada localmente pelo Kokoro, com a boca sincronizada pelos fonemas reais do áudio (ver [ADR 010](decisoes/010-voz-local-com-kokoro.md)). A especificação completa está em [especificacao/2026-11-06-especificacao-inicial.md](especificacao/2026-11-06-especificacao-inicial.md).
 
 ## Como rodar
 

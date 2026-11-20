@@ -7,8 +7,10 @@ A página `historia.html` busca a história na API — a próxima história de u
 | Arquivo | Responsabilidade |
 |---|---|
 | `motor.ts` | Sequência de passos, respostas e placar. Não conhece tela, voz nem animação |
-| `voz.ts` | Escolha da voz do navegador por personagem e tempo estimado de cada palavra |
-| `fala.ts` | `Narrador`: faz um personagem falar com a Web Speech API, mexendo a boca |
+| `voz.ts` | Escolha da voz do navegador por personagem e tempo estimado de cada palavra (usado pelo fallback) |
+| `fonemas.ts` | Fonema (IPA do Misaki) → visema do kit; início de cada palavra falada |
+| `precarga.ts` | `PrecargaDeAudios`: fila de pedidos de áudio ao servidor, um por vez |
+| `fala.ts` | `Narrador`: toca o áudio Kokoro do servidor (boca pelos fonemas) ou, em fallback, a Web Speech API |
 | `sons.ts` | Sons curtos de acerto e erro, sintetizados com a Web Audio API |
 | `cenarios.ts` | Cenário de cada tema (hoje, o café) |
 | `palco.ts` | Personagens lado a lado: protagonista à esquerda, demais à direita |
@@ -41,15 +43,41 @@ Ao chegar ao fim da história (`TelaDaHistoria.finalizar`/`salvarTentativa`), a 
 - **Erro** (ex.: a API não respondeu): o resumo usa os números do motor, sem XP (`montarResumo` sem o quarto argumento). O rodapé fica vermelho com "Não foi possível salvar o resultado." e o botão vira "Tentar de novo", que chama `salvarTentativa` de novo. Antes de mostrar o novo resumo, o anterior é removido (`mostrarResumo`), para não duplicar o card na tela.
 - **Limitação conhecida:** esse reenvio não é idempotente — se o primeiro `POST` chegou a ser processado pelo servidor mas a resposta se perdeu no caminho, "Tentar de novo" grava a mesma história jogada uma segunda vez. Não há confirmação nem deduplicação; ver [ADR 009](../decisoes/009-progresso-calculado-das-tentativas.md).
 
-## Voz (provisória, `voz.ts` e `fala.ts`)
+## Voz (`fonemas.ts`, `precarga.ts` e `fala.ts`)
 
-Até a entrega 05, a voz é a do navegador. `escolherVoz` prefere as vozes "Natural"/"Neural" em inglês com o nome preferido do personagem (`PERFIS_DE_VOZ`), depois o gênero pelo nome da voz, depois qualquer voz em inglês.
+Desde a entrega 05, as falas tocam com a voz neural Kokoro, gerada no servidor (ver [ADR 010](../decisoes/010-voz-local-com-kokoro.md) e [infraestrutura.md](infraestrutura.md)); a voz do navegador vira **fallback** para quando o áudio do servidor não está disponível.
 
-O `Narrador` faz um personagem falar e mover a boca, com uma única fala ativa por vez (uma nova chamada interrompe a anterior). Quando o navegador informa os limites das palavras (`onboundary`), a boca e o trecho destacado seguem esses limites; quando não informa, seguem o tempo estimado por `planejarPalavras`. Para cobrir os dois casos e os erros da Web Speech API, o `Narrador` tem três mecanismos de segurança:
+### Fonemas → visemas (`fonemas.ts`)
 
-- Se a voz não disparar `onstart` dentro de 1,5 s, ou disparar mas nunca informar limites de palavra, a fala cai para a simulação por tempo.
-- Uma vez que a voz começou de verdade, uma vigia encerra a fala mesmo que `onend`/`onerror` nunca cheguem (evita travar o "Continuar" por falha do navegador).
-- Um erro antes de a fala começar (voz momentaneamente indisponível) também cai para a simulação, em vez de travar.
+`visemaDoFonema(simbolo)` mapeia cada fonema IPA devolvido pelo fonemizador Misaki (usado pelo Kokoro no servidor) para um visema do kit de personagens (ver [personagens.md](personagens.md)): vogais abertas e os ditongos que começam abertos (`a ɑ æ ʌ ɐ`, `I`/`W`) → `'A'`; vogais médias/fechadas, schwas e o ditongo `eɪ` (`e ɛ ə ɪ i ɚ ɜ`, `A`) → `'E'`; vogais arredondadas médias e os ditongos `oʊ`/`ɔɪ` (`o ɔ ɒ`, `O`/`Y`) → `'O'`; vogais arredondadas fechadas e `w` → `'U'`; `m b p` (lábios fechados) → `'X'`; `f v` (lábio nos dentes) → `'F'`; as demais consoantes → `'L'`. Marcas de tonicidade/alongamento (`ˈ ˌ ː`), espaços e pontuação não mudam a boca.
+
+- `linhaDosVisemas(fonemas)`: as mudanças de visema ao longo do áudio (só quando o visema muda), terminando com `'X'` no fim do último fonema; uma pausa de pelo menos 0,15 s entre sons também fecha a boca.
+- `inicioDasPalavras(fonemas)`: o tempo de início de cada palavra falada (primeiro fonema pronunciável depois de um espaço).
+- `alinharPalavras(quantidadeFalada, escritas)`: o fonemizador nem sempre fala uma palavra por palavra escrita — números se expandem ("$5" → "five dollars") e travessões/reticências soltos não geram som. Esta função casa o índice de cada palavra **falada** com a palavra **escrita** correspondente, para o destaque de trecho (ver [front.md](front.md)) não escorregar; quando as contagens não batem, distribui as palavras do meio em proporção, mantendo alinhadas as de antes do primeiro número e depois do último.
+
+### Pré-carga (`precarga.ts`)
+
+`PrecargaDeAudios` pede ao servidor, em fila, os áudios da história — o servidor sintetiza **um de cada vez** (`GeradorDeVozKokoro`, ver [infraestrutura.md](infraestrutura.md)), então o front respeita essa ordem. `enfileirar(texto, personagem, lento)` pré-carrega sem que ninguém espere (chamado por `TelaDaHistoria.precarregarAudios` para todas as falas da história, ao abrir, em velocidade normal); `obter(...)` é para a fala que vai tocar agora — se já estava na fila de pré-carga, pula para a frente. As respostas ficam memoizadas por `personagem|velocidade|texto`. Depois de um `503` (`VozIndisponivelErro`), a fila descarta os pedidos de pré-carga pendentes (cada um daria 503 de novo) e só volta a pedir ao servidor passados 10 s; um pedido explícito (`obter`) tenta de novo mesmo durante essa pausa.
+
+### `Narrador` (`fala.ts`)
+
+`falar(personagem, texto, opcoes)` recebe também `codigoDoFalante` (para o servidor escolher a voz) e `aoMudarDePalavra`. Com pré-carga e código do falante, tenta nesta ordem:
+
+1. `precarga.obter(texto, codigo, lento)`, com **tempo-limite de 8 s** — se estourar, ou qualquer passo seguinte falhar antes de o áudio começar a tocar (erro, `play()` rejeitado por autoplay bloqueado), cai para a voz do navegador (`falarComVozDoNavegador`, mantida como estava até a entrega 04); a síntese continua em segundo plano e fica no cache mesmo assim.
+2. Toca o áudio (`new Audio(enderecoDoAudio(hash))`); quando `play()` resolve, `personagem.comecarAFalar()` e um laço de `requestAnimationFrame` lê `audio.currentTime` e aplica `linhaDosVisemas`/`inicioDasPalavras` (com `alinharPalavras` para achar a posição da palavra escrita).
+3. Termina no `ended` (ou `error`/`interromper`): para o laço, `pararDeFalar()`, `aoMudarDePalavra(-1)`; uma vigia (`duracao * 1000 + 3000` ms) encerra a fala mesmo que o evento `ended` nunca chegue.
+
+`interromper()` pausa o áudio atual (ou cancela a síntese do navegador) e resolve a fala interrompida — contrato igual ao de antes da entrega 05 (uma fala por vez).
+
+### Voz do navegador (fallback)
+
+`escolherVoz` prefere as vozes "Natural"/"Neural" em inglês com o nome preferido do personagem (`PERFIS_DE_VOZ`), depois o gênero pelo nome da voz, depois qualquer voz em inglês. `falarComVozDoNavegador` move a boca pelos limites de palavra do navegador (`onboundary`) quando eles vêm, ou por um tempo estimado (`planejarPalavras`) quando não vêm, com os mesmos três mecanismos de segurança de antes da entrega 05: a fala cai para a simulação por tempo se `onstart` não disparar em 1,5 s ou nunca informar limites de palavra; uma vigia encerra a fala mesmo sem `onend`/`onerror`; um erro antes de começar também cai para a simulação.
+
+### Limitações conhecidas
+
+- Pausas curtas entre fonemas quase não dão tempo de a boca fechar visivelmente.
+- Um áudio descartado da pré-carga por causa de um `503` não volta a ser pedido sozinho — só quando alguém chamar `obter` por ele de novo (ex.: a fala realmente tocar).
+- O botão "Devagar" pode cair na voz do navegador se a síntese sob demanda (sem pré-carga) passar dos 8 s de tempo-limite.
 
 ## Interações (`elementos.ts`)
 
@@ -84,7 +112,8 @@ Regras do botão principal e da rolagem:
 
 ## Testes
 
-- `motor.test.ts`, `voz.test.ts`: lógica pura, ambiente Node.
+- `motor.test.ts`, `voz.test.ts`, `fonemas.test.ts`: lógica pura, ambiente Node.
 - `palco.test.ts`, `elementos.test.ts`: happy-dom (o palco com o GSAP substituído por um dublê).
-- `fala.test.ts`: happy-dom, com a Web Speech API substituída por um dublê — cobre a simulação por tempo, a vigia de fim e a queda para simulação em erro.
-- A `TelaDaHistoria` depende do navegador (voz real, animação) e é conferida jogando a história.
+- `precarga.test.ts`: `fetch` falso — memoização, ordem de um pedido por vez, prioridade de `obter` sobre a fila, pausa depois de um `503` e que o erro não "envenena" o cache (uma nova tentativa funciona).
+- `fala.test.ts`: happy-dom, com `Audio` e a Web Speech API substituídos por dublês — cobre o áudio do servidor (visemas na ordem, `ended`, erro cai no navegador, `play()` rejeitado cai no navegador), a simulação por tempo do navegador, a vigia de fim e a queda para simulação em erro.
+- A `TelaDaHistoria` depende do navegador (voz real, animação) e é conferida jogando a história — com a API tendo o modelo Kokoro pronto (áudio do servidor) e sem ele (`Voz:Habilitada = false`, fallback do navegador).

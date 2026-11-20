@@ -1,8 +1,12 @@
+using Idioma.Aplicacao.Audios;
 using Idioma.Aplicacao.Comum;
 using Idioma.Aplicacao.Historias;
+using Idioma.Aplicacao.Personagens;
 using Idioma.Aplicacao.Tentativas;
 using Idioma.Aplicacao.Usuarios;
+using Idioma.Infraestrutura.Audios;
 using Idioma.Infraestrutura.Dados;
+using Idioma.Infraestrutura.Voz;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,6 +25,13 @@ public static class InjecaoDeDependencia
         servicos.AddScoped<IUnidadeDeTrabalho>(provedor => provedor.GetRequiredService<IdiomaDbContext>());
         servicos.AddScoped<IRepositorioDeTentativas, RepositorioDeTentativas>();
         servicos.AddScoped<IRepositorioDePalavras, RepositorioDePalavras>();
+        servicos.AddScoped<IRepositorioDePersonagens, RepositorioDePersonagens>();
+
+        servicos.AddOptions<OpcoesDaVoz>().BindConfiguration(OpcoesDaVoz.Secao);
+        servicos.AddSingleton<IArmazenamentoDeAudios, ArmazenamentoDeAudiosEmDisco>();
+        servicos.AddSingleton<GeradorDeVozKokoro>();
+        servicos.AddSingleton<IGeradorDeVoz>(provedor => provedor.GetRequiredService<GeradorDeVozKokoro>());
+        servicos.AddHostedService<PreparadorDaVoz>();
         return servicos;
     }
 }

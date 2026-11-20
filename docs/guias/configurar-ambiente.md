@@ -48,7 +48,7 @@ dotnet user-secrets init --project src/Idioma.Api   # já feito (UserSecretsId n
 dotnet user-secrets set "Gemini:Chave" "<sua chave>" --project src/Idioma.Api
 ```
 
-A chave sai de um projeto do [Google AI Studio](https://aistudio.google.com/apikey). **Atenção ao modo de faturamento do projeto escolhido:** uma chave de um projeto no modo **pago** (mesmo com uso gratuito) pode ter o crédito pré-pago esgotado — nesse caso toda chamada ao Gemini responde `HTTP 402` ("Your prepayment credits are depleted"), em qualquer modelo. A API trata isso como qualquer outro erro do Gemini: `POST /api/temas/{codigo}/historias` responde `503` com a mensagem do Google, e a história-base continua valendo normalmente (ver "Pendências" no [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md)). Para evitar isso:
+A chave sai de um projeto do [Google AI Studio](https://aistudio.google.com/apikey). **Atenção ao modo de faturamento do projeto escolhido:** uma chave de um projeto no modo **pago** (mesmo com uso gratuito) pode ter o crédito pré-pago esgotado — nesse caso toda chamada ao Gemini responde `HTTP 402` ("Your prepayment credits are depleted"), em qualquer modelo. É um problema de faturamento da chave, não do código: a API trata isso como qualquer outro erro do Gemini (`POST /api/temas/{codigo}/historias` responde `503` com a mensagem do Google, e a história-base continua valendo normalmente). Para evitar isso:
 
 - **Recomendado:** gerar a chave a partir de um **projeto novo** em <https://aistudio.google.com/apikey> — um projeto novo nasce no plano gratuito.
 - **Alternativa:** remover o faturamento do projeto atual em <https://ai.studio/projects>, voltando-o ao plano gratuito.

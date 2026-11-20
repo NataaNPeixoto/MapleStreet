@@ -185,6 +185,7 @@ Em desenvolvimento, o documento OpenAPI fica em `http://localhost:5100/openapi/v
 | `Voz:Habilitada` | Falso desliga a voz (não baixa nem carrega o modelo); usado pelos testes de integração (`FabricaDaApi`) |
 | `Gemini:Chave` | Chave da API do Gemini. **Nunca** no `appsettings.json`: só no user-secrets do projeto da API (ver [guias/configurar-ambiente.md](../guias/configurar-ambiente.md)) |
 | `Gemini:Modelo` | Modelo usado para gerar e revisar histórias (`gemini-3.8-flash`) |
+| `Gemini:ModeloReserva` | Modelo usado quando o principal responde `500`/`502`/`503`/`504` (`gemini-3.5-flash-lite`); vazio desliga a reserva |
 | `Gemini:IntervaloMinimoEntreChamadas` | Espera mínima entre o início de duas chamadas ao Gemini (7 s — limite por minuto do plano gratuito) |
 | `Gemini:TempoLimite` | Tempo máximo de uma chamada ao Gemini (2 min); passou disso, a geração fica indisponível (`503`) |
 

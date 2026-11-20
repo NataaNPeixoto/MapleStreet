@@ -75,4 +75,62 @@ public class SerializacaoDaHistoriaTestes
 
         Assert.Throws<JsonException>(() => SerializacaoDaHistoria.Ler(invalido));
     }
+
+    [Theory]
+    [InlineData("falaSeguinte")]
+    [InlineData("trechos")]
+    [InlineData("opcoes")]
+    [InlineData("reforco")]
+    public void Campo_obrigatorio_ausente_e_rejeitado(string campo)
+    {
+        var json = JsonNode.Parse(Exemplo)!;
+        foreach (var objeto in json.ObjetosDescendentes())
+        {
+            objeto.Remove(campo);
+        }
+
+        Assert.Throws<JsonException>(() => SerializacaoDaHistoria.Ler(json.ToJsonString()));
+    }
+
+    [Fact]
+    public void Campo_obrigatorio_nulo_e_rejeitado()
+    {
+        var json = JsonNode.Parse(Exemplo)!;
+        json["passos"]![4]!["falaSeguinte"] = null;
+
+        Assert.Throws<JsonException>(() => SerializacaoDaHistoria.Ler(json.ToJsonString()));
+    }
+
+    [Fact]
+    public void Emocao_numerica_e_rejeitada()
+    {
+        var json = JsonNode.Parse(Exemplo)!;
+        json["passos"]![1]!["emocao"] = 3;
+
+        Assert.Throws<JsonException>(() => SerializacaoDaHistoria.Ler(json.ToJsonString()));
+    }
+}
+
+internal static class ExtensoesDeJsonNode
+{
+    /// Todos os objetos da árvore, inclusive a raiz.
+    public static IEnumerable<JsonObject> ObjetosDescendentes(this JsonNode no)
+    {
+        switch (no)
+        {
+            case JsonObject objeto:
+                yield return objeto;
+                foreach (var filho in objeto.Select(p => p.Value).OfType<JsonNode>().ToList())
+                {
+                    foreach (var descendente in filho.ObjetosDescendentes()) yield return descendente;
+                }
+                break;
+            case JsonArray lista:
+                foreach (var filho in lista.OfType<JsonNode>().ToList())
+                {
+                    foreach (var descendente in filho.ObjetosDescendentes()) yield return descendente;
+                }
+                break;
+        }
+    }
 }

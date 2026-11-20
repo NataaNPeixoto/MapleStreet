@@ -1,0 +1,395 @@
+using System.Text.RegularExpressions;
+
+namespace Idioma.Dominio.Historias;
+
+/// O que a história precisa respeitar além da própria forma: quem participa e o que reforçar.
+/// `Participantes` e `Protagonista` são códigos de personagem (ex. `lia`).
+public sealed record ContextoDaValidacao(
+    IReadOnlyCollection<string> Participantes,
+    string Protagonista,
+    IReadOnlyCollection<string> PalavrasDeReforco,
+    int MaximoDePalavrasPorFrase = 14);
+
+/// Regras da spec §7.3 (itens 1 a 4) que uma história gerada precisa cumprir para ser jogável.
+/// Devolve uma mensagem em português por problema, citando o passo (índice em `passos`):
+/// as mensagens vão para o registro da geração e de volta à IA na tentativa seguinte.
+public static partial class ValidadorDeHistoria
+{
+    public const int TamanhoMaximoDoTitulo = 120;
+    public const int TamanhoMaximoDoTermo = 100;
+    public const int TamanhoMaximoDaTraducao = 200;
+    public const int TamanhoMaximoDaNarracao = 300;
+    public const int MinimoDeFalas = 8;
+    public const int MaximoDeFalas = 14;
+    public const int MinimoDeOpcoes = 2;
+    public const int MaximoDeOpcoes = 4;
+
+    private static readonly (Type Tipo, string Nome)[] TiposDeInteracao =
+    [
+        (typeof(PassoDeCompreensao), "compreensao"),
+        (typeof(PassoSuaVez), "suaVez"),
+        (typeof(PassoDeEscuta), "escuta"),
+        (typeof(PassoDeCompletar), "completar"),
+    ];
+
+    public static IReadOnlyList<string> Validar(ConteudoDaHistoria conteudo, ContextoDaValidacao contexto)
+    {
+        var erros = new List<string>();
+        var passos = conteudo.Passos ?? [];
+
+        ValidarCabecalho(conteudo, erros);
+        ValidarEstrutura(passos, erros);
+        ValidarInteracoes(passos, erros);
+        ValidarQuantidadeDeFalas(passos, erros);
+
+        for (var indice = 0; indice < passos.Count; indice++)
+        {
+            ValidarPasso(passos, indice, contexto, erros);
+        }
+
+        ValidarVocabulario(conteudo.Vocabulario ?? [], erros);
+        ValidarReforco(passos, contexto, erros);
+        return erros;
+    }
+
+    // Regra 1.
+    private static void ValidarCabecalho(ConteudoDaHistoria conteudo, List<string> erros)
+    {
+        ValidarTexto(conteudo.Titulo, TamanhoMaximoDoTitulo, "História: titulo", erros);
+        ValidarTexto(conteudo.TituloPt, TamanhoMaximoDoTitulo, "História: tituloPt", erros);
+        if (Vazio(conteudo.Situacao))
+        {
+            erros.Add("História: situacao vazia.");
+        }
+    }
+
+    // Regra 2.
+    private static void ValidarEstrutura(IReadOnlyList<Passo> passos, List<string> erros)
+    {
+        if (passos.Count == 0)
+        {
+            erros.Add("História: passos vazio.");
+            return;
+        }
+
+        if (passos[0] is not PassoDeNarracao)
+        {
+            erros.Add($"Passo 0: a história deve começar com uma narracao, não com '{NomeDoTipo(passos[0])}'.");
+        }
+
+        if (passos[^1] is not PassoDeFala)
+        {
+            erros.Add($"Passo {passos.Count - 1}: a história deve terminar com uma fala, não com '{NomeDoTipo(passos[^1])}'.");
+        }
+
+        for (var indice = 1; indice < passos.Count; indice++)
+        {
+            if (VerificadorDeRespostas.EhInteracao(passos[indice]) && VerificadorDeRespostas.EhInteracao(passos[indice - 1]))
+            {
+                erros.Add($"Passo {indice}: '{NomeDoTipo(passos[indice])}' vem logo depois de outra interação (passo {indice - 1}); interações seguidas não são permitidas, ponha uma fala entre elas.");
+            }
+        }
+    }
+
+    // Regra 3.
+    private static void ValidarInteracoes(IReadOnlyList<Passo> passos, List<string> erros)
+    {
+        var total = passos.Count(VerificadorDeRespostas.EhInteracao);
+        if (total != TiposDeInteracao.Length)
+        {
+            erros.Add($"Interações: a história tem {total}; precisa de exatamente {TiposDeInteracao.Length} interações, uma de cada tipo.");
+        }
+
+        foreach (var (tipo, nome) in TiposDeInteracao)
+        {
+            var quantidade = passos.Count(passo => passo.GetType() == tipo);
+            if (quantidade != 1)
+            {
+                erros.Add($"Interações: '{nome}' aparece {quantidade} vez(es); precisa aparecer exatamente 1 vez.");
+            }
+        }
+    }
+
+    // Regra 4.
+    private static void ValidarQuantidadeDeFalas(IReadOnlyList<Passo> passos, List<string> erros)
+    {
+        var falas = passos.Count(passo => FalaDo(passo) is not null);
+        if (falas is < MinimoDeFalas or > MaximoDeFalas)
+        {
+            erros.Add($"Falas: a história tem {falas} falas (passos 'fala' mais as falaSeguinte); precisa ter de {MinimoDeFalas} a {MaximoDeFalas}.");
+        }
+    }
+
+    private static void ValidarPasso(IReadOnlyList<Passo> passos, int indice, ContextoDaValidacao contexto, List<string> erros)
+    {
+        var passo = passos[indice];
+        var prefixo = $"Passo {indice}:";
+
+        switch (passo)
+        {
+            case PassoDeNarracao narracao:
+                ValidarTexto(narracao.Texto, TamanhoMaximoDaNarracao, $"{prefixo} texto da narracao", erros);
+                break;
+
+            case PassoDeFala fala:
+                ValidarFala(fala.Falante, fala.Trechos, prefixo, "a fala", contexto, erros);
+                break;
+
+            case PassoDeCompreensao compreensao:
+                ValidarTermo(compreensao.Termo, prefixo, erros);
+                ValidarOpcoes(compreensao.Pergunta, compreensao.Opcoes, compreensao.Correta, prefixo, erros);
+                break;
+
+            case PassoSuaVez suaVez:
+                ValidarTermo(suaVez.Termo, prefixo, erros);
+                var opcoesValidas = ValidarOpcoes(suaVez.Pergunta, suaVez.Opcoes, suaVez.Correta, prefixo, erros);
+                ValidarFalaSeguinte(suaVez.FalaSeguinte, prefixo, contexto, erros);
+                // Regra 11.
+                if (opcoesValidas && suaVez.FalaSeguinte?.Trechos is not null
+                    && VerificadorDeRespostas.Normalizar(suaVez.Opcoes[suaVez.Correta]) != VerificadorDeRespostas.Normalizar(TextoEmIngles(suaVez.FalaSeguinte.Trechos)))
+                {
+                    erros.Add($"{prefixo} a falaSeguinte (\"{TextoEmIngles(suaVez.FalaSeguinte.Trechos)}\") precisa repetir exatamente a opção correta (\"{suaVez.Opcoes[suaVez.Correta]}\").");
+                }
+                break;
+
+            case PassoDeEscuta escuta:
+                ValidarTermo(escuta.Termo, prefixo, erros);
+                ValidarFalante(escuta.Falante, prefixo, "a escuta", contexto, erros);
+                ValidarOpcoes(escuta.Pergunta, escuta.Opcoes, escuta.Correta, prefixo, erros);
+                ValidarAudio(passos, indice, escuta, prefixo, erros);
+                break;
+
+            case PassoDeCompletar completar:
+                ValidarTermo(completar.Termo, prefixo, erros);
+                if (Vazio(completar.Pergunta))
+                {
+                    erros.Add($"{prefixo} pergunta vazia.");
+                }
+                ValidarFalaSeguinte(completar.FalaSeguinte, prefixo, contexto, erros);
+                ValidarCompletar(completar, prefixo, erros);
+                break;
+        }
+    }
+
+    // Regras 5 e 6.
+    private static void ValidarFala(string falante, IReadOnlyList<Trecho>? trechos, string prefixo, string descricao, ContextoDaValidacao contexto, List<string> erros)
+    {
+        ValidarFalante(falante, prefixo, descricao, contexto, erros);
+        if (trechos is null || trechos.Count == 0)
+        {
+            erros.Add($"{prefixo} {descricao} não tem trechos; precisa de ao menos 1.");
+            return;
+        }
+
+        for (var i = 0; i < trechos.Count; i++)
+        {
+            if (Vazio(trechos[i]?.En) || Vazio(trechos[i]?.Pt))
+            {
+                erros.Add($"{prefixo} o trecho {i} de {descricao} precisa ter 'en' e 'pt' preenchidos.");
+            }
+        }
+
+        // Regra 12.
+        foreach (var frase in Frases(TextoEmIngles(trechos)))
+        {
+            var palavras = ContarPalavras(frase);
+            if (palavras > contexto.MaximoDePalavrasPorFrase)
+            {
+                erros.Add($"{prefixo} a frase \"{frase.Trim()}\" tem {palavras} palavras; o nível permite no máximo {contexto.MaximoDePalavrasPorFrase} por frase.");
+            }
+        }
+    }
+
+    private static void ValidarFalaSeguinte(Fala? fala, string prefixo, ContextoDaValidacao contexto, List<string> erros)
+    {
+        if (fala is null)
+        {
+            erros.Add($"{prefixo} falaSeguinte ausente.");
+            return;
+        }
+
+        ValidarFala(fala.Falante, fala.Trechos, prefixo, "a falaSeguinte", contexto, erros);
+        if (fala.Falante != contexto.Protagonista)
+        {
+            erros.Add($"{prefixo} a falaSeguinte precisa ser do protagonista '{contexto.Protagonista}', não de '{fala.Falante}'.");
+        }
+    }
+
+    private static void ValidarFalante(string falante, string prefixo, string descricao, ContextoDaValidacao contexto, List<string> erros)
+    {
+        if (falante is null || !contexto.Participantes.Contains(falante))
+        {
+            erros.Add($"{prefixo} o falante '{falante}' de {descricao} não é participante; use um destes: {string.Join(", ", contexto.Participantes)}.");
+        }
+    }
+
+    // Regra 7. Devolve verdadeiro se `opcoes[correta]` pode ser lida.
+    private static bool ValidarOpcoes(string pergunta, IReadOnlyList<string>? opcoes, int correta, string prefixo, List<string> erros)
+    {
+        if (Vazio(pergunta))
+        {
+            erros.Add($"{prefixo} pergunta vazia.");
+        }
+
+        if (opcoes is null || opcoes.Count is < MinimoDeOpcoes or > MaximoDeOpcoes)
+        {
+            erros.Add($"{prefixo} precisa ter de {MinimoDeOpcoes} a {MaximoDeOpcoes} opções; tem {opcoes?.Count ?? 0}.");
+            return opcoes is not null && correta >= 0 && correta < opcoes.Count;
+        }
+
+        if (opcoes.Any(Vazio))
+        {
+            erros.Add($"{prefixo} há opção vazia.");
+        }
+        else if (opcoes.Select(VerificadorDeRespostas.Normalizar).Distinct().Count() != opcoes.Count)
+        {
+            erros.Add($"{prefixo} há opções repetidas (ignorando maiúsculas, acentos e pontuação).");
+        }
+
+        if (correta < 0 || correta >= opcoes.Count)
+        {
+            erros.Add($"{prefixo} correta = {correta} está fora das opções (de 0 a {opcoes.Count - 1}).");
+            return false;
+        }
+
+        return !Vazio(opcoes[correta]);
+    }
+
+    // Regra 8 (termo das interações).
+    private static void ValidarTermo(string termo, string prefixo, List<string> erros)
+        => ValidarTexto(termo, TamanhoMaximoDoTermo, $"{prefixo} termo", erros);
+
+    // Regra 9.
+    private static void ValidarAudio(IReadOnlyList<Passo> passos, int indice, PassoDeEscuta escuta, string prefixo, List<string> erros)
+    {
+        var audio = VerificadorDeRespostas.Normalizar(escuta.Audio ?? "");
+        if (audio.Length == 0)
+        {
+            erros.Add($"{prefixo} audio vazio.");
+            return;
+        }
+
+        var ditoAntes = passos.Take(indice)
+            .Select(FalaDo)
+            .Where(fala => fala is not null && fala.Value.Falante == escuta.Falante)
+            .Any(fala => ContemSequencia(TextoEmIngles(fala!.Value.Trechos), audio));
+        if (!ditoAntes)
+        {
+            erros.Add($"{prefixo} o audio \"{escuta.Audio}\" precisa ser um trecho dito antes, numa fala de '{escuta.Falante}'.");
+        }
+    }
+
+    // Regra 10. O espaço antes de `textoDepois` segue o front (`comEspacoSeNecessario` em `web/src/historia/motor.ts`).
+    private static void ValidarCompletar(PassoDeCompletar completar, string prefixo, List<string> erros)
+    {
+        if (completar.Respostas is null || completar.Respostas.Count == 0)
+        {
+            erros.Add($"{prefixo} respostas vazia; precisa de ao menos 1 resposta.");
+            return;
+        }
+
+        if (completar.Respostas.Any(Vazio))
+        {
+            erros.Add($"{prefixo} há resposta vazia em respostas.");
+            return;
+        }
+
+        if (completar.FalaSeguinte?.Trechos is null)
+        {
+            return;
+        }
+
+        var textoDepois = completar.TextoDepois ?? "";
+        var separador = textoDepois.Length > 0 && char.IsAsciiLetterOrDigit(textoDepois[0]) ? " " : "";
+        var montada = $"{completar.TextoAntes} {completar.Respostas[0]}{separador}{textoDepois}";
+        var falaSeguinte = TextoEmIngles(completar.FalaSeguinte.Trechos);
+        if (VerificadorDeRespostas.Normalizar(montada) != VerificadorDeRespostas.Normalizar(falaSeguinte))
+        {
+            erros.Add($"{prefixo} textoAntes + respostas[0] + textoDepois (\"{montada.Trim()}\") precisa ser igual à falaSeguinte (\"{falaSeguinte}\").");
+        }
+    }
+
+    // Regra 8 (vocabulário).
+    private static void ValidarVocabulario(IReadOnlyList<TermoDoVocabulario> vocabulario, List<string> erros)
+    {
+        for (var i = 0; i < vocabulario.Count; i++)
+        {
+            ValidarTexto(vocabulario[i]?.En, TamanhoMaximoDoTermo, $"Vocabulário {i}: en", erros);
+            ValidarTexto(vocabulario[i]?.Pt, TamanhoMaximoDaTraducao, $"Vocabulário {i}: pt", erros);
+        }
+    }
+
+    // Regra 13.
+    private static void ValidarReforco(IReadOnlyList<Passo> passos, ContextoDaValidacao contexto, List<string> erros)
+    {
+        var pedidas = contexto.PalavrasDeReforco.Where(palavra => !Vazio(palavra)).ToList();
+        if (pedidas.Count == 0)
+        {
+            return;
+        }
+
+        var textos = passos.Select(FalaDo).Where(fala => fala is not null).Select(fala => TextoEmIngles(fala!.Value.Trechos)).ToList();
+        var ausentes = pedidas
+            .Where(palavra => !textos.Any(texto => ContemSequencia(texto, VerificadorDeRespostas.Normalizar(palavra))))
+            .ToList();
+        var necessarias = (pedidas.Count + 1) / 2;
+        var presentes = pedidas.Count - ausentes.Count;
+        if (presentes < necessarias)
+        {
+            erros.Add($"Reforço: só {presentes} de {pedidas.Count} palavras de reforço aparecem nas falas; use ao menos {necessarias}. Faltam: {string.Join(", ", ausentes)}.");
+        }
+    }
+
+    /// A fala de um passo `fala` ou a `falaSeguinte` de sua vez e completar.
+    private static (string Falante, IReadOnlyList<Trecho> Trechos)? FalaDo(Passo passo) => passo switch
+    {
+        PassoDeFala fala => (fala.Falante, fala.Trechos ?? []),
+        PassoSuaVez { FalaSeguinte: { } seguinte } => (seguinte.Falante, seguinte.Trechos ?? []),
+        PassoDeCompletar { FalaSeguinte: { } seguinte } => (seguinte.Falante, seguinte.Trechos ?? []),
+        _ => null,
+    };
+
+    private static string TextoEmIngles(IReadOnlyList<Trecho> trechos)
+        => string.Join(' ', trechos.Where(trecho => trecho?.En is not null).Select(trecho => trecho.En.Trim()));
+
+    /// O trecho já normalizado aparece no texto como sequência de palavras inteiras.
+    private static bool ContemSequencia(string texto, string trechoNormalizado)
+        => $" {VerificadorDeRespostas.Normalizar(texto)} ".Contains($" {trechoNormalizado} ", StringComparison.Ordinal);
+
+    private static IEnumerable<string> Frases(string texto)
+        => FimDeFrase().Split(texto).Where(frase => ContarPalavras(frase) > 0);
+
+    private static int ContarPalavras(string frase) => Palavra().Count(frase);
+
+    private static void ValidarTexto(string? texto, int maximo, string descricao, List<string> erros)
+    {
+        if (Vazio(texto))
+        {
+            erros.Add($"{descricao} vazio.");
+        }
+        else if (texto!.Length > maximo)
+        {
+            erros.Add($"{descricao} com {texto.Length} caracteres; o máximo é {maximo}.");
+        }
+    }
+
+    private static bool Vazio(string? texto) => string.IsNullOrWhiteSpace(texto);
+
+    private static string NomeDoTipo(Passo passo) => passo switch
+    {
+        PassoDeNarracao => "narracao",
+        PassoDeFala => "fala",
+        PassoDeCompreensao => "compreensao",
+        PassoSuaVez => "suaVez",
+        PassoDeEscuta => "escuta",
+        PassoDeCompletar => "completar",
+        _ => passo.GetType().Name,
+    };
+
+    [GeneratedRegex("[.!?]+")]
+    private static partial Regex FimDeFrase();
+
+    /// Sequência de letras ou dígitos, com apóstrofo no meio (ex. `don't` conta como uma palavra).
+    [GeneratedRegex(@"[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*")]
+    private static partial Regex Palavra();
+}

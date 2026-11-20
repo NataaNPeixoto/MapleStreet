@@ -1,0 +1,295 @@
+using Idioma.Dominio.Historias;
+using Idioma.Infraestrutura.Dados.HistoriasBase;
+
+namespace Idioma.Testes.Dominio;
+
+public class ValidadorDeHistoriaTestes
+{
+    // Na história-base do café: 4 compreensão, 6 sua vez, 8 escuta, 11 completar.
+    private const int Compreensao = 4;
+    private const int SuaVez = 6;
+    private const int Escuta = 8;
+    private const int Completar = 11;
+
+    private static readonly ConteudoDaHistoria Base = SerializacaoDaHistoria.Ler(HistoriaBaseDoCafe.Json);
+
+    private static readonly ContextoDaValidacao Contexto = new(["lia", "marcus"], "lia", []);
+
+    private static IReadOnlyList<string> Validar(ConteudoDaHistoria conteudo, ContextoDaValidacao? contexto = null)
+        => ValidadorDeHistoria.Validar(conteudo, contexto ?? Contexto);
+
+    private static ConteudoDaHistoria Trocar(int indice, Passo passo)
+    {
+        var passos = Base.Passos.ToList();
+        passos[indice] = passo;
+        return Base with { Passos = passos };
+    }
+
+    private static ConteudoDaHistoria Remover(params int[] indices)
+        => Base with { Passos = Base.Passos.Where((_, indice) => !indices.Contains(indice)).ToList() };
+
+    private static T Passo<T>(int indice) where T : Passo => (T)Base.Passos[indice];
+
+    private static void AssertCitaOPasso(IReadOnlyList<string> erros, int indice)
+        => Assert.Contains(erros, erro => erro.StartsWith($"Passo {indice}:"));
+
+    [Fact]
+    public void Historia_base_do_cafe_passa_sem_erros()
+    {
+        Assert.Empty(Validar(Base));
+    }
+
+    [Fact]
+    public void Regra_1_titulos_e_situacao_preenchidos()
+    {
+        var erros = Validar(Base with { Titulo = " ", TituloPt = new string('a', 121), Situacao = "" });
+
+        Assert.Equal(3, erros.Count);
+        Assert.Contains(erros, e => e.Contains("titulo "));
+        Assert.Contains(erros, e => e.Contains("tituloPt"));
+        Assert.Contains(erros, e => e.Contains("situacao"));
+    }
+
+    [Fact]
+    public void Regra_2_comeca_com_narracao()
+    {
+        var erros = Validar(Remover(0));
+
+        AssertCitaOPasso(erros, 0);
+        Assert.Contains(erros, e => e.Contains("narracao"));
+    }
+
+    [Fact]
+    public void Regra_2_termina_com_fala()
+    {
+        var erros = Validar(Remover(12));
+
+        AssertCitaOPasso(erros, 11);
+        Assert.Contains(erros, e => e.Contains("terminar"));
+    }
+
+    [Fact]
+    public void Regra_2_nunca_duas_interacoes_seguidas()
+    {
+        // Sem a fala do passo 5, a compreensão (4) e a sua vez (agora 5) ficam coladas.
+        var erros = Validar(Remover(5));
+
+        AssertCitaOPasso(erros, 5);
+        Assert.Contains(erros, e => e.Contains("seguidas"));
+    }
+
+    [Fact]
+    public void Regra_3_uma_interacao_de_cada_tipo()
+    {
+        var erros = Validar(Trocar(Compreensao, new PassoDeEscuta("neighborhood", "marcus", "the neighborhood", "Ouça", ["the neighborhood", "the street"], 0)));
+
+        Assert.Contains(erros, e => e.Contains("compreensao") && e.Contains("0"));
+        Assert.Contains(erros, e => e.Contains("escuta") && e.Contains("2"));
+    }
+
+    [Fact]
+    public void Regra_3_exatamente_quatro_interacoes()
+    {
+        var erros = Validar(Remover(Completar));
+
+        Assert.Contains(erros, e => e.Contains("4 interações") && e.Contains("3"));
+    }
+
+    [Fact]
+    public void Regra_4_falas_entre_8_e_14()
+    {
+        // Base: 8 falas + 2 falas seguintes = 10.
+        var poucas = Validar(Remover(2, 3, 9));
+        Assert.Contains(poucas, e => e.Contains("7 falas"));
+
+        var passos = Base.Passos.ToList();
+        for (var i = 0; i < 5; i++)
+        {
+            passos.Insert(passos.Count - 1, new PassoDeFala("marcus", Emocao.Neutra, [new Trecho("Okay.", "Certo.")]));
+        }
+        var muitas = Validar(Base with { Passos = passos });
+        Assert.Contains(muitas, e => e.Contains("15 falas"));
+    }
+
+    [Fact]
+    public void Regra_5_falantes_sao_participantes_e_a_fala_seguinte_e_do_protagonista()
+    {
+        var fala = Passo<PassoDeFala>(1) with { Falante = "ben" };
+        var suaVez = Passo<PassoSuaVez>(SuaVez);
+        var conteudo = Trocar(1, fala);
+        var passos = conteudo.Passos.ToList();
+        passos[SuaVez] = suaVez with { FalaSeguinte = suaVez.FalaSeguinte with { Falante = "marcus" } };
+        passos[Escuta] = Passo<PassoDeEscuta>(Escuta) with { Falante = "oliver" };
+
+        var erros = Validar(conteudo with { Passos = passos });
+
+        AssertCitaOPasso(erros, 1);
+        AssertCitaOPasso(erros, SuaVez);
+        AssertCitaOPasso(erros, Escuta);
+        Assert.Contains(erros, e => e.StartsWith($"Passo {SuaVez}:") && e.Contains("protagonista"));
+    }
+
+    [Fact]
+    public void Regra_6_falas_com_trechos_completos()
+    {
+        var conteudo = Trocar(1, Passo<PassoDeFala>(1) with { Trechos = [] });
+        var passos = conteudo.Passos.ToList();
+        passos[2] = Passo<PassoDeFala>(2) with { Trechos = [new Trecho("Hi!", " ")] };
+
+        var erros = Validar(conteudo with { Passos = passos });
+
+        AssertCitaOPasso(erros, 1);
+        AssertCitaOPasso(erros, 2);
+    }
+
+    public static TheoryData<string> CasosDeOpcoesInvalidas => ["uma", "cinco", "repetida", "vazia", "fora", "sem-pergunta"];
+
+    [Theory]
+    [MemberData(nameof(CasosDeOpcoesInvalidas))]
+    public void Regra_7_opcoes_validas(string caso)
+    {
+        var compreensao = Passo<PassoDeCompreensao>(Compreensao);
+        var invalida = caso switch
+        {
+            "uma" => compreensao with { Opcoes = ["A Lia acabou de se mudar"] },
+            "cinco" => compreensao with { Opcoes = ["a", "b", "c", "d", "e"] },
+            "repetida" => compreensao with { Opcoes = ["A Lia acabou de se mudar", "a lia acabou de se mudar!"] },
+            "vazia" => compreensao with { Opcoes = ["A Lia acabou de se mudar", " "] },
+            "fora" => compreensao with { Correta = 3 },
+            _ => compreensao with { Pergunta = "" },
+        };
+
+        var erros = Validar(Trocar(Compreensao, invalida));
+
+        Assert.Single(erros);
+        AssertCitaOPasso(erros, Compreensao);
+    }
+
+    [Fact]
+    public void Regra_8_termos_e_vocabulario_dentro_dos_limites()
+    {
+        var conteudo = Trocar(Compreensao, Passo<PassoDeCompreensao>(Compreensao) with { Termo = "" });
+        var passos = conteudo.Passos.ToList();
+        passos[Escuta] = Passo<PassoDeEscuta>(Escuta) with { Termo = new string('a', 101) };
+        conteudo = conteudo with
+        {
+            Passos = passos,
+            Vocabulario = [new TermoDoVocabulario("", "bairro", false), new TermoDoVocabulario("recommend", new string('a', 201), false)],
+        };
+
+        var erros = Validar(conteudo);
+
+        AssertCitaOPasso(erros, Compreensao);
+        AssertCitaOPasso(erros, Escuta);
+        Assert.Equal(2, erros.Count(e => e.StartsWith("Vocabulário")));
+    }
+
+    [Theory]
+    [InlineData("chocolate milk")] // ninguém disse
+    [InlineData("just moved")] // quem disse foi a Lia, não o Marcus
+    [InlineData("four dollars")] // o Marcus só diz depois da escuta
+    [InlineData("cinnamon lat")] // não é uma sequência de palavras inteiras
+    [InlineData(" ")]
+    public void Regra_9_audio_da_escuta_foi_dito_antes_pelo_mesmo_falante(string audio)
+    {
+        var erros = Validar(Trocar(Escuta, Passo<PassoDeEscuta>(Escuta) with { Audio = audio }));
+
+        Assert.Single(erros);
+        AssertCitaOPasso(erros, Escuta);
+    }
+
+    [Fact]
+    public void Regra_9_audio_aceita_maiusculas_e_pontuacao_diferentes()
+    {
+        Assert.Empty(Validar(Trocar(Escuta, Passo<PassoDeEscuta>(Escuta) with { Audio = "Cinnamon Latte!" })));
+    }
+
+    [Theory]
+    [InlineData("vazia")]
+    [InlineData("item-vazio")]
+    [InlineData("diferente")]
+    public void Regra_10_completar_reconstroi_a_fala_seguinte(string caso)
+    {
+        var completar = Passo<PassoDeCompletar>(Completar);
+        var invalido = caso switch
+        {
+            "vazia" => completar with { Respostas = [] },
+            "item-vazio" => completar with { Respostas = ["are", " "] },
+            _ => completar with { Respostas = ["is"] },
+        };
+
+        var erros = Validar(Trocar(Completar, invalido));
+
+        Assert.Single(erros);
+        AssertCitaOPasso(erros, Completar);
+    }
+
+    [Fact]
+    public void Regra_10_texto_depois_comecando_com_letra_ganha_espaco_como_no_front()
+    {
+        var completar = Passo<PassoDeCompletar>(Completar) with
+        {
+            TextoDepois = "now.",
+            FalaSeguinte = new Fala("lia", Emocao.Feliz, [new Trecho("Here you are now.", "Aqui está agora.")]),
+        };
+
+        Assert.Empty(Validar(Trocar(Completar, completar)));
+    }
+
+    [Fact]
+    public void Regra_11_sua_vez_a_opcao_correta_e_a_fala_seguinte()
+    {
+        var erros = Validar(Trocar(SuaVez, Passo<PassoSuaVez>(SuaVez) with { Correta = 1 }));
+
+        Assert.Single(erros);
+        AssertCitaOPasso(erros, SuaVez);
+    }
+
+    [Fact]
+    public void Regra_12_frases_com_no_maximo_14_palavras()
+    {
+        var longa = new PassoDeFala("marcus", Emocao.Neutra,
+            [new Trecho("We have coffee, tea, juice, muffins, cookies, bagels", "x"), new Trecho("and many other things for you today.", "y")]);
+        var duasCurtas = new PassoDeFala("marcus", Emocao.Neutra,
+            [new Trecho("We have coffee, tea, juice and muffins.", "x"), new Trecho("Do you want one today?", "y")]);
+
+        var erros = Validar(Trocar(10, longa));
+        Assert.Single(erros);
+        AssertCitaOPasso(erros, 10);
+        Assert.Contains("15", erros[0]);
+
+        Assert.Empty(Validar(Trocar(10, duasCurtas)));
+        Assert.NotEmpty(Validar(Trocar(10, duasCurtas), Contexto with { MaximoDePalavrasPorFrase = 6 }));
+    }
+
+    [Theory]
+    [InlineData(new string[0], true)]
+    [InlineData(new[] { "latte", "bagel" }, true)] // 1 de 2
+    [InlineData(new[] { "bagel", "scone" }, false)] // 0 de 2
+    [InlineData(new[] { "latte", "bagel", "scone" }, false)] // 1 de 3: precisa de 2
+    [InlineData(new[] { "Latte", "four dollars", "scone" }, true)] // 2 de 3
+    [InlineData(new[] { "lat", "dollar" }, false)] // pedaços de palavras não contam
+    public void Regra_13_ao_menos_metade_das_palavras_de_reforco_aparece(string[] palavras, bool valida)
+    {
+        var erros = Validar(Base, Contexto with { PalavrasDeReforco = palavras });
+
+        Assert.Equal(valida, erros.Count == 0);
+        if (!valida)
+        {
+            Assert.Contains("Reforço", Assert.Single(erros));
+        }
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("comprida")]
+    public void Regra_14_narracao_preenchida_e_curta(string caso)
+    {
+        var texto = caso == "comprida" ? new string('a', 301) : caso;
+
+        var erros = Validar(Trocar(0, new PassoDeNarracao(texto)));
+
+        Assert.Single(erros);
+        AssertCitaOPasso(erros, 0);
+    }
+}

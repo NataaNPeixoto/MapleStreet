@@ -1,0 +1,71 @@
+using System.Text.Json;
+using Idioma.Aplicacao.Audios;
+using Idioma.Infraestrutura.Voz;
+using Microsoft.Extensions.Options;
+
+namespace Idioma.Infraestrutura.Audios;
+
+/// Guarda cada áudio como <pasta>/<2 primeiros do hash>/<hash>.wav + <hash>.json (duração e fonemas).
+public sealed class ArmazenamentoDeAudiosEmDisco(IOptions<OpcoesDaVoz> opcoes) : IArmazenamentoDeAudios
+{
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+    private readonly string pasta = opcoes.Value.ResolverPastaDosAudios();
+
+    public async Task<AudioPreparadoDto?> ObterDados(string hash, CancellationToken cancelamento)
+    {
+        var (wav, json) = Caminhos(hash);
+        if (!File.Exists(wav) || !File.Exists(json))
+        {
+            return null;
+        }
+
+        await using var arquivo = File.OpenRead(json);
+        var dados = await JsonSerializer.DeserializeAsync<DadosDoAudio>(arquivo, Json, cancelamento);
+        return dados is null ? null : new AudioPreparadoDto(hash, dados.Duracao, dados.Fonemas);
+    }
+
+    public async Task Guardar(string hash, VozGerada voz, CancellationToken cancelamento)
+    {
+        var (wav, json) = Caminhos(hash);
+        Directory.CreateDirectory(Path.GetDirectoryName(wav)!);
+
+        // WAV antes do JSON: ObterDados só considera o áudio pronto quando os dois existem.
+        await GravarAtomicamente(wav, destino => destino.WriteAsync(voz.Wav, cancelamento).AsTask());
+        await GravarAtomicamente(json, destino =>
+            JsonSerializer.SerializeAsync(destino, new DadosDoAudio(voz.Duracao, voz.Fonemas), Json, cancelamento));
+    }
+
+    public string? CaminhoDoArquivo(string hash)
+    {
+        var (wav, _) = Caminhos(hash);
+        return File.Exists(wav) ? wav : null;
+    }
+
+    private (string Wav, string Json) Caminhos(string hash)
+    {
+        var subpasta = Path.Combine(pasta, hash[..Math.Min(2, hash.Length)]);
+        return (Path.Combine(subpasta, hash + ".wav"), Path.Combine(subpasta, hash + ".json"));
+    }
+
+    /// Grava num temporário e move por cima: nunca deixa arquivo pela metade.
+    private static async Task GravarAtomicamente(string caminho, Func<Stream, Task> escrever)
+    {
+        var temporario = $"{caminho}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            await using (var destino = File.Create(temporario))
+            {
+                await escrever(destino);
+            }
+
+            File.Move(temporario, caminho, overwrite: true);
+        }
+        finally
+        {
+            File.Delete(temporario);
+        }
+    }
+
+    private sealed record DadosDoAudio(double Duracao, IReadOnlyList<Fonema> Fonemas);
+}

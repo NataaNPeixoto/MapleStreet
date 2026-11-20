@@ -8,7 +8,7 @@ public sealed class OpcoesDoGemini
 
     public string Chave { get; set; } = "";
 
-    public string Modelo { get; set; } = "gemini-2.5-flash";
+    public string Modelo { get; set; } = "gemini-3.8-flash";
 
     public string UrlBase { get; set; } = "https://generativelanguage.googleapis.com/v1beta";
 

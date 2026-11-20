@@ -32,7 +32,7 @@ public class ClienteGeminiTestes
         Assert.Equal("{\"ok\":true}", texto);
         var (requisicao, corpo, _) = Assert.Single(http.Pedidos);
         Assert.Equal(HttpMethod.Post, requisicao.Method);
-        Assert.Equal("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", requisicao.RequestUri!.ToString());
+        Assert.Equal("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent", requisicao.RequestUri!.ToString());
         Assert.DoesNotContain(ChaveDeTeste, requisicao.RequestUri.ToString());
         Assert.Equal(ChaveDeTeste, Assert.Single(requisicao.Headers.GetValues("x-goog-api-key")));
         Assert.DoesNotContain(ChaveDeTeste, corpo);

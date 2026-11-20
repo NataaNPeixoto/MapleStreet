@@ -1,15 +1,32 @@
+import { enderecoDoAudio } from '../api/cliente';
+import type { AudioPreparado } from '../api/tipos';
 import type { Personagem } from '../personagens/personagem';
+import { inicioDasPalavras, linhaDosVisemas } from './fonemas';
+import type { PrecargaDeAudios } from './precarga';
 import { escolherVoz, PERFIS_DE_VOZ, planejarPalavras, SEGUNDOS_POR_LETRA, SEGUNDOS_POR_LETRA_LENTO, type PerfilDeVoz, type PalavraPlanejada } from './voz';
 
 export interface OpcoesDaFala {
   lento: boolean;
+  /** Código de quem fala, para o servidor escolher a voz. Sem ele, a fala usa a voz do navegador. */
+  codigoDoFalante?: string;
   /** Recebe a posição da palavra sendo dita no texto, ou -1 quando a fala acaba. */
   aoMudarDePalavra?: (posicao: number) => void;
 }
 
+type CriarAudio = (endereco: string) => HTMLAudioElement;
+
 const PERFIL_PADRAO: PerfilDeVoz = { preferencias: [], feminina: true };
 
-/** Faz um personagem falar com a voz do navegador, mexendo a boca. Uma fala por vez: uma nova interrompe a anterior. */
+/** Se o servidor não entregar o áudio neste tempo, a fala vai pela voz do navegador (o áudio continua sendo gerado e fica no cache). */
+const MS_DE_ESPERA_PELO_AUDIO = 8000;
+/** Folga do vigia além da duração do áudio, caso o `ended` nunca chegue. */
+const MS_DE_FOLGA_DO_VIGIA = 3000;
+
+/**
+ * Faz um personagem falar, mexendo a boca. Uma fala por vez: uma nova interrompe a anterior.
+ * Com a pré-carga, toca o áudio da voz Kokoro gerado no servidor e move a boca pelos fonemas desse áudio;
+ * se o áudio não vier (voz desligada, ainda baixando, erro, demora ou autoplay bloqueado), usa a voz do navegador.
+ */
 export class Narrador {
   private vozes: SpeechSynthesisVoice[] = [];
   private idDaFala = 0;
@@ -18,7 +35,10 @@ export class Narrador {
   private enunciadoAtual?: SpeechSynthesisUtterance;
   private readonly temSintese = typeof window !== 'undefined' && 'speechSynthesis' in window;
 
-  constructor() {
+  constructor(
+    private readonly precarga?: PrecargaDeAudios,
+    private readonly criarAudio: CriarAudio = endereco => new Audio(endereco),
+  ) {
     if (!this.temSintese) return;
     const carregar = () => { this.vozes = speechSynthesis.getVoices(); };
     carregar();
@@ -35,6 +55,107 @@ export class Narrador {
   falar(personagem: Personagem, texto: string, opcoes: OpcoesDaFala): Promise<void> {
     this.interromper();
     const id = this.idDaFala;
+    if (this.precarga && opcoes.codigoDoFalante) {
+      return this.falarComAudioDoServidor(this.precarga, opcoes.codigoDoFalante, personagem, texto, opcoes, id);
+    }
+    return this.falarComVozDoNavegador(personagem, texto, opcoes, id);
+  }
+
+  private falarComAudioDoServidor(
+    precarga: PrecargaDeAudios,
+    codigoDoFalante: string,
+    personagem: Personagem,
+    texto: string,
+    opcoes: OpcoesDaFala,
+    id: number,
+  ): Promise<void> {
+    return new Promise(resolver => {
+      let terminou = false;
+      let comecou = false;
+      let audio: HTMLAudioElement | undefined;
+      let quadro: number | undefined;
+      let vigia: ReturnType<typeof setTimeout> | undefined;
+      const tempoLimite = setTimeout(() => cairParaONavegador(), MS_DE_ESPERA_PELO_AUDIO);
+
+      const aoTerminarOAudio = () => encerrar();
+      const aoFalharOAudio = () => (comecou ? encerrar() : cairParaONavegador());
+
+      /** Solta o áudio e os temporizadores desta tentativa. */
+      const limpar = () => {
+        terminou = true;
+        clearTimeout(tempoLimite);
+        clearTimeout(vigia);
+        if (quadro !== undefined) cancelAnimationFrame(quadro);
+        if (audio) {
+          audio.removeEventListener('ended', aoTerminarOAudio);
+          audio.removeEventListener('error', aoFalharOAudio);
+          audio.pause();
+        }
+      };
+
+      const encerrar = () => {
+        if (terminou) return;
+        limpar();
+        personagem.pararDeFalar();
+        opcoes.aoMudarDePalavra?.(-1);
+        resolver();
+      };
+      this.encerrarAtual = encerrar;
+
+      const cairParaONavegador = () => {
+        if (terminou || id !== this.idDaFala) return;
+        limpar();
+        // A fala do navegador passa a ser a fala atual (ela registra o próprio encerramento).
+        void this.falarComVozDoNavegador(personagem, texto, opcoes, id).then(resolver);
+      };
+
+      const tocar = (preparado: AudioPreparado) => {
+        if (terminou || id !== this.idDaFala) return;
+        clearTimeout(tempoLimite);
+        const linha = linhaDosVisemas(preparado.fonemas);
+        const inicios = inicioDasPalavras(preparado.fonemas);
+        const palavras = planejarPalavras(texto, false).palavras;
+        let visemaAtual = -1;
+        let palavraAtual = -1;
+
+        const acompanhar = () => {
+          if (terminou || !audio) return;
+          const tempo = audio.currentTime;
+          let indice = visemaAtual;
+          while (indice + 1 < linha.length && linha[indice + 1].tempo <= tempo) indice++;
+          if (indice !== visemaAtual) {
+            visemaAtual = indice;
+            personagem.mostrarBoca(`visema-${linha[indice].visema}`);
+          }
+          let palavra = palavraAtual;
+          while (palavra + 1 < inicios.length && inicios[palavra + 1] <= tempo) palavra++;
+          // O texto pode ter mais ou menos "palavras" que os fonemas (números, hífens): limita ao que existe no texto.
+          palavra = Math.min(palavra, palavras.length - 1);
+          if (palavra !== palavraAtual && palavra >= 0) {
+            palavraAtual = palavra;
+            opcoes.aoMudarDePalavra?.(palavras[palavra].posicao);
+          }
+          quadro = requestAnimationFrame(acompanhar);
+        };
+
+        audio = this.criarAudio(enderecoDoAudio(preparado.hash));
+        audio.addEventListener('ended', aoTerminarOAudio);
+        audio.addEventListener('error', aoFalharOAudio);
+        audio.play().then(() => {
+          if (terminou || id !== this.idDaFala) return;
+          comecou = true;
+          personagem.comecarAFalar();
+          vigia = setTimeout(encerrar, preparado.duracao * 1000 + MS_DE_FOLGA_DO_VIGIA);
+          acompanhar();
+        }, cairParaONavegador);
+      };
+
+      precarga.obter(texto, codigoDoFalante, opcoes.lento).then(tocar, cairParaONavegador);
+    });
+  }
+
+  /** A voz do navegador (Web Speech API), com a boca seguindo os limites de palavra ou um tempo estimado. */
+  private falarComVozDoNavegador(personagem: Personagem, texto: string, opcoes: OpcoesDaFala, id: number): Promise<void> {
     const plano = planejarPalavras(texto, opcoes.lento);
     const segundosPorLetra = opcoes.lento ? SEGUNDOS_POR_LETRA_LENTO : SEGUNDOS_POR_LETRA;
 

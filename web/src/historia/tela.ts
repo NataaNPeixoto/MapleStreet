@@ -4,6 +4,7 @@ import { montarAbertura, montarFala, montarInteracao, montarNarracao, montarResu
 import { Narrador } from './fala';
 import { ehInteracao, MotorDaHistoria, textoDaFala, type Interacao } from './motor';
 import { Palco } from './palco';
+import { PrecargaDeAudios } from './precarga';
 import { tocarSomDeAcerto, tocarSomDeErro } from './sons';
 
 type EstadoDoRodape = 'neutro' | 'acertou' | 'errou';
@@ -17,7 +18,8 @@ const ICONE_DE_SAIR = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidd
 export class TelaDaHistoria {
   private readonly historia: Historia;
   private readonly motor: MotorDaHistoria;
-  private readonly narrador = new Narrador();
+  private readonly precarga = new PrecargaDeAudios();
+  private readonly narrador = new Narrador(this.precarga);
   private readonly palco: Palco;
   private readonly historico: HTMLElement;
   private readonly rodape: HTMLElement;
@@ -88,6 +90,7 @@ export class TelaDaHistoria {
   }
 
   iniciar(): void {
+    this.precarregarAudios();
     this.historico.append(montarAbertura(this.historia.conteudo.tituloPt, this.historia.tema.nome));
     this.definirRodape('neutro', 'Começar', true);
     this.aoClicarNoPrincipal = () => this.proximo();
@@ -139,7 +142,7 @@ export class TelaDaHistoria {
     this.palco.marcarFalante(codigo);
     this.falasEmAndamento++;
     try {
-      await this.narrador.falar(personagem, texto, { lento: this.lento, aoMudarDePalavra });
+      await this.narrador.falar(personagem, texto, { lento: this.lento, codigoDoFalante: codigo, aoMudarDePalavra });
     } finally {
       // Uma fala interrompida por outra (ex.: "ouvir de novo") termina depois que a nova já começou:
       // só desmarca o falante e avisa o silêncio quando nenhuma fala segue em andamento.
@@ -149,6 +152,19 @@ export class TelaDaHistoria {
         const avisar = this.aoSilenciar;
         this.aoSilenciar = [];
         avisar.forEach(aviso => aviso());
+      }
+    }
+  }
+
+  /** Pede ao servidor, em fila e na ordem da história, os áudios de todas as falas (velocidade normal; o "Devagar" é gerado sob demanda). */
+  private precarregarAudios(): void {
+    for (const passo of this.historia.conteudo.passos) {
+      if (passo.tipo === 'fala') {
+        this.precarga.enfileirar(textoDaFala(passo), passo.falante, false);
+      } else if (passo.tipo === 'suaVez' || passo.tipo === 'completar') {
+        this.precarga.enfileirar(textoDaFala(passo.falaSeguinte), passo.falaSeguinte.falante, false);
+      } else if (passo.tipo === 'escuta') {
+        this.precarga.enfileirar(passo.audio, passo.falante, false);
       }
     }
   }

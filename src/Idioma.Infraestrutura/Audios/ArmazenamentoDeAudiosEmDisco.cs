@@ -49,6 +49,8 @@ public sealed class ArmazenamentoDeAudiosEmDisco(IOptions<OpcoesDaVoz> opcoes) :
     }
 
     /// Grava num temporário e move por cima: nunca deixa arquivo pela metade.
+    /// Se o destino existe e está aberto (outro pedido igual já gravou e o WAV está sendo servido),
+    /// o Windows recusa a troca; o arquivo existente é do mesmo hash, então ele fica.
     private static async Task GravarAtomicamente(string caminho, Func<Stream, Task> escrever)
     {
         var temporario = $"{caminho}.{Guid.NewGuid():N}.tmp";
@@ -59,7 +61,14 @@ public sealed class ArmazenamentoDeAudiosEmDisco(IOptions<OpcoesDaVoz> opcoes) :
                 await escrever(destino);
             }
 
-            File.Move(temporario, caminho, overwrite: true);
+            try
+            {
+                File.Move(temporario, caminho, overwrite: true);
+            }
+            catch (Exception erro) when (erro is IOException or UnauthorizedAccessException && File.Exists(caminho))
+            {
+                // Mantém o arquivo já gravado.
+            }
         }
         finally
         {

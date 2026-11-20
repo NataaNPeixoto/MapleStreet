@@ -91,4 +91,21 @@ public sealed class ArmazenamentoDeAudiosEmDiscoTestes : IDisposable
         Assert.Equal([2, 3], await File.ReadAllBytesAsync(armazenamento.CaminhoDoArquivo(Hash)!));
         Assert.Equal(2, (await armazenamento.ObterDados(Hash, CancellationToken.None))!.Duracao);
     }
+
+    [Fact]
+    public async Task Guardar_de_novo_com_o_wav_aberto_mantem_o_existente_sem_erro()
+    {
+        // Dois pedidos iguais simultâneos: o segundo grava enquanto o WAV do primeiro está sendo servido.
+        await armazenamento.Guardar(Hash, new VozGerada([1], 1, []), CancellationToken.None);
+        var caminho = armazenamento.CaminhoDoArquivo(Hash)!;
+
+        await using (File.Open(caminho, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+        {
+            await armazenamento.Guardar(Hash, new VozGerada([1], 1, []), CancellationToken.None);
+        }
+
+        Assert.Equal([1], await File.ReadAllBytesAsync(caminho));
+        Assert.NotNull(await armazenamento.ObterDados(Hash, CancellationToken.None));
+        Assert.Empty(Directory.GetFiles(pasta, "*.tmp", SearchOption.AllDirectories));
+    }
 }

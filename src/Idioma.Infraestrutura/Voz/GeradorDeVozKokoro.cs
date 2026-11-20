@@ -1,0 +1,204 @@
+using System.Buffers.Binary;
+using Idioma.Aplicacao.Audios;
+using KokoroSharp;
+using KokoroSharp.Core;
+using KokoroSharp.Processing;
+using Microsoft.ML.OnnxRuntime;
+using Microsoft.ML.OnnxRuntime.Tensors;
+
+namespace Idioma.Infraestrutura.Voz;
+
+/// Sintetiza fala com o Kokoro-82M (variante "timestamped", que devolve também a duração de cada fonema).
+/// Chama o modelo direto pelo ONNX Runtime, reaproveitando as peças públicas do KokoroSharp
+/// (fonemização Misaki, vozes, conversão de durações em tempos e corte de silêncio): o
+/// KokoroWavSynthesizer da biblioteca não aceita esse modelo (entradas/saídas com outros nomes).
+public sealed class GeradorDeVozKokoro : IGeradorDeVoz, IDisposable
+{
+    public const int TaxaDeAmostragem = 24_000;
+
+    /// Limite de fonemas por inferência do Kokoro (o mesmo da biblioteca).
+    private const int MaximoDeTokens = 510;
+
+    /// Token do '.', usado no lugar de símbolos desconhecidos (como a biblioteca faz).
+    private const long TokenDoPonto = 4;
+
+    private readonly SemaphoreSlim umaPorVez = new(1, 1);
+    private InferenceSession? sessao;
+    private volatile bool pronto;
+
+    public bool Pronto => pronto;
+
+    /// Carrega as vozes e o modelo. Lança se o modelo não tiver a saída "durations".
+    public void Carregar(string caminhoDoModelo)
+    {
+        if (KokoroVoiceManager.Voices.Count == 0)
+        {
+            KokoroVoiceManager.LoadVoicesFromPath(Path.Combine(AppContext.BaseDirectory, "voices"));
+        }
+
+        var opcoes = new SessionOptions
+        {
+            IntraOpNumThreads = Environment.ProcessorCount,
+            InterOpNumThreads = 1,
+            EnableMemoryPattern = true
+        };
+        var novaSessao = new InferenceSession(caminhoDoModelo, opcoes);
+        foreach (var saida in new[] { "waveform", "durations" })
+        {
+            if (!novaSessao.OutputMetadata.ContainsKey(saida))
+            {
+                novaSessao.Dispose();
+                throw new InvalidOperationException(
+                    $"O modelo '{caminhoDoModelo}' não tem a saída '{saida}'; use a variante Kokoro-82M-v1.0-ONNX-timestamped.");
+            }
+        }
+
+        Interlocked.Exchange(ref sessao, novaSessao)?.Dispose();
+        pronto = true;
+    }
+
+    public async Task<VozGerada> Gerar(string texto, string voz, double velocidade, CancellationToken cancelamento)
+    {
+        var sessaoAtual = pronto ? sessao! : throw new VozIndisponivel();
+        var estilo = ObterVoz(voz);
+
+        await umaPorVez.WaitAsync(cancelamento);
+        try
+        {
+            return await Task.Run(() => Sintetizar(sessaoAtual, texto, estilo, (float)velocidade, cancelamento), cancelamento);
+        }
+        finally
+        {
+            umaPorVez.Release();
+        }
+    }
+
+    public void Dispose()
+    {
+        pronto = false;
+        sessao?.Dispose();
+        umaPorVez.Dispose();
+    }
+
+    private static KokoroVoice ObterVoz(string nome)
+        => KokoroVoiceManager.Voices.FirstOrDefault(v => v.Name.Equals(nome, StringComparison.OrdinalIgnoreCase))
+            ?? throw new ArgumentException($"A voz '{nome}' não existe no Kokoro.", nameof(nome));
+
+    private static VozGerada Sintetizar(InferenceSession sessao, string texto, KokoroVoice voz, float velocidade, CancellationToken cancelamento)
+    {
+        var tokens = Tokenizer.Tokenize(texto.Trim(), "en-us");
+        if (tokens.Length > MaximoDeTokens)
+        {
+            Array.Resize(ref tokens, MaximoDeTokens);
+        }
+
+        if (tokens.Length == 0)
+        {
+            return new VozGerada(MontarWav([]), 0, []);
+        }
+
+        var quantidade = tokens.Length;
+
+        // <início>{tokens}<fim>: as pontas ficam com 0 (<pad>), como no KokoroModel da biblioteca.
+        var entrada = new long[quantidade + 2];
+        for (var i = 0; i < quantidade; i++)
+        {
+            entrada[i + 1] = tokens[i] >= 0 ? tokens[i] : TokenDoPonto;
+        }
+
+        // O estilo da voz depende do tamanho da frase: linha (quantidade - 1) da matriz da voz.
+        var dimensoes = voz.Features.GetLength(2);
+        var estilo = new DenseTensor<float>([1, dimensoes]);
+        for (var j = 0; j < dimensoes; j++)
+        {
+            estilo[0, j] = voz.Features[quantidade - 1, 0, j];
+        }
+
+        var entradas = new List<NamedOnnxValue>
+        {
+            NamedOnnxValue.CreateFromTensor("input_ids", new DenseTensor<long>(entrada, [1, quantidade + 2])),
+            NamedOnnxValue.CreateFromTensor("style", estilo),
+            NamedOnnxValue.CreateFromTensor("speed", new DenseTensor<float>(new[] { velocidade }, [1]))
+        };
+
+        float[] amostras;
+        int[] duracoes;
+        using (var opcoesDeExecucao = new RunOptions())
+        using (cancelamento.Register(() => opcoesDeExecucao.Terminate = true))
+        {
+            try
+            {
+                using var resultados = sessao.Run(entradas, sessao.OutputNames, opcoesDeExecucao);
+                amostras = resultados.First(r => r.Name == "waveform").AsTensor<float>().ToArray();
+                duracoes = LerDuracoes(resultados.First(r => r.Name == "durations"));
+            }
+            catch (OnnxRuntimeException) when (cancelamento.IsCancellationRequested)
+            {
+                throw new OperationCanceledException(cancelamento);
+            }
+        }
+
+        var tempos = PhonemeTimestamp.FromModelOutput(tokens, duracoes, amostras.Length) ?? [];
+
+        // Corta o silêncio das pontas e desloca os tempos pelo que saiu do começo (como a biblioteca faz).
+        var aparadas = KokoroPlayback.PostProcessSamples(amostras, out var cortadasDoInicio);
+        var duracao = aparadas.Length / (double)TaxaDeAmostragem;
+        var corte = cortadasDoInicio / (double)TaxaDeAmostragem;
+
+        // O modelo estima durações que passam do fim real do áudio: limita cada fonema à duração.
+        var fonemas = new List<Fonema>(tempos.Length);
+        foreach (var tempo in tempos)
+        {
+            var inicio = Math.Max(0, tempo.StartSecond - corte);
+            if (inicio >= duracao)
+            {
+                continue;
+            }
+
+            var fim = Math.Min(Math.Max(inicio, tempo.EndSecond - corte), duracao);
+            fonemas.Add(new Fonema(tempo.Phoneme.ToString(), Arredondar(inicio), Arredondar(fim)));
+        }
+
+        return new VozGerada(MontarWav(aparadas), Arredondar(duracao), fonemas);
+    }
+
+    /// A saída "durations" vem como float nos modelos timestamped (e como long no modelo comum).
+    private static int[] LerDuracoes(DisposableNamedOnnxValue saida) => saida.Value switch
+    {
+        Tensor<float> valores => valores.Select(v => (int)MathF.Round(v)).ToArray(),
+        Tensor<long> valores => valores.Select(v => (int)v).ToArray(),
+        Tensor<int> valores => valores.ToArray(),
+        _ => throw new InvalidOperationException($"Tipo inesperado na saída 'durations': {saida.ElementType}.")
+    };
+
+    private static double Arredondar(double segundos) => Math.Round(segundos, 3);
+
+    /// WAV PCM 16 bits mono 24 kHz (cabeçalho RIFF de 44 bytes + amostras, com saturação em ±1).
+    private static byte[] MontarWav(float[] amostras)
+    {
+        var bytesDeDados = amostras.Length * 2;
+        var wav = new byte[44 + bytesDeDados];
+        var cabecalho = wav.AsSpan();
+        "RIFF"u8.CopyTo(cabecalho);
+        BinaryPrimitives.WriteInt32LittleEndian(cabecalho[4..], 36 + bytesDeDados);
+        "WAVE"u8.CopyTo(cabecalho[8..]);
+        "fmt "u8.CopyTo(cabecalho[12..]);
+        BinaryPrimitives.WriteInt32LittleEndian(cabecalho[16..], 16);
+        BinaryPrimitives.WriteInt16LittleEndian(cabecalho[20..], 1);
+        BinaryPrimitives.WriteInt16LittleEndian(cabecalho[22..], 1);
+        BinaryPrimitives.WriteInt32LittleEndian(cabecalho[24..], TaxaDeAmostragem);
+        BinaryPrimitives.WriteInt32LittleEndian(cabecalho[28..], TaxaDeAmostragem * 2);
+        BinaryPrimitives.WriteInt16LittleEndian(cabecalho[32..], 2);
+        BinaryPrimitives.WriteInt16LittleEndian(cabecalho[34..], 16);
+        "data"u8.CopyTo(cabecalho[36..]);
+        BinaryPrimitives.WriteInt32LittleEndian(cabecalho[40..], bytesDeDados);
+
+        for (var i = 0; i < amostras.Length; i++)
+        {
+            var valor = (short)Math.Round(Math.Clamp(amostras[i], -1f, 1f) * short.MaxValue);
+            BinaryPrimitives.WriteInt16LittleEndian(cabecalho[(44 + i * 2)..], valor);
+        }
+
+        return wav;
+    }
+}

@@ -29,6 +29,9 @@ public static class InjecaoDeDependencia
 
         servicos.AddOptions<OpcoesDaVoz>().BindConfiguration(OpcoesDaVoz.Secao);
         servicos.AddSingleton<IArmazenamentoDeAudios, ArmazenamentoDeAudiosEmDisco>();
+        servicos.AddSingleton<GeradorDeVozKokoro>();
+        servicos.AddSingleton<IGeradorDeVoz>(provedor => provedor.GetRequiredService<GeradorDeVozKokoro>());
+        servicos.AddHostedService<PreparadorDaVoz>();
         return servicos;
     }
 }

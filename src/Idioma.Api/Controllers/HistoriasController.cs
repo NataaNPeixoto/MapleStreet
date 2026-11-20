@@ -16,7 +16,7 @@ public sealed class HistoriasController(
     [HttpGet("api/temas/{codigo}/proxima-historia")]
     public async Task<ActionResult<HistoriaDto>> ObterProxima(string codigo, CancellationToken cancelamento)
     {
-        var historia = await obterProximaHistoria.Executar(codigo, cancelamento);
+        var historia = await obterProximaHistoria.Executar(usuarioAtual.Id, codigo, cancelamento);
         return historia is null ? NotFound() : Ok(historia);
     }
 

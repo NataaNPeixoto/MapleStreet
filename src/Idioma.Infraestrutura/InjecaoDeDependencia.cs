@@ -1,5 +1,6 @@
 using Idioma.Aplicacao.Audios;
 using Idioma.Aplicacao.Comum;
+using Idioma.Aplicacao.Geracao;
 using Idioma.Aplicacao.Historias;
 using Idioma.Aplicacao.Personagens;
 using Idioma.Aplicacao.Tentativas;
@@ -26,6 +27,7 @@ public static class InjecaoDeDependencia
         servicos.AddScoped<IRepositorioDeTentativas, RepositorioDeTentativas>();
         servicos.AddScoped<IRepositorioDePalavras, RepositorioDePalavras>();
         servicos.AddScoped<IRepositorioDePersonagens, RepositorioDePersonagens>();
+        servicos.AddScoped<IRepositorioDeGeracao, RepositorioDeGeracao>();
 
         servicos.AddOptions<OpcoesDaVoz>().BindConfiguration(OpcoesDaVoz.Secao);
         servicos.AddSingleton<IArmazenamentoDeAudios, ArmazenamentoDeAudiosEmDisco>();

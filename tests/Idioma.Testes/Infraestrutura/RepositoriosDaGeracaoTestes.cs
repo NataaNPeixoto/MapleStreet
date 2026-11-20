@@ -1,0 +1,173 @@
+using Idioma.Aplicacao.Geracao;
+using Idioma.Aplicacao.Historias;
+using Idioma.Dominio.Entidades;
+using Idioma.Dominio.Historias;
+using Idioma.Infraestrutura.Dados;
+using Idioma.Infraestrutura.Dados.HistoriasBase;
+using Idioma.Testes.Api;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Idioma.Testes.Infraestrutura;
+
+/// Usa o banco IdiomaTestes da coleção "Api" e apaga, no fim de cada teste, o que criou
+/// (uma história gerada que sobrasse mudaria a próxima história dos outros testes).
+[Collection("Api")]
+public sealed class RepositoriosDaGeracaoTestes(FabricaDaApi fabrica) : IAsyncLifetime
+{
+    private const int TemaDoCafe = 1;
+    private const int UsuarioPrincipal = 1;
+    private static readonly DateTime Ontem = new(2026, 11, 19, 12, 0, 0, DateTimeKind.Utc);
+
+    private readonly List<int> historiasCriadas = [];
+    private int? outroUsuario;
+
+    public Task InitializeAsync() => Task.CompletedTask;
+
+    public async Task DisposeAsync()
+    {
+        using var escopo = fabrica.Services.CreateScope();
+        var banco = escopo.ServiceProvider.GetRequiredService<IdiomaDbContext>();
+        await banco.RegistrosDeGeracao.Where(r => r.TemaId == TemaDoCafe).ExecuteDeleteAsync();
+        await banco.Historias.Where(h => historiasCriadas.Contains(h.Id)).ExecuteDeleteAsync();
+        if (outroUsuario is not null)
+        {
+            await banco.Usuarios.Where(u => u.Id == outroUsuario).ExecuteDeleteAsync();
+        }
+    }
+
+    private async Task<int> CriarHistoria(SituacaoDaHistoria situacao, DateTime criadaEm, string situacaoDoConteudo = "pedir no balcão", int usuario = UsuarioPrincipal)
+    {
+        using var escopo = fabrica.Services.CreateScope();
+        var banco = escopo.ServiceProvider.GetRequiredService<IdiomaDbContext>();
+        var conteudo = SerializacaoDaHistoria.Ler(HistoriaBaseDoCafe.Json) with { Situacao = situacaoDoConteudo };
+        var historia = new Historia
+        {
+            TemaId = TemaDoCafe, UsuarioId = usuario, Origem = OrigemDaHistoria.Gerada, Situacao = situacao,
+            Titulo = "Gerada", Conteudo = SerializacaoDaHistoria.Escrever(conteudo), CriadaEm = criadaEm,
+        };
+        banco.Historias.Add(historia);
+        await banco.SaveChangesAsync();
+        historiasCriadas.Add(historia.Id);
+        return historia.Id;
+    }
+
+    private async Task<T> Usar<T>(Func<IServiceProvider, Task<T>> acao)
+    {
+        using var escopo = fabrica.Services.CreateScope();
+        return await acao(escopo.ServiceProvider);
+    }
+
+    private static IRepositorioDeHistorias Historias(IServiceProvider servicos) => servicos.GetRequiredService<IRepositorioDeHistorias>();
+
+    private static IRepositorioDeGeracao Geracao(IServiceProvider servicos) => servicos.GetRequiredService<IRepositorioDeGeracao>();
+
+    private async Task<SituacaoDaHistoria> SituacaoDa(int historiaId)
+        => await Usar(s => s.GetRequiredService<IdiomaDbContext>().Historias.Where(h => h.Id == historiaId).Select(h => h.Situacao).SingleAsync());
+
+    [Fact]
+    public async Task Gerada_pronta_e_a_mais_antiga_do_usuario_no_tema_com_os_participantes()
+    {
+        using (var escopo = fabrica.Services.CreateScope())
+        {
+            var banco = escopo.ServiceProvider.GetRequiredService<IdiomaDbContext>();
+            var usuario = new Usuario { Nome = "Outro", NivelAtualId = 1, CriadoEm = Ontem };
+            banco.Usuarios.Add(usuario);
+            await banco.SaveChangesAsync();
+            outroUsuario = usuario.Id;
+        }
+
+        await CriarHistoria(SituacaoDaHistoria.Pronta, Ontem.AddHours(-3), usuario: outroUsuario.Value);
+        await CriarHistoria(SituacaoDaHistoria.Jogada, Ontem.AddHours(-2));
+        await CriarHistoria(SituacaoDaHistoria.Gerando, Ontem.AddHours(-2));
+        var maisAntiga = await CriarHistoria(SituacaoDaHistoria.Pronta, Ontem.AddHours(-1));
+        await CriarHistoria(SituacaoDaHistoria.Pronta, Ontem);
+
+        var historia = await Usar(s => Historias(s).ObterGeradaPronta(UsuarioPrincipal, "cafe", default));
+
+        Assert.Equal(maisAntiga, historia!.Id);
+        Assert.Equal(["lia", "marcus"], historia.Tema!.Personagens.Select(p => p.Personagem!.Codigo).Order());
+        Assert.Null(await Usar(s => Historias(s).ObterGeradaPronta(UsuarioPrincipal, "restaurante", default)));
+    }
+
+    [Fact]
+    public async Task Marcar_como_jogada_so_muda_a_gerada_pronta()
+    {
+        var pronta = await CriarHistoria(SituacaoDaHistoria.Pronta, Ontem);
+        var gerando = await CriarHistoria(SituacaoDaHistoria.Gerando, Ontem);
+
+        foreach (var id in new[] { pronta, gerando, 1 })
+        {
+            await Usar(async s => { await Historias(s).MarcarComoJogada(id, default); return 0; });
+        }
+
+        Assert.Equal(SituacaoDaHistoria.Jogada, await SituacaoDa(pronta));
+        Assert.Equal(SituacaoDaHistoria.Gerando, await SituacaoDa(gerando));
+        Assert.Equal(SituacaoDaHistoria.Pronta, await SituacaoDa(1));
+    }
+
+    [Fact]
+    public async Task Obter_por_id_ignora_historias_gerando_ou_descartadas()
+    {
+        var gerando = await CriarHistoria(SituacaoDaHistoria.Gerando, Ontem);
+        var descartada = await CriarHistoria(SituacaoDaHistoria.Descartada, Ontem);
+        var jogada = await CriarHistoria(SituacaoDaHistoria.Jogada, Ontem);
+
+        Assert.Null(await Usar(s => Historias(s).ObterPorId(gerando, default)));
+        Assert.Null(await Usar(s => Historias(s).ObterPorId(descartada, default)));
+        Assert.NotNull(await Usar(s => Historias(s).ObterPorId(jogada, default)));
+        Assert.NotNull(await Usar(s => Historias(s).ObterPorId(1, default)));
+    }
+
+    [Fact]
+    public async Task Situacoes_recentes_vem_das_geradas_do_usuario_mais_recentes_primeiro()
+    {
+        await CriarHistoria(SituacaoDaHistoria.Jogada, Ontem.AddHours(-3), "a mais antiga");
+        await CriarHistoria(SituacaoDaHistoria.Jogada, Ontem.AddHours(-2), "pagar");
+        await CriarHistoria(SituacaoDaHistoria.Descartada, Ontem.AddHours(-1), "descartada");
+        await CriarHistoria(SituacaoDaHistoria.Pronta, Ontem, "pedir um muffin");
+
+        var situacoes = await Usar(s => Geracao(s).SituacoesRecentes(UsuarioPrincipal, TemaDoCafe, 2, default));
+
+        Assert.Equal(["pedir um muffin", "pagar"], situacoes);
+    }
+
+    [Fact]
+    public async Task Tema_para_geracao_vem_com_o_nivel_e_os_personagens()
+    {
+        var tema = await Usar(s => Geracao(s).ObterTemaParaGeracao("cafe", default));
+
+        Assert.Equal("A2", tema!.Nivel!.Codigo);
+        var protagonista = Assert.Single(tema.Personagens, p => p.Protagonista);
+        Assert.Equal("lia", protagonista.Personagem!.Codigo);
+        Assert.Null(await Usar(s => Geracao(s).ObterTemaParaGeracao("inexistente", default)));
+    }
+
+    [Fact]
+    public async Task Registro_e_historia_aprovada_sao_gravados_juntos()
+    {
+        int idDoRegistro;
+        using (var escopo = fabrica.Services.CreateScope())
+        {
+            var geracao = Geracao(escopo.ServiceProvider);
+            var historia = new Historia
+            {
+                TemaId = TemaDoCafe, UsuarioId = UsuarioPrincipal, Origem = OrigemDaHistoria.Gerada, Situacao = SituacaoDaHistoria.Pronta,
+                Titulo = "Gerada", Conteudo = HistoriaBaseDoCafe.Json, CriadaEm = Ontem,
+            };
+            var registro = new RegistroDeGeracao
+            {
+                TemaId = TemaDoCafe, UsuarioId = UsuarioPrincipal, NumeroDaTentativa = 1, Sucesso = true,
+                Erros = "Sugestão: x", DuracaoEmMs = 1500, Historia = historia, CriadoEm = Ontem,
+            };
+            geracao.AdicionarHistoria(historia);
+            geracao.Adicionar(registro);
+            await escopo.ServiceProvider.GetRequiredService<IdiomaDbContext>().SaveChangesAsync();
+            historiasCriadas.Add(historia.Id);
+            idDoRegistro = registro.Id;
+        }
+
+        var gravado = await Usar(s => s.GetRequiredService<IdiomaDbContext>().RegistrosDeGeracao.AsNoTracking().SingleAsync(r => r.Id == idDoRegistro));
+        Assert.Equal((historiasCriadas[0], true, "Sugestão: x", 1500), (gravado.HistoriaId!.Value, gravado.Sucesso, gravado.Erros, gravado.DuracaoEmMs));
+    }
+}

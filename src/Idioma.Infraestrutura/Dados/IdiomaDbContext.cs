@@ -14,6 +14,7 @@ public sealed class IdiomaDbContext(DbContextOptions<IdiomaDbContext> opcoes) : 
     public DbSet<Historia> Historias => Set<Historia>();
     public DbSet<Tentativa> Tentativas => Set<Tentativa>();
     public DbSet<PalavraDoUsuario> PalavrasDosUsuarios => Set<PalavraDoUsuario>();
+    public DbSet<RegistroDeGeracao> RegistrosDeGeracao => Set<RegistroDeGeracao>();
 
     protected override void OnModelCreating(ModelBuilder modelo)
         => modelo.ApplyConfigurationsFromAssembly(typeof(IdiomaDbContext).Assembly);

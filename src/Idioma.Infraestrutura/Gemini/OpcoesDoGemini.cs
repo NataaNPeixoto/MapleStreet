@@ -10,6 +10,10 @@ public sealed class OpcoesDoGemini
 
     public string Modelo { get; set; } = "gemini-3.8-flash";
 
+    /// Modelo usado quando o principal responder 500/502/503/504 (alta demanda ou fora do ar).
+    /// Vazio desliga a reserva: o erro do principal já deixa a geração indisponível.
+    public string ModeloReserva { get; set; } = "gemini-3.5-flash-lite";
+
     public string UrlBase { get; set; } = "https://generativelanguage.googleapis.com/v1beta";
 
     /// Espera mínima entre o início de duas chamadas (limite por minuto do plano gratuito).

@@ -27,6 +27,15 @@ public sealed class ClienteGemini(
     /// Um 429 que pede mais do que isto é cota diária esgotada: não adianta esperar.
     public static readonly TimeSpan EsperaMaximaApos429 = TimeSpan.FromSeconds(90);
 
+    /// Status que valem uma segunda tentativa com o `ModeloReserva`: alta demanda ou fora do ar passageiro.
+    private static readonly HashSet<HttpStatusCode> StatusDeErroPassageiro =
+    [
+        HttpStatusCode.InternalServerError,
+        HttpStatusCode.BadGateway,
+        HttpStatusCode.ServiceUnavailable,
+        HttpStatusCode.GatewayTimeout,
+    ];
+
     private readonly SemaphoreSlim umaDeCadaVez = new(1, 1);
     private long? inicioDaUltimaChamada;
 
@@ -47,7 +56,8 @@ public sealed class ClienteGemini(
         try
         {
             await EsperarIntervalo(configuracao.IntervaloMinimoEntreChamadas, cancelamento);
-            var resposta = await Enviar(configuracao, corpo, cancelamento);
+            var modelo = configuracao.Modelo;
+            var resposta = await Enviar(configuracao, corpo, modelo, cancelamento);
             if (resposta.Status == HttpStatusCode.TooManyRequests)
             {
                 var espera = resposta.EsperaPedida ?? EsperaPadraoApos429;
@@ -59,11 +69,20 @@ public sealed class ClienteGemini(
                 registro.LogWarning("Gemini respondeu 429; nova tentativa em {Segundos:0} s.", espera.TotalSeconds);
                 await Task.Delay(espera, relogio, cancelamento);
                 await EsperarIntervalo(configuracao.IntervaloMinimoEntreChamadas, cancelamento);
-                resposta = await Enviar(configuracao, corpo, cancelamento);
+                resposta = await Enviar(configuracao, corpo, modelo, cancelamento);
                 if (resposta.Status == HttpStatusCode.TooManyRequests)
                 {
                     throw new GeracaoIndisponivel("O Gemini continua recusando por limite de uso (429). Tente mais tarde.");
                 }
+            }
+
+            if (StatusDeErroPassageiro.Contains(resposta.Status) && !string.IsNullOrWhiteSpace(configuracao.ModeloReserva))
+            {
+                registro.LogWarning("Gemini {Modelo} respondeu {Status}; tentando o modelo reserva {ModeloReserva}.",
+                    modelo, (int)resposta.Status, configuracao.ModeloReserva);
+                await EsperarIntervalo(configuracao.IntervaloMinimoEntreChamadas, cancelamento);
+                modelo = configuracao.ModeloReserva;
+                resposta = await Enviar(configuracao, corpo, modelo, cancelamento);
             }
 
             if (resposta.Status != HttpStatusCode.OK)
@@ -71,6 +90,7 @@ public sealed class ClienteGemini(
                 throw new GeracaoIndisponivel($"O Gemini respondeu {(int)resposta.Status}: {MensagemDeErro(resposta.Corpo)}");
             }
 
+            registro.LogInformation("Gemini gerou a resposta com o modelo {Modelo}.", modelo);
             return ExtrairTexto(resposta.Corpo);
         }
         finally
@@ -81,13 +101,13 @@ public sealed class ClienteGemini(
 
     private sealed record Resposta(HttpStatusCode Status, string Corpo, TimeSpan? EsperaPedida);
 
-    private async Task<Resposta> Enviar(OpcoesDoGemini configuracao, string corpo, CancellationToken cancelamento)
+    private async Task<Resposta> Enviar(OpcoesDoGemini configuracao, string corpo, string modelo, CancellationToken cancelamento)
     {
         using var limite = CancellationTokenSource.CreateLinkedTokenSource(cancelamento);
         limite.CancelAfter(configuracao.TempoLimite);
         inicioDaUltimaChamada = relogio.GetTimestamp();
 
-        using var requisicao = new HttpRequestMessage(HttpMethod.Post, $"{configuracao.UrlBase.TrimEnd('/')}/models/{configuracao.Modelo}:generateContent");
+        using var requisicao = new HttpRequestMessage(HttpMethod.Post, $"{configuracao.UrlBase.TrimEnd('/')}/models/{modelo}:generateContent");
         requisicao.Headers.Add("x-goog-api-key", configuracao.Chave);
         requisicao.Content = new StringContent(corpo, Encoding.UTF8, "application/json");
         try
@@ -95,7 +115,7 @@ public sealed class ClienteGemini(
             using var resposta = await fabricaDeHttp.CreateClient(NomeDoHttpClient).SendAsync(requisicao, limite.Token);
             var texto = await resposta.Content.ReadAsStringAsync(limite.Token);
             registro.LogInformation("Gemini {Modelo} respondeu {Status} em {Segundos:0.0} s.",
-                configuracao.Modelo, (int)resposta.StatusCode, relogio.GetElapsedTime(inicioDaUltimaChamada.Value).TotalSeconds);
+                modelo, (int)resposta.StatusCode, relogio.GetElapsedTime(inicioDaUltimaChamada.Value).TotalSeconds);
             return new Resposta(resposta.StatusCode, texto, resposta.StatusCode == HttpStatusCode.TooManyRequests ? EsperaPedida(resposta.Headers.RetryAfter, texto) : null);
         }
         catch (OperationCanceledException) when (!cancelamento.IsCancellationRequested)

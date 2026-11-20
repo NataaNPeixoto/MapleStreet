@@ -129,12 +129,76 @@ public class ClienteGeminiTestes
     [InlineData(HttpStatusCode.BadRequest)]
     public async Task Erro_do_servico_deixa_a_geracao_indisponivel_com_a_mensagem_do_google(HttpStatusCode status)
     {
+        // Sem reserva: testa só o mapeamento genérico de status para mensagem, não a troca de modelo.
         var http = new HttpFalsoDoGemini().Responder(status, """{"error":{"code":500,"message":"Algo deu errado"}}""");
 
-        var erro = await Assert.ThrowsAsync<GeracaoIndisponivel>(() => Gerar(Criar(http)));
+        var erro = await Assert.ThrowsAsync<GeracaoIndisponivel>(() => Gerar(Criar(http, o => o.ModeloReserva = "")));
 
         Assert.Contains("Algo deu errado", erro.Message);
         Assert.DoesNotContain(ChaveDeTeste, erro.Message);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.InternalServerError)]
+    [InlineData(HttpStatusCode.BadGateway)]
+    [InlineData(HttpStatusCode.ServiceUnavailable)]
+    [InlineData(HttpStatusCode.GatewayTimeout)]
+    public async Task Erro_passageiro_no_principal_tenta_o_modelo_reserva_e_devolve_o_texto(HttpStatusCode status)
+    {
+        var http = new HttpFalsoDoGemini()
+            .Responder(status, "{}")
+            .ResponderTexto("{\"ok\":true}");
+
+        var texto = await Gerar(Criar(http, o => o.ModeloReserva = "gemini-3.5-flash-lite"));
+
+        Assert.Equal("{\"ok\":true}", texto);
+        Assert.Equal(2, http.Pedidos.Count);
+        Assert.Equal(
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+            http.Pedidos[0].Requisicao.RequestUri!.ToString());
+        Assert.Equal(
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+            http.Pedidos[1].Requisicao.RequestUri!.ToString());
+    }
+
+    [Fact]
+    public async Task Erro_passageiro_no_principal_e_na_reserva_deixa_a_geracao_indisponivel()
+    {
+        var http = new HttpFalsoDoGemini()
+            .Responder(HttpStatusCode.ServiceUnavailable, """{"error":{"message":"fora do ar"}}""")
+            .Responder(HttpStatusCode.ServiceUnavailable, """{"error":{"message":"fora do ar"}}""");
+
+        var erro = await Assert.ThrowsAsync<GeracaoIndisponivel>(() => Gerar(Criar(http, o => o.ModeloReserva = "gemini-3.5-flash-lite")));
+
+        Assert.Contains("fora do ar", erro.Message);
+        Assert.Equal(2, http.Pedidos.Count);
+    }
+
+    [Fact]
+    public async Task Sem_modelo_de_reserva_nao_tenta_uma_segunda_chamada()
+    {
+        var http = new HttpFalsoDoGemini().Responder(HttpStatusCode.ServiceUnavailable, "{}");
+
+        await Assert.ThrowsAsync<GeracaoIndisponivel>(() => Gerar(Criar(http, o => o.ModeloReserva = "")));
+
+        Assert.Single(http.Pedidos);
+    }
+
+    [Fact]
+    public async Task Reserva_respeita_o_intervalo_minimo_entre_chamadas()
+    {
+        var http = new HttpFalsoDoGemini()
+            .Responder(HttpStatusCode.ServiceUnavailable, "{}")
+            .ResponderTexto("{}");
+        var cliente = Criar(http, o =>
+        {
+            o.ModeloReserva = "gemini-3.5-flash-lite";
+            o.IntervaloMinimoEntreChamadas = TimeSpan.FromMilliseconds(300);
+        });
+
+        await Gerar(cliente);
+
+        Assert.True(http.Pedidos[1].Momento - http.Pedidos[0].Momento >= TimeSpan.FromMilliseconds(250));
     }
 
     [Fact]

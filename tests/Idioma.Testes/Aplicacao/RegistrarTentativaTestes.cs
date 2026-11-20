@@ -22,13 +22,18 @@ public class RegistrarTentativaTestes
     private readonly TentativasFalsas tentativas = new();
     private readonly PalavrasFalsas palavras = new();
     private readonly UnidadeDeTrabalhoFalsa unidade = new();
+    private readonly FilaDeReservaFalsa fila = new();
 
     private RegistrarTentativa CriarCaso(int? donoDaHistoria = null) => CriarCaso(new HistoriasFalsas(CriarHistoria(donoDaHistoria)));
 
-    private RegistrarTentativa CriarCaso(HistoriasFalsas historias) => new(historias, tentativas, palavras, unidade, new RelogioFixo(Agora));
+    private RegistrarTentativa CriarCaso(HistoriasFalsas historias) => new(historias, tentativas, palavras, unidade, fila, new RelogioFixo(Agora));
 
     private static Historia CriarHistoria(int? dono, OrigemDaHistoria origem = OrigemDaHistoria.Base, SituacaoDaHistoria situacao = SituacaoDaHistoria.Pronta)
-        => new() { Id = 5, UsuarioId = dono, Origem = origem, Situacao = situacao, Conteudo = SerializacaoDaHistoria.Escrever(Conteudo) };
+        => new()
+        {
+            Id = 5, UsuarioId = dono, Origem = origem, Situacao = situacao, Conteudo = SerializacaoDaHistoria.Escrever(Conteudo),
+            Tema = new Tema { Id = 1, Codigo = "cafe" },
+        };
 
     private static NovaTentativaDto Respostas(int? opcao, string? texto) => new(
         Agora.AddMinutes(-3),
@@ -139,5 +144,29 @@ public class RegistrarTentativaTestes
         Assert.Equal(0, historias.ChamadasDeMarcar);
         Assert.Equal(0, jogadas.ChamadasDeMarcar);
         Assert.Equal(2, tentativas.Todas.Count);
+    }
+
+    [Fact]
+    public async Task Depois_de_salvar_pede_a_reposicao_da_reserva_do_tema()
+    {
+        var historia = CriarHistoria(1, OrigemDaHistoria.Gerada);
+        var situacaoAoEnfileirar = (SituacaoDaHistoria?)null;
+        var salvosAoEnfileirar = -1;
+        fila.AoEnfileirar = () => (situacaoAoEnfileirar, salvosAoEnfileirar) = (historia.Situacao, unidade.VezesSalvo);
+
+        await CriarCaso(new HistoriasFalsas(historia)).Executar(1, 5, Respostas(0, "are"));
+
+        Assert.Equal([(1, "cafe")], fila.Pedidos);
+        // Só depois de gravar e de tirar a gerada da fila: senão a reposição a acharia ainda pronta.
+        Assert.Equal((SituacaoDaHistoria.Jogada, 1), (situacaoAoEnfileirar, salvosAoEnfileirar));
+    }
+
+    [Fact]
+    public async Task Tentativa_rejeitada_ou_de_historia_inacessivel_nao_pede_reposicao()
+    {
+        await Assert.ThrowsAsync<ErroDeValidacao>(() => CriarCaso().Executar(1, 5, Respostas(null, "are")));
+        Assert.Null(await CriarCaso(donoDaHistoria: 2).Executar(1, 5, Respostas(0, "are")));
+
+        Assert.Empty(fila.Pedidos);
     }
 }

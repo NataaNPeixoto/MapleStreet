@@ -1,5 +1,6 @@
 using Idioma.Aplicacao.Comum;
 using Idioma.Aplicacao.Historias;
+using Idioma.Aplicacao.Reserva;
 using Idioma.Dominio.Entidades;
 using Idioma.Dominio.Historias;
 using Idioma.Dominio.Progresso;
@@ -8,11 +9,13 @@ namespace Idioma.Aplicacao.Tentativas;
 
 /// Registra uma história jogada até o fim: confere as respostas, calcula o XP, atualiza as palavras do usuário
 /// e, se era uma história gerada ainda não jogada, a marca como `Jogada` (sai da fila da próxima história).
+/// Por fim, pede a reposição da reserva do tema (a próxima história gerada, em segundo plano).
 public sealed class RegistrarTentativa(
     IRepositorioDeHistorias historias,
     IRepositorioDeTentativas tentativas,
     IRepositorioDePalavras palavras,
     IUnidadeDeTrabalho unidadeDeTrabalho,
+    IFilaDeReserva filaDeReserva,
     TimeProvider relogio)
 {
     /// Nulo se a história não existir ou não for acessível ao usuário.
@@ -70,6 +73,12 @@ public sealed class RegistrarTentativa(
         if (historia is { Origem: OrigemDaHistoria.Gerada, Situacao: SituacaoDaHistoria.Pronta })
         {
             await historias.MarcarComoJogada(historia.Id, cancelamento);
+        }
+
+        // Depois de marcar: a reposição precisa ver que a gerada já foi jogada para gerar a próxima.
+        if (historia.Tema is not null)
+        {
+            filaDeReserva.Enfileirar(usuarioId, historia.Tema.Codigo);
         }
 
         return new ResultadoDaTentativaDto(acertos, respostas.Count, tentativa.XpGanho, termosErrados);

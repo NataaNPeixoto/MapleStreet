@@ -1,5 +1,7 @@
 using Idioma.Aplicacao.Audios;
 using Idioma.Aplicacao.Geracao;
+using Idioma.Aplicacao.Reserva;
+using Idioma.Testes.Aplicacao;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -21,6 +23,9 @@ public sealed class FabricaDaApi : WebApplicationFactory<Program>
 
     public GeradorDeHistoriasFalso GeradorDeHistorias { get; } = new();
 
+    /// Só anota os pedidos de reposição: nenhum teste de API dispara geração em segundo plano.
+    public FilaDeReservaFalsa FilaDeReserva { get; } = new();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testes");
@@ -38,6 +43,8 @@ public sealed class FabricaDaApi : WebApplicationFactory<Program>
             servicos.Replace(ServiceDescriptor.Singleton<IGeradorDeVoz>(GeradorDeVoz));
             servicos.Replace(ServiceDescriptor.Singleton<IGeradorDeHistorias>(GeradorDeHistorias));
             servicos.Replace(ServiceDescriptor.Singleton<IRevisorDeHistorias>(new RevisorDeHistoriasFalso()));
+            servicos.RemoveAll<IFilaDeReserva>();
+            servicos.AddSingleton<IFilaDeReserva>(FilaDeReserva);
         });
     }
 

@@ -1,6 +1,7 @@
 using Idioma.Aplicacao.Comum;
 using Idioma.Aplicacao.Geracao;
 using Idioma.Aplicacao.Historias;
+using Idioma.Aplicacao.Reserva;
 using Idioma.Aplicacao.Tentativas;
 using Idioma.Aplicacao.Usuarios;
 using Idioma.Dominio.Entidades;
@@ -157,4 +158,23 @@ internal sealed class RevisorFalso(params IReadOnlyList<ProblemaDeRevisao>[] res
         Revisoes++;
         return Task.FromResult(fila.TryDequeue(out var problemas) ? problemas : (IReadOnlyList<ProblemaDeRevisao>)[]);
     }
+}
+
+/// Fila de reserva que só anota os pedidos (nunca gera nada). Usada também pela `FabricaDaApi`.
+public sealed class FilaDeReservaFalsa : IFilaDeReserva
+{
+    private readonly System.Collections.Concurrent.ConcurrentQueue<(int UsuarioId, string CodigoDoTema)> pedidos = new();
+
+    public IReadOnlyList<(int UsuarioId, string CodigoDoTema)> Pedidos => pedidos.ToList();
+
+    /// Chamada a cada pedido, antes de anotá-lo (para o teste observar o estado naquele momento).
+    public Action? AoEnfileirar { get; set; }
+
+    public void Enfileirar(int usuarioId, string codigoDoTema)
+    {
+        AoEnfileirar?.Invoke();
+        pedidos.Enqueue((usuarioId, codigoDoTema));
+    }
+
+    public void Limpar() => pedidos.Clear();
 }

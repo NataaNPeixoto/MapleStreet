@@ -3,6 +3,7 @@ using Idioma.Aplicacao.Geracao;
 using Idioma.Aplicacao.Historias;
 using Idioma.Aplicacao.Historico;
 using Idioma.Aplicacao.Inicio;
+using Idioma.Aplicacao.Reserva;
 using Idioma.Aplicacao.Tentativas;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -21,6 +22,7 @@ public static class InjecaoDeDependencia
         servicos.AddScoped<PrepararAudio>();
         servicos.AddScoped<ObterArquivoDeAudio>();
         servicos.AddScoped<GerarHistoria>();
+        servicos.AddScoped<ReporReserva>();
         servicos.TryAddSingleton(TimeProvider.System);
         return servicos;
     }

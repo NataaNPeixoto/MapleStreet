@@ -20,7 +20,7 @@ public class GerarHistoriaTestes
     private readonly PalavrasFalsas palavras = new();
     private readonly RelogioManual relogio = new(Agora);
 
-    private static Tema CriarCafe() => new()
+    internal static Tema CriarCafe() => new()
     {
         Id = 1,
         Codigo = "cafe",

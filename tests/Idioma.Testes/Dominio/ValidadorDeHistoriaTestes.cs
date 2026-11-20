@@ -192,10 +192,58 @@ public class ValidadorDeHistoriaTestes
     [InlineData(" ")]
     public void Regra_9_audio_da_escuta_foi_dito_antes_pelo_mesmo_falante(string audio)
     {
-        var erros = Validar(Trocar(Escuta, Passo<PassoDeEscuta>(Escuta) with { Audio = audio }));
+        // A opção correta acompanha o audio, para só a regra 9 falhar.
+        var escuta = Passo<PassoDeEscuta>(Escuta);
+        var trocada = string.IsNullOrWhiteSpace(audio)
+            ? escuta with { Audio = audio }
+            : escuta with { Audio = audio, Opcoes = [audio, "lemon tea"], Correta = 0 };
+        var erros = Validar(Trocar(Escuta, trocada));
 
         Assert.Single(erros);
         AssertCitaOPasso(erros, Escuta);
+    }
+
+    [Fact]
+    public void Regra_9_a_opcao_correta_da_escuta_e_o_proprio_audio()
+    {
+        var erros = Validar(Trocar(Escuta, Passo<PassoDeEscuta>(Escuta) with { Correta = 0 }));
+
+        Assert.Single(erros);
+        AssertCitaOPasso(erros, Escuta);
+        Assert.Contains("chocolate milk", erros[0]);
+    }
+
+    [Fact]
+    public void Passo_nulo_vira_erro_em_vez_de_excecao()
+    {
+        var passos = Base.Passos.ToList();
+        passos[3] = null!;
+
+        var erros = Validar(Base with { Passos = passos });
+
+        Assert.Single(erros);
+        AssertCitaOPasso(erros, 3);
+    }
+
+    [Fact]
+    public void Opcao_correta_nula_com_quantidade_errada_de_opcoes_vira_erro_em_vez_de_excecao()
+    {
+        var suaVez = Passo<PassoSuaVez>(SuaVez) with { Opcoes = [null!], Correta = 0 };
+
+        var erros = Validar(Trocar(SuaVez, suaVez));
+
+        AssertCitaOPasso(erros, SuaVez);
+    }
+
+    [Fact]
+    public void Passo_nulo_lido_do_json_vira_erro_de_validacao()
+    {
+        var json = System.Text.Json.Nodes.JsonNode.Parse(HistoriaBaseDoCafe.Json)!;
+        json["passos"]![3] = null;
+
+        var erros = Validar(SerializacaoDaHistoria.Ler(json.ToJsonString()));
+
+        AssertCitaOPasso(erros, 3);
     }
 
     [Fact]

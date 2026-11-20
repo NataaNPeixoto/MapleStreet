@@ -39,6 +39,13 @@ public static partial class ValidadorDeHistoria
     {
         var erros = new List<string>();
         var passos = conteudo.Passos ?? [];
+        // A leitura não barra `null` dentro da lista: sem esta checagem, as regras abaixo quebrariam com NullReferenceException.
+        var nulos = passos.Select((passo, indice) => (passo, indice)).Where(item => item.passo is null).Select(item => item.indice).ToList();
+        if (nulos.Count > 0)
+        {
+            erros.AddRange(nulos.Select(indice => $"Passo {indice}: passo nulo; todo passo precisa ser um objeto com 'tipo'."));
+            return erros;
+        }
 
         ValidarCabecalho(conteudo, erros);
         ValidarEstrutura(passos, erros);
@@ -158,8 +165,14 @@ public static partial class ValidadorDeHistoria
             case PassoDeEscuta escuta:
                 ValidarTermo(escuta.Termo, prefixo, erros);
                 ValidarFalante(escuta.Falante, prefixo, "a escuta", contexto, erros);
-                ValidarOpcoes(escuta.Pergunta, escuta.Opcoes, escuta.Correta, prefixo, erros);
+                var opcoesDaEscutaValidas = ValidarOpcoes(escuta.Pergunta, escuta.Opcoes, escuta.Correta, prefixo, erros);
                 ValidarAudio(passos, indice, escuta, prefixo, erros);
+                // A opção certa é o que o aluno ouve: precisa ser o próprio `audio`.
+                if (opcoesDaEscutaValidas && !Vazio(escuta.Audio)
+                    && VerificadorDeRespostas.Normalizar(escuta.Opcoes[escuta.Correta]) != VerificadorDeRespostas.Normalizar(escuta.Audio))
+                {
+                    erros.Add($"{prefixo} a opção correta (\"{escuta.Opcoes[escuta.Correta]}\") precisa ser o próprio audio (\"{escuta.Audio}\"), que é o que o aluno ouve.");
+                }
                 break;
 
             case PassoDeCompletar completar:
@@ -237,7 +250,7 @@ public static partial class ValidadorDeHistoria
         if (opcoes is null || opcoes.Count is < MinimoDeOpcoes or > MaximoDeOpcoes)
         {
             erros.Add($"{prefixo} precisa ter de {MinimoDeOpcoes} a {MaximoDeOpcoes} opções; tem {opcoes?.Count ?? 0}.");
-            return opcoes is not null && correta >= 0 && correta < opcoes.Count;
+            return opcoes is not null && correta >= 0 && correta < opcoes.Count && !Vazio(opcoes[correta]);
         }
 
         if (opcoes.Any(Vazio))

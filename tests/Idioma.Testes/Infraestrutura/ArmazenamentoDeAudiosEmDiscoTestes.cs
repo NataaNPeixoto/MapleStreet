@@ -92,6 +92,36 @@ public sealed class ArmazenamentoDeAudiosEmDiscoTestes : IDisposable
         Assert.Equal(2, (await armazenamento.ObterDados(Hash, CancellationToken.None))!.Duracao);
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("abc")]
+    [InlineData("ABCDEF0123456789abcdef0123456789abcdef0123456789abcdef0123456789")]
+    public async Task Guardar_com_hash_invalido_lanca_argument_exception(string hashInvalido)
+    {
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => armazenamento.Guardar(hashInvalido, new VozGerada([1], 1, []), CancellationToken.None));
+
+        Assert.False(Directory.Exists(pasta));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("abc")]
+    [InlineData("ABCDEF0123456789abcdef0123456789abcdef0123456789abcdef0123456789")]
+    public async Task ObterDados_com_hash_invalido_devolve_nulo(string hashInvalido)
+    {
+        Assert.Null(await armazenamento.ObterDados(hashInvalido, CancellationToken.None));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("abc")]
+    [InlineData("ABCDEF0123456789abcdef0123456789abcdef0123456789abcdef0123456789")]
+    public void CaminhoDoArquivo_com_hash_invalido_devolve_nulo(string hashInvalido)
+    {
+        Assert.Null(armazenamento.CaminhoDoArquivo(hashInvalido));
+    }
+
     [Fact]
     public async Task Guardar_de_novo_com_o_wav_aberto_mantem_o_existente_sem_erro()
     {

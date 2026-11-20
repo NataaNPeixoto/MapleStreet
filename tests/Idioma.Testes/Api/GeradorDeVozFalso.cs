@@ -11,11 +11,19 @@ public sealed class GeradorDeVozFalso : IGeradorDeVoz
 
     public bool Pronto { get; set; } = true;
 
+    /// Se definida, Gerar lança essa exceção em vez de devolver áudio (simula texto/voz inválidos).
+    public Exception? Falha { get; set; }
+
     public int Chamadas(string texto) => chamadasPorTexto.GetValueOrDefault(texto);
 
     public Task<VozGerada> Gerar(string texto, string voz, double velocidade, CancellationToken cancelamento)
     {
         chamadasPorTexto.AddOrUpdate(texto, 1, (_, atual) => atual + 1);
+        if (Falha is not null)
+        {
+            throw Falha;
+        }
+
         return Task.FromResult(new VozGerada(WavMinimo(texto), 0.5, [new Fonema("h", 0, 0.1), new Fonema("ˈ", 0.1, 0.15), new Fonema("I", 0.15, 0.4)]));
     }
 

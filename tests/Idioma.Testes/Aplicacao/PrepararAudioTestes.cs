@@ -121,19 +121,47 @@ public class PrepararAudioTestes
         Assert.Equal(1, gerador.Chamadas);
     }
 
+    [Fact]
+    public async Task Gerador_que_nao_processa_o_texto_vira_erro_de_validacao_sem_gravar_nada()
+    {
+        gerador.FalhaCom = new TextoOuVozInvalidos("o texto só tem emoji.");
+
+        var erro = await Assert.ThrowsAsync<ErroDeValidacao>(() => prepararAudio.Executar(new PedidoDeAudioDto("😀😀😀", "lia", false)));
+
+        Assert.Equal("o texto só tem emoji.", erro.Message);
+        Assert.Empty(armazenamento.Guardados);
+    }
+
+    [Fact]
+    public async Task Audio_com_duracao_zero_vira_erro_de_validacao_sem_gravar_nada()
+    {
+        gerador.DuracaoAoGerar = 0;
+
+        await Assert.ThrowsAsync<ErroDeValidacao>(() => prepararAudio.Executar(new PedidoDeAudioDto("Hello.", "lia", false)));
+
+        Assert.Empty(armazenamento.Guardados);
+    }
+
     private sealed class GeradorFalso : IGeradorDeVoz
     {
         public bool Pronto { get; set; } = true;
         public int Chamadas { get; private set; }
         public List<string> Textos { get; } = [];
         public (string Texto, string Voz, double Velocidade) UltimoPedido { get; private set; }
+        public Exception? FalhaCom { get; set; }
+        public double DuracaoAoGerar { get; set; } = 1.5;
 
         public Task<VozGerada> Gerar(string texto, string voz, double velocidade, CancellationToken cancelamento)
         {
             Chamadas++;
             Textos.Add(texto);
             UltimoPedido = (texto, voz, velocidade);
-            return Task.FromResult(new VozGerada([1, 2, 3], 1.5, [new Fonema("h", 0, 0.1)]));
+            if (FalhaCom is not null)
+            {
+                throw FalhaCom;
+            }
+
+            return Task.FromResult(new VozGerada([1, 2, 3], DuracaoAoGerar, [new Fonema("h", 0, 0.1)]));
         }
     }
 

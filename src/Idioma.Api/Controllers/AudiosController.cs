@@ -36,6 +36,6 @@ public sealed class AudiosController(PrepararAudio prepararAudio, ObterArquivoDe
         }
 
         Response.Headers.CacheControl = "public, max-age=31536000, immutable";
-        return PhysicalFile(caminho, "audio/wav");
+        return PhysicalFile(caminho, "audio/wav", enableRangeProcessing: true);
     }
 }

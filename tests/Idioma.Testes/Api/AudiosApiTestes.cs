@@ -77,6 +77,23 @@ public class AudiosApiTestes(FabricaDaApi fabrica)
     }
 
     [Fact]
+    public async Task Gerador_que_nao_processa_o_texto_ou_a_voz_devolve_400_sem_gravar()
+    {
+        fabrica.GeradorDeVoz.Falha = new TextoOuVozInvalidos("o texto só tem emoji.");
+        try
+        {
+            var texto = TextoUnico();
+            var resposta = await cliente.PostAsJsonAsync("/api/audios", new PedidoDeAudioDto(texto, "lia", false));
+
+            Assert.Equal(HttpStatusCode.BadRequest, resposta.StatusCode);
+        }
+        finally
+        {
+            fabrica.GeradorDeVoz.Falha = null;
+        }
+    }
+
+    [Fact]
     public async Task Gerador_nao_pronto_e_audio_novo_devolve_503()
     {
         var emCache = TextoUnico();
@@ -97,6 +114,22 @@ public class AudiosApiTestes(FabricaDaApi fabrica)
         {
             fabrica.GeradorDeVoz.Pronto = true;
         }
+    }
+
+    [Fact]
+    public async Task Get_com_cabecalho_range_devolve_206_com_o_trecho_pedido()
+    {
+        var texto = TextoUnico();
+        var audio = await Preparar(texto);
+        var pedido = new HttpRequestMessage(HttpMethod.Get, $"/api/audios/{audio.Hash}");
+        pedido.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(0, 9);
+
+        var resposta = await cliente.SendAsync(pedido);
+
+        Assert.Equal(HttpStatusCode.PartialContent, resposta.StatusCode);
+        var conteudo = await resposta.Content.ReadAsByteArrayAsync();
+        Assert.Equal(10, conteudo.Length);
+        Assert.Equal(GeradorDeVozFalso.WavMinimo(texto)[..10], conteudo);
     }
 
     [Theory]

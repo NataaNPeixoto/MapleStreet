@@ -37,7 +37,23 @@ public sealed class PrepararAudio(IGeradorDeVoz gerador, IArmazenamentoDeAudios 
             throw new VozIndisponivel();
         }
 
-        var gerada = await gerador.Gerar(texto, voz, velocidade, cancelamento);
+        VozGerada gerada;
+        try
+        {
+            gerada = await gerador.Gerar(texto, voz, velocidade, cancelamento);
+        }
+        catch (TextoOuVozInvalidos erro)
+        {
+            throw new ErroDeValidacao(erro.Message);
+        }
+
+        // Áudio com duração 0 nunca é guardado (ex.: um gerador que não lance TextoOuVozInvalidos
+        // mas também não consiga produzir som).
+        if (gerada.Duracao <= 0)
+        {
+            throw new ErroDeValidacao("O texto não gerou nenhum áudio.");
+        }
+
         await armazenamento.Guardar(hash, gerada, cancelamento);
         return new AudioPreparadoDto(hash, gerada.Duracao, gerada.Fonemas);
     }

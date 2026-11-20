@@ -10,7 +10,8 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            // Renomeia (não apaga) a coluna: preserva qualquer voz já gravada.
+            // Renomeia a coluna de voz do Azure (abandonado) para "Voz" (do Kokoro) e sobrescreve
+            // as vozes do elenco inteiro com as vozes Kokoro iniciais, uma por personagem.
             migrationBuilder.RenameColumn(
                 name: "VozAzure",
                 table: "Personagens",

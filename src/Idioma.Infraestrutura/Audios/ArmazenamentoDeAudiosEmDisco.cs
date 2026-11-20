@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Idioma.Aplicacao.Audios;
 using Idioma.Infraestrutura.Voz;
 using Microsoft.Extensions.Options;
@@ -6,7 +7,7 @@ using Microsoft.Extensions.Options;
 namespace Idioma.Infraestrutura.Audios;
 
 /// Guarda cada áudio como <pasta>/<2 primeiros do hash>/<hash>.wav + <hash>.json (duração e fonemas).
-public sealed class ArmazenamentoDeAudiosEmDisco(IOptions<OpcoesDaVoz> opcoes) : IArmazenamentoDeAudios
+public sealed partial class ArmazenamentoDeAudiosEmDisco(IOptions<OpcoesDaVoz> opcoes) : IArmazenamentoDeAudios
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -14,6 +15,11 @@ public sealed class ArmazenamentoDeAudiosEmDisco(IOptions<OpcoesDaVoz> opcoes) :
 
     public async Task<AudioPreparadoDto?> ObterDados(string hash, CancellationToken cancelamento)
     {
+        if (!HashValido(hash))
+        {
+            return null;
+        }
+
         var (wav, json) = Caminhos(hash);
         if (!File.Exists(wav) || !File.Exists(json))
         {
@@ -27,6 +33,11 @@ public sealed class ArmazenamentoDeAudiosEmDisco(IOptions<OpcoesDaVoz> opcoes) :
 
     public async Task Guardar(string hash, VozGerada voz, CancellationToken cancelamento)
     {
+        if (!HashValido(hash))
+        {
+            throw new ArgumentException($"Hash de áudio inválido: '{hash}'.", nameof(hash));
+        }
+
         var (wav, json) = Caminhos(hash);
         Directory.CreateDirectory(Path.GetDirectoryName(wav)!);
 
@@ -38,9 +49,21 @@ public sealed class ArmazenamentoDeAudiosEmDisco(IOptions<OpcoesDaVoz> opcoes) :
 
     public string? CaminhoDoArquivo(string hash)
     {
+        if (!HashValido(hash))
+        {
+            return null;
+        }
+
         var (wav, _) = Caminhos(hash);
         return File.Exists(wav) ? wav : null;
     }
+
+    /// Defesa em profundidade: o hash já é validado antes (ex.: ObterArquivoDeAudio), mas este
+    /// é o ponto que toca o disco, então valida de novo em vez de confiar no chamador.
+    private static bool HashValido(string hash) => !string.IsNullOrEmpty(hash) && RegexDoHash().IsMatch(hash);
+
+    [GeneratedRegex("^[0-9a-f]{64}$")]
+    private static partial Regex RegexDoHash();
 
     private (string Wav, string Json) Caminhos(string hash)
     {

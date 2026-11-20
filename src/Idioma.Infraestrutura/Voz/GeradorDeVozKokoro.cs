@@ -80,13 +80,27 @@ public sealed class GeradorDeVozKokoro : IGeradorDeVoz, IDisposable
         umaPorVez.Dispose();
     }
 
-    private static KokoroVoice ObterVoz(string nome)
+    /// Lança <see cref="TextoOuVozInvalidos"/> (nunca <see cref="ArgumentException"/>) para não derrubar a API com 500.
+    internal static KokoroVoice ObterVoz(string nome)
         => KokoroVoiceManager.Voices.FirstOrDefault(v => v.Name.Equals(nome, StringComparison.OrdinalIgnoreCase))
-            ?? throw new ArgumentException($"A voz '{nome}' não existe no Kokoro.", nameof(nome));
+            ?? throw new TextoOuVozInvalidos($"A voz '{nome}' não existe no Kokoro.");
 
-    private static VozGerada Sintetizar(InferenceSession sessao, string texto, KokoroVoice voz, float velocidade, CancellationToken cancelamento)
+    /// Tokeniza o texto para o fonemizador (MisakiSharp). Lança <see cref="TextoOuVozInvalidos"/>
+    /// quando o texto não pode ser processado (ex.: só emoji, o MisakiSharp lança ArgumentException)
+    /// ou quando não sobra nenhum fonema reconhecido (ex.: só ideogramas) — nos dois casos não há
+    /// som para gerar, então não faz sentido chamar o modelo.
+    internal static int[] Tokenizar(string texto)
     {
-        var tokens = Tokenizer.Tokenize(texto.Trim(), "en-us");
+        int[] tokens;
+        try
+        {
+            tokens = Tokenizer.Tokenize(texto.Trim(), "en-us");
+        }
+        catch (ArgumentException erro)
+        {
+            throw new TextoOuVozInvalidos($"O texto não pôde ser transformado em fala: {erro.Message}");
+        }
+
         if (tokens.Length > MaximoDeTokens)
         {
             Array.Resize(ref tokens, MaximoDeTokens);
@@ -94,9 +108,15 @@ public sealed class GeradorDeVozKokoro : IGeradorDeVoz, IDisposable
 
         if (tokens.Length == 0)
         {
-            return new VozGerada(MontarWav([]), 0, []);
+            throw new TextoOuVozInvalidos("O texto não tem nenhum som que o Kokoro reconheça.");
         }
 
+        return tokens;
+    }
+
+    private static VozGerada Sintetizar(InferenceSession sessao, string texto, KokoroVoice voz, float velocidade, CancellationToken cancelamento)
+    {
+        var tokens = Tokenizar(texto);
         var quantidade = tokens.Length;
 
         // <início>{tokens}<fim>: as pontas ficam com 0 (<pad>), como no KokoroModel da biblioteca.

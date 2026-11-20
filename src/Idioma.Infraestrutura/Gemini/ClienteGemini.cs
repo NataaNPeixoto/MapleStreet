@@ -63,16 +63,28 @@ public sealed class ClienteGemini(
                 var espera = resposta.EsperaPedida ?? EsperaPadraoApos429;
                 if (espera > EsperaMaximaApos429)
                 {
-                    throw new GeracaoIndisponivel($"A cota do Gemini acabou (pede para esperar {espera.TotalSeconds:0} s). Tente mais tarde.");
+                    resposta = await TentarModeloReservaApos429(configuracao, corpo, espera, cancelamento);
+                    modelo = configuracao.ModeloReserva;
                 }
-
-                registro.LogWarning("Gemini respondeu 429; nova tentativa em {Segundos:0} s.", espera.TotalSeconds);
-                await Task.Delay(espera, relogio, cancelamento);
-                await EsperarIntervalo(configuracao.IntervaloMinimoEntreChamadas, cancelamento);
-                resposta = await Enviar(configuracao, corpo, modelo, cancelamento);
-                if (resposta.Status == HttpStatusCode.TooManyRequests)
+                else
                 {
-                    throw new GeracaoIndisponivel("O Gemini continua recusando por limite de uso (429). Tente mais tarde.");
+                    registro.LogWarning("Gemini respondeu 429; nova tentativa em {Segundos:0} s.", espera.TotalSeconds);
+                    await Task.Delay(espera, relogio, cancelamento);
+                    await EsperarIntervalo(configuracao.IntervaloMinimoEntreChamadas, cancelamento);
+                    resposta = await Enviar(configuracao, corpo, modelo, cancelamento);
+                    if (resposta.Status == HttpStatusCode.TooManyRequests)
+                    {
+                        var esperaDaSegunda = resposta.EsperaPedida ?? EsperaPadraoApos429;
+                        if (esperaDaSegunda > EsperaMaximaApos429)
+                        {
+                            resposta = await TentarModeloReservaApos429(configuracao, corpo, esperaDaSegunda, cancelamento);
+                            modelo = configuracao.ModeloReserva;
+                        }
+                        else
+                        {
+                            throw new GeracaoIndisponivel("O Gemini continua recusando por limite de uso (429). Tente mais tarde.");
+                        }
+                    }
                 }
             }
 
@@ -97,6 +109,28 @@ public sealed class ClienteGemini(
         {
             umaDeCadaVez.Release();
         }
+    }
+
+    /// A espera pedida pelo 429 era longa demais (cota diária): em vez de esperar, tenta uma vez
+    /// o `ModeloReserva` (que tem cota própria), respeitando o intervalo mínimo. Lança
+    /// `GeracaoIndisponivel` se não houver modelo de reserva ou se ele também falhar (429/5xx).
+    private async Task<Resposta> TentarModeloReservaApos429(OpcoesDoGemini configuracao, string corpo, TimeSpan espera, CancellationToken cancelamento)
+    {
+        if (string.IsNullOrWhiteSpace(configuracao.ModeloReserva))
+        {
+            throw new GeracaoIndisponivel($"A cota do Gemini acabou (pede para esperar {espera.TotalSeconds:0} s). Tente mais tarde.");
+        }
+
+        registro.LogWarning("Gemini respondeu 429 pedindo {Segundos:0} s (cota diária); tentando o modelo reserva {ModeloReserva}.",
+            espera.TotalSeconds, configuracao.ModeloReserva);
+        await EsperarIntervalo(configuracao.IntervaloMinimoEntreChamadas, cancelamento);
+        var resposta = await Enviar(configuracao, corpo, configuracao.ModeloReserva, cancelamento);
+        if (resposta.Status != HttpStatusCode.OK)
+        {
+            throw new GeracaoIndisponivel($"A cota do Gemini acabou (pede para esperar {espera.TotalSeconds:0} s) e o modelo reserva também falhou ({(int)resposta.Status}): {MensagemDeErro(resposta.Corpo)}");
+        }
+
+        return resposta;
     }
 
     private sealed record Resposta(HttpStatusCode Status, string Corpo, TimeSpan? EsperaPedida);

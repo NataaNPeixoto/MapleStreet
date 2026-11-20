@@ -38,6 +38,10 @@ public class MontadorDoPromptTestes
         Assert.Contains("copied EXACTLY", instrucao);
         Assert.Contains("The learner plays as Lia (code \"lia\")", instrucao);
         Assert.Contains("American", instrucao);
+        Assert.Contains("contractions", instrucao);
+        Assert.Contains("\"it's\"", instrucao);
+        Assert.Contains("For here or to go?", instrucao);
+        Assert.Contains("\"emocao\" of every line must match what is said", instrucao);
         // Exemplo de formato com os acentos legíveis (sem escapes é).
         Assert.Contains(HistoriaBaseDoCafe.Titulo, instrucao);
     }

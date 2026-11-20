@@ -24,6 +24,7 @@ public static class MontadorDoPrompt
             {{pedido.RegrasDoNivel}}
             - Every English sentence has at most {{maximo}} words (aim for 4 to 10). Split longer ideas into two sentences.
             - Natural, everyday American English (American spelling), the way a native speaker really talks. No slang that an {{pedido.Nivel}} learner would not understand.
+            - Sound like a real American speaker: use common contractions ("it's", "I'm", "don't", "that's", "let's") instead of the spelled-out forms, and everyday service idioms where they fit the situation (e.g. "For here or to go?", "Here you go.", "Sounds good."). Avoid stiff, textbook-sounding lines.
 
             STORY STRUCTURE (the story is rejected if any rule is broken)
             1. "passos" starts with exactly one "narracao": 1 or 2 sentences in Brazilian Portuguese (max 300 characters) that set the scene.
@@ -35,7 +36,7 @@ public static class MontadorDoPrompt
             7. Safe layout to follow (14 steps, 11 spoken lines): narracao, fala, fala, compreensao, fala, fala, suaVez, fala, fala, escuta, fala, fala, completar, fala. You may add or remove a "fala", but keep rules 1 to 5.
 
             STEP TYPES
-            - "fala": "falante", "emocao" (neutra, feliz, triste, confusa, surpresa) and "trechos". "trechos" splits the English line into short chunks of 1 to 4 words, in order; each chunk has "en" and a natural Brazilian Portuguese translation of that chunk in "pt". Joining all "en" with spaces must give the full line.
+            - "fala": "falante", "emocao" (neutra, feliz, triste, confusa, surpresa) and "trechos". The "emocao" of every line must match what is said: pick the emotion the character would actually feel saying that line, never default to "neutra" when the words clearly carry a different emotion. "trechos" splits the English line into short chunks of 1 to 4 words, in order; each chunk has "en" and a natural Brazilian Portuguese translation of that chunk in "pt". Joining all "en" with spaces must give the full line.
             - "compreensao": a question in Portuguese ("pergunta") about something that just happened in the story; "opcoes" are 3 answers in Portuguese, only one correct; "correta" is the 0-based index of the correct one; "termo" is the English word or expression the question is about.
             - "suaVez": the learner chooses what {{protagonista.Nome}} says next. "pergunta" in Portuguese (e.g. "O que a {{protagonista.Nome}} deveria responder?"); "opcoes" are 3 short English lines, only one makes sense in the situation; "falaSeguinte" is {{protagonista.Nome}}'s line ("falante": "{{protagonista.Codigo}}") and the "en" chunks of "falaSeguinte", joined with spaces, must be EXACTLY the correct option (same words, same punctuation).
             - "escuta": the learner hears a few words again and picks what they heard. "falante" is the character who said them; "audio" is 2 to 5 words copied EXACTLY (same words, same order) from an earlier "fala" of that same character; "pergunta" in Portuguese; "opcoes" are 3 short English options of similar length, and the correct one is exactly the "audio" text.

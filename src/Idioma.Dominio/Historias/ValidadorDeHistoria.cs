@@ -8,7 +8,7 @@ public sealed record ContextoDaValidacao(
     IReadOnlyCollection<string> Participantes,
     string Protagonista,
     IReadOnlyCollection<string> PalavrasDeReforco,
-    int MaximoDePalavrasPorFrase = 14);
+    int MaximoDePalavrasPorFrase = ValidadorDeHistoria.MaximoDePalavrasPorFrasePadrao);
 
 /// Regras da spec §7.3 (itens 1 a 4) que uma história gerada precisa cumprir para ser jogável.
 /// Devolve uma mensagem em português por problema, citando o passo (índice em `passos`):
@@ -23,6 +23,9 @@ public static partial class ValidadorDeHistoria
     public const int MaximoDeFalas = 14;
     public const int MinimoDeOpcoes = 2;
     public const int MaximoDeOpcoes = 4;
+
+    /// Calibragem do nível A2 (spec §7.3 item 3): folga sobre as "~12 palavras" da spec.
+    public const int MaximoDePalavrasPorFrasePadrao = 14;
 
     private static readonly (Type Tipo, string Nome)[] TiposDeInteracao =
     [

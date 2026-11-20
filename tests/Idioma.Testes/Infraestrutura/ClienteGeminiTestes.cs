@@ -1,0 +1,174 @@
+using System.Net;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Idioma.Aplicacao.Geracao;
+using Idioma.Infraestrutura.Gemini;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+
+namespace Idioma.Testes.Infraestrutura;
+
+public class ClienteGeminiTestes
+{
+    private const string ChaveDeTeste = "chave-de-teste-123";
+    private static readonly JsonObject SchemaSimples = new() { ["type"] = "object" };
+
+    private static ClienteGemini Criar(HttpFalsoDoGemini http, Action<OpcoesDoGemini>? ajustar = null)
+    {
+        var opcoes = new OpcoesDoGemini { Chave = ChaveDeTeste, IntervaloMinimoEntreChamadas = TimeSpan.Zero };
+        ajustar?.Invoke(opcoes);
+        return new ClienteGemini(http, Options.Create(opcoes), TimeProvider.System, NullLogger<ClienteGemini>.Instance);
+    }
+
+    private static Task<string> Gerar(ClienteGemini cliente) => cliente.GerarJson("i", "p", SchemaSimples, 0.5, CancellationToken.None);
+
+    [Fact]
+    public async Task Envia_modelo_schema_e_chave_so_no_cabecalho_e_devolve_o_texto()
+    {
+        var http = new HttpFalsoDoGemini().ResponderTexto("{\"ok\":true}");
+
+        var texto = await Criar(http).GerarJson("instrucao", "pedido", SchemaSimples, 0.9, CancellationToken.None);
+
+        Assert.Equal("{\"ok\":true}", texto);
+        var (requisicao, corpo, _) = Assert.Single(http.Pedidos);
+        Assert.Equal(HttpMethod.Post, requisicao.Method);
+        Assert.Equal("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", requisicao.RequestUri!.ToString());
+        Assert.DoesNotContain(ChaveDeTeste, requisicao.RequestUri.ToString());
+        Assert.Equal(ChaveDeTeste, Assert.Single(requisicao.Headers.GetValues("x-goog-api-key")));
+        Assert.DoesNotContain(ChaveDeTeste, corpo);
+
+        var json = JsonNode.Parse(corpo)!;
+        Assert.Equal("instrucao", (string?)json["systemInstruction"]!["parts"]![0]!["text"]);
+        Assert.Equal("user", (string?)json["contents"]![0]!["role"]);
+        Assert.Equal("pedido", (string?)json["contents"]![0]!["parts"]![0]!["text"]);
+        var configuracao = json["generationConfig"]!;
+        Assert.Equal("application/json", (string?)configuracao["responseMimeType"]);
+        Assert.True(JsonNode.DeepEquals(SchemaSimples, configuracao["responseJsonSchema"]));
+        Assert.Equal(0.9, (double)configuracao["temperature"]!);
+    }
+
+    [Fact]
+    public async Task Junta_as_partes_de_texto_e_ignora_os_pensamentos()
+    {
+        var corpo = JsonSerializer.Serialize(new
+        {
+            candidates = new[]
+            {
+                new
+                {
+                    content = new { parts = new object[] { new { text = "pensando...", thought = true }, new { text = "{\"a\":" }, new { text = "1}" } } },
+                    finishReason = "STOP",
+                },
+            },
+        });
+        var http = new HttpFalsoDoGemini().Responder(HttpStatusCode.OK, corpo);
+
+        Assert.Equal("{\"a\":1}", await Gerar(Criar(http)));
+    }
+
+    [Fact]
+    public async Task Sem_chave_fica_indisponivel_sem_chamar_o_servico()
+    {
+        var http = new HttpFalsoDoGemini();
+
+        var erro = await Assert.ThrowsAsync<GeracaoIndisponivel>(() => Gerar(Criar(http, o => o.Chave = "")));
+
+        Assert.Contains("user-secrets", erro.Message);
+        Assert.Empty(http.Pedidos);
+    }
+
+    [Fact]
+    public async Task Resposta_429_espera_e_tenta_mais_uma_vez()
+    {
+        var http = new HttpFalsoDoGemini()
+            .Responder(HttpStatusCode.TooManyRequests, "{}", r => r.Headers.RetryAfter = new(TimeSpan.Zero))
+            .ResponderTexto("{}");
+
+        Assert.Equal("{}", await Gerar(Criar(http)));
+        Assert.Equal(2, http.Pedidos.Count);
+    }
+
+    [Fact]
+    public async Task Dois_429_seguidos_deixam_a_geracao_indisponivel()
+    {
+        var http = new HttpFalsoDoGemini()
+            .Responder(HttpStatusCode.TooManyRequests, "{}", r => r.Headers.RetryAfter = new(TimeSpan.Zero))
+            .Responder(HttpStatusCode.TooManyRequests, "{}", r => r.Headers.RetryAfter = new(TimeSpan.Zero));
+
+        await Assert.ThrowsAsync<GeracaoIndisponivel>(() => Gerar(Criar(http)));
+        Assert.Equal(2, http.Pedidos.Count);
+    }
+
+    [Fact]
+    public async Task Resposta_429_com_espera_longa_e_cota_esgotada_sem_nova_tentativa()
+    {
+        const string corpo = """
+            {"error":{"code":429,"message":"Quota exceeded","status":"RESOURCE_EXHAUSTED",
+             "details":[{"@type":"type.googleapis.com/google.rpc.RetryInfo","retryDelay":"3600s"}]}}
+            """;
+        var http = new HttpFalsoDoGemini().Responder(HttpStatusCode.TooManyRequests, corpo);
+
+        var erro = await Assert.ThrowsAsync<GeracaoIndisponivel>(() => Gerar(Criar(http)));
+
+        Assert.Contains("cota", erro.Message);
+        Assert.Single(http.Pedidos);
+    }
+
+    [Fact]
+    public void Le_o_retryDelay_do_corpo_do_429()
+    {
+        const string corpo = """{"error":{"details":[{"@type":"x"},{"@type":"type.googleapis.com/google.rpc.RetryInfo","retryDelay":"12.5s"}]}}""";
+
+        Assert.Equal(TimeSpan.FromSeconds(12.5), ClienteGemini.EsperaPedida(null, corpo));
+        Assert.Null(ClienteGemini.EsperaPedida(null, "não é json"));
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.InternalServerError)]
+    [InlineData(HttpStatusCode.ServiceUnavailable)]
+    [InlineData(HttpStatusCode.BadRequest)]
+    public async Task Erro_do_servico_deixa_a_geracao_indisponivel_com_a_mensagem_do_google(HttpStatusCode status)
+    {
+        var http = new HttpFalsoDoGemini().Responder(status, """{"error":{"code":500,"message":"Algo deu errado"}}""");
+
+        var erro = await Assert.ThrowsAsync<GeracaoIndisponivel>(() => Gerar(Criar(http)));
+
+        Assert.Contains("Algo deu errado", erro.Message);
+        Assert.DoesNotContain(ChaveDeTeste, erro.Message);
+    }
+
+    [Fact]
+    public async Task Tempo_esgotado_deixa_a_geracao_indisponivel()
+    {
+        var http = new HttpFalsoDoGemini { Atraso = TimeSpan.FromSeconds(10) }.ResponderTexto("{}");
+
+        await Assert.ThrowsAsync<GeracaoIndisponivel>(() => Gerar(Criar(http, o => o.TempoLimite = TimeSpan.FromMilliseconds(100))));
+    }
+
+    [Fact]
+    public async Task Pedido_bloqueado_ou_interrompido_vira_erro_da_tentativa()
+    {
+        var http = new HttpFalsoDoGemini()
+            .Responder(HttpStatusCode.OK, """{"promptFeedback":{"blockReason":"SAFETY"}}""")
+            .Responder(HttpStatusCode.OK, """{"candidates":[{"content":{"parts":[{"text":"{\"a\":"}]},"finishReason":"MAX_TOKENS"}]}""");
+        var cliente = Criar(http);
+
+        var bloqueio = await Assert.ThrowsAsync<InvalidOperationException>(() => Gerar(cliente));
+        var interrupcao = await Assert.ThrowsAsync<InvalidOperationException>(() => Gerar(cliente));
+
+        Assert.Contains("SAFETY", bloqueio.Message);
+        Assert.Contains("MAX_TOKENS", interrupcao.Message);
+    }
+
+    [Fact]
+    public async Task Respeita_o_intervalo_minimo_entre_chamadas()
+    {
+        var http = new HttpFalsoDoGemini().ResponderTexto("{}").ResponderTexto("{}");
+        var cliente = Criar(http, o => o.IntervaloMinimoEntreChamadas = TimeSpan.FromMilliseconds(300));
+
+        await Gerar(cliente);
+        await Gerar(cliente);
+
+        Assert.True(http.Pedidos[1].Momento - http.Pedidos[0].Momento >= TimeSpan.FromMilliseconds(250));
+    }
+}

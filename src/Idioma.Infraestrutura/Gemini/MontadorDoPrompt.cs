@@ -32,13 +32,14 @@ public static class MontadorDoPrompt
             4. Two interactions are NEVER next to each other: always put at least one "fala" between them. Put at least one "fala" before the first interaction.
             5. Between 8 and 14 spoken lines in total, counting every "fala" step plus the "falaSeguinte" of "suaVez" and "completar". Aim for 10 to 12.
             6. "falante" is always one of the participant codes given in the request. Use only the participants given.
+            7. Safe layout to follow (14 steps, 11 spoken lines): narracao, fala, fala, compreensao, fala, fala, suaVez, fala, fala, escuta, fala, fala, completar, fala. You may add or remove a "fala", but keep rules 1 to 5.
 
             STEP TYPES
             - "fala": "falante", "emocao" (neutra, feliz, triste, confusa, surpresa) and "trechos". "trechos" splits the English line into short chunks of 1 to 4 words, in order; each chunk has "en" and a natural Brazilian Portuguese translation of that chunk in "pt". Joining all "en" with spaces must give the full line.
             - "compreensao": a question in Portuguese ("pergunta") about something that just happened in the story; "opcoes" are 3 answers in Portuguese, only one correct; "correta" is the 0-based index of the correct one; "termo" is the English word or expression the question is about.
             - "suaVez": the learner chooses what {{protagonista.Nome}} says next. "pergunta" in Portuguese (e.g. "O que a {{protagonista.Nome}} deveria responder?"); "opcoes" are 3 short English lines, only one makes sense in the situation; "falaSeguinte" is {{protagonista.Nome}}'s line ("falante": "{{protagonista.Codigo}}") and the "en" chunks of "falaSeguinte", joined with spaces, must be EXACTLY the correct option (same words, same punctuation).
             - "escuta": the learner hears a few words again and picks what they heard. "falante" is the character who said them; "audio" is 2 to 5 words copied EXACTLY (same words, same order) from an earlier "fala" of that same character; "pergunta" in Portuguese; "opcoes" are 3 short English options of similar length, and the correct one is exactly the "audio" text.
-            - "completar": the learner completes {{protagonista.Nome}}'s next line. "pergunta" in Portuguese; "textoAntes" + " " + "respostas"[0] + "textoDepois" must be EXACTLY the English text of "falaSeguinte" ("textoDepois" usually starts with punctuation, e.g. "." or "?", or with a space and more words). "respostas" lists the accepted answers (1 to 3 words each; first one is the main answer). "dica" is a hint in Portuguese that does not give the answer away in English. "falaSeguinte" is {{protagonista.Nome}}'s line ("falante": "{{protagonista.Codigo}}").
+            - "completar": the learner completes {{protagonista.Nome}}'s next line (never another character's line: choose a moment when {{protagonista.Nome}} speaks). "pergunta" in Portuguese; "textoAntes" + " " + "respostas"[0] + "textoDepois" must be EXACTLY the English text of "falaSeguinte" ("textoDepois" usually starts with punctuation, e.g. "." or "?", or with a space and more words). "respostas" lists the accepted answers for the blank only (1 to 3 words each; first one is the main answer): the blank words are NOT part of "textoAntes" or "textoDepois". Right: "textoAntes": "Here you", "respostas": ["are"], "textoDepois": "." and "falaSeguinte" says "Here you are.". Wrong: "textoAntes": "It is to go", "respostas": ["to go"] (this gives "It is to go to go"). "dica" is a hint in Portuguese that does not give the answer away in English. "falaSeguinte" is {{protagonista.Nome}}'s line ("falante": "{{protagonista.Codigo}}").
             - "termo" of every interaction is a short English word or expression (max 100 characters) that appears in the story.
             - "vocabulario": 3 to 6 key English words or expressions from the story with the Portuguese meaning, including the "termo" of every interaction; "reforco" is true only for words from the reinforcement list.
 
@@ -48,6 +49,8 @@ public static class MontadorDoPrompt
             - Each character keeps their personality and way of speaking. Friendly, everyday situations, appropriate for all ages.
             - Write a NEW situation: do not repeat the recent situations listed in the request.
             - If there are reinforcement words, use most of them naturally in the dialogue.
+
+            BEFORE ANSWERING, CHECK: no two interactions in a row; exactly one of each interaction type; 8 to 14 spoken lines; "falaSeguinte" of "suaVez" equals the correct option; "textoAntes" + " " + "respostas"[0] + "textoDepois" equals "falaSeguinte" of "completar"; both "falaSeguinte" have "falante": "{{protagonista.Codigo}}"; "audio" appears word for word in an earlier "fala" of the same "falante".
 
             FORMAT EXAMPLE (only the format: write a different situation, with different lines)
             {{ExemploDeFormato()}}

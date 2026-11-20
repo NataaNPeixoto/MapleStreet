@@ -6,7 +6,8 @@ using Idioma.Dominio.Progresso;
 
 namespace Idioma.Aplicacao.Tentativas;
 
-/// Registra uma história jogada até o fim: confere as respostas, calcula o XP e atualiza as palavras do usuário.
+/// Registra uma história jogada até o fim: confere as respostas, calcula o XP, atualiza as palavras do usuário
+/// e, se era uma história gerada ainda não jogada, a marca como `Jogada` (sai da fila da próxima história).
 public sealed class RegistrarTentativa(
     IRepositorioDeHistorias historias,
     IRepositorioDeTentativas tentativas,
@@ -64,6 +65,13 @@ public sealed class RegistrarTentativa(
         await AtualizarPalavras(usuarioId, conteudo, interacoes.Select(i => VerificadorDeRespostas.TermoDa(i.passo)), termosErrados, agora, cancelamento);
 
         await unidadeDeTrabalho.Salvar(cancelamento);
+
+        // Depois de gravar a tentativa: se a marcação falhar, a história só volta a ser oferecida, nada se perde.
+        if (historia is { Origem: OrigemDaHistoria.Gerada, Situacao: SituacaoDaHistoria.Pronta })
+        {
+            await historias.MarcarComoJogada(historia.Id, cancelamento);
+        }
+
         return new ResultadoDaTentativaDto(acertos, respostas.Count, tentativa.XpGanho, termosErrados);
     }
 

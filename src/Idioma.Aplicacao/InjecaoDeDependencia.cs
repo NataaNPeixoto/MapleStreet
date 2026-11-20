@@ -1,4 +1,5 @@
 using Idioma.Aplicacao.Audios;
+using Idioma.Aplicacao.Geracao;
 using Idioma.Aplicacao.Historias;
 using Idioma.Aplicacao.Historico;
 using Idioma.Aplicacao.Inicio;
@@ -19,6 +20,7 @@ public static class InjecaoDeDependencia
         servicos.AddScoped<ObterHistorico>();
         servicos.AddScoped<PrepararAudio>();
         servicos.AddScoped<ObterArquivoDeAudio>();
+        servicos.AddScoped<GerarHistoria>();
         servicos.TryAddSingleton(TimeProvider.System);
         return servicos;
     }

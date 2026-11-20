@@ -1,0 +1,173 @@
+using System.Text.Json;
+using Idioma.Aplicacao.Comum;
+using Idioma.Dominio.Entidades;
+using Idioma.Dominio.Historias;
+
+namespace Idioma.Aplicacao.Geracao;
+
+/// Gera uma história nova com a IA (spec §7): até 3 tentativas de gerar, ler, validar e revisar.
+/// Cada tentativa vira um `RegistroDeGeracao`; a aprovada é salva `Pronta` para o usuário.
+/// Se todas falharem, nada muda para o usuário: a história-base continua valendo.
+public sealed class GerarHistoria(
+    IRepositorioDeGeracao repositorio,
+    IGeradorDeHistorias gerador,
+    IRevisorDeHistorias revisor,
+    IUnidadeDeTrabalho unidadeDeTrabalho,
+    TimeProvider relogio)
+{
+    public const int MaximoDeTentativas = 3;
+    public const int QuantidadeDeSituacoesRecentes = 5;
+
+    /// Lança `ErroDeValidacao` se o tema não existir e `GeracaoIndisponivel` se a IA não responder
+    /// (nesse caso, sem novas tentativas; os registros feitos até ali são gravados).
+    public async Task<ResultadoDaGeracaoDto> Executar(int usuarioId, string codigoDoTema, CancellationToken cancelamento = default)
+    {
+        var tema = await repositorio.ObterTemaParaGeracao(codigoDoTema, cancelamento)
+                   ?? throw new ErroDeValidacao($"O tema '{codigoDoTema}' não existe.");
+        var situacoesRecentes = await repositorio.SituacoesRecentes(usuarioId, tema.Id, QuantidadeDeSituacoesRecentes, cancelamento);
+        var pedido = MontarPedido(tema, situacoesRecentes);
+        var contexto = new ContextoDaValidacao(
+            pedido.Participantes.Select(p => p.Codigo).ToList(),
+            pedido.Participantes.Single(p => p.Protagonista).Codigo,
+            pedido.PalavrasDeReforco);
+
+        var errosDoResultado = new List<string>();
+        for (var numero = 1; numero <= MaximoDeTentativas; numero++)
+        {
+            var inicio = relogio.GetTimestamp();
+            Avaliacao avaliacao;
+            try
+            {
+                avaliacao = await Tentar(pedido, contexto, cancelamento);
+            }
+            catch (GeracaoIndisponivel erro)
+            {
+                repositorio.Adicionar(CriarRegistro(tema.Id, usuarioId, numero, inicio, sucesso: false, [$"Geração indisponível: {erro.Message}"]));
+                await unidadeDeTrabalho.Salvar(cancelamento);
+                throw;
+            }
+
+            var registro = CriarRegistro(tema.Id, usuarioId, numero, inicio, avaliacao.Aprovada, [.. avaliacao.Erros, .. avaliacao.Sugestoes]);
+            repositorio.Adicionar(registro);
+
+            if (avaliacao.Aprovada)
+            {
+                var historia = new Historia
+                {
+                    TemaId = tema.Id,
+                    UsuarioId = usuarioId,
+                    Origem = OrigemDaHistoria.Gerada,
+                    Situacao = SituacaoDaHistoria.Pronta,
+                    Titulo = avaliacao.Conteudo!.TituloPt,
+                    Conteudo = SerializacaoDaHistoria.Escrever(avaliacao.Conteudo),
+                    CriadaEm = relogio.GetUtcNow().UtcDateTime,
+                };
+                registro.Historia = historia;
+                repositorio.AdicionarHistoria(historia);
+                await unidadeDeTrabalho.Salvar(cancelamento);
+                return new ResultadoDaGeracaoDto(true, historia.Id, numero, errosDoResultado);
+            }
+
+            errosDoResultado.AddRange(avaliacao.Erros.Select(erro => $"Tentativa {numero}: {erro}"));
+            pedido = pedido with { ErrosDaTentativaAnterior = avaliacao.Erros };
+        }
+
+        await unidadeDeTrabalho.Salvar(cancelamento);
+        return new ResultadoDaGeracaoDto(false, null, MaximoDeTentativas, errosDoResultado);
+    }
+
+    private sealed record Avaliacao(ConteudoDaHistoria? Conteudo, IReadOnlyList<string> Erros, IReadOnlyList<string> Sugestoes)
+    {
+        public bool Aprovada => Conteudo is not null && Erros.Count == 0;
+    }
+
+    /// Uma tentativa: gerar → ler → validar → revisar. Para no primeiro passo que reprova.
+    private async Task<Avaliacao> Tentar(PedidoDeGeracao pedido, ContextoDaValidacao contexto, CancellationToken cancelamento)
+    {
+        ConteudoDaHistoria conteudo;
+        try
+        {
+            conteudo = SerializacaoDaHistoria.Ler(await gerador.Gerar(pedido, cancelamento));
+        }
+        catch (JsonException erro)
+        {
+            return new Avaliacao(null, [$"JSON inválido: {erro.Message}"], []);
+        }
+        catch (InvalidOperationException erro)
+        {
+            // Resposta bloqueada ou sem conteúdo: a próxima tentativa pode dar certo.
+            return new Avaliacao(null, [$"Resposta da IA recusada: {erro.Message}"], []);
+        }
+
+        var errosDaValidacao = ValidadorDeHistoria.Validar(conteudo, contexto);
+        if (errosDaValidacao.Count > 0)
+        {
+            return new Avaliacao(conteudo, errosDaValidacao, []);
+        }
+
+        IReadOnlyList<ProblemaDeRevisao> problemas;
+        try
+        {
+            problemas = await revisor.Revisar(conteudo, pedido, cancelamento);
+        }
+        catch (InvalidOperationException erro)
+        {
+            return new Avaliacao(conteudo, [$"Revisão recusada pela IA: {erro.Message}"], []);
+        }
+
+        var erros = problemas
+            .Where(p => p.Gravidade != ProblemaDeRevisao.Sugestao)
+            .Select(p => $"Revisor: {p.Descricao}")
+            .ToList();
+        var sugestoes = problemas
+            .Where(p => p.Gravidade == ProblemaDeRevisao.Sugestao)
+            .Select(p => $"Sugestão: {p.Descricao}")
+            .ToList();
+        return new Avaliacao(conteudo, erros, sugestoes);
+    }
+
+    private RegistroDeGeracao CriarRegistro(int temaId, int usuarioId, int numero, long inicio, bool sucesso, IReadOnlyList<string> erros)
+    {
+        var texto = string.Join('\n', erros);
+        return new RegistroDeGeracao
+        {
+            TemaId = temaId,
+            UsuarioId = usuarioId,
+            NumeroDaTentativa = numero,
+            Sucesso = sucesso,
+            Erros = texto.Length > RegistroDeGeracao.TamanhoMaximoDosErros ? texto[..RegistroDeGeracao.TamanhoMaximoDosErros] : texto,
+            DuracaoEmMs = (int)relogio.GetElapsedTime(inicio).TotalMilliseconds,
+            CriadoEm = relogio.GetUtcNow().UtcDateTime,
+        };
+    }
+
+    private static PedidoDeGeracao MontarPedido(Tema tema, IReadOnlyList<string> situacoesRecentes)
+    {
+        var nivel = tema.Nivel ?? throw new InvalidOperationException("O tema precisa vir com o nível carregado.");
+        var participantes = tema.Personagens
+            .OrderByDescending(p => p.Protagonista)
+            .ThenBy(p => p.Personagem!.Nome)
+            .Select(p => new ParticipanteDoPedido(p.Personagem!.Codigo, p.Personagem.Nome, p.Personagem.Personalidade, p.Personagem.JeitoDeFalar, p.Protagonista))
+            .ToList();
+        if (participantes.Count(p => p.Protagonista) != 1)
+        {
+            throw new InvalidOperationException($"O tema '{tema.Codigo}' precisa de exatamente um protagonista.");
+        }
+
+        return new PedidoDeGeracao(
+            nivel.Codigo,
+            nivel.Regras,
+            tema.Nome,
+            tema.Cenario,
+            Linhas(tema.Situacoes),
+            Linhas(tema.VocabularioAlvo),
+            participantes,
+            situacoesRecentes,
+            // As palavras fracas do usuário entram na entrega 07.
+            PalavrasDeReforco: [],
+            ErrosDaTentativaAnterior: []);
+    }
+
+    private static IReadOnlyList<string> Linhas(string texto)
+        => texto.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+}

@@ -1,4 +1,5 @@
 using Idioma.Aplicacao.Historias;
+using Idioma.Aplicacao.Tentativas;
 using Idioma.Dominio.Entidades;
 using Idioma.Dominio.Historias;
 
@@ -32,7 +33,7 @@ public class ObterProximaHistoriaTestes
     [Fact]
     public async Task Devolve_a_historia_com_o_tema_e_o_conteudo_lido()
     {
-        var historia = await new ObterProximaHistoria(new HistoriasFalsas(CriarHistoriaDoCafe())).Executar("cafe");
+        var historia = await new ObterProximaHistoria(new HistoriasFalsas(CriarHistoriaDoCafe())).Executar(1, "cafe");
 
         Assert.NotNull(historia);
         Assert.Equal(7, historia.Id);
@@ -44,7 +45,7 @@ public class ObterProximaHistoriaTestes
     [Fact]
     public async Task Lista_o_protagonista_primeiro()
     {
-        var historia = await new ObterProximaHistoria(new HistoriasFalsas(CriarHistoriaDoCafe())).Executar("cafe");
+        var historia = await new ObterProximaHistoria(new HistoriasFalsas(CriarHistoriaDoCafe())).Executar(1, "cafe");
 
         Assert.Equal(
             new[] { new PersonagemDaHistoriaDto("lia", "Lia", true), new PersonagemDaHistoriaDto("marcus", "Marcus", false) },
@@ -54,7 +55,7 @@ public class ObterProximaHistoriaTestes
     [Fact]
     public async Task Retorna_nulo_quando_o_tema_nao_tem_historia()
     {
-        var historia = await new ObterProximaHistoria(new HistoriasFalsas(CriarHistoriaDoCafe())).Executar("trabalho");
+        var historia = await new ObterProximaHistoria(new HistoriasFalsas(CriarHistoriaDoCafe())).Executar(1, "trabalho");
 
         Assert.Null(historia);
     }
@@ -69,5 +70,42 @@ public class ObterProximaHistoriaTestes
         historia.UsuarioId = 2;
         Assert.Null(await caso.Executar(1, 7));
         Assert.Null(await caso.Executar(1, 99));
+    }
+
+    private static Historia CriarGerada(int id, int usuarioId, DateTime criadaEm)
+    {
+        var historia = CriarHistoriaDoCafe();
+        historia.Id = id;
+        historia.UsuarioId = usuarioId;
+        historia.Origem = OrigemDaHistoria.Gerada;
+        historia.Situacao = SituacaoDaHistoria.Pronta;
+        historia.CriadaEm = criadaEm;
+        return historia;
+    }
+
+    [Fact]
+    public async Task Historia_gerada_pronta_do_usuario_tem_prioridade_sobre_a_base()
+    {
+        var hoje = new DateTime(2026, 11, 20, 0, 0, 0, DateTimeKind.Utc);
+        var historias = new HistoriasFalsas(CriarHistoriaDoCafe(), CriarGerada(21, 1, hoje), CriarGerada(20, 1, hoje.AddHours(-1)), CriarGerada(30, 2, hoje.AddHours(-2)));
+        var caso = new ObterProximaHistoria(historias);
+
+        Assert.Equal(20, (await caso.Executar(1, "cafe"))!.Id);
+        Assert.Equal(30, (await caso.Executar(2, "cafe"))!.Id);
+        Assert.Equal(7, (await caso.Executar(3, "cafe"))!.Id);
+    }
+
+    [Fact]
+    public async Task Depois_de_jogada_a_gerada_da_lugar_a_base()
+    {
+        var historias = new HistoriasFalsas(CriarHistoriaDoCafe(), CriarGerada(20, 1, DateTime.UtcNow));
+        var caso = new ObterProximaHistoria(historias);
+
+        var registrar = new RegistrarTentativa(historias, new TentativasFalsas(), new PalavrasFalsas(), new UnidadeDeTrabalhoFalsa(), TimeProvider.System);
+
+        Assert.Equal(20, (await caso.Executar(1, "cafe"))!.Id);
+        await registrar.Executar(1, 20, new NovaTentativaDto(DateTime.UtcNow, []));
+
+        Assert.Equal(7, (await caso.Executar(1, "cafe"))!.Id);
     }
 }

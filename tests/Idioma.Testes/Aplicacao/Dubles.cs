@@ -1,8 +1,10 @@
 using Idioma.Aplicacao.Comum;
+using Idioma.Aplicacao.Geracao;
 using Idioma.Aplicacao.Historias;
 using Idioma.Aplicacao.Tentativas;
 using Idioma.Aplicacao.Usuarios;
 using Idioma.Dominio.Entidades;
+using Idioma.Dominio.Historias;
 
 namespace Idioma.Testes.Aplicacao;
 
@@ -12,16 +14,40 @@ internal sealed class UsuariosFalsos(Usuario? usuario) : IRepositorioDeUsuarios
         => Task.FromResult(usuario?.Id == usuarioId ? usuario : null);
 }
 
+/// Histórias em memória. `ObterPorId` não filtra pela situação (os testes montam histórias sem situação).
 internal sealed class HistoriasFalsas(params Historia[] historias) : IRepositorioDeHistorias
 {
+    public List<int> MarcadasComoJogadas { get; } = [];
+    public int ChamadasDeMarcar { get; private set; }
+
     public Task<Historia?> ObterBaseDoTema(string codigoDoTema, CancellationToken cancelamento)
-        => Task.FromResult(historias.FirstOrDefault(h => h.Tema?.Codigo == codigoDoTema));
+        => Task.FromResult(historias.FirstOrDefault(h => h.Tema?.Codigo == codigoDoTema && h.Origem == OrigemDaHistoria.Base));
 
     public Task<Historia?> ObterPorId(int id, CancellationToken cancelamento)
         => Task.FromResult(historias.FirstOrDefault(h => h.Id == id));
 
     public Task<IReadOnlyList<Historia>> ListarBasesProntas(CancellationToken cancelamento)
         => Task.FromResult<IReadOnlyList<Historia>>(historias);
+
+    public Task<Historia?> ObterGeradaPronta(int usuarioId, string codigoDoTema, CancellationToken cancelamento)
+        => Task.FromResult(historias
+            .Where(h => h.Tema?.Codigo == codigoDoTema && h.UsuarioId == usuarioId
+                        && h.Origem == OrigemDaHistoria.Gerada && h.Situacao == SituacaoDaHistoria.Pronta)
+            .OrderBy(h => h.CriadaEm)
+            .FirstOrDefault());
+
+    public Task MarcarComoJogada(int historiaId, CancellationToken cancelamento)
+    {
+        ChamadasDeMarcar++;
+        var historia = historias.FirstOrDefault(h => h.Id == historiaId);
+        if (historia is { Origem: OrigemDaHistoria.Gerada, Situacao: SituacaoDaHistoria.Pronta })
+        {
+            historia.Situacao = SituacaoDaHistoria.Jogada;
+            MarcadasComoJogadas.Add(historiaId);
+        }
+
+        return Task.CompletedTask;
+    }
 }
 
 internal sealed class TentativasFalsas : IRepositorioDeTentativas
@@ -58,4 +84,73 @@ internal sealed class UnidadeDeTrabalhoFalsa : IUnidadeDeTrabalho
 internal sealed class RelogioFixo(DateTime agora) : TimeProvider
 {
     public override DateTimeOffset GetUtcNow() => new(agora, TimeSpan.Zero);
+}
+
+/// Relógio que só anda quando o teste manda (`GetTimestamp` acompanha `GetUtcNow`).
+internal sealed class RelogioManual(DateTime agora) : TimeProvider
+{
+    private DateTime agora = agora;
+
+    public override DateTimeOffset GetUtcNow() => new(agora, TimeSpan.Zero);
+
+    public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+
+    public override long GetTimestamp() => agora.Ticks;
+
+    public void Avancar(TimeSpan tempo) => agora += tempo;
+}
+
+internal sealed class GeracaoFalsa(params Tema[] temas) : IRepositorioDeGeracao
+{
+    public List<RegistroDeGeracao> Registros { get; } = [];
+    public List<Historia> Historias { get; } = [];
+    public List<string> Situacoes { get; } = [];
+
+    public void Adicionar(RegistroDeGeracao registro) => Registros.Add(registro);
+
+    /// Dá um id à história, como o banco faria ao salvar.
+    public void AdicionarHistoria(Historia historia)
+    {
+        historia.Id = 100 + Historias.Count;
+        Historias.Add(historia);
+    }
+
+    public Task<IReadOnlyList<string>> SituacoesRecentes(int usuarioId, int temaId, int quantidade, CancellationToken cancelamento)
+        => Task.FromResult<IReadOnlyList<string>>(Situacoes.Take(quantidade).ToList());
+
+    public Task<Tema?> ObterTemaParaGeracao(string codigo, CancellationToken cancelamento)
+        => Task.FromResult(temas.FirstOrDefault(t => t.Codigo == codigo));
+}
+
+/// Responde com a fila de respostas (um JSON ou uma exceção a lançar) e guarda os pedidos recebidos.
+internal sealed class GeradorFalso(Action? aoGerar = null, params object[] respostas) : IGeradorDeHistorias
+{
+    private readonly Queue<object> fila = new(respostas);
+
+    public List<PedidoDeGeracao> Pedidos { get; } = [];
+
+    public Task<string> Gerar(PedidoDeGeracao pedido, CancellationToken cancelamento)
+    {
+        Pedidos.Add(pedido);
+        aoGerar?.Invoke();
+        return fila.Dequeue() switch
+        {
+            Exception erro => Task.FromException<string>(erro),
+            var json => Task.FromResult((string)json),
+        };
+    }
+}
+
+/// Responde com a fila de listas de problemas; sem nada na fila, aprova.
+internal sealed class RevisorFalso(params IReadOnlyList<ProblemaDeRevisao>[] respostas) : IRevisorDeHistorias
+{
+    private readonly Queue<IReadOnlyList<ProblemaDeRevisao>> fila = new(respostas);
+
+    public int Revisoes { get; private set; }
+
+    public Task<IReadOnlyList<ProblemaDeRevisao>> Revisar(ConteudoDaHistoria conteudo, PedidoDeGeracao pedido, CancellationToken cancelamento)
+    {
+        Revisoes++;
+        return Task.FromResult(fila.TryDequeue(out var problemas) ? problemas : (IReadOnlyList<ProblemaDeRevisao>)[]);
+    }
 }

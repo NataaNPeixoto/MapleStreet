@@ -296,6 +296,51 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                         });
                 });
 
+            modelBuilder.Entity("Idioma.Dominio.Entidades.RegistroDeGeracao", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DuracaoEmMs")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Erros")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<int?>("HistoriaId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("NumeroDaTentativa")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Sucesso")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("TemaId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HistoriaId");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.HasIndex("TemaId", "CriadoEm");
+
+                    b.ToTable("RegistrosDeGeracao", (string)null);
+                });
+
             modelBuilder.Entity("Idioma.Dominio.Entidades.RespostaDaTentativa", b =>
                 {
                     b.Property<int>("TentativaId")
@@ -618,6 +663,28 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                         .HasForeignKey("UsuarioId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Idioma.Dominio.Entidades.RegistroDeGeracao", b =>
+                {
+                    b.HasOne("Idioma.Dominio.Entidades.Historia", "Historia")
+                        .WithMany()
+                        .HasForeignKey("HistoriaId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Idioma.Dominio.Entidades.Tema", null)
+                        .WithMany()
+                        .HasForeignKey("TemaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Idioma.Dominio.Entidades.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Historia");
                 });
 
             modelBuilder.Entity("Idioma.Dominio.Entidades.RespostaDaTentativa", b =>

@@ -1,4 +1,5 @@
 using Idioma.Aplicacao.Comum;
+using Idioma.Aplicacao.Geracao;
 using Idioma.Aplicacao.Historias;
 using Idioma.Aplicacao.Tentativas;
 using Idioma.Aplicacao.Usuarios;
@@ -11,12 +12,40 @@ public sealed class HistoriasController(
     ObterProximaHistoria obterProximaHistoria,
     ObterHistoria obterHistoria,
     RegistrarTentativa registrarTentativa,
+    GerarHistoria gerarHistoria,
     IUsuarioAtual usuarioAtual) : ControllerBase
 {
+    /// Gera agora uma história nova com a IA (síncrono: pode levar mais de um minuto).
+    /// 201 aprovada; 422 as 3 tentativas reprovadas; 404 tema inexistente; 503 IA indisponível.
+    [HttpPost("api/temas/{codigo}/historias")]
+    public async Task<ActionResult<ResultadoDaGeracaoDto>> Gerar(string codigo, CancellationToken cancelamento)
+    {
+        ResultadoDaGeracaoDto resultado;
+        try
+        {
+            resultado = await gerarHistoria.Executar(usuarioAtual.Id, codigo, cancelamento);
+        }
+        catch (ErroDeValidacao erro)
+        {
+            return Problem(detail: erro.Message, statusCode: StatusCodes.Status404NotFound);
+        }
+        catch (GeracaoIndisponivel erro)
+        {
+            return Problem(
+                title: "A geração de histórias está indisponível agora.",
+                detail: erro.Message,
+                statusCode: StatusCodes.Status503ServiceUnavailable);
+        }
+
+        return resultado.Sucesso
+            ? Created($"/api/historias/{resultado.HistoriaId}", resultado)
+            : UnprocessableEntity(resultado);
+    }
+
     [HttpGet("api/temas/{codigo}/proxima-historia")]
     public async Task<ActionResult<HistoriaDto>> ObterProxima(string codigo, CancellationToken cancelamento)
     {
-        var historia = await obterProximaHistoria.Executar(codigo, cancelamento);
+        var historia = await obterProximaHistoria.Executar(usuarioAtual.Id, codigo, cancelamento);
         return historia is null ? NotFound() : Ok(historia);
     }
 

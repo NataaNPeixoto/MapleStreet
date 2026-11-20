@@ -1,4 +1,5 @@
 using Idioma.Aplicacao.Audios;
+using Idioma.Aplicacao.Geracao;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -9,13 +10,16 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace Idioma.Testes.Api;
 
 /// Sobe a API inteira contra um banco LocalDB próprio dos testes, recriado a cada execução.
-/// A voz real fica desligada (não baixa nem carrega o modelo), o gerador é trocado por um falso
-/// e os áudios vão para uma pasta temporária, apagada no fim.
+/// A voz real fica desligada (não baixa nem carrega o modelo), o gerador de voz é trocado por um falso
+/// e os áudios vão para uma pasta temporária, apagada no fim. O Gemini nunca é chamado: sem chave,
+/// e o gerador e o revisor de histórias são dublês.
 public sealed class FabricaDaApi : WebApplicationFactory<Program>
 {
     public string PastaDosAudios { get; } = Path.Combine(Path.GetTempPath(), "IdiomaTestes-audios-" + Guid.NewGuid().ToString("N"));
 
     public GeradorDeVozFalso GeradorDeVoz { get; } = new();
+
+    public GeradorDeHistoriasFalso GeradorDeHistorias { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -26,9 +30,15 @@ public sealed class FabricaDaApi : WebApplicationFactory<Program>
             ["Banco:RecriarAoIniciar"] = "true",
             ["Banco:AplicarMigracoesAoIniciar"] = "true",
             ["Voz:Habilitada"] = "false",
-            ["Voz:PastaDosAudios"] = PastaDosAudios
+            ["Voz:PastaDosAudios"] = PastaDosAudios,
+            ["Gemini:Chave"] = ""
         }));
-        builder.ConfigureTestServices(servicos => servicos.Replace(ServiceDescriptor.Singleton<IGeradorDeVoz>(GeradorDeVoz)));
+        builder.ConfigureTestServices(servicos =>
+        {
+            servicos.Replace(ServiceDescriptor.Singleton<IGeradorDeVoz>(GeradorDeVoz));
+            servicos.Replace(ServiceDescriptor.Singleton<IGeradorDeHistorias>(GeradorDeHistorias));
+            servicos.Replace(ServiceDescriptor.Singleton<IRevisorDeHistorias>(new RevisorDeHistoriasFalso()));
+        });
     }
 
     protected override void Dispose(bool disposing)

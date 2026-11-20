@@ -1,0 +1,149 @@
+using System.Text;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using Idioma.Aplicacao.Geracao;
+using Idioma.Dominio.Historias;
+using Idioma.Infraestrutura.Dados.HistoriasBase;
+
+namespace Idioma.Infraestrutura.Gemini;
+
+/// Textos enviados ao Gemini: a instrução do sistema (regras fixas, em inglês para o modelo)
+/// e o pedido (tema, participantes, situações recentes, erros da tentativa anterior).
+/// As regras espelham o `ValidadorDeHistoria`: o que ele reprova, o prompt pede explicitamente.
+public static class MontadorDoPrompt
+{
+    public static string InstrucaoDoGerador(PedidoDeGeracao pedido)
+    {
+        var protagonista = pedido.Participantes.Single(p => p.Protagonista);
+        const int maximo = ValidadorDeHistoria.MaximoDePalavrasPorFrasePadrao;
+        return $$"""
+            You write short interactive stories for a Brazilian adult learning English at level {{pedido.Nivel}} (CEFR).
+            The learner plays as {{protagonista.Nome}} (code "{{protagonista.Codigo}}"). Return ONLY one JSON object that follows the response schema.
+
+            LEVEL {{pedido.Nivel}} RULES
+            {{pedido.RegrasDoNivel}}
+            - Every English sentence has at most {{maximo}} words (aim for 4 to 10). Split longer ideas into two sentences.
+            - Natural, everyday American English (American spelling), the way a native speaker really talks. No slang that an {{pedido.Nivel}} learner would not understand.
+            - Sound like a real American speaker: use common contractions ("it's", "I'm", "don't", "that's", "let's") instead of the spelled-out forms, and everyday service idioms where they fit the situation (e.g. "For here or to go?", "Here you go.", "Sounds good."). Avoid stiff, textbook-sounding lines.
+
+            STORY STRUCTURE (the story is rejected if any rule is broken)
+            1. "passos" starts with exactly one "narracao": 1 or 2 sentences in Brazilian Portuguese (max 300 characters) that set the scene.
+            2. "passos" ends with a "fala".
+            3. Exactly 4 interactions, one of each type: "compreensao", "suaVez", "escuta", "completar".
+            4. Two interactions are NEVER next to each other: always put at least one "fala" between them. Put at least one "fala" before the first interaction.
+            5. Between 8 and 14 spoken lines in total, counting every "fala" step plus the "falaSeguinte" of "suaVez" and "completar". Aim for 10 to 12.
+            6. "falante" is always one of the participant codes given in the request. Use only the participants given.
+            7. Safe layout to follow (14 steps, 11 spoken lines): narracao, fala, fala, compreensao, fala, fala, suaVez, fala, fala, escuta, fala, fala, completar, fala. You may add or remove a "fala", but keep rules 1 to 5.
+
+            STEP TYPES
+            - "fala": "falante", "emocao" (neutra, feliz, triste, confusa, surpresa) and "trechos". The "emocao" of every line must match what is said: pick the emotion the character would actually feel saying that line, never default to "neutra" when the words clearly carry a different emotion. "trechos" splits the English line into short chunks of 1 to 4 words, in order; each chunk has "en" and a natural Brazilian Portuguese translation of that chunk in "pt". Joining all "en" with spaces must give the full line.
+            - "compreensao": a question in Portuguese ("pergunta") about something that just happened in the story; "opcoes" are 3 answers in Portuguese, only one correct; "correta" is the 0-based index of the correct one; "termo" is the English word or expression the question is about.
+            - "suaVez": the learner chooses what {{protagonista.Nome}} says next. "pergunta" in Portuguese (e.g. "O que a {{protagonista.Nome}} deveria responder?"); "opcoes" are 3 short English lines, only one makes sense in the situation; "falaSeguinte" is {{protagonista.Nome}}'s line ("falante": "{{protagonista.Codigo}}") and the "en" chunks of "falaSeguinte", joined with spaces, must be EXACTLY the correct option (same words, same punctuation).
+            - "escuta": the learner hears a few words again and picks what they heard. "falante" is the character who said them; "audio" is 2 to 5 words copied EXACTLY (same words, same order) from an earlier "fala" of that same character; "pergunta" in Portuguese; "opcoes" are 3 short English options of similar length, and the correct one is exactly the "audio" text.
+            - "completar": the learner completes {{protagonista.Nome}}'s next line (never another character's line: choose a moment when {{protagonista.Nome}} speaks). "pergunta" in Portuguese; "textoAntes" + " " + "respostas"[0] + "textoDepois" must be EXACTLY the English text of "falaSeguinte" ("textoDepois" usually starts with punctuation, e.g. "." or "?", or with a space and more words). "respostas" lists the accepted answers for the blank only (1 to 3 words each; first one is the main answer): the blank words are NOT part of "textoAntes" or "textoDepois". Right: "textoAntes": "Here you", "respostas": ["are"], "textoDepois": "." and "falaSeguinte" says "Here you are.". Wrong: "textoAntes": "It is to go", "respostas": ["to go"] (this gives "It is to go to go"). "dica" is a hint in Portuguese that does not give the answer away in English. "falaSeguinte" is {{protagonista.Nome}}'s line ("falante": "{{protagonista.Codigo}}").
+            - "termo" of every interaction is a short English word or expression (max 100 characters) that appears in the story.
+            - "vocabulario": 3 to 6 key English words or expressions from the story with the Portuguese meaning, including the "termo" of every interaction; "reforco" is true only for words from the reinforcement list.
+
+            CONTENT
+            - "titulo" in English and "tituloPt" in Portuguese (max 120 characters each). "situacao" is a short Portuguese label for the situation (e.g. "pedir um muffin para viagem").
+            - Questions, comprehension options, hints, the narration and every "pt" are in Brazilian Portuguese; dialogue, "suaVez" and "escuta" options are in English.
+            - Each character keeps their personality and way of speaking. Friendly, everyday situations, appropriate for all ages.
+            - Write a NEW situation: do not repeat the recent situations listed in the request.
+            - If there are reinforcement words, use most of them naturally in the dialogue.
+
+            BEFORE ANSWERING, CHECK: no two interactions in a row; exactly one of each interaction type; 8 to 14 spoken lines; "falaSeguinte" of "suaVez" equals the correct option; "textoAntes" + " " + "respostas"[0] + "textoDepois" equals "falaSeguinte" of "completar"; both "falaSeguinte" have "falante": "{{protagonista.Codigo}}"; "audio" appears word for word in an earlier "fala" of the same "falante".
+
+            FORMAT EXAMPLE (only the format: write a different situation, with different lines)
+            {{ExemploDeFormato()}}
+            """;
+    }
+
+    public static string PedidoDoGerador(PedidoDeGeracao pedido)
+    {
+        var texto = new StringBuilder();
+        texto.AppendLine($"Theme: {pedido.Tema}");
+        texto.AppendLine($"Setting: {pedido.Cenario}");
+        texto.AppendLine();
+        texto.AppendLine("Participants (use these codes in \"falante\"):");
+        foreach (var participante in pedido.Participantes)
+        {
+            var papel = participante.Protagonista ? " — PROTAGONIST, played by the learner" : "";
+            texto.AppendLine($"- \"{participante.Codigo}\": {participante.Nome}{papel}. Personality: {participante.Personalidade} Way of speaking: {participante.JeitoDeFalar}");
+        }
+
+        texto.AppendLine();
+        AdicionarLista(texto, "Possible situations (choose one or a close variation)", pedido.Situacoes);
+        AdicionarLista(texto, "Target vocabulary (use some of it)", pedido.VocabularioAlvo);
+        AdicionarLista(texto, "Recent situations (do NOT repeat them)", pedido.SituacoesRecentes, "none");
+        AdicionarLista(texto, "Reinforcement words (use at least half of them in the dialogue)", pedido.PalavrasDeReforco, "none");
+
+        if (pedido.ErrosDaTentativaAnterior.Count > 0)
+        {
+            texto.AppendLine("The previous attempt was rejected for these reasons (step numbers are 0-based indexes in \"passos\"). Write a new story that avoids all of them:");
+            foreach (var erro in pedido.ErrosDaTentativaAnterior)
+            {
+                texto.AppendLine($"- {erro}");
+            }
+        }
+
+        return texto.ToString().TrimEnd();
+    }
+
+    public static string InstrucaoDoRevisor(PedidoDeGeracao pedido) => $$"""
+        You are a careful reviewer of English learning material for Brazilian adults at level {{pedido.Nivel}} (CEFR).
+        You receive an interactive story as JSON. Steps are numbered by their 0-based index in "passos".
+        Report only real problems, as a JSON object that follows the response schema. If there are none, return {"problemas": []}.
+
+        Use "gravidade": "erro" ONLY for:
+        - an English grammar mistake;
+        - an English line that a native American speaker would not naturally say;
+        - a Portuguese translation ("pt", "tituloPt", "vocabulario") that is wrong or changes the meaning;
+        - a question whose correct option is ambiguous, or that has more than one correct option, or whose "correta" points to a wrong answer;
+        - content that is inappropriate for all ages.
+        Use "gravidade": "sugestao" for everything else (style, word choice, small improvements). Do not report matters of taste as "erro".
+        Write "descricao" in Brazilian Portuguese, short and specific (quote the text you mean).
+        """;
+
+    public static string PedidoDoRevisor(ConteudoDaHistoria conteudo, PedidoDeGeracao pedido)
+    {
+        var participantes = string.Join("; ", pedido.Participantes.Select(p => $"\"{p.Codigo}\" = {p.Nome}{(p.Protagonista ? " (protagonist)" : "")}"));
+        return $"""
+            Level: {pedido.Nivel}
+            Participants: {participantes}
+
+            Story:
+            {JsonSerializer.Serialize(conteudo, OpcoesLegiveis)}
+            """;
+    }
+
+    private static void AdicionarLista(StringBuilder texto, string titulo, IReadOnlyList<string> itens, string? seVazia = null)
+    {
+        if (itens.Count == 0 && seVazia is null)
+        {
+            return;
+        }
+
+        texto.AppendLine($"{titulo}:");
+        if (itens.Count == 0)
+        {
+            texto.AppendLine($"- {seVazia}");
+        }
+
+        foreach (var item in itens)
+        {
+            texto.AppendLine($"- {item}");
+        }
+
+        texto.AppendLine();
+    }
+
+    /// A história-base do café compactada (uma linha), só como exemplo de formato.
+    private static string ExemploDeFormato()
+        => JsonSerializer.Serialize(JsonDocument.Parse(HistoriaBaseDoCafe.Json).RootElement, OpcoesLegiveis);
+
+    /// Sem escapar acentos (`é` em vez de `é`): o modelo lê o português como texto.
+    private static readonly JsonSerializerOptions OpcoesLegiveis = new(SerializacaoDaHistoria.Opcoes)
+    {
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
+}

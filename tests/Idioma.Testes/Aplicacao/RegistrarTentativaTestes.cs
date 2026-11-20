@@ -23,9 +23,12 @@ public class RegistrarTentativaTestes
     private readonly PalavrasFalsas palavras = new();
     private readonly UnidadeDeTrabalhoFalsa unidade = new();
 
-    private RegistrarTentativa CriarCaso(int? donoDaHistoria = null) => new(
-        new HistoriasFalsas(new Historia { Id = 5, UsuarioId = donoDaHistoria, Conteudo = SerializacaoDaHistoria.Escrever(Conteudo) }),
-        tentativas, palavras, unidade, new RelogioFixo(Agora));
+    private RegistrarTentativa CriarCaso(int? donoDaHistoria = null) => CriarCaso(new HistoriasFalsas(CriarHistoria(donoDaHistoria)));
+
+    private RegistrarTentativa CriarCaso(HistoriasFalsas historias) => new(historias, tentativas, palavras, unidade, new RelogioFixo(Agora));
+
+    private static Historia CriarHistoria(int? dono, OrigemDaHistoria origem = OrigemDaHistoria.Base, SituacaoDaHistoria situacao = SituacaoDaHistoria.Pronta)
+        => new() { Id = 5, UsuarioId = dono, Origem = origem, Situacao = situacao, Conteudo = SerializacaoDaHistoria.Escrever(Conteudo) };
 
     private static NovaTentativaDto Respostas(int? opcao, string? texto) => new(
         Agora.AddMinutes(-3),
@@ -109,5 +112,32 @@ public class RegistrarTentativaTestes
 
         await Assert.ThrowsAsync<ErroDeValidacao>(() => CriarCaso().Executar(1, 5, new NovaTentativaDto(Agora, respostas)));
         Assert.Empty(tentativas.Todas);
+    }
+
+    [Fact]
+    public async Task Jogar_uma_historia_gerada_pronta_a_marca_como_jogada()
+    {
+        var historia = CriarHistoria(1, OrigemDaHistoria.Gerada);
+        var historias = new HistoriasFalsas(historia);
+
+        await CriarCaso(historias).Executar(1, 5, Respostas(0, "are"));
+
+        Assert.Equal([5], historias.MarcadasComoJogadas);
+        Assert.Equal(SituacaoDaHistoria.Jogada, historia.Situacao);
+        Assert.Single(tentativas.Todas);
+    }
+
+    [Fact]
+    public async Task Rejogar_a_historia_base_ou_uma_ja_jogada_nao_muda_a_situacao()
+    {
+        var historias = new HistoriasFalsas(CriarHistoria(null));
+        var jogadas = new HistoriasFalsas(CriarHistoria(1, OrigemDaHistoria.Gerada, SituacaoDaHistoria.Jogada));
+
+        await CriarCaso(historias).Executar(1, 5, Respostas(0, "are"));
+        await CriarCaso(jogadas).Executar(1, 5, Respostas(0, "are"));
+
+        Assert.Equal(0, historias.ChamadasDeMarcar);
+        Assert.Equal(0, jogadas.ChamadasDeMarcar);
+        Assert.Equal(2, tentativas.Todas.Count);
     }
 }

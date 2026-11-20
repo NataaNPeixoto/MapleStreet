@@ -1,4 +1,4 @@
-import type { Historia, Historico, Inicio, NovaTentativa, ResultadoDaTentativa } from './tipos';
+import type { AudioPreparado, Historia, Historico, Inicio, NovaTentativa, ResultadoDaTentativa } from './tipos';
 
 async function lerJson<T>(resposta: Response, oQue: string): Promise<T> {
   if (!resposta.ok) {
@@ -46,3 +46,20 @@ export async function registrarTentativa(historiaId: number, tentativa: NovaTent
 export async function obterHistorico(): Promise<Historico> {
   return lerJson<Historico>(await fetch('/api/historico'), 'buscar o histórico');
 }
+
+/** A voz do servidor ainda não está pronta (modelo baixando ou desligado): use a voz do navegador. */
+export class VozIndisponivelErro extends Error {}
+
+/** Pede ao servidor o áudio de uma fala (gera na primeira vez, depois vem do cache). */
+export async function prepararAudio(texto: string, personagem: string, lento: boolean, sinal?: AbortSignal): Promise<AudioPreparado> {
+  const resposta = await fetch('/api/audios', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ texto, personagem, lento }),
+    signal: sinal,
+  });
+  if (resposta.status === 503) throw new VozIndisponivelErro('A voz ainda está sendo preparada');
+  return lerJson<AudioPreparado>(resposta, 'preparar o áudio');
+}
+
+export const enderecoDoAudio = (hash: string) => `/api/audios/${hash}`;

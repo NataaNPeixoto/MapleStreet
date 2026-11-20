@@ -120,3 +120,17 @@ export interface HistoriaJogada {
 export interface Historico {
   temas: { codigo: string; nome: string; historias: HistoriaJogada[] }[];
 }
+
+/** Um fonema do áudio gerado no servidor, com início e fim em segundos. */
+export interface Fonema {
+  simbolo: string;
+  inicio: number;
+  fim: number;
+}
+
+export interface AudioPreparado {
+  hash: string;
+  /** Duração do áudio em segundos. */
+  duracao: number;
+  fonemas: Fonema[];
+}

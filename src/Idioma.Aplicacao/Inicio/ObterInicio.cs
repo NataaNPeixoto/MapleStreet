@@ -22,7 +22,11 @@ public sealed class ObterInicio(
 
         var tentativasDoUsuario = await tentativas.ListarDoUsuario(usuarioId, cancelamento);
         var palavrasDoUsuario = await palavras.ListarDoUsuario(usuarioId, cancelamento);
-        var historiasProntas = (await historias.ListarBasesProntas(cancelamento))
+        // A próxima história de cada tema: a gerada pronta do usuário, se houver; senão, a história-base.
+        var geradasProntas = (await historias.ListarGeradasProntas(usuarioId, cancelamento))
+            .GroupBy(h => h.TemaId)
+            .ToDictionary(grupo => grupo.Key, grupo => grupo.First());
+        var basesProntas = (await historias.ListarBasesProntas(cancelamento))
             .GroupBy(h => h.TemaId)
             .ToDictionary(grupo => grupo.Key, grupo => grupo.First());
 
@@ -32,7 +36,7 @@ public sealed class ObterInicio(
             {
                 var progresso = RegrasDeProgresso.CalcularProgressoDoTema(
                     tentativasDoUsuario.Where(t => t.Historia?.TemaId == tema.Id), tema.MinimoDeHistorias, tema.AcertoMinimo);
-                return (tema, progresso, historia: historiasProntas.GetValueOrDefault(tema.Id));
+                return (tema, progresso, historia: geradasProntas.GetValueOrDefault(tema.Id) ?? basesProntas.GetValueOrDefault(tema.Id));
             })
             .ToList();
 

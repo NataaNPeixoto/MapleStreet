@@ -43,6 +43,19 @@ public sealed class RepositorioDeHistorias(IdiomaDbContext banco) : IRepositorio
             .OrderBy(h => h.Id)
             .ToListAsync(cancelamento);
 
+    public async Task<IReadOnlyList<Historia>> ListarGeradasProntas(int usuarioId, CancellationToken cancelamento)
+    {
+        // Poucas por usuário (normalmente uma por tema): a escolha da mais antiga de cada tema é feita em memória.
+        var prontas = await banco.Historias
+            .AsNoTracking()
+            .Include(h => h.Tema)
+            .Where(h => h.UsuarioId == usuarioId && h.Origem == OrigemDaHistoria.Gerada && h.Situacao == SituacaoDaHistoria.Pronta)
+            .OrderBy(h => h.CriadaEm)
+            .ThenBy(h => h.Id)
+            .ToListAsync(cancelamento);
+        return prontas.GroupBy(h => h.TemaId).Select(grupo => grupo.First()).ToList();
+    }
+
     private IQueryable<Historia> ComTemaEParticipantes()
         => banco.Historias
             .AsNoTracking()

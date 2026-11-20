@@ -20,4 +20,8 @@ public interface IRepositorioDeHistorias
 
     /// Histórias-base prontas, com o tema (sem participações).
     Task<IReadOnlyList<Historia>> ListarBasesProntas(CancellationToken cancelamento);
+
+    /// Para cada tema, a história gerada `Pronta` mais antiga do usuário (a mesma de `ObterGeradaPronta`),
+    /// com o tema (sem participações).
+    Task<IReadOnlyList<Historia>> ListarGeradasProntas(int usuarioId, CancellationToken cancelamento);
 }

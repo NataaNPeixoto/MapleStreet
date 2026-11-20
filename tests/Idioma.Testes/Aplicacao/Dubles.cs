@@ -28,7 +28,15 @@ internal sealed class HistoriasFalsas(params Historia[] historias) : IRepositori
         => Task.FromResult(historias.FirstOrDefault(h => h.Id == id));
 
     public Task<IReadOnlyList<Historia>> ListarBasesProntas(CancellationToken cancelamento)
-        => Task.FromResult<IReadOnlyList<Historia>>(historias);
+        => Task.FromResult<IReadOnlyList<Historia>>(historias.Where(h => h.Origem == OrigemDaHistoria.Base).ToList());
+
+    public Task<IReadOnlyList<Historia>> ListarGeradasProntas(int usuarioId, CancellationToken cancelamento)
+        => Task.FromResult<IReadOnlyList<Historia>>(historias
+            .Where(h => h.UsuarioId == usuarioId && h.Origem == OrigemDaHistoria.Gerada && h.Situacao == SituacaoDaHistoria.Pronta)
+            .OrderBy(h => h.CriadaEm)
+            .GroupBy(h => h.TemaId)
+            .Select(grupo => grupo.First())
+            .ToList());
 
     public Task<Historia?> ObterGeradaPronta(int usuarioId, string codigoDoTema, CancellationToken cancelamento)
         => Task.FromResult(historias

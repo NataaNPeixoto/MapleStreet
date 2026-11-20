@@ -178,6 +178,8 @@ public class ReporReservaTestes
         public Task MarcarComoJogada(int historiaId, CancellationToken cancelamento) => throw new NotSupportedException();
 
         public Task<IReadOnlyList<Historia>> ListarBasesProntas(CancellationToken cancelamento) => throw new NotSupportedException();
+
+        public Task<IReadOnlyList<Historia>> ListarGeradasProntas(int usuarioId, CancellationToken cancelamento) => throw new NotSupportedException();
     }
 
     /// Fica "pronta" só nas primeiras `ProntoAte` sínteses; `FalharCom` faz um texto não gerar áudio.

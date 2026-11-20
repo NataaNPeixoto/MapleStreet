@@ -269,6 +269,8 @@ public sealed class ServicoDeReservaTestes : IAsyncDisposable
         public Task MarcarComoJogada(int historiaId, CancellationToken cancelamento) => throw new NotSupportedException();
 
         public Task<IReadOnlyList<Historia>> ListarBasesProntas(CancellationToken cancelamento) => throw new NotSupportedException();
+
+        public Task<IReadOnlyList<Historia>> ListarGeradasProntas(int usuarioId, CancellationToken cancelamento) => throw new NotSupportedException();
     }
 
     private sealed class VozNaoPronta : IGeradorDeVoz

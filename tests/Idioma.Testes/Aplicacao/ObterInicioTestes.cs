@@ -132,4 +132,44 @@ public class ObterInicioTestes
     {
         Assert.Null(await CriarCaso(semNivel: true).Executar(1));
     }
+
+    private Historia Gerada(int id, Tema tema, string titulo, DateTime criadaEm, int usuarioId = 1, SituacaoDaHistoria situacao = SituacaoDaHistoria.Pronta) => new()
+    {
+        Id = id, TemaId = tema.Id, Tema = tema, UsuarioId = usuarioId, Titulo = titulo, CriadaEm = criadaEm,
+        Origem = OrigemDaHistoria.Gerada, Situacao = situacao, Conteudo = ConteudoMinimo,
+    };
+
+    [Fact]
+    public async Task Continuar_mostra_o_titulo_da_proxima_gerada_pronta()
+    {
+        var inicio = await CriarCaso(outrasHistorias:
+        [
+            Gerada(10, cafe, "Um muffin para viagem", new DateTime(2026, 11, 19)),
+            Gerada(11, cafe, "A mais nova", new DateTime(2026, 11, 20)),
+            Gerada(12, cafe, "Já jogada", new DateTime(2026, 11, 18), situacao: SituacaoDaHistoria.Jogada),
+            Gerada(13, cafe, "De outro usuário", new DateTime(2026, 11, 17), usuarioId: 2),
+        ]).Executar(1);
+
+        Assert.Equal(("cafe", "Um muffin para viagem"), (inicio!.Continuar!.CodigoDoTema, inicio.Continuar.TituloDaHistoria));
+    }
+
+    [Fact]
+    public async Task Tema_so_com_gerada_pronta_tem_historia()
+    {
+        cafe.MinimoDeHistorias = 1;
+        Jogou(historiaDoCafe, 4, 4, dia: 6);
+
+        var inicio = await CriarCaso(outrasHistorias: Gerada(10, trabalho, "Reunião gerada", new DateTime(2026, 11, 19))).Executar(1);
+
+        Assert.Equal([true, true], inicio!.Temas.Select(t => t.TemHistoria));
+        Assert.Equal(("trabalho", "Reunião gerada"), (inicio.Continuar!.CodigoDoTema, inicio.Continuar.TituloDaHistoria));
+    }
+
+    [Fact]
+    public async Task Sem_gerada_pronta_continuar_usa_o_titulo_da_base()
+    {
+        var inicio = await CriarCaso(outrasHistorias: Gerada(10, cafe, "Já jogada", new DateTime(2026, 11, 19), situacao: SituacaoDaHistoria.Jogada)).Executar(1);
+
+        Assert.Equal("O primeiro café", inicio!.Continuar!.TituloDaHistoria);
+    }
 }

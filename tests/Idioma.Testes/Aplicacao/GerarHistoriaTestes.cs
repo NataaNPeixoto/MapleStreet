@@ -3,6 +3,7 @@ using Idioma.Aplicacao.Geracao;
 using Idioma.Dominio.Entidades;
 using Idioma.Dominio.Historias;
 using Idioma.Infraestrutura.Dados.HistoriasBase;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Idioma.Testes.Aplicacao;
 
@@ -39,7 +40,7 @@ public class GerarHistoriaTestes
     private (GerarHistoria Caso, GeradorFalso Gerador) Criar(RevisorFalso revisor, params object[] respostas)
     {
         var gerador = new GeradorFalso(() => relogio.Avancar(TempoDaIa), respostas);
-        return (new GerarHistoria(repositorio, palavras, gerador, revisor, unidade, relogio), gerador);
+        return (new GerarHistoria(repositorio, palavras, gerador, revisor, unidade, relogio, NullLogger<GerarHistoria>.Instance), gerador);
     }
 
     [Fact]
@@ -248,7 +249,7 @@ public class GerarHistoriaTestes
     {
         var revisor = new RevisorQueFalha(new TimeoutException("Demorou demais."));
         var gerador = new GeradorFalso(null, Valido);
-        var caso = new GerarHistoria(repositorio, palavras, gerador, revisor, unidade, relogio);
+        var caso = new GerarHistoria(repositorio, palavras, gerador, revisor, unidade, relogio, NullLogger<GerarHistoria>.Instance);
 
         await Assert.ThrowsAsync<TimeoutException>(() => caso.Executar(1, "cafe"));
 
@@ -266,7 +267,7 @@ public class GerarHistoriaTestes
             () => { relogio.Avancar(TempoDaIa); if (++chamadas == 2) { cancelador.Cancel(); } },
             NaoEJson,
             new OperationCanceledException(cancelador.Token));
-        var caso = new GerarHistoria(repositorio, palavras, gerador, new RevisorFalso(), unidade, relogio);
+        var caso = new GerarHistoria(repositorio, palavras, gerador, new RevisorFalso(), unidade, relogio, NullLogger<GerarHistoria>.Instance);
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => caso.Executar(1, "cafe", cancelador.Token));
 

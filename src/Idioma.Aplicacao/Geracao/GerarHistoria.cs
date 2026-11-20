@@ -3,6 +3,7 @@ using Idioma.Aplicacao.Comum;
 using Idioma.Aplicacao.Tentativas;
 using Idioma.Dominio.Entidades;
 using Idioma.Dominio.Historias;
+using Microsoft.Extensions.Logging;
 
 namespace Idioma.Aplicacao.Geracao;
 
@@ -16,7 +17,8 @@ public sealed class GerarHistoria(
     IGeradorDeHistorias gerador,
     IRevisorDeHistorias revisor,
     IUnidadeDeTrabalho unidadeDeTrabalho,
-    TimeProvider relogio)
+    TimeProvider relogio,
+    ILogger<GerarHistoria> log)
 {
     public const int MaximoDeTentativas = 3;
     public const int QuantidadeDeSituacoesRecentes = 5;
@@ -32,6 +34,8 @@ public sealed class GerarHistoria(
         var situacoesRecentes = await repositorio.SituacoesRecentes(usuarioId, tema.Id, QuantidadeDeSituacoesRecentes, cancelamento);
         var palavrasDeReforco = SelecionarPalavrasDeReforco.Selecionar(await palavras.ListarDoUsuario(usuarioId, cancelamento));
         var pedido = MontarPedido(tema, situacoesRecentes, palavrasDeReforco);
+        log.LogInformation("Gerando uma história de '{Tema}' para o usuário {UsuarioId}; palavras de reforço: {Palavras}.",
+            codigoDoTema, usuarioId, palavrasDeReforco.Count == 0 ? "nenhuma" : string.Join(", ", palavrasDeReforco));
         var contexto = new ContextoDaValidacao(
             pedido.Participantes.Select(p => p.Codigo).ToList(),
             pedido.Participantes.Single(p => p.Protagonista).Codigo,

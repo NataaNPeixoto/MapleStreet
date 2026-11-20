@@ -38,7 +38,7 @@ public class ReporReservaTestes
     private (ReporReserva Caso, GeradorFalso Gerador) Criar(Historia[] existentes, params object[] respostas)
     {
         var gerador = new GeradorFalso(null, respostas);
-        var gerarHistoria = new GerarHistoria(geracao, new PalavrasFalsas(), gerador, new RevisorFalso(), new UnidadeDeTrabalhoFalsa(), new RelogioFixo(Agora));
+        var gerarHistoria = new GerarHistoria(geracao, new PalavrasFalsas(), gerador, new RevisorFalso(), new UnidadeDeTrabalhoFalsa(), new RelogioFixo(Agora), NullLogger<GerarHistoria>.Instance);
         var personagens = new PersonagensFalsos(new Dictionary<string, string?> { ["lia"] = "af_heart", ["marcus"] = "am_michael" });
         var prepararAudio = new PrepararAudio(voz, audios, personagens);
         var caso = new ReporReserva(new HistoriasDaGeracao(geracao, existentes), gerarHistoria, prepararAudio, NullLogger<ReporReserva>.Instance);

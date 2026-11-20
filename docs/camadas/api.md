@@ -7,12 +7,13 @@ Expõe os casos de uso por HTTP e monta a aplicação.
 | Método e rota | Caso de uso | Resposta |
 |---|---|---|
 | `GET /api/inicio` | `ObterInicio` | `200` com `InicioDto`; `404` se o usuário atual não existir ou não tiver nível atual |
-| `GET /api/temas/{codigo}/proxima-historia` | `ObterProximaHistoria` | `200` com `HistoriaDto`; `404` se o tema não existir ou não tiver história-base |
+| `GET /api/temas/{codigo}/proxima-historia` | `ObterProximaHistoria` | `200` com `HistoriaDto` (a gerada `Pronta` mais antiga do usuário, se houver — ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md) —, senão a história-base); `404` se o tema não existir ou não tiver nenhuma história pronta |
 | `GET /api/historias/{id}` | `ObterHistoria` | `200` com `HistoriaDto`; `404` se a história não existir ou pertencer a outro usuário |
 | `POST /api/historias/{id}/tentativas` | `RegistrarTentativa` | `200` com `ResultadoDaTentativaDto`; `400` se as respostas não cobrirem exatamente as interações da história ou alguma resposta for inválida para o seu passo; `404` se a história não existir ou pertencer a outro usuário |
 | `GET /api/historico` | `ObterHistorico` | `200` com `HistoricoDto` (sempre; sem tentativas, `temas` vem vazio) |
 | `POST /api/audios` | `PrepararAudio` | `200` com `AudioPreparadoDto`; `400` se o texto estiver vazio/>300 caracteres ou o personagem não tiver voz; `503` se a voz ainda não estiver pronta (modelo baixando ou carregando) |
 | `GET /api/audios/{hash}` | `ObterArquivoDeAudio` | `200` com o WAV (`audio/wav`, aceita `Range`/`206`, `Cache-Control: public, max-age=31536000, immutable`); `404` se o hash for inválido ou o áudio não existir |
+| `POST /api/temas/{codigo}/historias` | `GerarHistoria` | `201` com `ResultadoDaGeracaoDto` e `Location: /api/historias/{id}` se uma das até 3 tentativas aprovar; `422` com o mesmo DTO (`sucesso: false`) se as 3 reprovarem; `404` se o tema não existir; `503` se o Gemini estiver indisponível |
 
 Exemplo de resposta de `/api/inicio`:
 
@@ -138,6 +139,30 @@ Exemplo de resposta de `/api/temas/cafe/proxima-historia` (resumida):
 }
 ```
 
+Exemplo de `POST /api/temas/cafe/historias` (sem corpo; síncrono, pode levar mais de um minuto — gatilho manual até a entrega 07, ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md)):
+
+```json
+// resposta 201 (ResultadoDaGeracaoDto), com Location: /api/historias/7
+{ "sucesso": true, "historiaId": 7, "tentativas": 1, "erros": [] }
+```
+
+```json
+// resposta 422: as 3 tentativas reprovaram (resultado.sucesso = false); a próxima história do tema continua sendo a base
+{
+  "sucesso": false, "historiaId": null, "tentativas": 3,
+  "erros": [
+    "Tentativa 1: JSON inválido: ...",
+    "Tentativa 2: Passo 3: a história tem 2 interações; precisa de exatamente 4 interações, uma de cada tipo.",
+    "Tentativa 3: Revisor: a tradução de \"here you are\" em \"pt\" está errada."
+  ]
+}
+```
+
+```json
+// resposta 503 (ProblemDetails): o Gemini não respondeu (sem chave, cota, erro HTTP ou tempo esgotado)
+{ "title": "A geração de histórias está indisponível agora.", "status": 503, "detail": "O Gemini respondeu 402: Your prepayment credits are depleted." }
+```
+
 Em desenvolvimento, o documento OpenAPI fica em `http://localhost:5100/openapi/v1.json`.
 
 ## Inicialização (`Program.cs`)
@@ -158,6 +183,10 @@ Em desenvolvimento, o documento OpenAPI fica em `http://localhost:5100/openapi/v
 | `Voz:CaminhoDoModelo` | Caminho do `.onnx`; vazio = `%LOCALAPPDATA%\Idioma\modelos\<nome do arquivo de UrlDoModelo>` |
 | `Voz:PastaDosAudios` | Pasta do cache de áudio; vazio = `%LOCALAPPDATA%\Idioma\audios` |
 | `Voz:Habilitada` | Falso desliga a voz (não baixa nem carrega o modelo); usado pelos testes de integração (`FabricaDaApi`) |
+| `Gemini:Chave` | Chave da API do Gemini. **Nunca** no `appsettings.json`: só no user-secrets do projeto da API (ver [guias/configurar-ambiente.md](../guias/configurar-ambiente.md)) |
+| `Gemini:Modelo` | Modelo usado para gerar e revisar histórias (`gemini-3.8-flash`) |
+| `Gemini:IntervaloMinimoEntreChamadas` | Espera mínima entre o início de duas chamadas ao Gemini (7 s — limite por minuto do plano gratuito) |
+| `Gemini:TempoLimite` | Tempo máximo de uma chamada ao Gemini (2 min); passou disso, a geração fica indisponível (`503`) |
 
 A API escuta em `http://localhost:5100` (`Properties/launchSettings.json`).
 
@@ -172,3 +201,5 @@ Enquanto não há login, `UsuarioUnico` responde sempre o usuário 1. Quando o l
 As classes de teste de API ficam na coleção `Api` (`ColecaoDaApi`, com `[CollectionDefinition("Api")]` e `ICollectionFixture<FabricaDaApi>`): compartilham uma única `FabricaDaApi`, recriam o banco `IdiomaTestes` uma vez e não rodam em paralelo.
 
 `FabricaDaApi` desliga a voz real (`Voz:Habilitada = false`), aponta `Voz:PastaDosAudios` para uma pasta temporária própria (apagada no `Dispose`) e troca `IGeradorDeVoz` por `GeradorDeVozFalso` (`ConfigureTestServices`) — um dublê que conta as chamadas por texto, devolve um WAV mínimo válido e pode ser configurado para lançar uma falha (`Falha`) ou ficar não pronto (`Pronto = false`), sem nunca baixar ou carregar o modelo real.
+
+Desde a entrega 06, `FabricaDaApi` também configura `Gemini:Chave` como string vazia e troca `IGeradorDeHistorias`/`IRevisorDeHistorias` por dublês (`GeradorDeHistoriasFalso`, com uma fila de respostas — por padrão, o JSON da história-base do café com outro título — e `RevisorDeHistoriasFalso`): o Gemini real nunca é chamado nos testes. `GeracaoApiTestes` (coleção `Api`) cobre o endpoint `POST /api/temas/{codigo}/historias`: geração aprovada de primeira (`201`, e a gerada passa a ser a próxima história até ser jogada); 3 respostas inválidas em fila (`422`, a próxima continua a base); tema inexistente (`404`); gerador indisponível (`503`). Ao fim de cada teste, apaga as histórias geradas, as tentativas delas e os registros de geração — eles mudariam a próxima história e as situações recentes dos outros testes.

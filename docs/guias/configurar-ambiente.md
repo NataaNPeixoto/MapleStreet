@@ -41,12 +41,27 @@ npm test --prefix web
 
 ## Segredos
 
-A voz (Kokoro, desde a entrega 05) roda localmente e não precisa de nenhuma chave. A partir da entrega 06 (Gemini), a chave da IA fica em user-secrets, nunca no repositório:
+A voz (Kokoro, desde a entrega 05) roda localmente e não precisa de nenhuma chave. Desde a entrega 06, a geração de histórias usa o Gemini, e a chave fica no user-secrets, nunca no repositório (ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md)):
 
 ```powershell
-dotnet user-secrets init --project src/Idioma.Api
-dotnet user-secrets set "NomeDaChave" "valor" --project src/Idioma.Api
+dotnet user-secrets init --project src/Idioma.Api   # já feito (UserSecretsId no Idioma.Api.csproj); repetir não tem efeito
+dotnet user-secrets set "Gemini:Chave" "<sua chave>" --project src/Idioma.Api
 ```
+
+A chave sai de um projeto do [Google AI Studio](https://aistudio.google.com/apikey). **Atenção ao modo de faturamento do projeto escolhido:** uma chave de um projeto no modo **pago** (mesmo com uso gratuito) pode ter o crédito pré-pago esgotado — nesse caso toda chamada ao Gemini responde `HTTP 402` ("Your prepayment credits are depleted"), em qualquer modelo. A API trata isso como qualquer outro erro do Gemini: `POST /api/temas/{codigo}/historias` responde `503` com a mensagem do Google, e a história-base continua valendo normalmente (ver "Pendências" no [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md)). Para evitar isso:
+
+- **Recomendado:** gerar a chave a partir de um **projeto novo** em <https://aistudio.google.com/apikey> — um projeto novo nasce no plano gratuito.
+- **Alternativa:** remover o faturamento do projeto atual em <https://ai.studio/projects>, voltando-o ao plano gratuito.
+
+### Gerar uma história com a IA
+
+Com a API no ar e a chave gravada, `POST /api/temas/{codigo}/historias` gera uma história nova (síncrono — nesta entrega o gatilho é manual; pode levar mais de um minuto, por causa da espera entre chamadas ao Gemini):
+
+```powershell
+Invoke-RestMethod -Method Post http://localhost:5100/api/temas/cafe/historias
+```
+
+A resposta traz `sucesso`, `historiaId` (quando aprovada), `tentativas` e `erros` das tentativas reprovadas (ver [camadas/api.md](../camadas/api.md)). Cada tentativa de geração (aprovada ou não) fica gravada na tabela `RegistrosDeGeracao` do banco `Idioma` (`TemaId`, `NumeroDaTentativa`, `Sucesso`, `Erros`, `DuracaoEmMs`, `HistoriaId`) — útil para ver por que uma tentativa foi reprovada, sem precisar repetir a chamada.
 
 ## Armadilhas conhecidas
 

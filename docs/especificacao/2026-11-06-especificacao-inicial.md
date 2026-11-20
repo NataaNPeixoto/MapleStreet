@@ -203,7 +203,7 @@ Em desenvolvimento, o Vite faz proxy de `/api` para a API. Para testes no celula
 | `Tentativa` | Id, UsuarioId, HistoriaId, IniciadaEm, ConcluidaEm, Acertos, TotalDeInteracoes, XpGanho |
 | `RespostaDaTentativa` | TentativaId, IndiceDoPasso, RespostaDada, Correta (chave composta) |
 | `PalavraDoUsuario` | UsuarioId, Termo, Traducao, VezesVista, VezesErrada, UltimaVez (chave composta) |
-| `RegistroDeGeracao` | Id, TemaId, NumeroDaTentativa, Sucesso, Erros, DuracaoEmMs, CriadoEm |
+| `RegistroDeGeracao` | Id, TemaId, UsuarioId, NumeroDaTentativa, Sucesso, Erros, DuracaoEmMs, HistoriaId (nulo se reprovada), CriadoEm |
 
 O progresso de tema (histórias concluídas e acerto médio) é **calculado a partir das tentativas**, sem tabela própria. Níveis, temas e personagens entram por *seed*.
 
@@ -220,6 +220,7 @@ O progresso de tema (histórias concluídas e acerto médio) é **calculado a pa
 | `GET /api/historico` | Histórias jogadas, por tema |
 | `POST /api/audios` | Prepara (gera ou devolve do cache) o áudio de uma fala: hash do WAV, duração e fonemas com tempos; `400` se o texto ou a voz forem inválidos, `503` se a voz ainda não estiver pronta |
 | `GET /api/audios/{hash}` | O WAV de um áudio já preparado (aceita `Range`, `206`); `404` se o hash for inválido ou não existir |
+| `POST /api/temas/{codigo}/historias` | Gera agora uma história nova com o Gemini (síncrono, gatilho manual até a entrega 07 — ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md)): `201` com `ResultadoDaGeracaoDto` e `Location: /api/historias/{id}` se alguma das até 3 tentativas aprovar; `422` com o mesmo DTO (`sucesso: false`) se as 3 reprovarem; `404` se o tema não existir; `503` se o Gemini estiver indisponível (sem chave, cota, erro HTTP ou tempo esgotado) |
 
 ---
 
@@ -227,12 +228,12 @@ O progresso de tema (histórias concluídas e acerto médio) é **calculado a pa
 
 ### 7.1 Entrada enviada ao Gemini
 
-- **Nível:** regras do A2 (§4.1).
+- **Nível:** regras do A2 (§4.1); nesta entrega (§15), sem lista de vocabulário licenciada ainda, a única régua é o tamanho: no máximo 14 palavras por frase (`ValidadorDeHistoria.MaximoDePalavrasPorFrasePadrao`, ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md)).
 - **Tema:** cenário, situações possíveis, vocabulário-alvo, participantes com ficha de personalidade e jeito de falar.
-- **Aluno:** até 5 palavras para reforçar; últimas situações usadas no tema (para não repetir).
+- **Aluno:** até 5 palavras para reforçar (`PedidoDeGeracao.PalavrasDeReforco`; nesta entrega sempre vazio — as palavras fracas do usuário entram na entrega 07); últimas situações usadas no tema, para não repetir (`PedidoDeGeracao.SituacoesRecentes`).
 - **Formato:** 8 a 14 falas, narração de abertura, exatamente 4 interações (uma de cada tipo), perguntas e opções de compreensão em português.
 
-O pedido usa **saída estruturada** do Gemini (schema JSON obrigatório). Modelo: o modelo *Flash* mais recente disponível no plano gratuito.
+O pedido usa **saída estruturada** do Gemini (`responseJsonSchema`, schema montado por `SchemaDaHistoria`). Modelo: `gemini-3.8-flash`, configurável (`Gemini:Modelo`).
 
 ### 7.2 Schema da história
 
@@ -260,19 +261,19 @@ O pedido usa **saída estruturada** do Gemini (schema JSON obrigatório). Modelo
 }
 ```
 
-Emoções válidas: `neutra`, `feliz`, `triste`, `confusa`, `surpresa`. `falante` deve ser o código de um participante do tema.
+Emoções válidas: `neutra`, `feliz`, `triste`, `confusa`, `surpresa`. `falante` deve ser o código de um participante do tema. O schema (`SchemaDaHistoria.Montar`) descreve `passos` como um array de `anyOf` de 6 formas de objeto — uma por tipo de passo —, montado por pedido com os códigos dos participantes do tema; a aceitação desse `anyOf` pelo Gemini não foi confirmada numa chamada real ainda (ver "Pendências" no [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md)).
 
-### 7.3 Validação (C#, em `Idioma.Aplicacao`)
+### 7.3 Validação (C#, em `Idioma.Dominio`, `ValidadorDeHistoria`)
 
-Uma história só vira **Pronta** se passar em todas as regras:
+Uma história só vira **Pronta** se passar em todas as regras (14 regras ao todo, cada uma devolvendo mensagens em português que citam o passo):
 
-1. **Estrutura:** desserializa no modelo; falantes existem no tema; emoções válidas; 8–14 falas; exatamente 4 interações, uma de cada tipo; começa com narração; termina com fala; nunca duas interações seguidas.
-2. **Coerência:** trechos concatenados = texto da fala; `correta` dentro das opções; opções sem repetição; o `audio` da escuta aparece numa fala anterior; `textoAntes + resposta + textoDepois` corresponde à `falaSeguinte` do completar.
-3. **Nível:** frases dentro do limite de palavras; palavras fora da lista A2 só se estiverem no vocabulário-alvo do tema ou até um limite pequeno por história.
-4. **Reforço:** ao menos parte das palavras de reforço pedidas aparece no texto.
-5. **Revisor por IA:** segunda chamada ao Gemini que avalia gramática, naturalidade e correção das traduções e devolve uma lista de problemas; qualquer problema reprova.
+1. **Estrutura:** desserializa no modelo (leitura estrita — campo obrigatório ausente ou `emocao` fora do texto vira erro de contrato); falantes existem no tema; emoções válidas; 8–14 falas; exatamente 4 interações, uma de cada tipo; começa com narração; termina com fala; nunca duas interações seguidas.
+2. **Coerência:** trechos concatenados = texto da fala; `correta` dentro das opções, sem opções vazias ou repetidas; na escuta, a opção correta precisa ser o próprio `audio` (o que o aluno de fato ouve); o `audio` aparece, como palavras inteiras, numa fala anterior do mesmo falante; `textoAntes + resposta + textoDepois` (com o mesmo espaçamento do front) corresponde à `falaSeguinte` do completar; a `falaSeguinte` de "sua vez" repete exatamente a opção correta.
+3. **Nível:** cada frase (texto em inglês de cada fala) tem no máximo 14 palavras (§7.1); uma contração conta como uma palavra, um hífen conta como duas (limitação conhecida, ver ADR 011).
+4. **Reforço:** se houver palavras de reforço pedidas, ao menos metade (arredondando para cima) aparece no texto em inglês das falas.
+5. **Revisor por IA:** segunda chamada ao Gemini que avalia gramática, naturalidade e correção das traduções e devolve uma lista de problemas com gravidade `erro` ou `sugestao`; só `erro` reprova — desvio consciente da versão original desta regra, registrado no [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md).
 
-Falha → nova geração, até **3 tentativas**. Cada tentativa fica em `RegistroDeGeracao`. Se todas falharem, o tema usa uma **história-base** escrita à mão (pelo menos uma por tema), então nunca falta história.
+Falha → nova geração, até **3 tentativas** (`GerarHistoria`, em `Idioma.Aplicacao`). Cada tentativa fica em `RegistroDeGeracao`, incluindo os erros que voltam para o Gemini na tentativa seguinte. Se todas falharem, o tema usa uma **história-base** escrita à mão (pelo menos uma por tema), então nunca falta história. Nesta entrega, o gatilho é manual (`POST /api/temas/{codigo}/historias`, §6.4); a entrega 07 automatiza pelo `ServicoDeReserva` (§7.4).
 
 ### 7.4 Reserva
 
@@ -351,7 +352,7 @@ As decisões do brainstorm viram os primeiros ADRs (entre eles: geração por IA
 | 03 | `entrega/03-tela-historia` | Tela da história com uma história-base do Café servida pela API, 4 interações, voz do navegador | A história do café é jogável do início ao fim no desktop e no celular |
 | 04 | `entrega/04-progresso` | Tentativas, acerto, XP, conclusão de tema, palavras do usuário, tela inicial em cards, Histórico | Jogar uma história atualiza a tela inicial e o histórico |
 | 05 | `entrega/05-voz` | Voz Kokoro local (ADR 010, no lugar da Azure Speech do ADR 003), cache, fonemas/visemas, lip sync real, "devagar" sob demanda, escolha das vozes | Falas tocam com voz neural e boca sincronizada |
-| 06 | `entrega/06-geracao-ia` | Cliente Gemini, schema, validador, revisor, tentativas, fallback para história-base | Uma história nova gerada pela IA passa na validação e é jogável |
+| 06 | `entrega/06-geracao-ia` | Cliente Gemini, schema, validador, revisor, tentativas, fallback para história-base, gatilho manual (`POST /api/temas/{codigo}/historias`) — ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md) | Uma história nova gerada pela IA passa na validação e é jogável |
 | 07 | `entrega/07-reserva-reforco` | `ServicoDeReserva` e palavras fracas no prompt | Ao terminar uma história, a próxima fica pronta sem espera e reforça os erros |
 | 08 | `entrega/08-temas-a2` | Restaurante, Saúde e Trabalho completos: fundos de cenário, figurantes, histórias-base | Os 4 temas do A2 jogáveis; concluir os 4 libera o B1 (bloqueado como "em breve") |
 

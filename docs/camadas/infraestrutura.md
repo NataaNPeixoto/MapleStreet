@@ -1,13 +1,13 @@
 # Camada de infraestrutura (`Idioma.Infraestrutura`)
 
-Implementa as interfaces da Aplicação. Hoje: banco de dados com EF Core, voz neural local (Kokoro) e o armazenamento de áudio em disco. Na próxima entrega: cliente do Gemini.
+Implementa as interfaces da Aplicação. Hoje: banco de dados com EF Core, voz neural local (Kokoro), o armazenamento de áudio em disco e o cliente do Gemini (geração de histórias, ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md)).
 
 ## Banco de dados
 
 - **SQL Server LocalDB** em desenvolvimento. Connection string `Idioma` em `src/Idioma.Api/appsettings.json`.
 - `IdiomaDbContext` expõe `Usuarios`, `Niveis`, `Temas`, `Personagens`, `TemasPersonagens`, `Historias`, `Tentativas` e `PalavrasDosUsuarios`. Também implementa `IUnidadeDeTrabalho` (`Salvar` chama `SaveChangesAsync`): não há um objeto de unidade de trabalho separado, o próprio `DbContext` é registrado como essa interface.
 - Cada entidade tem sua configuração em `Dados/Configuracoes/` (tabela, tamanhos, índices, relacionamentos e dados iniciais).
-- Tabelas: `Niveis`, `Temas`, `Personagens`, `TemasPersonagens` (chave composta `TemaId` + `PersonagemId`), `Usuarios`, `Historias`, `Tentativas`, `RespostasDasTentativas` e `PalavrasDosUsuarios`.
+- Tabelas: `Niveis`, `Temas`, `Personagens`, `TemasPersonagens` (chave composta `TemaId` + `PersonagemId`), `Usuarios`, `Historias`, `Tentativas`, `RespostasDasTentativas`, `PalavrasDosUsuarios` e `RegistrosDeGeracao` (desde a entrega 06).
 
 ### Tabelas `Tentativas`, `RespostasDasTentativas` e `PalavrasDosUsuarios`
 
@@ -18,6 +18,10 @@ Implementa as interfaces da Aplicação. Hoje: banco de dados com EF Core, voz n
 ### Tabela `Historias`
 
 `HistoriaConfiguracao` grava `Origem` e `Situacao` como texto (`nvarchar(20)`), com FK para `Temas` em cascata (`TemaId`) e para `Usuarios` com `Restrict` (`UsuarioId`, nulo nas histórias-base) e um índice composto `TemaId` + `Origem` + `Situacao` (a consulta do `RepositorioDeHistorias` filtra por essas três colunas).
+
+### Tabela `RegistrosDeGeracao`
+
+Desde a entrega 06 (ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md)). `RegistroDeGeracaoConfiguracao`: chave `Id`; `Erros` limitado a `RegistroDeGeracao.TamanhoMaximoDosErros` (4000 caracteres) e obrigatório; FK para `Temas` e para `Usuarios` com `Restrict` (um registro de geração nunca é excluído em cascata); FK para `Historias` (`HistoriaId`, nulo numa tentativa reprovada) também com `Restrict`; índice composto `TemaId` + `CriadoEm`, usado por `RepositorioDeGeracao.SituacoesRecentes` para achar as últimas histórias geradas de um tema.
 
 ## Dados iniciais
 
@@ -33,7 +37,7 @@ Ficam em `HasData` nas configurações e, por isso, dentro da migration correspo
 dotnet ef migrations add NomeDaMudanca --project src/Idioma.Infraestrutura --startup-project src/Idioma.Api --output-dir Dados/Migracoes
 ```
 
-A API aplica as migrations pendentes ao iniciar (`PrepararBanco`). Para aplicar manualmente: `dotnet ef database update --project src/Idioma.Infraestrutura --startup-project src/Idioma.Api`. A migration `AdicionaTentativasEPalavras` criou as três tabelas desta entrega; não alterou nenhum dado inicial (`HasData`) existente. A migration `RenomeiaVozEDefineVozes` (entrega 05) renomeia a coluna `VozAzure` para `Voz` (`RenameColumn`, sem perder dados) e atualiza o `HasData` dos 10 personagens com as vozes Kokoro iniciais.
+A API aplica as migrations pendentes ao iniciar (`PrepararBanco`). Para aplicar manualmente: `dotnet ef database update --project src/Idioma.Infraestrutura --startup-project src/Idioma.Api`. A migration `AdicionaTentativasEPalavras` criou as três tabelas desta entrega; não alterou nenhum dado inicial (`HasData`) existente. A migration `RenomeiaVozEDefineVozes` (entrega 05) renomeia a coluna `VozAzure` para `Voz` (`RenameColumn`, sem perder dados) e atualiza o `HasData` dos 10 personagens com as vozes Kokoro iniciais. A migration `AdicionaRegistrosDeGeracao` (entrega 06) cria a tabela `RegistrosDeGeracao`, sem alterar nenhum dado inicial existente.
 
 ## Repositórios
 
@@ -48,6 +52,10 @@ A API aplica as migrations pendentes ao iniciar (`PrepararBanco`). Para aplicar 
 `RepositorioDePalavras.ListarDoUsuario` lê **com** rastreamento (sem `AsNoTracking`): `RegistrarTentativa` altera as palavras existentes diretamente nessas instâncias, e a unidade de trabalho grava as alterações junto com a tentativa nova.
 
 `RepositorioDePersonagens.ObterVoz` (`Dados/RepositorioDePersonagens.cs`) lê sem rastreamento só a coluna `Voz` pelo `Codigo`, devolvendo `null` se o personagem não existir ou não tiver voz preenchida.
+
+`RepositorioDeHistorias.ObterGeradaPronta` traz a história gerada (`Origem = Gerada`, `Situacao = Pronta`) mais antiga do usuário num tema, com tema e participantes (mesmo padrão `AsNoTracking` + `AsSplitQuery` das demais consultas desta classe); `MarcarComoJogada` grava direto no banco, sem passar pela unidade de trabalho (`ExecuteUpdateAsync`, só muda `Situacao` para `Jogada`, e só se a história ainda for `Gerada`/`Pronta` — ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md)).
+
+`RepositorioDeGeracao` (`Dados/RepositorioDeGeracao.cs`, desde a entrega 06): `Adicionar`/`AdicionarHistoria` só marcam para inserção (quem grava é a unidade de trabalho); `SituacoesRecentes` lê, sem rastreamento, a `situacao` das histórias geradas do usuário num tema, da mais recente para a mais antiga — lendo o JSON de `Conteudo` só até o campo `situacao` (`JsonDocument.Parse`, sem desserializar a história inteira), e ignorando silenciosamente (`null`) um conteúdo que não esteja no formato atual; `ObterTemaParaGeracao` carrega o tema com o nível e os participantes (com o personagem de cada um), para montar o `PedidoDeGeracao`.
 
 ## Voz (Kokoro)
 
@@ -77,14 +85,51 @@ Seção `Voz` do `appsettings.json`: `UrlDoModelo`, `PastaDosAudios` (vazio = `%
 
 Implementa `IArmazenamentoDeAudios` como *singleton*. Cada áudio vira dois arquivos em `<pasta>/<2 primeiros hex do hash>/`: `<hash>.wav` e `<hash>.json` (duração e fonemas, em camelCase). `Guardar` grava o WAV antes do JSON (`ObterDados` só considera o áudio pronto quando os dois existem) e os dois são gravados **atomicamente**: um arquivo temporário (`<caminho>.<guid>.tmp`) é escrito por inteiro e só então movido (`File.Move(..., overwrite: true)`) por cima do destino — nunca fica um arquivo pela metade. Se dois pedidos iguais chegam ao mesmo tempo e o segundo tenta mover por cima de um WAV que o primeiro já está servindo (aberto para leitura), o Windows recusa a troca; como o conteúdo seria idêntico (mesmo hash), o arquivo já gravado simplesmente fica. O hash é validado (`^[0-9a-f]{64}$`) de novo neste ponto — defesa em profundidade, mesmo já validado em `PrepararAudio`/`ObterArquivoDeAudio` — porque esta classe é quem efetivamente toca o disco.
 
+## Gemini
+
+Desde a entrega 06 (ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md)): gera e revisa histórias, "com trilhos" (cenário, situações e vocabulário-alvo do tema, fichas de personalidade). Isolado atrás de `IGeradorDeHistorias`/`IRevisorDeHistorias` (Aplicação, ver [aplicacao.md](aplicacao.md)).
+
+### `ClienteGemini` (`Gemini/ClienteGemini.cs`)
+
+*Singleton*. Chama `POST {UrlBase}/models/{Modelo}:generateContent`, pedindo saída estruturada (`generationConfig.responseJsonSchema`). A chave vai só no cabeçalho `x-goog-api-key`, nunca na URL nem em log.
+
+- **Uma chamada por vez:** `SemaphoreSlim(1,1)` serializa as chamadas, com um intervalo mínimo entre o início de duas (`OpcoesDoGemini.IntervaloMinimoEntreChamadas`, 7 s — limite por minuto do plano gratuito), medido com `TimeProvider.GetTimestamp`/`GetElapsedTime`.
+- **Sem chave:** `GeracaoIndisponivel`, com a mensagem orientando `dotnet user-secrets set "Gemini:Chave" ...`.
+- **`429`:** espera o `Retry-After` do cabeçalho ou o `retryDelay` do corpo (`google.rpc.RetryInfo`, ex. `"34s"`; sem nenhum dos dois, `EsperaPadraoApos429` = 30 s) e tenta **uma** vez mais; se a espera pedida passar de `EsperaMaximaApos429` (90 s), ou o segundo `429` também vier, `GeracaoIndisponivel`.
+- **Qualquer outro status fora de `200`** (`402`, outros `4xx`, `5xx`), erro de rede (`HttpRequestException`) ou tempo esgotado (`OpcoesDoGemini.TempoLimite`, 120 s, via um `CancellationTokenSource` ligado ao token recebido): `GeracaoIndisponivel`, com a `error.message` do corpo do Google resumida em até 500 caracteres (`MensagemDeErro`) — nunca a chave, que nem chega a ir no corpo.
+- **Resposta bloqueada ou sem conteúdo** (`finishReason` diferente de `STOP`, sem candidatos ou texto vazio): `InvalidOperationException`, para reprovar só aquela tentativa (`GerarHistoria` trata isso separado de `GeracaoIndisponivel`). Partes de "pensamento" (`thought: true`) são ignoradas ao montar o texto (`ExtrairTexto`).
+- Registrado como `AddHttpClient(ClienteGemini.NomeDoHttpClient, cliente => cliente.Timeout = Timeout.InfiniteTimeSpan)`: o tempo-limite é todo controlado por chamada dentro do `ClienteGemini`, não pelo `HttpClient`.
+
+### `SchemaDaHistoria` (`Gemini/SchemaDaHistoria.cs`)
+
+Monta o JSON Schema do contrato da história (spec §7.2) para o `responseJsonSchema`, por pedido (o `falante` só aceita os códigos dos participantes daquele tema). `passos` é um array de `anyOf` de 6 formas de objeto — uma por tipo de passo (`narracao`, `fala`, `compreensao`, `suaVez`, `escuta`, `completar`), cada uma com `tipo` num `enum` de um único valor e os campos obrigatórios daquele tipo (`required` em todos). O schema garante só a forma; o conteúdo (regras de negócio) é todo do `ValidadorDeHistoria` (Domínio, ver [dominio.md](dominio.md)). A aceitação desse `anyOf` pelo Gemini não foi confirmada numa chamada real — ver "Pendências" no [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md).
+
+### `MontadorDoPrompt` (`Gemini/MontadorDoPrompt.cs`)
+
+Monta os textos enviados ao Gemini, sempre em inglês (o conteúdo em português pedido à IA fica descrito em inglês nas instruções):
+
+- `InstrucaoDoGerador`: as regras fixas do nível e da estrutura da história (8 a 14 falas, exatamente 4 interações, uma de cada tipo, nunca seguidas, no máximo `ValidadorDeHistoria.MaximoDePalavrasPorFrasePadrao` palavras por frase inglesa — a mesma constante do Domínio, nunca pode divergir dela), o formato de cada tipo de passo e um exemplo de formato (a história-base do café, compactada numa linha só como referência de forma, pedindo uma situação diferente).
+- `PedidoDoGerador`: tema, cenário, participantes com ficha, situações possíveis, vocabulário-alvo, situações recentes (para não repetir) e palavras de reforço; na 2ª/3ª tentativa, acrescenta os erros da tentativa anterior (`PedidoDeGeracao.ErrosDaTentativaAnterior`), pedindo para evitá-los.
+- `InstrucaoDoRevisor`/`PedidoDoRevisor`: instrui o revisor a só marcar `"erro"` para gramática errada, frase não natural para um nativo americano, tradução errada, opção correta ambígua/duplicada ou conteúdo inadequado — o resto é `"sugestao"`.
+
+### `GeradorDeHistoriasGemini` e `RevisorDeHistoriasGemini` (`Gemini/`)
+
+Implementam `IGeradorDeHistorias` (temperatura 0,9 — mais variedade) e `IRevisorDeHistorias` (temperatura 0,2 — mais consistência), ambos chamando `ClienteGemini.GerarJson` com o prompt de `MontadorDoPrompt` e o schema correspondente (`SchemaDaHistoria.Montar` ou o schema fixo de problemas do revisor, `{ problemas: [{ gravidade, passo, descricao }] }`). `RevisorDeHistoriasGemini.Ler` normaliza qualquer `gravidade` que não seja exatamente `"sugestao"` como `"erro"` — na dúvida, reprova; um JSON fora do formato esperado vira `InvalidOperationException` (reprova só aquela tentativa).
+
+### `OpcoesDoGemini` (`Gemini/OpcoesDoGemini.cs`)
+
+Seção `Gemini` do `appsettings.json`: `Modelo` (`gemini-3.8-flash`), `UrlBase`, `IntervaloMinimoEntreChamadas` (7 s) e `TempoLimite` (120 s). `Chave` **nunca** vai no `appsettings.json`: fica só no user-secrets do projeto da API (`Gemini:Chave`, ver [guias/configurar-ambiente.md](../guias/configurar-ambiente.md)); nos testes de integração, `FabricaDaApi` configura `Gemini:Chave` como string vazia e troca `IGeradorDeHistorias`/`IRevisorDeHistorias` por dublês — o Gemini real nunca é chamado nos testes.
+
 ## Registro
 
-`AdicionarInfraestrutura()` registra o `DbContext`, os repositórios (`IRepositorioDeUsuarios`, `IRepositorioDeHistorias`, `IRepositorioDeTentativas`, `IRepositorioDePalavras`, `IRepositorioDePersonagens`) e `IUnidadeDeTrabalho` apontando para a instância do `IdiomaDbContext` já resolvida no mesmo escopo (`provedor.GetRequiredService<IdiomaDbContext>()`). A connection string é lida quando o `DbContext` é criado, o que permite aos testes de integração apontar para outro banco.
+`AdicionarInfraestrutura()` registra o `DbContext`, os repositórios (`IRepositorioDeUsuarios`, `IRepositorioDeHistorias`, `IRepositorioDeTentativas`, `IRepositorioDePalavras`, `IRepositorioDePersonagens`, `IRepositorioDeGeracao`) e `IUnidadeDeTrabalho` apontando para a instância do `IdiomaDbContext` já resolvida no mesmo escopo (`provedor.GetRequiredService<IdiomaDbContext>()`). A connection string é lida quando o `DbContext` é criado, o que permite aos testes de integração apontar para outro banco.
 
-Também registra `OpcoesDaVoz` (`BindConfiguration`), `IArmazenamentoDeAudios`/`GeradorDeVozKokoro` como *singletons* (`IGeradorDeVoz` resolve para a mesma instância de `GeradorDeVozKokoro`) e `PreparadorDaVoz` como `IHostedService` (`AddHostedService`).
+Também registra `OpcoesDaVoz` (`BindConfiguration`), `IArmazenamentoDeAudios`/`GeradorDeVozKokoro` como *singletons* (`IGeradorDeVoz` resolve para a mesma instância de `GeradorDeVozKokoro`) e `PreparadorDaVoz` como `IHostedService` (`AddHostedService`); e `OpcoesDoGemini` (`BindConfiguration`), `ClienteGemini` como *singleton* e `IGeradorDeHistorias`/`IRevisorDeHistorias` como *scoped*.
 
 ## Pacotes
 
 `System.Security.Cryptography.Pkcs` está fixado em 10.0.14 no `.csproj` para substituir a versão com alertas de segurança que o `Microsoft.Data.SqlClient` traz. Quando o SqlClient trouxer uma versão corrigida, essa referência pode sair.
 
 `KokoroSharp.CPU` 0.8.4 (MIT) traz o `Microsoft.ML.OnnxRuntime` e o fonemizador `MisakiSharp` (Apache-2.0) — ver [ADR 010](../decisoes/010-voz-local-com-kokoro.md).
+
+`Microsoft.Extensions.Http` (desde a entrega 06) traz `AddHttpClient`/`IHttpClientFactory`, usado pelo `ClienteGemini`. O projeto de testes (`Idioma.Testes`) usa `JsonSchema.Net` só para conferir, nos testes, que o schema montado por `SchemaDaHistoria` tem a forma esperada — nunca referenciado pela Infraestrutura em produção.

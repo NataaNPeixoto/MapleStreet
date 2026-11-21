@@ -55,13 +55,35 @@ A chave sai de um projeto do [Google AI Studio](https://aistudio.google.com/apik
 
 ### Gerar uma história com a IA
 
-Com a API no ar e a chave gravada, `POST /api/temas/{codigo}/historias` gera uma história nova (síncrono — nesta entrega o gatilho é manual; pode levar mais de um minuto, por causa da espera entre chamadas ao Gemini):
+Com a API no ar e a chave gravada, `POST /api/temas/{codigo}/historias` gera uma história nova na hora (síncrono; pode levar mais de um minuto, por causa da espera entre chamadas ao Gemini). Desde a entrega 07 ([ADR 012](../decisoes/012-reserva-em-segundo-plano.md)), isso também acontece **automaticamente** em segundo plano (ver "Acompanhar a reserva" abaixo); o endpoint manual continua funcionando do mesmo jeito, por exemplo para forçar uma reposição sem esperar o atraso ou o reagendamento:
 
 ```powershell
 Invoke-RestMethod -Method Post http://localhost:5100/api/temas/cafe/historias
 ```
 
 A resposta traz `sucesso`, `historiaId` (quando aprovada), `tentativas` e `erros` das tentativas reprovadas (ver [camadas/api.md](../camadas/api.md)). Cada tentativa de geração (aprovada ou não) fica gravada na tabela `RegistrosDeGeracao` do banco `Idioma` (`TemaId`, `NumeroDaTentativa`, `Sucesso`, `Erros`, `DuracaoEmMs`, `HistoriaId`) — útil para ver por que uma tentativa foi reprovada, sem precisar repetir a chamada.
+
+### Acompanhar a reserva e o reforço nos logs
+
+Desde a entrega 07 ([ADR 012](../decisoes/012-reserva-em-segundo-plano.md)), a API repõe a reserva de cada tema automaticamente: ao subir (depois de 20 s, `Reserva:AtrasoAoIniciar`) e sempre que uma história é jogada até o fim. Tudo aparece no log do console (`dotnet run --project src/Idioma.Api`), sem precisar abrir o banco:
+
+```text
+info: Idioma.Infraestrutura.Reserva.ServicoDeReserva[0]
+      Reserva: repondo cafe do usuário 1 daqui a 20 s.
+info: Idioma.Aplicacao.Geracao.GerarHistoria[0]
+      Gerando uma história de 'cafe' para o usuário 1; palavras de reforço: small, muffin.
+info: Idioma.Infraestrutura.Reserva.ServicoDeReserva[0]
+      Reserva de 'cafe' (usuário 1): Gerada, história 8, em 39,2 s; áudios prontos 12, pendentes 0.
+```
+
+- **"palavras de reforço: ..."** (ou `"nenhuma"`): aparece em toda chamada ao Gemini para gerar uma história (`GerarHistoria`), automática ou manual — são as até 5 palavras que o usuário mais erra (`SelecionarPalavrasDeReforco`, spec §4.3).
+- **"Reserva de '{tema}' ... {Situação}, história {id} ... áudios prontos N, pendentes M"**: o resultado de cada reposição. `Situação` é `JaHavia` (já tinha uma pronta, só completou áudio), `Gerada` (gerou e aprovou) ou `Reprovada` (as 3 tentativas falharam; a história-base continua valendo).
+- Uma reposição que bate numa `GeracaoIndisponivel` (sem chave, cota, rede) loga um `Warning` com o motivo e o reagendamento (`"nova tentativa em N min"`, 1/5/15 min; depois disso, `"desistindo até o próximo gatilho"`).
+- **Desligar a reserva:** `Reserva__Habilitada=false` (variável de ambiente; o `__` separa as seções, como nas demais chaves do ASP.NET Core) ou `"Reserva": { "Habilitada": false }` no `appsettings.Development.json` — nenhuma geração automática acontece, só o gatilho manual (`POST /api/temas/{codigo}/historias`) continua disponível.
+
+### Cota do Gemini
+
+O plano gratuito tem limite por minuto (`Gemini:IntervaloMinimoEntreChamadas`, 7 s entre chamadas) e limite diário. Um `429` de limite por minuto é absorvido automaticamente (espera e tenta de novo). Um `429` que pede uma espera longa (cota diária esgotada) faz o `ClienteGemini` tentar uma vez o `Gemini:ModeloReserva` (que tem cota própria) em vez de esperar — ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md); se a reserva também recusar, a chamada (manual ou automática) fica indisponível (`GeracaoIndisponivel`/`503`) até o dia seguinte ou até a cota renovar. Com a reserva em segundo plano ligada, isso aparece no log como um reagendamento (ver acima) em vez de um erro imediato para o usuário.
 
 ## Armadilhas conhecidas
 

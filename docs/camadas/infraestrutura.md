@@ -1,6 +1,6 @@
 # Camada de infraestrutura (`Idioma.Infraestrutura`)
 
-Implementa as interfaces da Aplicação. Hoje: banco de dados com EF Core, voz neural local (Kokoro), o armazenamento de áudio em disco e o cliente do Gemini (geração de histórias, ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md)).
+Implementa as interfaces da Aplicação. Hoje: banco de dados com EF Core, voz neural local (Kokoro), o armazenamento de áudio em disco, o cliente do Gemini (geração de histórias, ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md)) e o serviço de reserva em segundo plano (ver [ADR 012](../decisoes/012-reserva-em-segundo-plano.md)).
 
 ## Banco de dados
 
@@ -95,7 +95,7 @@ Desde a entrega 06 (ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemin
 
 - **Uma chamada por vez:** `SemaphoreSlim(1,1)` serializa as chamadas, com um intervalo mínimo entre o início de duas (`OpcoesDoGemini.IntervaloMinimoEntreChamadas`, 7 s — limite por minuto do plano gratuito), medido com `TimeProvider.GetTimestamp`/`GetElapsedTime`.
 - **Sem chave:** `GeracaoIndisponivel`, com a mensagem orientando `dotnet user-secrets set "Gemini:Chave" ...`.
-- **`429`:** espera o `Retry-After` do cabeçalho ou o `retryDelay` do corpo (`google.rpc.RetryInfo`, ex. `"34s"`; sem nenhum dos dois, `EsperaPadraoApos429` = 30 s) e tenta **uma** vez mais, com o mesmo modelo; se a espera pedida passar de `EsperaMaximaApos429` (90 s), ou o segundo `429` também vier, `GeracaoIndisponivel`.
+- **`429`:** espera o `Retry-After` do cabeçalho ou o `retryDelay` do corpo (`google.rpc.RetryInfo`, ex. `"34s"`; sem nenhum dos dois, `EsperaPadraoApos429` = 30 s) e tenta **uma** vez mais, com o mesmo modelo — **se** a espera pedida não passar de `EsperaMaximaApos429` (90 s). Se passar (cota diária esgotada — não adianta esperar) ou se o segundo `429` também vier com espera longa, a chamada tenta **uma** vez o `OpcoesDoGemini.ModeloReserva` em vez de esperar, respeitando o mesmo intervalo mínimo entre chamadas (desde a entrega 07, ver "Nota" no [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md) e o [ADR 012](../decisoes/012-reserva-em-segundo-plano.md)); sem `ModeloReserva`, ou se a reserva também responder `429`/`5xx`, `GeracaoIndisponivel`. Um segundo `429` com espera curta desiste direto (sem tentar a reserva), como antes desta entrega.
 - **`500`/`502`/`503`/`504`** (erro passageiro do Google — no teste real, o `503` de alta demanda do modelo principal foi o caso comum): tenta de novo **uma** vez com o `OpcoesDoGemini.ModeloReserva`, respeitando o mesmo intervalo mínimo entre chamadas; se `ModeloReserva` estiver vazio, ou a reserva também responder um desses status, `GeracaoIndisponivel`. Qual modelo gerou a resposta usada é sempre logado (`Information`).
 - **Qualquer outro status fora de `200`** (`402`, outros `4xx`), erro de rede (`HttpRequestException`) ou tempo esgotado (`OpcoesDoGemini.TempoLimite`, 120 s, via um `CancellationTokenSource` ligado ao token recebido): `GeracaoIndisponivel` direto, sem tentar a reserva, com a `error.message` do corpo do Google resumida em até 500 caracteres (`MensagemDeErro`) — nunca a chave, que nem chega a ir no corpo.
 - **Resposta bloqueada ou sem conteúdo** (`finishReason` diferente de `STOP`, sem candidatos ou texto vazio): `InvalidOperationException`, para reprovar só aquela tentativa (`GerarHistoria` trata isso separado de `GeracaoIndisponivel`). Partes de "pensamento" (`thought: true`) são ignoradas ao montar o texto (`ExtrairTexto`).
@@ -121,11 +121,29 @@ Implementam `IGeradorDeHistorias` (temperatura 0,9 — mais variedade) e `IRevis
 
 Seção `Gemini` do `appsettings.json`: `Modelo` (`gemini-3.8-flash`), `ModeloReserva` (`gemini-3.5-flash-lite`, usado quando o principal responder `500`/`502`/`503`/`504`; vazio desliga a reserva), `UrlBase`, `IntervaloMinimoEntreChamadas` (7 s) e `TempoLimite` (120 s). `Chave` **nunca** vai no `appsettings.json`: fica só no user-secrets do projeto da API (`Gemini:Chave`, ver [guias/configurar-ambiente.md](../guias/configurar-ambiente.md)); nos testes de integração, `FabricaDaApi` configura `Gemini:Chave` como string vazia e troca `IGeradorDeHistorias`/`IRevisorDeHistorias` por dublês — o Gemini real nunca é chamado nos testes.
 
+## Reserva
+
+Desde a entrega 07 (ver [ADR 012](../decisoes/012-reserva-em-segundo-plano.md)): repõe automaticamente a próxima história de cada tema, em segundo plano. Isolado atrás de `IFilaDeReserva` (Aplicação, ver [aplicacao.md](aplicacao.md)), que o resto do código usa para enfileirar um pedido sem conhecer a fila nem o `BackgroundService` por trás dela.
+
+### `ServicoDeReserva` (`Reserva/ServicoDeReserva.cs`)
+
+*Singleton*, registrado nos dois papéis que implementa: `IFilaDeReserva` (para quem enfileira pedidos, ex. `RegistrarTentativa`) e `IHostedService`/`BackgroundService` (para o host chamar `ExecuteAsync`).
+
+- **Fila em memória:** `Channel<PedidoDeReserva>` sem limite, com um único consumidor (`SingleReader = true`); um `HashSet` de pendentes (protegido por um `Lock`) evita duplicar o mesmo usuário+tema enquanto ele ainda não foi atendido. A fila **não sobrevive a um reinício** da API — é reconstruída enfileirando de novo os temas configurados ao subir.
+- **Um escopo de DI por pedido:** `IServiceScopeFactory.CreateAsyncScope()` resolve um `ReporReserva` scoped para cada pedido atendido (`Atender`), do mesmo jeito que um request HTTP resolveria — nenhum `DbContext` é compartilhado entre pedidos.
+- **Ao subir** (`ExecuteAsync`): libera a inicialização da API com `Task.Yield()` logo no início (nunca atrasa o startup); se `Reserva:Habilitada` for falso, loga e termina sem subir a fila. Senão, enfileira (`Enfileirar`) a reposição de cada tema de `OpcoesDaReserva.TemasParaRepor()` para `Reserva:UsuarioId`, espera `Reserva:AtrasoAoIniciar` (`TimeProvider`, para testar sem esperar de verdade) e só então começa a consumir a fila (`fila.Reader.ReadAllAsync`).
+- **Reagendamento:** um pedido que lança `GeracaoIndisponivel` (via `ReporReserva` → `GerarHistoria`) é reagendado com espera crescente — `EsperasAposIndisponivel` = 1, 5 e 15 min —, contada por usuário+tema (`indisponiveisSeguidas`); depois da terceira espera, desiste (loga `Warning`) até o próximo gatilho. `Enfileirar` (qualquer gatilho novo, incluindo os da subida) zera essa contagem antes de colocar o pedido na fila — um problema passageiro não atrasa pedidos futuros. Qualquer outra exceção só é logada (`Error`) e a fila segue para o próximo pedido.
+- **Ao atender com sucesso:** loga (`Information`) a situação (`JaHavia`/`Gerada`/`Reprovada`), o id da história, o tempo gasto e os áudios preparados/pendentes (`ResultadoDaReposicao`, ver [aplicacao.md](aplicacao.md)) — é o que aparece no console ao acompanhar a reserva (ver [guias/configurar-ambiente.md](../guias/configurar-ambiente.md)).
+
+### `OpcoesDaReserva` (`Reserva/OpcoesDaReserva.cs`)
+
+Seção `Reserva` do `appsettings.json`: `Habilitada` (padrão `true`; `false` desliga tudo — `Enfileirar` ignora os pedidos e o `BackgroundService` não sobe a fila nem repõe nada ao iniciar), `Temas` (lista; vazia usa `TemasPadrao` = `["cafe"]` — sem valor inicial na propriedade, para o *binder* da configuração não acrescentar os itens configurados a uma lista já preenchida), `AtrasoAoIniciar` (padrão 20 s) e `UsuarioId` (padrão 1, o usuário único enquanto não há login). `TemasParaRepor()` resolve a lista efetiva (o padrão, ou os temas configurados sem vazios, aparados e sem repetição).
+
 ## Registro
 
 `AdicionarInfraestrutura()` registra o `DbContext`, os repositórios (`IRepositorioDeUsuarios`, `IRepositorioDeHistorias`, `IRepositorioDeTentativas`, `IRepositorioDePalavras`, `IRepositorioDePersonagens`, `IRepositorioDeGeracao`) e `IUnidadeDeTrabalho` apontando para a instância do `IdiomaDbContext` já resolvida no mesmo escopo (`provedor.GetRequiredService<IdiomaDbContext>()`). A connection string é lida quando o `DbContext` é criado, o que permite aos testes de integração apontar para outro banco.
 
-Também registra `OpcoesDaVoz` (`BindConfiguration`), `IArmazenamentoDeAudios`/`GeradorDeVozKokoro` como *singletons* (`IGeradorDeVoz` resolve para a mesma instância de `GeradorDeVozKokoro`) e `PreparadorDaVoz` como `IHostedService` (`AddHostedService`); e `OpcoesDoGemini` (`BindConfiguration`), `ClienteGemini` como *singleton* e `IGeradorDeHistorias`/`IRevisorDeHistorias` como *scoped*.
+Também registra `OpcoesDaVoz` (`BindConfiguration`), `IArmazenamentoDeAudios`/`GeradorDeVozKokoro` como *singletons* (`IGeradorDeVoz` resolve para a mesma instância de `GeradorDeVozKokoro`) e `PreparadorDaVoz` como `IHostedService` (`AddHostedService`); `OpcoesDoGemini` (`BindConfiguration`), `ClienteGemini` como *singleton* e `IGeradorDeHistorias`/`IRevisorDeHistorias` como *scoped*; e, desde a entrega 07, `OpcoesDaReserva` (`BindConfiguration`) e `ServicoDeReserva` como *singleton*, com `IFilaDeReserva` e o `IHostedService` resolvendo para essa mesma instância (`provedor.GetRequiredService<ServicoDeReserva>()`).
 
 ## Pacotes
 

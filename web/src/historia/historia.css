@@ -68,10 +68,56 @@ body.pagina-historia input:focus-visible { outline: 3px solid var(--destaque); o
 .cenario-quadro { position: absolute; right: 7%; top: 9%; width: 30%; max-width: 190px; padding: 8px 10px; border-radius: 8px; background: #3E4A43; color: #F4EBD6; border: 4px solid #A8754F; font-size: clamp(10px, 1.6vw, 13px); line-height: 1.35; }
 .cenario-quadro b { display: block; letter-spacing: .08em; font-size: 1.05em; }
 .cenario-balcao { position: absolute; right: 0; bottom: 0; width: 56%; height: 24%; background: #A8754F; border-top: 8px solid #C08A5E; z-index: 2; }
+
+/* restaurante: parede com quadros, janela noturna, luminária e mesa com toalha */
+.palco-restaurante { background: linear-gradient(#F1D9C6 0 68%, #9A5A45 68% 71%, #B9765C 71% 100%); }
+.cenario-janela-noite { position: absolute; left: 5%; top: 10%; width: 24%; height: 40%; border-radius: 40% 40% 8px 8px / 30% 30% 8px 8px; border: 6px solid #FFF8EE; background: radial-gradient(circle at 30% 70%, #FFF6D8 0 1.5px, transparent 2.5px), radial-gradient(circle at 60% 40%, #FFF6D8 0 1.5px, transparent 2.5px), radial-gradient(circle at 82% 78%, #FFF6D8 0 1px, transparent 2px), linear-gradient(#24305A, #3E4C7E); overflow: hidden; }
+.cenario-lua { position: absolute; right: 16%; top: 16%; width: 22%; aspect-ratio: 1; border-radius: 50%; background: #FFF1C2; box-shadow: 0 0 12px rgba(255, 241, 194, .6); }
+.cenario-molduras { position: absolute; right: 8%; top: 12%; display: flex; gap: 6%; width: 34%; height: 30%; }
+.cenario-molduras i { flex: 1; border: 5px solid #C99A4E; border-radius: 4px; background: linear-gradient(#F4C27A 0 55%, #7FB08A 55% 100%); }
+.cenario-molduras i + i { flex: .75; margin-top: 8%; background: radial-gradient(circle at 50% 55%, #E5735E 0 28%, transparent 30%), #F6E7CF; }
+.cenario-luminaria { position: absolute; left: 34%; top: 0; width: 13%; max-width: 80px; height: 16%; transform: translateX(-50%); }
+.cenario-luminaria::before { content: ""; position: absolute; left: calc(50% - 1px); top: 0; width: 2px; height: 55%; background: #5C3B30; }
+.cenario-luminaria::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 45%; border-radius: 50% 50% 6px 6px / 90% 90% 6px 6px; background: #C9573F; box-shadow: 0 10px 24px rgba(255, 214, 140, .55); }
+.cenario-mesa { position: absolute; right: 0; bottom: 0; width: 70%; height: 19%; background: linear-gradient(90deg, transparent 0 36%, #B9473A 36% 52%, transparent 52%), #FFFDF8; border-top: 7px solid #F1E6D6; box-shadow: inset 0 -10px 0 #EFE3D2; z-index: 2; }
+.cenario-vela { position: absolute; left: 47%; bottom: 100%; width: 3%; max-width: 14px; height: 38%; margin-bottom: 7px; border-radius: 3px; background: #F7EFE0; }
+.cenario-vela::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 140%; aspect-ratio: .7; transform: translate(-50%, -2px); border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%; background: #FFB547; }
+
+/* saúde: farmácia com prateleiras de caixinhas, cruz verde e balcão */
+.palco-saude { background: linear-gradient(#E4F2ED 0 70%, #C9DED6 70% 100%); }
+.cenario-cruz { position: absolute; left: 7%; top: 10%; width: 12%; max-width: 72px; aspect-ratio: 1; border-radius: 8px; background: linear-gradient(#3FA06A, #3FA06A) center / 34% 80% no-repeat, linear-gradient(#3FA06A, #3FA06A) center / 80% 34% no-repeat, #FFFFFF; box-shadow: 0 0 0 4px #CDE7DA; }
+.cenario-prateleiras { position: absolute; right: 4%; top: 6%; width: 62%; height: 58%; display: flex; flex-direction: column; justify-content: space-around; padding: 0 3%; background: #F7FBF9; border: 5px solid #B9D6CA; border-radius: 6px; box-sizing: border-box; }
+.cenario-prateleiras i { display: block; height: 24%; border-bottom: 5px solid #9CC3B3; background: linear-gradient(90deg, #F28B82 0 9%, transparent 9% 11%, #7FB3E8 11% 22%, transparent 22% 24%, #F7D36B 24% 30%, transparent 30% 33%, #B79BDB 33% 44%, transparent 44% 47%, #7FC9A7 47% 55%, transparent 55% 58%, #F2A65E 58% 70%, transparent 70% 72%, #7FB3E8 72% 79%, transparent 79% 82%, #F28B82 82% 93%, transparent 93%) bottom / 100% 82% no-repeat; }
+.cenario-prateleiras i:nth-child(2) { background-size: 100% 68%; transform: scaleX(-1); }
+.cenario-prateleiras i:nth-child(3) { background-size: 100% 90%; filter: hue-rotate(-50deg); }
+.cenario-balcao-farmacia { position: absolute; right: 0; bottom: 0; width: 70%; height: 20%; background: linear-gradient(#FFFFFF 0 70%, #3FA06A 70% 78%, #FFFFFF 78%); border-top: 8px solid #9CC3B3; z-index: 2; }
+
+/* trabalho: estúdio claro com janelão, quadro de post-its e mesa com monitor */
+.palco-trabalho { background: linear-gradient(#F6F3EC 0 70%, #DCC7A4 70% 100%); }
+.cenario-janelao { position: absolute; left: 3%; top: 8%; width: 40%; height: 50%; border: 6px solid #FFFFFF; border-radius: 6px; box-sizing: border-box; background: linear-gradient(90deg, transparent 0 calc(33.3% - 3px), #FFFFFF calc(33.3% - 3px) calc(33.3% + 3px), transparent calc(33.3% + 3px) calc(66.6% - 3px), #FFFFFF calc(66.6% - 3px) calc(66.6% + 3px), transparent calc(66.6% + 3px)), linear-gradient(transparent 0 62%, #B8CFE0 62% 66%, transparent 66%), linear-gradient(#BFE0F4, #E6F3FA); }
+.cenario-postits { position: absolute; right: 6%; top: 9%; width: 32%; height: 40%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8%; padding: 5%; box-sizing: border-box; background: #FFFFFF; border: 4px solid #D9D2C4; border-radius: 6px; }
+.cenario-postits i { background: #FFE27A; transform: rotate(-4deg); border-radius: 2px; box-shadow: 0 2px 0 rgba(0, 0, 0, .06); }
+.cenario-postits i:nth-child(2) { background: #FF9FB2; transform: rotate(3deg); }
+.cenario-postits i:nth-child(3) { background: #8FD3C1; transform: rotate(-2deg); }
+.cenario-postits i:nth-child(4) { background: #9CC2F2; transform: rotate(4deg); }
+.cenario-postits i:nth-child(5) { background: #FFB870; transform: rotate(-3deg); }
+.cenario-mesa-trabalho { position: absolute; right: 0; bottom: 0; width: 70%; height: 18%; background: #F2E6D2; border-top: 8px solid #FFFFFF; z-index: 2; }
+/* Em telas largas os figurantes cobrem o canto direito: o quadro vai para o vão entre eles. */
+@media (min-width: 720px) {
+  .cenario-postits { right: auto; left: 57%; width: 20%; max-width: 170px; top: 6%; }
+}
+.cenario-mesa-trabalho .cenario-monitor { left: 3%; }
+.cenario-monitor { position: absolute; bottom: calc(100% + 8px); width: 13%; max-width: 80px; aspect-ratio: 1.5; border: 5px solid #3A3F4A; border-bottom-width: 9px; border-radius: 6px; background: linear-gradient(135deg, #CFE4F7 0 60%, #A9CBEF 60%); box-sizing: border-box; }
+.cenario-monitor::after { content: ""; position: absolute; left: 42%; top: 100%; width: 16%; height: 14px; background: #3A3F4A; }
 .ator { position: absolute; bottom: 0; height: 96%; width: 46%; max-width: 300px; }
 .ator svg { width: 100%; height: 100%; overflow: visible; display: block; }
 .ator-esquerda { left: 4%; z-index: 3; }
 .ator-direita { right: calc(6% + var(--posicao, 0) * 30%); z-index: 1; }
+/* Três personagens (protagonista + dois figurantes): cada um centrado num terço do palco.
+   As caixas se sobrepõem um pouco, mas o desenho ocupa só o miolo de cada uma. */
+.palco[data-atores="3"] .ator { width: 42%; transform: translateX(-50%); }
+.palco[data-atores="3"] .ator-esquerda { left: 17%; }
+.palco[data-atores="3"] .ator-direita { right: auto; left: calc(84% - var(--posicao, 0) * 33%); }
 .ator-nome { position: absolute; top: 4px; left: 50%; transform: translate(-50%, -4px); background: #fff; border-radius: 99px; padding: 2px 10px; font-size: 12px; font-weight: 900; opacity: 0; transition: opacity .2s, transform .2s; z-index: 5; white-space: nowrap; }
 .ator.falando .ator-nome { opacity: 1; transform: translate(-50%, 0); }
 .ator-esquerda .ator-nome { color: var(--nome-esquerda); }

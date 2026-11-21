@@ -32,6 +32,8 @@ export class Palco {
     });
 
     raiz.classList.add('palco', `palco-${codigoDoTema}`);
+    // O CSS aperta os atores quando há mais de um personagem à direita.
+    raiz.dataset.atores = String(ordenados.length);
     raiz.innerHTML = CENARIOS[codigoDoTema] ?? '';
 
     ordenados.forEach((participante, indice) => {

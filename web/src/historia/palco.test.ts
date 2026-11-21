@@ -62,6 +62,30 @@ describe('Palco', () => {
     expect(palco.personagem('marcus').bracoQueGesticula).toBe('esquerdo');
   });
 
+  it.each([
+    ['restaurante', 'garcom', '.cenario-mesa'],
+    ['saude', 'farmaceutico', '.cenario-cruz'],
+    ['trabalho', 'chefe', '.cenario-postits'],
+  ])('monta o cenário de %s com protagonista e dois figurantes', (tema, figurante, elementoCaracteristico) => {
+    const raiz = criarRaiz();
+
+    new Palco(raiz, [...participantes, { codigo: figurante, nome: figurante, protagonista: false }], tema);
+
+    expect(raiz.classList.contains(`palco-${tema}`)).toBe(true);
+    expect(raiz.querySelector(elementoCaracteristico)).not.toBeNull();
+    expect(raiz.dataset.atores).toBe('3');
+    const direita = [...raiz.querySelectorAll<HTMLElement>('.ator-direita')];
+    expect(direita.map(ator => ator.style.getPropertyValue('--posicao'))).toEqual(['0', '1']);
+  });
+
+  it('informa quantos atores estão no palco', () => {
+    const raiz = criarRaiz();
+
+    new Palco(raiz, participantes, 'cafe');
+
+    expect(raiz.dataset.atores).toBe('2');
+  });
+
   it('marca só quem está falando', () => {
     const raiz = criarRaiz();
     const palco = new Palco(raiz, participantes, 'cafe');

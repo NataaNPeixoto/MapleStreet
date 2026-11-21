@@ -9,7 +9,7 @@ Expõe os casos de uso por HTTP e monta a aplicação.
 | `GET /api/inicio` | `ObterInicio` | `200` com `InicioDto`; `404` se o usuário atual não existir ou não tiver nível atual |
 | `GET /api/temas/{codigo}/proxima-historia` | `ObterProximaHistoria` | `200` com `HistoriaDto` (a gerada `Pronta` mais antiga do usuário, se houver — ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md) —, senão a história-base); `404` se o tema não existir ou não tiver nenhuma história pronta |
 | `GET /api/historias/{id}` | `ObterHistoria` | `200` com `HistoriaDto`; `404` se a história não existir ou pertencer a outro usuário |
-| `POST /api/historias/{id}/tentativas` | `RegistrarTentativa` | `200` com `ResultadoDaTentativaDto`; `400` se as respostas não cobrirem exatamente as interações da história ou alguma resposta for inválida para o seu passo; `404` se a história não existir ou pertencer a outro usuário |
+| `POST /api/historias/{id}/tentativas` | `RegistrarTentativa` | `200` com `ResultadoDaTentativaDto`; `400` se as respostas não cobrirem exatamente as interações da história ou alguma resposta for inválida para o seu passo; `404` se a história não existir ou pertencer a outro usuário. Desde a entrega 07, também enfileira a reposição da reserva do tema jogado (`IFilaDeReserva.Enfileirar`), em segundo plano — a resposta não espera por isso (ver [ADR 012](../decisoes/012-reserva-em-segundo-plano.md)) |
 | `GET /api/historico` | `ObterHistorico` | `200` com `HistoricoDto` (sempre; sem tentativas, `temas` vem vazio) |
 | `POST /api/audios` | `PrepararAudio` | `200` com `AudioPreparadoDto`; `400` se o texto estiver vazio/>300 caracteres ou o personagem não tiver voz; `503` se a voz ainda não estiver pronta (modelo baixando ou carregando) |
 | `GET /api/audios/{hash}` | `ObterArquivoDeAudio` | `200` com o WAV (`audio/wav`, aceita `Range`/`206`, `Cache-Control: public, max-age=31536000, immutable`); `404` se o hash for inválido ou o áudio não existir |
@@ -188,6 +188,9 @@ Em desenvolvimento, o documento OpenAPI fica em `http://localhost:5100/openapi/v
 | `Gemini:ModeloReserva` | Modelo usado quando o principal responde `500`/`502`/`503`/`504` (`gemini-3.5-flash-lite`); vazio desliga a reserva |
 | `Gemini:IntervaloMinimoEntreChamadas` | Espera mínima entre o início de duas chamadas ao Gemini (7 s — limite por minuto do plano gratuito) |
 | `Gemini:TempoLimite` | Tempo máximo de uma chamada ao Gemini (2 min); passou disso, a geração fica indisponível (`503`) |
+| `Reserva:Habilitada` | Desde a entrega 07 ([ADR 012](../decisoes/012-reserva-em-segundo-plano.md)). Padrão `true`; `false` desliga a reserva em segundo plano inteira (nenhuma geração automática) — usado pelos testes de integração (`FabricaDaApi`) |
+| `Reserva:Temas` | Temas cuja reserva é reposta ao subir a API; vazio usa o padrão (`["cafe"]`) |
+| `Reserva:AtrasoAoIniciar` | Espera antes de atender o primeiro pedido de reserva ao subir (padrão 20 s), para o banco e a voz terminarem de subir |
 
 A API escuta em `http://localhost:5100` (`Properties/launchSettings.json`).
 
@@ -204,3 +207,5 @@ As classes de teste de API ficam na coleção `Api` (`ColecaoDaApi`, com `[Colle
 `FabricaDaApi` desliga a voz real (`Voz:Habilitada = false`), aponta `Voz:PastaDosAudios` para uma pasta temporária própria (apagada no `Dispose`) e troca `IGeradorDeVoz` por `GeradorDeVozFalso` (`ConfigureTestServices`) — um dublê que conta as chamadas por texto, devolve um WAV mínimo válido e pode ser configurado para lançar uma falha (`Falha`) ou ficar não pronto (`Pronto = false`), sem nunca baixar ou carregar o modelo real.
 
 Desde a entrega 06, `FabricaDaApi` também configura `Gemini:Chave` como string vazia e troca `IGeradorDeHistorias`/`IRevisorDeHistorias` por dublês (`GeradorDeHistoriasFalso`, com uma fila de respostas — por padrão, o JSON da história-base do café com outro título — e `RevisorDeHistoriasFalso`): o Gemini real nunca é chamado nos testes. `GeracaoApiTestes` (coleção `Api`) cobre o endpoint `POST /api/temas/{codigo}/historias`: geração aprovada de primeira (`201`, e a gerada passa a ser a próxima história até ser jogada); 3 respostas inválidas em fila (`422`, a próxima continua a base); tema inexistente (`404`); gerador indisponível (`503`). Ao fim de cada teste, apaga as histórias geradas, as tentativas delas e os registros de geração — eles mudariam a próxima história e as situações recentes dos outros testes.
+
+Desde a entrega 07 ([ADR 012](../decisoes/012-reserva-em-segundo-plano.md)), `FabricaDaApi` também desliga a reserva em segundo plano (`Reserva:Habilitada = false`) e troca `IFilaDeReserva` por `FilaDeReservaFalsa` (exposta como `FabricaDaApi.FilaDeReserva`), que só anota os pedidos recebidos — nenhum teste de API dispara geração automática nem precisa esperar por ela. `ProgressoApiTestes` confere que jogar uma história enfileira a reposição do tema certo.

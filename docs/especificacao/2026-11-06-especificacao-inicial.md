@@ -106,7 +106,7 @@ A progressão segue a escala **CEFR** (A1 → C2) como espinha dorsal. Dentro de
 ### 4.3 Reforço de palavras
 
 - Cada interação está ligada a um termo de vocabulário. Cada termo exibido ou cobrado é registrado por usuário (vezes visto, vezes errado, última vez).
-- Na geração da próxima história, até **5 termos mais fracos** do usuário entram no prompt como obrigatórios.
+- Na geração da próxima história, até **5 termos mais fracos** do usuário (`PrecisaDeReforco`: já errado ao menos uma vez e taxa de erro ≥ 25%) entram no prompt como obrigatórios — os de maior taxa de erro primeiro, depois os vistos há mais tempo (`SelecionarPalavrasDeReforco`, desde a entrega 07, [ADR 012](../decisoes/012-reserva-em-segundo-plano.md)). O validador reprova a história se menos da metade (arredondando para cima) dessas palavras não aparecer nas falas em inglês.
 - XP: 10 por história concluída + 5 por acerto.
 
 ---
@@ -230,7 +230,7 @@ O progresso de tema (histórias concluídas e acerto médio) é **calculado a pa
 
 - **Nível:** regras do A2 (§4.1); nesta entrega (§15), sem lista de vocabulário licenciada ainda, a única régua é o tamanho: no máximo 14 palavras por frase (`ValidadorDeHistoria.MaximoDePalavrasPorFrasePadrao`, ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md)).
 - **Tema:** cenário, situações possíveis, vocabulário-alvo, participantes com ficha de personalidade e jeito de falar.
-- **Aluno:** até 5 palavras para reforçar (`PedidoDeGeracao.PalavrasDeReforco`; nesta entrega sempre vazio — as palavras fracas do usuário entram na entrega 07); últimas situações usadas no tema, para não repetir (`PedidoDeGeracao.SituacoesRecentes`).
+- **Aluno:** até 5 palavras para reforçar (`PedidoDeGeracao.PalavrasDeReforco`, desde a entrega 07, [ADR 012](../decisoes/012-reserva-em-segundo-plano.md) — ver §4.3); últimas situações usadas no tema, para não repetir (`PedidoDeGeracao.SituacoesRecentes`).
 - **Formato:** 8 a 14 falas, narração de abertura, exatamente 4 interações (uma de cada tipo), perguntas e opções de compreensão em português.
 
 O pedido usa **saída estruturada** do Gemini (`responseJsonSchema`, schema montado por `SchemaDaHistoria`). Modelo: `gemini-3.8-flash`, configurável (`Gemini:Modelo`).
@@ -273,13 +273,17 @@ Uma história só vira **Pronta** se passar em todas as regras (14 regras ao tod
 4. **Reforço:** se houver palavras de reforço pedidas, ao menos metade (arredondando para cima) aparece no texto em inglês das falas.
 5. **Revisor por IA:** segunda chamada ao Gemini que avalia gramática, naturalidade e correção das traduções e devolve uma lista de problemas com gravidade `erro` ou `sugestao`; só `erro` reprova — desvio consciente da versão original desta regra, registrado no [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md).
 
-Falha → nova geração, até **3 tentativas** (`GerarHistoria`, em `Idioma.Aplicacao`). Cada tentativa fica em `RegistroDeGeracao`, incluindo os erros que voltam para o Gemini na tentativa seguinte. Se todas falharem, o tema usa uma **história-base** escrita à mão (pelo menos uma por tema), então nunca falta história. Nesta entrega, o gatilho é manual (`POST /api/temas/{codigo}/historias`, §6.4); a entrega 07 automatiza pelo `ServicoDeReserva` (§7.4).
+Falha → nova geração, até **3 tentativas** (`GerarHistoria`, em `Idioma.Aplicacao`). Cada tentativa fica em `RegistroDeGeracao`, incluindo os erros que voltam para o Gemini na tentativa seguinte. Se todas falharem, o tema usa uma **história-base** escrita à mão (pelo menos uma por tema), então nunca falta história. Desde a entrega 06, também pode ser acionada manualmente (`POST /api/temas/{codigo}/historias`, §6.4); desde a entrega 07, o gatilho normal é automático, pelo `ServicoDeReserva` (§7.4).
 
 ### 7.4 Reserva
 
-- O `ServicoDeReserva` mantém **1 história Pronta por tema** para o usuário.
-- Ao registrar uma tentativa, a API enfileira a reposição daquele tema; o serviço gera, valida, sintetiza o áudio e marca como Pronta.
-- A fila respeita os limites por minuto do plano gratuito do Gemini (fila sequencial com espera entre chamadas).
+Desde a entrega 07 (ver [ADR 012](../decisoes/012-reserva-em-segundo-plano.md)):
+
+- O `ServicoDeReserva` (Infraestrutura, `BackgroundService` + `IFilaDeReserva`) mantém **1 história Pronta por tema** para o usuário, com fila em memória (um `Channel`, um único consumidor, sem duplicar o mesmo usuário+tema pendente).
+- Ao terminar uma história (`RegistrarTentativa`, depois de salvar a tentativa e marcar a história jogada), a API enfileira a reposição daquele tema; `ReporReserva` (Aplicação) gera (`GerarHistoria`, com as palavras de reforço, §4.3), valida, revisa e, aprovada, **sintetiza de antemão o áudio de cada fala** (mesmo texto e falante que o front pré-carrega, para cair no mesmo cache). Se a história gerada já existir (`JaHavia`), só completa os áudios que faltarem.
+- Ao subir a API, a reserva dos temas configurados (`Reserva:Temas`, padrão `["cafe"]`) para o usuário único é reposta automaticamente, depois de uma pequena espera (`Reserva:AtrasoAoIniciar`, 20 s) para o banco e a voz terminarem de subir.
+- A fila respeita os limites por minuto do plano gratuito do Gemini (fila sequencial, um pedido por vez, com o mesmo intervalo mínimo entre chamadas do `ClienteGemini`). Uma geração indisponível (cota, rede, sem chave) reagenda o pedido com espera crescente (1, 5 e 15 min) antes de desistir até o próximo gatilho.
+- `Reserva:Habilitada = false` desliga a reserva inteira (nenhuma geração automática).
 
 ---
 
@@ -353,7 +357,7 @@ As decisões do brainstorm viram os primeiros ADRs (entre eles: geração por IA
 | 04 | `entrega/04-progresso` | Tentativas, acerto, XP, conclusão de tema, palavras do usuário, tela inicial em cards, Histórico | Jogar uma história atualiza a tela inicial e o histórico |
 | 05 | `entrega/05-voz` | Voz Kokoro local (ADR 010, no lugar da Azure Speech do ADR 003), cache, fonemas/visemas, lip sync real, "devagar" sob demanda, escolha das vozes | Falas tocam com voz neural e boca sincronizada |
 | 06 | `entrega/06-geracao-ia` | Cliente Gemini, schema, validador, revisor, tentativas, fallback para história-base, gatilho manual (`POST /api/temas/{codigo}/historias`) — ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md) | Uma história nova gerada pela IA passa na validação e é jogável |
-| 07 | `entrega/07-reserva-reforco` | `ServicoDeReserva` e palavras fracas no prompt | Ao terminar uma história, a próxima fica pronta sem espera e reforça os erros |
+| 07 | `entrega/07-reserva-reforco` | `ServicoDeReserva` (fila em segundo plano, áudio antecipado) e palavras fracas no prompt (`SelecionarPalavrasDeReforco`) — ver [ADR 012](../decisoes/012-reserva-em-segundo-plano.md) | Ao terminar uma história, a próxima fica pronta sem espera e reforça os erros |
 | 08 | `entrega/08-temas-a2` | Restaurante, Saúde e Trabalho completos: fundos de cenário, figurantes, histórias-base | Os 4 temas do A2 jogáveis; concluir os 4 libera o B1 (bloqueado como "em breve") |
 
 Cada entrega tem seu próprio plano de implementação, escrito antes de começar.

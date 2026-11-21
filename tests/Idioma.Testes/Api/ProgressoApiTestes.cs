@@ -38,6 +38,18 @@ public class ProgressoApiTestes(FabricaDaApi fabrica)
     }
 
     [Fact]
+    public async Task Jogar_a_historia_pede_a_reposicao_da_reserva_do_tema()
+    {
+        fabrica.FilaDeReserva.Limpar();
+        var cliente = fabrica.CreateClient();
+
+        var resposta = await cliente.PostAsJsonAsync("/api/historias/1/tentativas", RespostasDoCafe);
+
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+        Assert.Equal([(1, "cafe")], fabrica.FilaDeReserva.Pedidos);
+    }
+
+    [Fact]
     public async Task Respostas_incompletas_respondem_400_e_historia_inexistente_404()
     {
         var cliente = fabrica.CreateClient();

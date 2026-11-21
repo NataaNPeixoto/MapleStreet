@@ -1,6 +1,7 @@
 using Idioma.Aplicacao.Comum;
 using Idioma.Aplicacao.Geracao;
 using Idioma.Aplicacao.Historias;
+using Idioma.Aplicacao.Reserva;
 using Idioma.Aplicacao.Tentativas;
 using Idioma.Aplicacao.Usuarios;
 using Idioma.Dominio.Entidades;
@@ -27,7 +28,15 @@ internal sealed class HistoriasFalsas(params Historia[] historias) : IRepositori
         => Task.FromResult(historias.FirstOrDefault(h => h.Id == id));
 
     public Task<IReadOnlyList<Historia>> ListarBasesProntas(CancellationToken cancelamento)
-        => Task.FromResult<IReadOnlyList<Historia>>(historias);
+        => Task.FromResult<IReadOnlyList<Historia>>(historias.Where(h => h.Origem == OrigemDaHistoria.Base).ToList());
+
+    public Task<IReadOnlyList<Historia>> ListarGeradasProntas(int usuarioId, CancellationToken cancelamento)
+        => Task.FromResult<IReadOnlyList<Historia>>(historias
+            .Where(h => h.UsuarioId == usuarioId && h.Origem == OrigemDaHistoria.Gerada && h.Situacao == SituacaoDaHistoria.Pronta)
+            .OrderBy(h => h.CriadaEm)
+            .GroupBy(h => h.TemaId)
+            .Select(grupo => grupo.First())
+            .ToList());
 
     public Task<Historia?> ObterGeradaPronta(int usuarioId, string codigoDoTema, CancellationToken cancelamento)
         => Task.FromResult(historias
@@ -74,9 +83,13 @@ internal sealed class UnidadeDeTrabalhoFalsa : IUnidadeDeTrabalho
 {
     public int VezesSalvo { get; private set; }
 
+    /// Os tokens recebidos em cada `Salvar`, em ordem.
+    public List<CancellationToken> Cancelamentos { get; } = [];
+
     public Task Salvar(CancellationToken cancelamento)
     {
         VezesSalvo++;
+        Cancelamentos.Add(cancelamento);
         return Task.CompletedTask;
     }
 }
@@ -153,4 +166,23 @@ internal sealed class RevisorFalso(params IReadOnlyList<ProblemaDeRevisao>[] res
         Revisoes++;
         return Task.FromResult(fila.TryDequeue(out var problemas) ? problemas : (IReadOnlyList<ProblemaDeRevisao>)[]);
     }
+}
+
+/// Fila de reserva que só anota os pedidos (nunca gera nada). Usada também pela `FabricaDaApi`.
+public sealed class FilaDeReservaFalsa : IFilaDeReserva
+{
+    private readonly System.Collections.Concurrent.ConcurrentQueue<(int UsuarioId, string CodigoDoTema)> pedidos = new();
+
+    public IReadOnlyList<(int UsuarioId, string CodigoDoTema)> Pedidos => pedidos.ToList();
+
+    /// Chamada a cada pedido, antes de anotá-lo (para o teste observar o estado naquele momento).
+    public Action? AoEnfileirar { get; set; }
+
+    public void Enfileirar(int usuarioId, string codigoDoTema)
+    {
+        AoEnfileirar?.Invoke();
+        pedidos.Enqueue((usuarioId, codigoDoTema));
+    }
+
+    public void Limpar() => pedidos.Clear();
 }

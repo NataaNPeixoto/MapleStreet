@@ -1,0 +1,296 @@
+using System.Collections.Concurrent;
+using Idioma.Aplicacao;
+using Idioma.Aplicacao.Audios;
+using Idioma.Aplicacao.Comum;
+using Idioma.Aplicacao.Geracao;
+using Idioma.Aplicacao.Historias;
+using Idioma.Aplicacao.Personagens;
+using Idioma.Aplicacao.Tentativas;
+using Idioma.Dominio.Entidades;
+using Idioma.Infraestrutura.Dados.HistoriasBase;
+using Idioma.Infraestrutura.Reserva;
+using Idioma.Testes.Aplicacao;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Time.Testing;
+
+namespace Idioma.Testes.Infraestrutura;
+
+/// O serviço roda de verdade (fila, escopos, `ReporReserva` e `GerarHistoria` reais), com o gerador de
+/// histórias, os repositórios e a voz trocados por dublês. As esperas usam um relógio falso.
+public sealed class ServicoDeReservaTestes : IAsyncDisposable
+{
+    private static readonly TimeSpan Limite = TimeSpan.FromSeconds(10);
+
+    private readonly RelogioComTimers relogio = new();
+    private readonly GeradorRoteirizado gerador = new();
+    private readonly GeracaoFalsa geracao;
+    private readonly ServiceProvider provedor;
+    private ServicoDeReserva? servico;
+
+    public ServicoDeReservaTestes()
+    {
+        var trabalho = GerarHistoriaTestes.CriarCafe();
+        trabalho.Id = 2;
+        trabalho.Codigo = "trabalho";
+        trabalho.Nome = "Trabalho";
+        geracao = new GeracaoFalsa(GerarHistoriaTestes.CriarCafe(), trabalho);
+
+        var servicos = new ServiceCollection();
+        servicos.AddSingleton<TimeProvider>(relogio);
+        servicos.AdicionarAplicacao();
+        servicos.AddLogging();
+        servicos.AddSingleton<IRepositorioDeGeracao>(geracao);
+        servicos.AddSingleton<IRepositorioDeHistorias>(new HistoriasDaGeracao(geracao));
+        servicos.AddSingleton<IRepositorioDePalavras>(new PalavrasFalsas());
+        servicos.AddSingleton<IUnidadeDeTrabalho>(new UnidadeDeTrabalhoFalsa());
+        servicos.AddSingleton<IGeradorDeHistorias>(gerador);
+        servicos.AddSingleton<IRevisorDeHistorias>(new RevisorFalso());
+        servicos.AddSingleton<IGeradorDeVoz>(new VozNaoPronta());
+        servicos.AddSingleton<IArmazenamentoDeAudios>(new SemAudios());
+        servicos.AddSingleton<IRepositorioDePersonagens>(new PersonagensComVoz());
+        provedor = servicos.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
+    }
+
+    private async Task<ServicoDeReserva> Iniciar(params string[] temas)
+    {
+        var opcoes = new OpcoesDaReserva { AtrasoAoIniciar = TimeSpan.Zero, Temas = [.. temas] };
+        servico = new ServicoDeReserva(provedor.GetRequiredService<IServiceScopeFactory>(), Options.Create(opcoes), relogio, NullLogger<ServicoDeReserva>.Instance);
+        await servico.StartAsync(CancellationToken.None);
+        return servico;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        gerador.Liberar();
+        if (servico is not null)
+        {
+            await servico.StopAsync(CancellationToken.None);
+            servico.Dispose();
+        }
+
+        await provedor.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task Ao_iniciar_repoe_os_temas_configurados_e_atende_os_pedidos_em_ordem()
+    {
+        var reserva = await Iniciar("cafe", "trabalho");
+        await Esperar(() => geracao.Historias.Count == 2);
+
+        reserva.Enfileirar(1, "cafe");
+        await Esperar(() => geracao.Historias.Count == 3);
+
+        Assert.Equal(["Café", "Trabalho", "Café"], gerador.Temas);
+        Assert.Equal([1, 2, 1], geracao.Historias.Select(h => h.TemaId));
+        Assert.All(geracao.Historias, h => Assert.Equal(1, h.UsuarioId));
+    }
+
+    [Fact]
+    public async Task Pedido_igual_a_um_pendente_e_ignorado()
+    {
+        gerador.Segurar();
+        var reserva = await Iniciar("cafe");
+        await Esperar(() => gerador.Temas.Count == 1);
+
+        reserva.Enfileirar(1, "trabalho");
+        reserva.Enfileirar(1, "trabalho");
+        reserva.Enfileirar(2, "trabalho");
+        reserva.Enfileirar(1, "trabalho");
+        gerador.Liberar();
+        await Esperar(() => geracao.Historias.Count == 3);
+        await Task.Delay(100);
+
+        Assert.Equal(["Café", "Trabalho", "Trabalho"], gerador.Temas);
+        Assert.Equal([1, 1, 2], geracao.Historias.Select(h => h.UsuarioId!.Value));
+    }
+
+    [Fact]
+    public async Task Geracao_indisponivel_reagenda_com_espera_crescente_e_depois_desiste()
+    {
+        gerador.Falha = new GeracaoIndisponivel("Cota esgotada.");
+        await Iniciar("cafe");
+
+        await Esperar(() => gerador.Temas.Count == 1);
+        foreach (var (espera, chamadas) in new[] { (1, 2), (5, 3), (15, 4) })
+        {
+            await Esperar(() => relogio.TimersCriados == chamadas - 1);
+            relogio.Advance(TimeSpan.FromMinutes(espera) - TimeSpan.FromSeconds(1));
+            await Task.Delay(100);
+            Assert.Equal(chamadas - 1, gerador.Temas.Count);
+
+            relogio.Advance(TimeSpan.FromSeconds(1));
+            await Esperar(() => gerador.Temas.Count == chamadas);
+        }
+
+        relogio.Advance(TimeSpan.FromHours(2));
+        await Task.Delay(100);
+        Assert.Equal(4, gerador.Temas.Count);
+        Assert.Equal(3, relogio.TimersCriados);
+        Assert.Empty(geracao.Historias);
+    }
+
+    [Fact]
+    public async Task Novo_gatilho_zera_a_contagem_de_reagendamentos()
+    {
+        gerador.Falha = new GeracaoIndisponivel("Cota esgotada.");
+        var reserva = await Iniciar("cafe");
+        await Esperar(() => relogio.TimersCriados == 1);
+        relogio.Advance(TimeSpan.FromMinutes(1));
+        await Esperar(() => relogio.TimersCriados == 2);
+
+        reserva.Enfileirar(1, "cafe");
+        await Esperar(() => gerador.Temas.Count == 3);
+        await Esperar(() => relogio.TimersCriados == 3);
+
+        // Depois do gatilho, a próxima espera volta a ser de 1 minuto (não de 15).
+        gerador.Falha = null;
+        relogio.Advance(TimeSpan.FromMinutes(1));
+        await Esperar(() => geracao.Historias.Count >= 1);
+    }
+
+    [Fact]
+    public async Task Outra_falha_e_logada_e_a_fila_segue()
+    {
+        gerador.FalharNoTema = ("Café", new HttpRequestException("Conexão recusada."));
+        await Iniciar("cafe", "trabalho");
+
+        await Esperar(() => geracao.Historias.Count == 1);
+
+        Assert.Equal(["Café", "Trabalho"], gerador.Temas);
+        Assert.Equal(2, Assert.Single(geracao.Historias).TemaId);
+        Assert.Equal(0, relogio.TimersCriados);
+    }
+
+    [Fact]
+    public async Task Desabilitada_nao_repoe_nada_e_ignora_os_pedidos()
+    {
+        var opcoes = new OpcoesDaReserva { Habilitada = false, AtrasoAoIniciar = TimeSpan.Zero, Temas = ["cafe"] };
+        servico = new ServicoDeReserva(provedor.GetRequiredService<IServiceScopeFactory>(), Options.Create(opcoes), relogio, NullLogger<ServicoDeReserva>.Instance);
+        await servico.StartAsync(CancellationToken.None);
+
+        servico.Enfileirar(1, "cafe");
+        await Task.Delay(200);
+
+        Assert.Empty(gerador.Temas);
+    }
+
+    [Fact]
+    public void Sem_temas_configurados_repoe_o_cafe()
+    {
+        Assert.Equal(["cafe"], new OpcoesDaReserva().TemasParaRepor());
+        Assert.Equal(["cafe", "trabalho"], new OpcoesDaReserva { Temas = ["cafe", " trabalho ", "cafe", ""] }.TemasParaRepor());
+    }
+
+    private static async Task Esperar(Func<bool> condicao)
+    {
+        var limite = DateTime.UtcNow + Limite;
+        while (!condicao())
+        {
+            if (DateTime.UtcNow > limite)
+            {
+                throw new TimeoutException("A condição esperada não aconteceu a tempo.");
+            }
+
+            await Task.Delay(10);
+        }
+    }
+
+    /// Relógio falso que conta os timers criados (cada `Task.Delay` com espera cria um).
+    private sealed class RelogioComTimers : FakeTimeProvider
+    {
+        private int timersCriados;
+
+        public RelogioComTimers() : base(new DateTimeOffset(2026, 11, 20, 10, 0, 0, TimeSpan.Zero))
+        {
+        }
+
+        public int TimersCriados => Volatile.Read(ref timersCriados);
+
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+        {
+            var timer = base.CreateTimer(callback, state, dueTime, period);
+            Interlocked.Increment(ref timersCriados);
+            return timer;
+        }
+    }
+
+    /// Devolve a história-base do café (aprovada) e anota o nome do tema de cada pedido.
+    private sealed class GeradorRoteirizado : IGeradorDeHistorias
+    {
+        private TaskCompletionSource portao = Liberado();
+        private readonly ConcurrentQueue<string> temas = new();
+
+        public IReadOnlyList<string> Temas => temas.ToList();
+        public Exception? Falha { get; set; }
+        public (string Tema, Exception Erro)? FalharNoTema { get; set; }
+
+        public void Segurar() => portao = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public void Liberar() => portao.TrySetResult();
+
+        public async Task<string> Gerar(PedidoDeGeracao pedido, CancellationToken cancelamento)
+        {
+            temas.Enqueue(pedido.Tema);
+            await portao.Task.WaitAsync(cancelamento);
+            if (Falha is not null)
+            {
+                throw Falha;
+            }
+
+            if (FalharNoTema is { } falha && falha.Tema == pedido.Tema)
+            {
+                throw falha.Erro;
+            }
+
+            return HistoriaBaseDoCafe.Json;
+        }
+
+        private static TaskCompletionSource Liberado()
+        {
+            var liberado = new TaskCompletionSource();
+            liberado.SetResult();
+            return liberado;
+        }
+    }
+
+    /// Nunca há gerada pronta (cada pedido gera); `ObterPorId` acha as que a geração salvou.
+    private sealed class HistoriasDaGeracao(GeracaoFalsa geracao) : IRepositorioDeHistorias
+    {
+        public Task<Historia?> ObterGeradaPronta(int usuarioId, string codigoDoTema, CancellationToken cancelamento)
+            => Task.FromResult<Historia?>(null);
+
+        public Task<Historia?> ObterPorId(int id, CancellationToken cancelamento)
+            => Task.FromResult(geracao.Historias.FirstOrDefault(h => h.Id == id));
+
+        public Task<Historia?> ObterBaseDoTema(string codigoDoTema, CancellationToken cancelamento) => throw new NotSupportedException();
+
+        public Task MarcarComoJogada(int historiaId, CancellationToken cancelamento) => throw new NotSupportedException();
+
+        public Task<IReadOnlyList<Historia>> ListarBasesProntas(CancellationToken cancelamento) => throw new NotSupportedException();
+
+        public Task<IReadOnlyList<Historia>> ListarGeradasProntas(int usuarioId, CancellationToken cancelamento) => throw new NotSupportedException();
+    }
+
+    private sealed class VozNaoPronta : IGeradorDeVoz
+    {
+        public bool Pronto => false;
+
+        public Task<VozGerada> Gerar(string texto, string voz, double velocidade, CancellationToken cancelamento) => throw new NotSupportedException();
+    }
+
+    private sealed class SemAudios : IArmazenamentoDeAudios
+    {
+        public Task<AudioPreparadoDto?> ObterDados(string hash, CancellationToken cancelamento) => Task.FromResult<AudioPreparadoDto?>(null);
+
+        public Task Guardar(string hash, VozGerada voz, CancellationToken cancelamento) => throw new NotSupportedException();
+
+        public string? CaminhoDoArquivo(string hash) => null;
+    }
+
+    private sealed class PersonagensComVoz : IRepositorioDePersonagens
+    {
+        public Task<string?> ObterVoz(string codigo, CancellationToken cancelamento) => Task.FromResult<string?>("af_heart");
+    }
+}

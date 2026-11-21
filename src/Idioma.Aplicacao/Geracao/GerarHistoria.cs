@@ -1,31 +1,41 @@
 using System.Text.Json;
 using Idioma.Aplicacao.Comum;
+using Idioma.Aplicacao.Tentativas;
 using Idioma.Dominio.Entidades;
 using Idioma.Dominio.Historias;
+using Microsoft.Extensions.Logging;
 
 namespace Idioma.Aplicacao.Geracao;
 
 /// Gera uma história nova com a IA (spec §7): até 3 tentativas de gerar, ler, validar e revisar.
 /// Cada tentativa vira um `RegistroDeGeracao`; a aprovada é salva `Pronta` para o usuário.
 /// Se todas falharem, nada muda para o usuário: a história-base continua valendo.
+/// O pedido leva as palavras que o usuário mais erra (`SelecionarPalavrasDeReforco`).
 public sealed class GerarHistoria(
     IRepositorioDeGeracao repositorio,
+    IRepositorioDePalavras palavras,
     IGeradorDeHistorias gerador,
     IRevisorDeHistorias revisor,
     IUnidadeDeTrabalho unidadeDeTrabalho,
-    TimeProvider relogio)
+    TimeProvider relogio,
+    ILogger<GerarHistoria> log)
 {
     public const int MaximoDeTentativas = 3;
     public const int QuantidadeDeSituacoesRecentes = 5;
 
     /// Lança `ErroDeValidacao` se o tema não existir e `GeracaoIndisponivel` se a IA não responder
     /// (nesse caso, sem novas tentativas; os registros feitos até ali são gravados).
+    /// Uma exceção inesperada numa tentativa também é registrada e gravada antes de ser repassada;
+    /// o cancelamento pelo chamador grava só as tentativas concluídas.
     public async Task<ResultadoDaGeracaoDto> Executar(int usuarioId, string codigoDoTema, CancellationToken cancelamento = default)
     {
         var tema = await repositorio.ObterTemaParaGeracao(codigoDoTema, cancelamento)
                    ?? throw new ErroDeValidacao($"O tema '{codigoDoTema}' não existe.");
         var situacoesRecentes = await repositorio.SituacoesRecentes(usuarioId, tema.Id, QuantidadeDeSituacoesRecentes, cancelamento);
-        var pedido = MontarPedido(tema, situacoesRecentes);
+        var palavrasDeReforco = SelecionarPalavrasDeReforco.Selecionar(await palavras.ListarDoUsuario(usuarioId, cancelamento));
+        var pedido = MontarPedido(tema, situacoesRecentes, palavrasDeReforco);
+        log.LogInformation("Gerando uma história de '{Tema}' para o usuário {UsuarioId}; palavras de reforço: {Palavras}.",
+            codigoDoTema, usuarioId, palavrasDeReforco.Count == 0 ? "nenhuma" : string.Join(", ", palavrasDeReforco));
         var contexto = new ContextoDaValidacao(
             pedido.Participantes.Select(p => p.Codigo).ToList(),
             pedido.Participantes.Single(p => p.Protagonista).Codigo,
@@ -43,6 +53,19 @@ public sealed class GerarHistoria(
             catch (GeracaoIndisponivel erro)
             {
                 repositorio.Adicionar(CriarRegistro(tema.Id, usuarioId, numero, inicio, sucesso: false, [$"Geração indisponível: {erro.Message}"]));
+                await unidadeDeTrabalho.Salvar(cancelamento);
+                throw;
+            }
+            catch (OperationCanceledException) when (cancelamento.IsCancellationRequested)
+            {
+                // A API está parando: a tentativa em andamento não vira registro (ficaria pela metade);
+                // as concluídas são gravadas mesmo assim, sem o token já cancelado.
+                await unidadeDeTrabalho.Salvar(CancellationToken.None);
+                throw;
+            }
+            catch (Exception erro)
+            {
+                repositorio.Adicionar(CriarRegistro(tema.Id, usuarioId, numero, inicio, sucesso: false, [$"Erro inesperado ({erro.GetType().Name}): {erro.Message}"]));
                 await unidadeDeTrabalho.Salvar(cancelamento);
                 throw;
             }
@@ -141,7 +164,7 @@ public sealed class GerarHistoria(
         };
     }
 
-    private static PedidoDeGeracao MontarPedido(Tema tema, IReadOnlyList<string> situacoesRecentes)
+    private static PedidoDeGeracao MontarPedido(Tema tema, IReadOnlyList<string> situacoesRecentes, IReadOnlyList<string> palavrasDeReforco)
     {
         var nivel = tema.Nivel ?? throw new InvalidOperationException("O tema precisa vir com o nível carregado.");
         var participantes = tema.Personagens
@@ -163,8 +186,7 @@ public sealed class GerarHistoria(
             Linhas(tema.VocabularioAlvo),
             participantes,
             situacoesRecentes,
-            // As palavras fracas do usuário entram na entrega 07.
-            PalavrasDeReforco: [],
+            palavrasDeReforco,
             ErrosDaTentativaAnterior: []);
     }
 

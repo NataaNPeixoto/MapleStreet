@@ -8,7 +8,8 @@ Orquestra os casos de uso. Conhece o domínio e declara, por interfaces, tudo o 
 |---|---|---|
 | `IUsuarioAtual` | Saber quem está usando o app | `UsuarioUnico` na API (sempre o usuário 1) |
 | `IRepositorioDeUsuarios` | Carregar o usuário com nível, temas e personagens | `RepositorioDeUsuarios` na Infraestrutura |
-| `IRepositorioDeHistorias` | Carregar a história-base de um tema (`ObterBaseDoTema`), uma história por id (`ObterPorId`), a história gerada `Pronta` mais antiga do usuário num tema (`ObterGeradaPronta`) e as histórias-base prontas de cada tema (`ListarBasesProntas`), sempre com o tema, as participações e os personagens; marcar uma história gerada como jogada (`MarcarComoJogada`) | `RepositorioDeHistorias` na Infraestrutura |
+| `IRepositorioDeHistorias` | Carregar a história-base de um tema (`ObterBaseDoTema`), uma história por id (`ObterPorId`), a história gerada `Pronta` mais antiga do usuário num tema (`ObterGeradaPronta`), as histórias-base prontas de cada tema (`ListarBasesProntas`) e, desde a entrega 07, as histórias geradas `Pronta` de cada tema do usuário (`ListarGeradasProntas`), sempre com o tema, as participações e os personagens; marcar uma história gerada como jogada (`MarcarComoJogada`) | `RepositorioDeHistorias` na Infraestrutura |
+| `IFilaDeReserva` | Enfileirar a reposição da reserva de um tema para um usuário (`Enfileirar`), sem esperar o resultado (ver [ADR 012](../decisoes/012-reserva-em-segundo-plano.md)) | `ServicoDeReserva` na Infraestrutura; `FilaDeReservaFalsa` nos testes (só anota os pedidos) |
 | `IUnidadeDeTrabalho` | Gravar de uma vez tudo o que os repositórios alteraram (`Salvar`) | O próprio `IdiomaDbContext`, na Infraestrutura |
 | `IRepositorioDeTentativas` | Adicionar uma tentativa (`Adicionar`) e listar as do usuário, com a história e o tema de cada uma, da mais recente para a mais antiga (`ListarDoUsuario`) | `RepositorioDeTentativas` na Infraestrutura |
 | `IRepositorioDePalavras` | Listar as palavras do usuário com rastreamento (`ListarDoUsuario`) e adicionar uma nova (`Adicionar`) — as alterações são gravadas pela unidade de trabalho | `RepositorioDePalavras` na Infraestrutura |
@@ -24,7 +25,7 @@ Orquestra os casos de uso. Conhece o domínio e declara, por interfaces, tudo o 
 - `ErroDeValidacao` (`Comum/ErroDeValidacao.cs`): exceção para dados enviados que não fazem sentido para a operação (ex.: respostas que não cobrem exatamente as interações da história). A API traduz essa exceção em `400` (ver [api.md](api.md)).
 - `TextoOuVozInvalidos` (`Audios/TextoOuVozInvalidos.cs`): o gerador de voz não conseguiu transformar o texto em fala (ex.: só emoji, ou nenhum fonema reconhecido) ou a voz pedida não existe; `PrepararAudio` converte essa exceção em `ErroDeValidacao` (400), para não vazar um tipo da Infraestrutura.
 - `VozIndisponivel` (`Audios/VozIndisponivel.cs`): o modelo de voz ainda está sendo baixado ou carregado; a API traduz em `503`.
-- `GeracaoIndisponivel` (`Geracao/GeracaoIndisponivel.cs`): o Gemini não respondeu (sem chave configurada, cota esgotada, erro HTTP incluindo `402`/`4xx`/`5xx`, ou tempo esgotado); a API traduz em `503` (ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md)).
+- `GeracaoIndisponivel` (`Geracao/GeracaoIndisponivel.cs`): o Gemini não respondeu (sem chave configurada, cota esgotada, erro HTTP incluindo `402`/`4xx`/`5xx`, ou tempo esgotado); a API traduz em `503` (ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md)). Também é o sinal que o `ServicoDeReserva` usa para decidir se reagenda uma reposição (ver [ADR 012](../decisoes/012-reserva-em-segundo-plano.md)).
 
 ## Casos de uso
 
@@ -35,7 +36,8 @@ Monta os dados da tela inicial.
 - Entrada: id do usuário.
 - Saída: `InicioDto` com o usuário, o nível atual, o XP total (`XpTotal`, soma do `XpGanho` de todas as tentativas do usuário), quantas palavras precisam de reforço (`PalavrasParaReforcar`, via `PalavraDoUsuario.PrecisaDeReforco`), a próxima história sugerida (`Continuar`) e os temas do nível com o progresso de cada um; ou `null` se o usuário não existir ou não tiver nível atual.
 - Regras: temas ordenados por `Tema.Ordem`; em cada tema, o protagonista vem primeiro e os demais em ordem alfabética; o progresso de cada tema vem de `RegrasDeProgresso.CalcularProgressoDoTema` (ver [dominio.md](dominio.md)), filtrando as tentativas do usuário pelo tema da história jogada.
-- `Continuar`: o tema da tentativa mais recente do usuário, se ainda não concluído e tiver história-base pronta; senão, o primeiro tema (na ordem do nível) que não está concluído e tem história; `null` se não houver nenhum tema assim. Um tema sem história-base pronta (`TemHistoria = false`) nunca é escolhido.
+- **A próxima história de cada tema** (desde a entrega 07, ver [ADR 012](../decisoes/012-reserva-em-segundo-plano.md)): a história gerada `Pronta` mais antiga do usuário (`IRepositorioDeHistorias.ListarGeradasProntas`), se houver; senão a história-base (`ListarBasesProntas`). `TemaResumoDto.TemHistoria` e o título de `Continuar` usam essa mesma preferência.
+- `Continuar`: o tema da tentativa mais recente do usuário, se ainda não concluído e tiver história (gerada ou base); senão, o primeiro tema (na ordem do nível) que não está concluído e tem história; `null` se não houver nenhum tema assim. Um tema sem história pronta nenhuma (`TemHistoria = false`) nunca é escolhido. `ContinuarDto.TituloDaHistoria` é o título da história gerada pronta, quando houver — senão o da história-base.
 
 ### `ObterProximaHistoria`
 
@@ -46,16 +48,30 @@ Devolve a próxima história de um tema para o aluno jogar.
 - Regras (desde a entrega 06, ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md)): prefere a história **gerada** `Pronta` mais antiga do usuário naquele tema (`IRepositorioDeHistorias.ObterGeradaPronta`); se não houver nenhuma, cai para a história-base (`ObterBaseDoTema`, `Origem = Base`, `Situacao = Pronta`). Até a entrega 07 (sem o `ServicoDeReserva` automático), a única forma de existir uma história gerada é chamar `POST /api/temas/{codigo}/historias` manualmente.
 - A montagem do `HistoriaDto` está em `MapeamentoDeHistoria.ParaDto` (compartilhada com `ObterHistoria`, abaixo).
 
+### `SelecionarPalavrasDeReforco` (`Geracao/SelecionarPalavrasDeReforco.cs`)
+
+Função pura (`static`) que escolhe quais palavras do usuário a próxima história deve reforçar (spec §4.3, ver [ADR 012](../decisoes/012-reserva-em-segundo-plano.md)): entre as com `PalavraDoUsuario.PrecisaDeReforco`, ordena pela taxa de erro decrescente (`VezesErrada / VezesVista`), depois pela `UltimaVez` mais antiga e, por fim, pelo termo (desempate determinístico); `Selecionar(palavras, maximo = 5)` corta no máximo.
+
 ### `GerarHistoria` (`Geracao/GerarHistoria.cs`)
 
-Gera uma história nova com o Gemini "com trilhos" (spec §7). Ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md) para as decisões de arquitetura.
+Gera uma história nova com o Gemini "com trilhos" (spec §7). Ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md) para as decisões de arquitetura e [ADR 012](../decisoes/012-reserva-em-segundo-plano.md) para o reforço e o registro robusto (abaixo).
 
 - Entrada: id do usuário, código do tema.
 - Saída: `ResultadoDaGeracaoDto` (`Sucesso`, `HistoriaId` quando aprovada, `Tentativas`, `Erros` das tentativas reprovadas, cada erro prefixado com `"Tentativa N: "`).
-- Lança `ErroDeValidacao` se o tema não existir; `GeracaoIndisponivel` se o Gemini não responder (sem chave, cota, erro HTTP ou tempo esgotado) — nesse caso não há novas tentativas, mas o registro daquela tentativa é gravado antes de relançar.
-- Monta o `PedidoDeGeracao` a partir do tema (nível e suas regras, cenário, situações e vocabulário-alvo como linhas dos campos do tema, participantes com a ficha de cada um e quem é o protagonista) e das últimas situações geradas para o usuário naquele tema (`IRepositorioDeGeracao.SituacoesRecentes`, para não repetir).
-- Até `MaximoDeTentativas` (3) vezes: `IGeradorDeHistorias.Gerar` → `SerializacaoDaHistoria.Ler` (um `JsonException` vira o erro "JSON inválido: …") → `ValidadorDeHistoria.Validar` (Domínio) → `IRevisorDeHistorias.Revisar` (só erros de gravidade `erro` reprovam). Cada tentativa, aprovada ou não, vira um `RegistroDeGeracao` (com a duração em milissegundos, via `TimeProvider.GetTimestamp`/`GetElapsedTime`); os erros de uma tentativa reprovada voltam no pedido da tentativa seguinte (`PedidoDeGeracao.ErrosDaTentativaAnterior`).
+- Lança `ErroDeValidacao` se o tema não existir; `GeracaoIndisponivel` se o Gemini não responder (sem chave, cota, erro HTTP ou tempo esgotado) — nesse caso não há novas tentativas, mas o registro daquela tentativa é gravado antes de relançar. Uma exceção inesperada (fora `GeracaoIndisponivel` e `OperationCanceledException`) também grava o registro da tentativa — com o tipo e a mensagem da exceção (`"Erro inesperado (TipoDaExcecao): mensagem"`) — antes de repassá-la; o cancelamento pelo chamador (`OperationCanceledException`) **não** grava a tentativa em andamento (ficaria pela metade), mas salva as tentativas já concluídas, com `CancellationToken.None` (o token do pedido já está cancelado).
+- Monta o `PedidoDeGeracao` a partir do tema (nível e suas regras, cenário, situações e vocabulário-alvo como linhas dos campos do tema, participantes com a ficha de cada um e quem é o protagonista), das últimas situações geradas para o usuário naquele tema (`IRepositorioDeGeracao.SituacoesRecentes`, para não repetir) e das palavras de reforço do usuário (`IRepositorioDePalavras.ListarDoUsuario` + `SelecionarPalavrasDeReforco.Selecionar`, acima). Cada chamada loga as palavras pedidas (`"palavras de reforço: ..."` ou `"nenhuma"`).
+- Até `MaximoDeTentativas` (3) vezes: `IGeradorDeHistorias.Gerar` → `SerializacaoDaHistoria.Ler` (um `JsonException` vira o erro "JSON inválido: …") → `ValidadorDeHistoria.Validar` (Domínio, inclui a regra 13 de reforço) → `IRevisorDeHistorias.Revisar` (só erros de gravidade `erro` reprovam). Cada tentativa, aprovada ou não, vira um `RegistroDeGeracao` (com a duração em milissegundos, via `TimeProvider.GetTimestamp`/`GetElapsedTime`); os erros de uma tentativa reprovada voltam no pedido da tentativa seguinte (`PedidoDeGeracao.ErrosDaTentativaAnterior`).
 - A tentativa aprovada vira uma `Historia` nova (`Origem = Gerada`, `Situacao = Pronta`, `UsuarioId` do aluno, `Titulo` = `tituloPt`), salva junto com o registro na mesma chamada a `IUnidadeDeTrabalho.Salvar`. Se as 3 tentativas falharem, nada é salvo como história: o resultado vem com `Sucesso = false` e a história-base continua sendo a próxima história do tema.
+
+### `ReporReserva` (`Reserva/ReporReserva.cs`)
+
+Deixa pronta a próxima história de um tema para um usuário, com o áudio de cada fala já sintetizado (spec §7.4, ver [ADR 012](../decisoes/012-reserva-em-segundo-plano.md)). Chamado pelo `ServicoDeReserva` (Infraestrutura), nunca diretamente pela API.
+
+- Entrada: id do usuário, código do tema.
+- Saída: `ResultadoDaReposicao` (`SituacaoDaReposicao`: `JaHavia`/`Gerada`/`Reprovada`; `HistoriaId`; `AudiosPreparados`; `AudiosPendentes`).
+- Se já há uma história gerada `Pronta` (`IRepositorioDeHistorias.ObterGeradaPronta`) → `JaHavia`, sem gerar nada — mas ainda completa os áudios que faltarem (uma reposição anterior pode ter parado no meio por `VozIndisponivel`). Senão, chama `GerarHistoria`; reprovada nas 3 tentativas → `Reprovada`, sem áudio; aprovada → `Gerada`, e segue para a pré-síntese.
+- Pré-síntese (`FalasDaHistoria`, público): para cada fala única da história (`fala`, `falaSeguinte` de `suaVez`/`completar`, `audio` da `escuta`; sem repetir texto+falante), chama `PrepararAudio` (ver abaixo). Usa o **mesmo texto e o mesmo falante** que o front pede ao pré-carregar a história (`web/src/historia/motor.ts`), então cai no mesmo hash de cache — o áudio já está pronto quando o aluno abre a história. `VozIndisponivel` (modelo ainda carregando) interrompe a pré-síntese e conta o resto como pendente (o front sintetiza sob demanda, como sempre fez); um `ErroDeValidacao` numa fala isolada é só logado e pulado.
+- Repassa `GeracaoIndisponivel` (quem chama decide se tenta de novo; ver [ADR 012](../decisoes/012-reserva-em-segundo-plano.md)).
 
 ### `ObterHistoria`
 
@@ -66,7 +82,7 @@ Devolve uma história pelo id, para o Histórico poder reabri-la (ver [historia.
 
 ### `RegistrarTentativa`
 
-Registra uma história jogada até o fim: **confere de novo** cada resposta a partir do conteúdo da história (não confia no que o front calculou), calcula o XP e atualiza as palavras do usuário. Ver [ADR 009](../decisoes/009-progresso-calculado-das-tentativas.md). Desde a entrega 06, se a história era uma gerada ainda `Pronta`, marca-a como `Jogada` para sair da fila da próxima história (ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md)).
+Registra uma história jogada até o fim: **confere de novo** cada resposta a partir do conteúdo da história (não confia no que o front calculou), calcula o XP e atualiza as palavras do usuário. Ver [ADR 009](../decisoes/009-progresso-calculado-das-tentativas.md). Desde a entrega 06, se a história era uma gerada ainda `Pronta`, marca-a como `Jogada` para sair da fila da próxima história (ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md)). Desde a entrega 07 ([ADR 012](../decisoes/012-reserva-em-segundo-plano.md)), depois de salvar e marcar, enfileira a reposição da reserva do tema (`IFilaDeReserva.Enfileirar`) — nessa ordem, para a reposição ver a história já marcada como `Jogada` e gerar a próxima em vez de achar que "já havia".
 
 - Entrada: id do usuário, id da história, `NovaTentativaDto` (`IniciadaEm` e a lista de `RespostaEnviadaDto`, uma por passo de interação da história: `IndiceDoPasso` e `Opcao` ou `Texto`, conforme o tipo do passo).
 - Saída: `ResultadoDaTentativaDto` (`Acertos`, `TotalDeInteracoes`, `XpGanho`, `TermosErrados`); `null` se a história não existir ou pertencer a outro usuário.
@@ -98,11 +114,11 @@ Função compartilhada por `ObterProximaHistoria` e `ObterHistoria` que monta o 
 
 ## DTOs
 
-Os DTOs (`InicioDto`, `TemaResumoDto`, `ContinuarDto`, `PersonagemResumoDto`, `HistoriaDto`, `TemaDaHistoriaDto`, `PersonagemDaHistoriaDto`, `NovaTentativaDto`, `RespostaEnviadaDto`, `ResultadoDaTentativaDto`, `HistoricoDto`, `HistoricoDoTemaDto`, `HistoriaJogadaDto`, `ResultadoDaGeracaoDto`...) são o contrato com a API e o front. Entidades nunca saem desta camada; `HistoriaDto` leva o `ConteudoDaHistoria` do Domínio porque ele já é um modelo de valor, não uma entidade (ver [dominio.md](dominio.md)). `PedidoDeGeracao` (`Geracao/PedidoDeGeracao.cs`) não é um DTO de API: é o contrato interno entre `GerarHistoria` e `IGeradorDeHistorias`/`IRevisorDeHistorias`, com tudo que o Gemini recebe (nível, tema, participantes, situações recentes, palavras de reforço e os erros da tentativa anterior).
+Os DTOs (`InicioDto`, `TemaResumoDto`, `ContinuarDto`, `PersonagemResumoDto`, `HistoriaDto`, `TemaDaHistoriaDto`, `PersonagemDaHistoriaDto`, `NovaTentativaDto`, `RespostaEnviadaDto`, `ResultadoDaTentativaDto`, `HistoricoDto`, `HistoricoDoTemaDto`, `HistoriaJogadaDto`, `ResultadoDaGeracaoDto`...) são o contrato com a API e o front. Entidades nunca saem desta camada; `HistoriaDto` leva o `ConteudoDaHistoria` do Domínio porque ele já é um modelo de valor, não uma entidade (ver [dominio.md](dominio.md)). `PedidoDeGeracao` (`Geracao/PedidoDeGeracao.cs`) não é um DTO de API: é o contrato interno entre `GerarHistoria` e `IGeradorDeHistorias`/`IRevisorDeHistorias`, com tudo que o Gemini recebe (nível, tema, participantes, situações recentes, palavras de reforço e os erros da tentativa anterior). `ResultadoDaReposicao` (`Reserva/ResultadoDaReposicao.cs`) também não é um DTO de API: é o resultado interno de `ReporReserva` para o `ServicoDeReserva` (Infraestrutura) decidir o que logar e se reagenda.
 
 ## Registro
 
-`AdicionarAplicacao()` registra os casos de uso no contêiner de injeção de dependência e um `TimeProvider.System` como singleton (usado por `RegistrarTentativa` para saber a hora atual; os testes substituem por um `TimeProvider` falso).
+`AdicionarAplicacao()` registra os casos de uso no contêiner de injeção de dependência (incluindo `ReporReserva`, `AddScoped`) e um `TimeProvider.System` como singleton (usado por `RegistrarTentativa`/`GerarHistoria` para saber a hora atual; os testes substituem por um `TimeProvider` falso). `IFilaDeReserva` não é registrada aqui: quem a implementa é a Infraestrutura (`ServicoDeReserva`, ver [infraestrutura.md](infraestrutura.md)).
 
 ## Testes
 

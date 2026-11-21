@@ -100,7 +100,7 @@ public class ClienteGeminiTestes
     }
 
     [Fact]
-    public async Task Resposta_429_com_espera_longa_e_cota_esgotada_sem_nova_tentativa()
+    public async Task Resposta_429_com_espera_longa_e_sem_modelo_de_reserva_fica_indisponivel_sem_nova_tentativa()
     {
         const string corpo = """
             {"error":{"code":429,"message":"Quota exceeded","status":"RESOURCE_EXHAUSTED",
@@ -108,10 +108,92 @@ public class ClienteGeminiTestes
             """;
         var http = new HttpFalsoDoGemini().Responder(HttpStatusCode.TooManyRequests, corpo);
 
-        var erro = await Assert.ThrowsAsync<GeracaoIndisponivel>(() => Gerar(Criar(http)));
+        var erro = await Assert.ThrowsAsync<GeracaoIndisponivel>(() => Gerar(Criar(http, o => o.ModeloReserva = "")));
 
         Assert.Contains("cota", erro.Message);
         Assert.Single(http.Pedidos);
+    }
+
+    [Fact]
+    public async Task Resposta_429_com_espera_longa_tenta_o_modelo_reserva_e_devolve_o_texto()
+    {
+        const string corpo = """
+            {"error":{"code":429,"message":"Quota exceeded","status":"RESOURCE_EXHAUSTED",
+             "details":[{"@type":"type.googleapis.com/google.rpc.RetryInfo","retryDelay":"3600s"}]}}
+            """;
+        var http = new HttpFalsoDoGemini()
+            .Responder(HttpStatusCode.TooManyRequests, corpo)
+            .ResponderTexto("{\"ok\":true}");
+
+        var texto = await Gerar(Criar(http, o => o.ModeloReserva = "gemini-3.5-flash-lite"));
+
+        Assert.Equal("{\"ok\":true}", texto);
+        Assert.Equal(2, http.Pedidos.Count);
+        Assert.Equal(
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+            http.Pedidos[0].Requisicao.RequestUri!.ToString());
+        Assert.Equal(
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+            http.Pedidos[1].Requisicao.RequestUri!.ToString());
+    }
+
+    [Fact]
+    public async Task Resposta_429_com_espera_longa_e_reserva_tambem_recusando_fica_indisponivel()
+    {
+        const string corpo = """
+            {"error":{"code":429,"message":"Quota exceeded","status":"RESOURCE_EXHAUSTED",
+             "details":[{"@type":"type.googleapis.com/google.rpc.RetryInfo","retryDelay":"3600s"}]}}
+            """;
+        var http = new HttpFalsoDoGemini()
+            .Responder(HttpStatusCode.TooManyRequests, corpo)
+            .Responder(HttpStatusCode.TooManyRequests, corpo);
+
+        var erro = await Assert.ThrowsAsync<GeracaoIndisponivel>(() => Gerar(Criar(http, o => o.ModeloReserva = "gemini-3.5-flash-lite")));
+
+        Assert.Contains("cota", erro.Message);
+        Assert.Equal(2, http.Pedidos.Count);
+    }
+
+    [Fact]
+    public async Task Reserva_apos_429_longo_respeita_o_intervalo_minimo_entre_chamadas()
+    {
+        const string corpo = """
+            {"error":{"code":429,"message":"Quota exceeded",
+             "details":[{"@type":"type.googleapis.com/google.rpc.RetryInfo","retryDelay":"3600s"}]}}
+            """;
+        var http = new HttpFalsoDoGemini()
+            .Responder(HttpStatusCode.TooManyRequests, corpo)
+            .ResponderTexto("{}");
+        var cliente = Criar(http, o =>
+        {
+            o.ModeloReserva = "gemini-3.5-flash-lite";
+            o.IntervaloMinimoEntreChamadas = TimeSpan.FromMilliseconds(300);
+        });
+
+        await Gerar(cliente);
+
+        Assert.True(http.Pedidos[1].Momento - http.Pedidos[0].Momento >= TimeSpan.FromMilliseconds(250));
+    }
+
+    [Fact]
+    public async Task Segundo_429_com_espera_longa_apos_retentativa_curta_cai_na_reserva()
+    {
+        const string corpoLongo = """
+            {"error":{"code":429,"message":"Quota exceeded",
+             "details":[{"@type":"type.googleapis.com/google.rpc.RetryInfo","retryDelay":"3600s"}]}}
+            """;
+        var http = new HttpFalsoDoGemini()
+            .Responder(HttpStatusCode.TooManyRequests, "{}", r => r.Headers.RetryAfter = new(TimeSpan.Zero))
+            .Responder(HttpStatusCode.TooManyRequests, corpoLongo)
+            .ResponderTexto("{\"ok\":true}");
+
+        var texto = await Gerar(Criar(http, o => o.ModeloReserva = "gemini-3.5-flash-lite"));
+
+        Assert.Equal("{\"ok\":true}", texto);
+        Assert.Equal(3, http.Pedidos.Count);
+        Assert.Equal(
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+            http.Pedidos[2].Requisicao.RequestUri!.ToString());
     }
 
     [Fact]

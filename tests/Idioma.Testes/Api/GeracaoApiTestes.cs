@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json.Nodes;
 using Idioma.Aplicacao.Geracao;
 using Idioma.Aplicacao.Historias;
+using Idioma.Aplicacao.Inicio;
 using Idioma.Aplicacao.Tentativas;
 using Idioma.Dominio.Historias;
 using Idioma.Infraestrutura.Dados;
@@ -65,6 +66,18 @@ public class GeracaoApiTestes : IAsyncLifetime
 
         var depoisDeJogar = await cliente.GetFromJsonAsync<HistoriaDto>("/api/temas/cafe/proxima-historia");
         Assert.Equal(1, depoisDeJogar!.Id);
+    }
+
+    [Fact]
+    public async Task Inicio_mostra_no_continuar_o_titulo_da_gerada_pronta()
+    {
+        var cliente = fabrica.CreateClient();
+
+        var resposta = await cliente.PostAsync("/api/temas/cafe/historias", null);
+        Assert.Equal(HttpStatusCode.Created, resposta.StatusCode);
+
+        var inicio = await cliente.GetFromJsonAsync<InicioDto>("/api/inicio");
+        Assert.Equal(("cafe", GeradorDeHistoriasFalso.TituloPtPadrao), (inicio!.Continuar!.CodigoDoTema, inicio.Continuar.TituloDaHistoria));
     }
 
     [Fact]

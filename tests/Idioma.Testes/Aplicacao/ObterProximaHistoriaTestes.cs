@@ -101,7 +101,7 @@ public class ObterProximaHistoriaTestes
         var historias = new HistoriasFalsas(CriarHistoriaDoCafe(), CriarGerada(20, 1, DateTime.UtcNow));
         var caso = new ObterProximaHistoria(historias);
 
-        var registrar = new RegistrarTentativa(historias, new TentativasFalsas(), new PalavrasFalsas(), new UnidadeDeTrabalhoFalsa(), TimeProvider.System);
+        var registrar = new RegistrarTentativa(historias, new TentativasFalsas(), new PalavrasFalsas(), new UnidadeDeTrabalhoFalsa(), new FilaDeReservaFalsa(), TimeProvider.System);
 
         Assert.Equal(20, (await caso.Executar(1, "cafe"))!.Id);
         await registrar.Executar(1, 20, new NovaTentativaDto(DateTime.UtcNow, []));

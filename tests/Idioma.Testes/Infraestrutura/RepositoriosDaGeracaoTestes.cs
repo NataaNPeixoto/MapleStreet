@@ -91,6 +91,31 @@ public sealed class RepositoriosDaGeracaoTestes(FabricaDaApi fabrica) : IAsyncLi
     }
 
     [Fact]
+    public async Task Geradas_prontas_do_usuario_sao_uma_por_tema_a_mais_antiga_com_o_tema()
+    {
+        using (var escopo = fabrica.Services.CreateScope())
+        {
+            var banco = escopo.ServiceProvider.GetRequiredService<IdiomaDbContext>();
+            var usuario = new Usuario { Nome = "Outro", NivelAtualId = 1, CriadoEm = Ontem };
+            banco.Usuarios.Add(usuario);
+            await banco.SaveChangesAsync();
+            outroUsuario = usuario.Id;
+        }
+
+        await CriarHistoria(SituacaoDaHistoria.Pronta, Ontem.AddHours(-3), usuario: outroUsuario.Value);
+        await CriarHistoria(SituacaoDaHistoria.Jogada, Ontem.AddHours(-2));
+        var maisAntiga = await CriarHistoria(SituacaoDaHistoria.Pronta, Ontem.AddHours(-1));
+        await CriarHistoria(SituacaoDaHistoria.Pronta, Ontem);
+
+        var geradas = await Usar(s => Historias(s).ListarGeradasProntas(UsuarioPrincipal, default));
+
+        var gerada = Assert.Single(geradas);
+        Assert.Equal(maisAntiga, gerada.Id);
+        Assert.Equal("cafe", gerada.Tema!.Codigo);
+        Assert.Empty(await Usar(s => Historias(s).ListarGeradasProntas(outroUsuario.Value + 1, default)));
+    }
+
+    [Fact]
     public async Task Marcar_como_jogada_so_muda_a_gerada_pronta()
     {
         var pronta = await CriarHistoria(SituacaoDaHistoria.Pronta, Ontem);

@@ -83,9 +83,7 @@ public sealed class ObterInicio(
     }
 
     private static List<PersonagemResumoDto> Participantes(Tema tema)
-        => tema.Personagens
-            .OrderByDescending(participacao => participacao.Protagonista)
-            .ThenBy(participacao => participacao.Personagem!.Nome)
+        => OrdemDoElenco.Ordenar(tema.Personagens)
             .Select(participacao => new PersonagemResumoDto(participacao.Personagem!.Codigo, participacao.Personagem.Nome))
             .ToList();
 }

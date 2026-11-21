@@ -79,8 +79,10 @@ body.pagina-historia input:focus-visible { outline: 3px solid var(--destaque); o
 .cenario-luminaria { position: absolute; left: 34%; top: 0; width: 13%; max-width: 80px; height: 16%; transform: translateX(-50%); }
 .cenario-luminaria::before { content: ""; position: absolute; left: calc(50% - 1px); top: 0; width: 2px; height: 55%; background: #5C3B30; }
 .cenario-luminaria::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 45%; border-radius: 50% 50% 6px 6px / 90% 90% 6px 6px; background: #C9573F; box-shadow: 0 10px 24px rgba(255, 214, 140, .55); }
-.cenario-mesa { position: absolute; right: 0; bottom: 0; width: 70%; height: 19%; background: linear-gradient(90deg, transparent 0 36%, #B9473A 36% 52%, transparent 52%), #FFFDF8; border-top: 7px solid #F1E6D6; box-shadow: inset 0 -10px 0 #EFE3D2; z-index: 2; }
-.cenario-vela { position: absolute; left: 47%; bottom: 100%; width: 3%; max-width: 14px; height: 38%; margin-bottom: 7px; border-radius: 3px; background: #F7EFE0; }
+/* A mesa fica na frente de quem janta (Lia e o acompanhante); o garçom, na ponta, fica em pé à frente dela. */
+.cenario-mesa { position: absolute; left: 0; bottom: 0; width: 68%; height: 19%; background: linear-gradient(90deg, transparent 0 42%, #B9473A 42% 58%, transparent 58%), #FFFDF8; border-top: 7px solid #F1E6D6; box-shadow: inset 0 -10px 0 #EFE3D2; z-index: 4; }
+.palco-restaurante .ator[data-lugar="ponta"] { z-index: 5; }
+.cenario-vela { position: absolute; left: 48.5%; bottom: 100%; width: 3%; max-width: 14px; height: 38%; margin-bottom: 7px; border-radius: 3px; background: #F7EFE0; }
 .cenario-vela::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 140%; aspect-ratio: .7; transform: translate(-50%, -2px); border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%; background: #FFB547; }
 
 /* saúde: farmácia com prateleiras de caixinhas, cruz verde e balcão */
@@ -90,7 +92,14 @@ body.pagina-historia input:focus-visible { outline: 3px solid var(--destaque); o
 .cenario-prateleiras i { display: block; height: 24%; border-bottom: 5px solid #9CC3B3; background: linear-gradient(90deg, #F28B82 0 9%, transparent 9% 11%, #7FB3E8 11% 22%, transparent 22% 24%, #F7D36B 24% 30%, transparent 30% 33%, #B79BDB 33% 44%, transparent 44% 47%, #7FC9A7 47% 55%, transparent 55% 58%, #F2A65E 58% 70%, transparent 70% 72%, #7FB3E8 72% 79%, transparent 79% 82%, #F28B82 82% 93%, transparent 93%) bottom / 100% 82% no-repeat; }
 .cenario-prateleiras i:nth-child(2) { background-size: 100% 68%; transform: scaleX(-1); }
 .cenario-prateleiras i:nth-child(3) { background-size: 100% 90%; filter: hue-rotate(-50deg); }
-.cenario-balcao-farmacia { position: absolute; right: 0; bottom: 0; width: 70%; height: 20%; background: linear-gradient(#FFFFFF 0 70%, #3FA06A 70% 78%, #FFFFFF 78%); border-top: 8px solid #9CC3B3; z-index: 2; }
+/* O balcão fica só na frente do farmacêutico (ponta); quem é atendido fica do lado de cá, na frente dele. */
+.cenario-balcao-farmacia { position: absolute; right: 0; bottom: 0; width: 34%; height: 20%; background: linear-gradient(#FFFFFF 0 70%, #3FA06A 70% 78%, #FFFFFF 78%); border-top: 8px solid #9CC3B3; z-index: 2; }
+.palco-saude .ator[data-lugar="meio"] { z-index: 3; }
+/* Em telas largas a protagonista cobre o canto esquerdo: a cruz vai para o vão entre ela e a cliente. */
+@media (min-width: 720px) {
+  .cenario-cruz { left: 26.5%; }
+  .cenario-prateleiras { width: 57%; }
+}
 
 /* trabalho: estúdio claro com janelão, quadro de post-its e mesa com monitor */
 .palco-trabalho { background: linear-gradient(#F6F3EC 0 70%, #DCC7A4 70% 100%); }
@@ -113,11 +122,11 @@ body.pagina-historia input:focus-visible { outline: 3px solid var(--destaque); o
 .ator svg { width: 100%; height: 100%; overflow: visible; display: block; }
 .ator-esquerda { left: 4%; z-index: 3; }
 .ator-direita { right: calc(6% + var(--posicao, 0) * 30%); z-index: 1; }
-/* Três personagens (protagonista + dois figurantes): cada um centrado num terço do palco.
-   As caixas se sobrepõem um pouco, mas o desenho ocupa só o miolo de cada uma. */
+/* Três personagens: cada um centrado num terço do palco — protagonista, meio (posição 0) e ponta
+   (posição 1, o figurante). As caixas se sobrepõem um pouco, mas o desenho ocupa só o miolo de cada uma. */
 .palco[data-atores="3"] .ator { width: 42%; transform: translateX(-50%); }
 .palco[data-atores="3"] .ator-esquerda { left: 17%; }
-.palco[data-atores="3"] .ator-direita { right: auto; left: calc(84% - var(--posicao, 0) * 33%); }
+.palco[data-atores="3"] .ator-direita { right: auto; left: calc(51% + var(--posicao, 0) * 33%); }
 .ator-nome { position: absolute; top: 4px; left: 50%; transform: translate(-50%, -4px); background: #fff; border-radius: 99px; padding: 2px 10px; font-size: 12px; font-weight: 900; opacity: 0; transition: opacity .2s, transform .2s; z-index: 5; white-space: nowrap; }
 .ator.falando .ator-nome { opacity: 1; transform: translate(-50%, 0); }
 .ator-esquerda .ator-nome { color: var(--nome-esquerda); }

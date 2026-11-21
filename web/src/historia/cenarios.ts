@@ -1,7 +1,9 @@
 /**
  * Elementos fixos do cenário de cada tema (marcação estática), estilizados em `historia.css`
- * pela classe `palco-<tema>` e pelos elementos `cenario-*`. O móvel da frente (balcão ou mesa)
- * fica entre os personagens da direita e o protagonista.
+ * pela classe `palco-<tema>` e pelos elementos `cenario-*`. O móvel da frente acompanha o papel de
+ * cada um (`data-lugar` do ator): no café e no estúdio fica à direita, na frente de quem atende;
+ * na farmácia, só na frente do farmacêutico (ponta); no restaurante, a mesa fica na frente de quem
+ * janta (protagonista e meio) e o garçom (ponta) fica em pé à direita.
  */
 export const CENARIOS: Record<string, string> = {
   cafe: `

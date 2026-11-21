@@ -21,6 +21,7 @@ export class Palco {
   constructor(raiz: HTMLElement, participantes: PersonagemDaHistoria[], codigoDoTema: string) {
     this.raiz = raiz;
 
+    // A API já manda protagonista, não figurantes e figurantes nessa ordem; a ordenação estável só garante o protagonista primeiro.
     const ordenados = [...participantes].sort((a, b) => Number(b.protagonista) - Number(a.protagonista));
     // Valida todas as fichas antes de criar qualquer personagem: se uma faltar, nenhum ator fica vivo.
     const fichas = ordenados.map(participante => {
@@ -43,6 +44,8 @@ export class Palco {
       elemento.className = `ator ator-${lado}`;
       elemento.dataset.personagem = participante.codigo;
       elemento.style.setProperty('--posicao', String(Math.max(0, indice - 1)));
+      // O cenário põe os móveis conforme o lugar: o figurante (último) fica na ponta direita.
+      elemento.dataset.lugar = indice === 0 ? 'esquerda' : indice === ordenados.length - 1 ? 'ponta' : 'meio';
       const nome = document.createElement('span');
       nome.className = 'ator-nome';
       nome.textContent = participante.nome;

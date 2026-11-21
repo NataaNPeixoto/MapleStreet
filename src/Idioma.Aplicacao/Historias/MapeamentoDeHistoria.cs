@@ -9,9 +9,7 @@ internal static class MapeamentoDeHistoria
     public static HistoriaDto ParaDto(Historia historia)
     {
         var tema = historia.Tema ?? throw new InvalidOperationException("A história precisa vir com o tema carregado.");
-        var personagens = tema.Personagens
-            .OrderByDescending(participacao => participacao.Protagonista)
-            .ThenBy(participacao => participacao.Personagem!.Nome)
+        var personagens = OrdemDoElenco.Ordenar(tema.Personagens)
             .Select(participacao => new PersonagemDaHistoriaDto(participacao.Personagem!.Codigo, participacao.Personagem.Nome, participacao.Protagonista))
             .ToList();
 

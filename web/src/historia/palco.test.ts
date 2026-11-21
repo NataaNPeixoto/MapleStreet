@@ -78,6 +78,31 @@ describe('Palco', () => {
     expect(direita.map(ator => ator.style.getPropertyValue('--posicao'))).toEqual(['0', '1']);
   });
 
+  it('marca o lugar de cada ator mantendo a ordem da API: o figurante, por último, fica na ponta', () => {
+    const raiz = criarRaiz();
+
+    new Palco(raiz, [
+      { codigo: 'oliver', nome: 'Oliver', protagonista: false },
+      { codigo: 'garcom', nome: 'Ben', protagonista: false },
+      { codigo: 'lia', nome: 'Lia', protagonista: true },
+    ], 'restaurante');
+
+    const atores = [...raiz.querySelectorAll<HTMLElement>('.ator')];
+    expect(atores.map(ator => [ator.dataset.personagem, ator.dataset.lugar])).toEqual([
+      ['lia', 'esquerda'],
+      ['oliver', 'meio'],
+      ['garcom', 'ponta'],
+    ]);
+  });
+
+  it('com dois personagens, quem atende fica na ponta', () => {
+    const raiz = criarRaiz();
+
+    new Palco(raiz, participantes, 'cafe');
+
+    expect([...raiz.querySelectorAll<HTMLElement>('.ator')].map(ator => ator.dataset.lugar)).toEqual(['esquerda', 'ponta']);
+  });
+
   it('informa quantos atores estão no palco', () => {
     const raiz = criarRaiz();
 

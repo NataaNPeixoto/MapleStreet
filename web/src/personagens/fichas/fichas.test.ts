@@ -3,8 +3,16 @@ import { montarMarcacaoDoPersonagem } from '../marcacao';
 import { ELENCO, obterFicha } from './index';
 
 describe('fichas do elenco', () => {
-  it('tem os seis personagens fixos com os mesmos códigos do banco', () => {
-    expect(ELENCO.map(ficha => ficha.codigo)).toEqual(['lia', 'oliver', 'grace', 'theo', 'priya', 'marcus']);
+  it('tem os seis personagens fixos e os quatro figurantes com os mesmos códigos do banco', () => {
+    expect(ELENCO.map(ficha => ficha.codigo)).toEqual([
+      'lia', 'oliver', 'grace', 'theo', 'priya', 'marcus', 'garcom', 'farmaceutico', 'colega', 'chefe',
+    ]);
+  });
+
+  it('dá nome e paleta próprios a cada personagem', () => {
+    expect(new Set(ELENCO.map(ficha => ficha.nome)).size).toBe(ELENCO.length);
+    expect(new Set(ELENCO.map(ficha => ficha.pele.base)).size).toBe(ELENCO.length);
+    expect(new Set(ELENCO.map(ficha => ficha.bracos.manga)).size).toBe(ELENCO.length);
   });
 
   it('gera marcação completa para cada personagem', () => {
@@ -20,6 +28,13 @@ describe('fichas do elenco', () => {
     expect(obterFicha('theo')?.escala).toBe(0.84);
     expect(obterFicha('grace')?.bracos.mangaLonga).toBe(true);
     expect(obterFicha('oliver')?.expressoesProprias?.neutra?.boca).toBe('sorrisoTorto');
+    expect(obterFicha('garcom')?.nome).toBe('Ben');
+    expect(obterFicha('farmaceutico')?.nome).toBe('Mr. Lee');
+    expect(obterFicha('colega')?.nome).toBe('Maya');
+    expect(obterFicha('chefe')?.nome).toBe('Mrs. Carter');
+    expect(obterFicha('farmaceutico')?.camadas.sobreRosto).toBeDefined();
+    expect(obterFicha('chefe')?.camadas.sobreRosto).toBeDefined();
+    expect(obterFicha('colega')?.camadas.brincos).toBeDefined();
     expect(obterFicha('ninguem')).toBeUndefined();
   });
 });

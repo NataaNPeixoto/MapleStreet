@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Inicio } from '../api/tipos';
-import { descreverProgresso, montarTelaInicial } from './inicio';
+import { descreverProgresso, juntarNomes, montarTelaInicial } from './inicio';
 
 const lia = { codigo: 'lia', nome: 'Lia' };
 const marcus = { codigo: 'marcus', nome: 'Marcus' };
@@ -50,6 +50,20 @@ describe('montarTelaInicial', () => {
     expect(html).toContain('href="/historia.html?tema=cafe"');
     expect(html).toContain('data-avatar="lia"');
     expect(html).toContain('data-avatar="marcus"');
+  });
+
+  it('junta os nomes do elenco com vírgula e "e" no último', () => {
+    expect(juntarNomes(['Lia'])).toBe('Lia');
+    expect(juntarNomes(['Lia', 'Marcus'])).toBe('Lia e Marcus');
+    expect(juntarNomes(['Lia', 'Maya', 'Mrs. Carter'])).toBe('Lia, Maya e Mrs. Carter');
+  });
+
+  it('lista três personagens no cartão continuar sem repetir o "e"', () => {
+    const maya = { codigo: 'colega', nome: 'Maya' };
+    const carter = { codigo: 'chefe', nome: 'Mrs. Carter' };
+    const html = montarTelaInicial({ ...exemplo, continuar: { ...exemplo.continuar!, personagens: [lia, maya, carter] } });
+
+    expect(html).toContain('Lia, Maya e Mrs. Carter');
   });
 
   it('mostra o progresso do nível', () => {

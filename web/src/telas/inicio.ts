@@ -12,6 +12,12 @@ export function descreverProgresso(tema: TemaResumo): string {
   return `${tema.historiasConcluidas}/${tema.minimoDeHistorias} · ${porcentagem(tema.acertoMedio ?? 0)} de acerto`;
 }
 
+/** "Lia", "Lia e Marcus", "Lia, Maya e Mrs. Carter". */
+export function juntarNomes(nomes: string[]): string {
+  if (nomes.length <= 1) return nomes.join('');
+  return `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}`;
+}
+
 function montarAvatar(personagem: PersonagemResumo): string {
   return `<svg class="avatar" data-avatar="${escaparHtml(personagem.codigo)}" role="img" aria-label="${escaparHtml(personagem.nome)}"></svg>`;
 }
@@ -28,7 +34,7 @@ function montarContinuar(continuar: NonNullable<Inicio['continuar']>): string {
       <span class="avatares">${continuar.personagens.map(montarAvatar).join('')}</span>
       <span class="continuar-texto">
         <b>Próxima: ${escaparHtml(continuar.nomeDoTema)}</b>
-        <small>${escaparHtml(continuar.tituloDaHistoria)} · ${escaparHtml(continuar.personagens.map(p => p.nome).join(' e '))}</small>
+        <small>${escaparHtml(continuar.tituloDaHistoria)} · ${escaparHtml(juntarNomes(continuar.personagens.map(p => p.nome)))}</small>
       </span>
       <span class="botao-jogar">Jogar</span>
     </a>`;

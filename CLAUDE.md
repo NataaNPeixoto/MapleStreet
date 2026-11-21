@@ -7,9 +7,9 @@ App pessoal de prática de inglês no modo *Stories*, com histórias geradas por
 ```powershell
 dotnet build
 dotnet test                              # requer LocalDB (MSSQLLocalDB)
-dotnet run --project src/Idioma.Api      # http://localhost:5100
+dotnet run --project src/Idioma.Api      # http://localhost:5100; = F5 no VS: sobe o Vite junto (SpaProxy, ADR 013)
 npm install --prefix web
-npm run dev --prefix web                 # http://localhost:5173 (proxy /api -> 5100)
+npm run dev --prefix web                 # http://localhost:5173 (proxy /api -> 5100); se já estiver no ar, o SpaProxy reaproveita
 # vitrine do elenco: http://localhost:5173/vitrine.html
 # história: http://localhost:5173/historia.html?tema=cafe (com a API rodando)
 # histórico: http://localhost:5173/historico.html
@@ -17,6 +17,8 @@ npm test --prefix web
 npm run build --prefix web              # checagem de tipos + build (Node ^22.12 / 24 / >=26)
 dotnet ef migrations add Nome --project src/Idioma.Infraestrutura --startup-project src/Idioma.Api --output-dir Dados/Migracoes
 ```
+
+No Visual Studio: abrir `Idioma.slnx`, `Idioma.Api` como projeto de inicialização e F5 — o SpaProxy sobe o Vite e abre o navegador na tela inicial. O projeto `web/Idioma.Web.esproj` só exibe o front na solução (o build da solução não roda npm).
 
 ## Regras do projeto
 

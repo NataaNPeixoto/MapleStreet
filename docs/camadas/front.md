@@ -37,7 +37,22 @@ npm test --prefix web      # Vitest
 npm run build --prefix web # checagem de tipos + build de produção em web/dist
 ```
 
-O Vite repassa `/api` para `http://localhost:5100`, então a API precisa estar rodando. A vitrine do elenco fica em `http://localhost:5173/vitrine.html`. Os testes do kit que precisam de DOM usam happy-dom, declarado no topo do arquivo de teste (`// @vitest-environment happy-dom`).
+O Vite repassa `/api` para `http://localhost:5100`, então a API precisa estar rodando. A porta é fixa (`strictPort: true` no `vite.config.ts`): com a 5173 ocupada, o Vite falha em vez de escolher outra, porque o SpaProxy da API conta com ela.
+
+### No Visual Studio
+
+Desde a entrega 09 ([ADR 013](../decisoes/013-front-na-solucao-e-f5-unico.md)), `web/Idioma.Web.esproj` põe o front na solução `Idioma.slnx` (pasta `web`), só para exibir e editar o código no Solution Explorer — os arquivos continuam onde sempre estiveram. Ele usa o SDK de projetos JavaScript do Visual Studio (`Microsoft.VisualStudio.JavaScript.Sdk/1.0.7204101`, fixado no próprio `.esproj`) com:
+
+| Propriedade | Valor | Por quê |
+|---|---|---|
+| `ShouldRunBuildScript` | `false` | O build da solução não roda `npm run build` (o build de produção continua manual) |
+| `ShouldRunNpmInstall` | `false` | O build/restore não roda `npm install` (quem instala na primeira vez é o `Idioma.Api.csproj`, em Debug) |
+| `StartupCommand` | `npm run dev` | Usado só se alguém iniciar o `Idioma.Web` sozinho no VS |
+| `DefaultItemExcludes` | `+ dist\**; coverage\**` | Saídas geradas fora do Solution Explorer (`node_modules` e `obj` o SDK já esconde) |
+
+O `.slnx` não marca o `Idioma.Web` para compilar (`dotnet build Idioma.slnx` mostra "não está selecionado para compilação"), então nem o `dotnet build` nem o `dotnet test` da solução tocam no npm. As saídas do SDK (`web/obj/`, `web/bin/`), `web/node_modules/` e `web/dist/` estão no `.gitignore`.
+
+Quem sobe o Vite no F5 é o `Idioma.Api` (SpaProxy, ver [api.md](api.md#f5-unico-spaproxy)); o `Idioma.Web` não precisa ser projeto de inicialização. O `npm run dev --prefix web` manual continua funcionando — se o Vite já estiver no ar quando a API subir, o SpaProxy só redireciona para ele. A vitrine do elenco fica em `http://localhost:5173/vitrine.html`. Os testes do kit que precisam de DOM usam happy-dom, declarado no topo do arquivo de teste (`// @vitest-environment happy-dom`).
 
 ## Segurança
 

@@ -363,6 +363,7 @@ As decisões do brainstorm viram os primeiros ADRs (entre eles: geração por IA
 | 06 | `entrega/06-geracao-ia` | Cliente Gemini, schema, validador, revisor, tentativas, fallback para história-base, gatilho manual (`POST /api/temas/{codigo}/historias`) — ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md) | Uma história nova gerada pela IA passa na validação e é jogável |
 | 07 | `entrega/07-reserva-reforco` | `ServicoDeReserva` (fila em segundo plano, áudio antecipado) e palavras fracas no prompt (`SelecionarPalavrasDeReforco`) — ver [ADR 012](../decisoes/012-reserva-em-segundo-plano.md) | Ao terminar uma história, a próxima fica pronta sem espera e reforça os erros |
 | 08 | `entrega/08-temas-a2` | Restaurante, Saúde e Trabalho completos: fundos de cenário, figurantes, histórias-base | Os 4 temas do A2 jogáveis; concluir os 4 libera o B1 (bloqueado como "em breve") |
+| 09 | `entrega/09-f5-unico` | Front na solução do Visual Studio (`Idioma.Web.esproj`) e F5 único no `Idioma.Api` com SpaProxy — ver [ADR 013](../decisoes/013-front-na-solucao-e-f5-unico.md) | F5 no `Idioma.Api` sobe o Vite e abre a tela inicial |
 
 **Entregas 01 a 08 concluídas: o MVP (§2) está completo.** Os 4 temas do A2 são jogáveis do início ao fim, com cenário próprio, os 10 personagens do kit (6 fixos + 4 figurantes) e voz Kokoro em todas as falas; o nível B1 aparece na tela inicial como próximo nível, "em breve" (bloqueado ou liberado conforme os 4 temas do A2 estejam concluídos), sem conteúdo ainda.
 

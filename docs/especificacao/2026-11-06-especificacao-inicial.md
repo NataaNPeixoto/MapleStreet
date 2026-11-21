@@ -24,6 +24,8 @@ O diferencial em relação ao conteúdo estático é que **as histórias são ge
 
 ## 2. Escopo do MVP
 
+**Completo desde a entrega 08** (`entrega/08-temas-a2`): os 4 temas do A2 são jogáveis, cada um com cenário, figurantes e história-base própria, e o B1 já aparece na tela inicial como próximo nível (ver §13).
+
 | Entra | Fica para depois |
 |---|---|
 | Nível A2 com 4 temas: Café, Restaurante, Saúde e farmácia, Trabalho | Outros níveis e temas (Mercado é o próximo) |
@@ -94,9 +96,11 @@ A progressão segue a escala **CEFR** (A1 → C2) como espinha dorsal. Dentro de
 | Tema | Participantes | Situações possíveis |
 |---|---|---|
 | Café | Lia, Marcus | Pedir no balcão, perguntar recomendação, pagar, conversa rápida |
-| Restaurante | Lia, Oliver, garçom (figurante) | Reservar mesa, cardápio, pedir entrada e prato, alergia, pedir a conta, gorjeta |
-| Saúde e farmácia | Lia, Priya, farmacêutico (figurante) | Descrever sintomas, comprar remédio, posologia, horários |
-| Trabalho | Lia, colega e chefe (figurantes) | Primeiro dia, apresentar-se, pedir ajuda, marcar reunião, rotina |
+| Restaurante | Lia, Oliver, garçom Ben (figurante) | Reservar mesa, cardápio, pedir entrada e prato, alergia, pedir a conta, gorjeta |
+| Saúde e farmácia | Lia, Priya, farmacêutico Mr. Lee (figurante) | Descrever sintomas, comprar remédio, posologia, horários |
+| Trabalho | Lia, colega Maya e chefe Mrs. Carter (figurantes) | Primeiro dia, apresentar-se, pedir ajuda, marcar reunião, rotina |
+
+As histórias-base de cada tema (escritas à mão, ver §7.3 e [infraestrutura.md](../camadas/infraestrutura.md)): Café ("A first coffee on Maple Street"); Restaurante ("A table for two" — Oliver comenta a batata, a alergia a amendoim da Lia, pedir a conta); Saúde e farmácia ("A bad headache" — febre, posologia "two tablets every six hours"); Trabalho ("First day at the studio" — Maya ajuda a Lia no primeiro dia, Mrs. Carter marca uma reunião às dez e um prazo na sexta).
 
 ### 4.2 Conclusão de tema e de nível
 
@@ -360,6 +364,8 @@ As decisões do brainstorm viram os primeiros ADRs (entre eles: geração por IA
 | 07 | `entrega/07-reserva-reforco` | `ServicoDeReserva` (fila em segundo plano, áudio antecipado) e palavras fracas no prompt (`SelecionarPalavrasDeReforco`) — ver [ADR 012](../decisoes/012-reserva-em-segundo-plano.md) | Ao terminar uma história, a próxima fica pronta sem espera e reforça os erros |
 | 08 | `entrega/08-temas-a2` | Restaurante, Saúde e Trabalho completos: fundos de cenário, figurantes, histórias-base | Os 4 temas do A2 jogáveis; concluir os 4 libera o B1 (bloqueado como "em breve") |
 
+**Entregas 01 a 08 concluídas: o MVP (§2) está completo.** Os 4 temas do A2 são jogáveis do início ao fim, com cenário próprio, os 10 personagens do kit (6 fixos + 4 figurantes) e voz Kokoro em todas as falas; o nível B1 aparece na tela inicial como próximo nível, "em breve" (bloqueado ou liberado conforme os 4 temas do A2 estejam concluídos), sem conteúdo ainda.
+
 Cada entrega tem seu próprio plano de implementação, escrito antes de começar.
 
 ---
@@ -382,7 +388,7 @@ Cada entrega tem seu próprio plano de implementação, escrito antes de começa
 - **Nome do app.** "Idioma" é provisório (nome da pasta e dos projetos).
 - **Lista de vocabulário A2 de referência.** Verificar licença antes de usar (candidatas: CEFR-J Wordlist, Oxford 3000). Até a entrega 06, a regra de nível usa só o limite de palavras por frase.
 - **Vozes de cada personagem.** Escolhidas no início da entrega 05.
-- **Fundos de cenário.** Conceito no Canva, arte final em SVG/CSS, na entrega 08 (o Café é feito na 03).
+- **Fundos de cenário.** ~~Conceito no Canva, arte final em SVG/CSS~~ — na prática (Café na entrega 03, Restaurante/Saúde e farmácia/Trabalho na 08), os cenários foram direto para marcação estática (`web/src/historia/cenarios.ts`) e CSS (`historia.css`), sem passar pelo Canva: o visual de cada um (parede com quadros e janela noturna no restaurante, balcão de farmácia com prateleiras no de saúde, estúdio com post-its no de trabalho) é simples o bastante para não precisar de um conceito visual antes.
 
 ---
 

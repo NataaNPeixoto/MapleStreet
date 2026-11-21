@@ -48,11 +48,12 @@ Exemplo de resposta de `/api/inicio`:
       "historiasConcluidas": 0, "acertoMedio": null, "concluido": false, "temHistoria": false,
       "personagens": [ { "codigo": "lia", "nome": "Lia" } ]
     }
-  ]
+  ],
+  "proximoNivel": { "codigo": "B1", "nome": "Intermediário", "liberado": false }
 }
 ```
 
-`continuar` vem `null` quando não há nenhum tema com história ainda não concluído. `acertoMedio` vem `null` enquanto o tema não tem nenhuma tentativa.
+`continuar` vem `null` quando não há nenhum tema com história ainda não concluído. `acertoMedio` vem `null` enquanto o tema não tem nenhuma tentativa. `proximoNivel` (desde a entrega 08) vem `null` só no último nível; `liberado` fica verdadeiro quando todos os temas do nível atual estão concluídos — hoje é sempre o B1, sem temas ainda, mostrado na tela inicial como "em breve" (ver [front.md](front.md)).
 
 Exemplo de corpo de `POST /api/historias/1/tentativas` e da resposta (os índices são os passos de interação da história-base do café — compreensão, sua vez, escuta e completar, na ordem em que aparecem no roteiro):
 
@@ -189,7 +190,7 @@ Em desenvolvimento, o documento OpenAPI fica em `http://localhost:5100/openapi/v
 | `Gemini:IntervaloMinimoEntreChamadas` | Espera mínima entre o início de duas chamadas ao Gemini (7 s — limite por minuto do plano gratuito) |
 | `Gemini:TempoLimite` | Tempo máximo de uma chamada ao Gemini (2 min); passou disso, a geração fica indisponível (`503`) |
 | `Reserva:Habilitada` | Desde a entrega 07 ([ADR 012](../decisoes/012-reserva-em-segundo-plano.md)). Padrão `true`; `false` desliga a reserva em segundo plano inteira (nenhuma geração automática) — usado pelos testes de integração (`FabricaDaApi`) |
-| `Reserva:Temas` | Temas cuja reserva é reposta ao subir a API; vazio usa o padrão (`["cafe"]`) |
+| `Reserva:Temas` | Temas cuja reserva é reposta ao subir a API; vazio usa o padrão — desde a entrega 08, os 4 temas do A2 (`["cafe", "restaurante", "saude", "trabalho"]`) |
 | `Reserva:AtrasoAoIniciar` | Espera antes de atender o primeiro pedido de reserva ao subir (padrão 20 s), para o banco e a voz terminarem de subir |
 
 A API escuta em `http://localhost:5100` (`Properties/launchSettings.json`).

@@ -7,8 +7,16 @@
     <UserSecretsId>4b2eb372-1d12-4fa4-b5a7-a455c575dc50</UserSecretsId>
   </PropertyGroup>
 
+  <!-- F5 unico: em Development o SpaProxy sobe o Vite do web/ junto com a API (ADR 013) -->
+  <PropertyGroup>
+    <SpaRoot>..\..\web\</SpaRoot>
+    <SpaProxyServerUrl>http://localhost:5173</SpaProxyServerUrl>
+    <SpaProxyLaunchCommand>npm run dev</SpaProxyLaunchCommand>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.14" />
+    <PackageReference Include="Microsoft.AspNetCore.SpaProxy" Version="10.0.14" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
@@ -19,5 +27,15 @@
     <ProjectReference Include="..\Idioma.Aplicacao\Idioma.Aplicacao.csproj" />
     <ProjectReference Include="..\Idioma.Infraestrutura\Idioma.Infraestrutura.csproj" />
   </ItemGroup>
+
+  <!-- Em Debug, instala as dependencias do front na primeira compilacao (so quando falta node_modules) -->
+  <Target Name="GarantirDependenciasDoFront" BeforeTargets="Build" Condition=" '$(Configuration)' == 'Debug' And !Exists('$(SpaRoot)node_modules') ">
+    <Exec Command="node --version" ContinueOnError="true">
+      <Output TaskParameter="ExitCode" PropertyName="CodigoDoNode" />
+    </Exec>
+    <Error Condition=" '$(CodigoDoNode)' != '0' " Text="O Node.js e necessario para rodar o front. Instale em https://nodejs.org/ e reinicie o terminal ou o Visual Studio." />
+    <Message Importance="high" Text="Instalando as dependencias do front com npm (so na primeira vez)..." />
+    <Exec WorkingDirectory="$(SpaRoot)" Command="npm install" />
+  </Target>
 
 </Project>

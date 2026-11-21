@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.VisualStudio.JavaScript.Sdk/1.0.7204101">
+  <!--
+    Projeto do front (Vite + TypeScript) so para o Visual Studio exibir e editar o codigo
+    na solucao. Quem sobe o Vite no F5 e o Idioma.Api, via SpaProxy (ver ADR 013).
+  -->
+  <PropertyGroup>
+    <!-- O build da solucao nao roda npm: nem npm run build nem npm install -->
+    <ShouldRunBuildScript>false</ShouldRunBuildScript>
+    <ShouldRunNpmInstall>false</ShouldRunNpmInstall>
+    <StartupCommand>npm run dev</StartupCommand>
+    <!-- Saida do vite build fora do Solution Explorer -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);dist\**;coverage\**</DefaultItemExcludes>
+  </PropertyGroup>
+</Project>

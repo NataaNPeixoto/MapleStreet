@@ -8,4 +8,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/Idioma.Testes/Idioma.Testes.csproj" />
   </Folder>
+  <Folder Name="/web/">
+    <Project Path="web/Idioma.Web.esproj" />
+  </Folder>
 </Solution>

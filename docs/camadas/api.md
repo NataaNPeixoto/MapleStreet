@@ -195,6 +195,18 @@ Em desenvolvimento, o documento OpenAPI fica em `http://localhost:5100/openapi/v
 
 A API escuta em `http://localhost:5100` (`Properties/launchSettings.json`).
 
+`appsettings.Development.json` sobe o log de `Microsoft.AspNetCore.SpaProxy` para `Information` (o resto de `Microsoft.AspNetCore` continua em `Warning`), para o console mostrar quando o Vite foi iniciado.
+
+## F5 único (SpaProxy)
+
+Desde a entrega 09 ([ADR 013](../decisoes/013-front-na-solucao-e-f5-unico.md)), o F5 no `Idioma.Api` (ou `dotnet run --project src/Idioma.Api`) sobe também o Vite do `web/`, com o pacote `Microsoft.AspNetCore.SpaProxy` (10.0.14), como no modelo "React and ASP.NET Core" do Visual Studio. Nenhuma linha no `Program.cs`:
+
+- **`Idioma.Api.csproj`:** `SpaRoot` = `..\..\web\`, `SpaProxyServerUrl` = `http://localhost:5173`, `SpaProxyLaunchCommand` = `npm run dev`. O pacote gera um `spa.proxy.json` na saída do build com esses valores. O alvo `GarantirDependenciasDoFront` roda `npm install` em `web/` antes do build, **só em Debug e só se faltar `web/node_modules`** (e avisa se o Node.js não estiver instalado).
+- **`launchSettings.json`, perfil `http`:** `launchBrowser: true` e `ASPNETCORE_HOSTINGSTARTUPASSEMBLIES=Microsoft.AspNetCore.SpaProxy`, ao lado de `ASPNETCORE_ENVIRONMENT=Development`. É essa variável que carrega o SpaProxy — ela só existe nesse perfil de desenvolvimento.
+- **Ao subir:** o SpaProxy confere se já há algo respondendo em `http://localhost:5173`; se não houver, roda `npm run dev` em `web/`. Um pedido a `http://localhost:5100/` mostra "Launching the SPA proxy..." até o Vite responder e então redireciona (`302`) para `http://localhost:5173/`. O front continua falando com a API pelo proxy `/api` do Vite. Ao parar a API, o SpaProxy encerra o Vite que ele mesmo iniciou (`KeepRunning` = `false`).
+- **Fora do desenvolvimento:** sem a variável `ASPNETCORE_HOSTINGSTARTUPASSEMBLIES` o SpaProxy não é carregado, mesmo com o `spa.proxy.json` na pasta de saída.
+- **Testes:** a `FabricaDaApi` não lê o `launchSettings.json` e usa o ambiente `Testes`, então não carrega o SpaProxy nem sobe o Vite (conferido: `dotnet test` não inicia nenhum processo `node`).
+
 ## Usuário atual
 
 Enquanto não há login, `UsuarioUnico` responde sempre o usuário 1. Quando o login chegar, só essa implementação muda.

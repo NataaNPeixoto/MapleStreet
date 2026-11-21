@@ -15,14 +15,40 @@ Se o `dotnet ef` avisar que a ferramenta é mais antiga que o runtime, atualize 
 
 ## Primeira execução
 
+### No Visual Studio (F5 único)
+
+Desde a entrega 09 ([ADR 013](../decisoes/013-front-na-solucao-e-f5-unico.md)):
+
+1. Pré-requisitos além da tabela acima: Visual Studio 2022 17.11 ou mais novo (ou o Visual Studio 2026) com a carga de trabalho **"ASP.NET e desenvolvimento Web"** (*ASP.NET and web development*), que traz o sistema de projetos JavaScript (`.esproj`). Sem ela, o projeto `Idioma.Web` aparece como "não carregado" — o resto da solução funciona normalmente. O **Node.js** precisa estar no `PATH` (reinicie o Visual Studio depois de instalar).
+2. Abrir `Idioma.slnx`. O Solution Explorer mostra a pasta `web` com o projeto **`Idioma.Web`** (o código TypeScript do `web/`, na mesma pasta de sempre) ao lado dos projetos .NET.
+3. Marcar **`Idioma.Api`** como projeto de inicialização (botão direito → *Definir como Projeto de Inicialização*), perfil `http`. O `Idioma.Web` não precisa ser projeto de inicialização.
+4. **F5.** Na primeira compilação em Debug, se faltar `web/node_modules`, o `Idioma.Api.csproj` roda `npm install` sozinho. A API sobe em `http://localhost:5100`, o SpaProxy inicia o `npm run dev` (Vite em `http://localhost:5173`) e o navegador abre em `http://localhost:5100/`, que mostra "Launching the SPA proxy..." e redireciona para `http://localhost:5173/` (a tela inicial) quando o Vite fica pronto. Parar a depuração encerra o Vite também.
+
+No log da API aparece:
+
+```text
+info: Microsoft.AspNetCore.SpaProxy.SpaProxyLaunchManager[0]
+      No SPA development server running at http://localhost:5173 found.
+info: Microsoft.AspNetCore.SpaProxy.SpaProxyLaunchManager[0]
+      SPA development server running at 'http://localhost:5173'
+info: Microsoft.AspNetCore.SpaProxy.SpaProxyMiddleware[0]
+      SPA proxy is ready. Redirecting to http://localhost:5173.
+```
+
+O mesmo acontece pela linha de comando com `dotnet run --project src/Idioma.Api` (o perfil `http` é o único do `launchSettings.json`; só não abre o navegador). Se o Vite já estiver rodando na 5173, o SpaProxy só redireciona para ele, sem subir outro.
+
+### Pela linha de comando (dois terminais)
+
+Continua valendo:
+
 ```powershell
 dotnet build
 npm install --prefix web
-dotnet run --project src/Idioma.Api   # cria o banco Idioma e aplica as migrations
-npm run dev --prefix web
+dotnet run --project src/Idioma.Api   # cria o banco Idioma e aplica as migrations (e sobe o Vite, ver acima)
+npm run dev --prefix web              # opcional: se rodar antes da API, o SpaProxy reaproveita este Vite
 ```
 
-Abrir `http://localhost:5173`.
+Abrir `http://localhost:5173`. O Vite usa `strictPort`: se a 5173 estiver ocupada por outro programa, ele falha em vez de mudar de porta (o SpaProxy e o proxy `/api` contam com a 5173).
 
 Na primeira vez, a API baixa o modelo de voz Kokoro (~156 MB) em segundo plano para `%LOCALAPPDATA%\Idioma\modelos\` (ver [ADR 010](../decisoes/010-voz-local-com-kokoro.md) e [infraestrutura.md](../camadas/infraestrutura.md)); acompanhe o progresso no log do console (`Modelo de voz: N% baixado...`). Enquanto o modelo não termina de baixar/carregar, a história é jogável normalmente, com a voz do navegador. Para trocar a voz de um personagem depois: editar o `HasData` em `PersonagemConfiguracao` e gerar uma nova migration, ou rodar um `UPDATE` direto na tabela `Personagens` do banco local — como o hash do cache de áudio inclui a voz, o áudio antigo simplesmente deixa de ser usado, sem precisar apagar nada.
 
@@ -32,6 +58,8 @@ Na primeira vez, a API baixa o modelo de voz Kokoro (~156 MB) em segundo plano p
 dotnet test              # unidade + integração (cria o banco IdiomaTestes no LocalDB)
 npm test --prefix web
 ```
+
+O `dotnet build`/`dotnet test` da solução não rodam npm nenhum (nem `npm install`, nem `npm run build`, nem o Vitest) e não sobem o Vite: o `Idioma.Web.esproj` desliga os scripts do npm no build e os testes de integração (`FabricaDaApi`) não carregam o SpaProxy (ver [ADR 013](../decisoes/013-front-na-solucao-e-f5-unico.md)). Os testes do front continuam no `npm test --prefix web`.
 
 ## Testar no celular
 

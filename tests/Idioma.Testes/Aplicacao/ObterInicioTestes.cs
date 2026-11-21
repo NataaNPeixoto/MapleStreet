@@ -18,6 +18,7 @@ public class ObterInicioTestes
     private readonly Tema cafe;
     private readonly Tema trabalho;
     private readonly Usuario usuario;
+    private readonly NiveisFalsos niveis = new();
 
     public ObterInicioTestes()
     {
@@ -34,7 +35,10 @@ public class ObterInicioTestes
             Id = 2, Codigo = "trabalho", Nome = "Trabalho", Descricao = "Reunião no escritório", MinimoDeHistorias = 3, AcertoMinimo = 0.8m, Ordem = 2
         };
 
-        usuario = new Usuario { Id = 1, Nome = "Natan", NivelAtual = new Nivel { Codigo = "A2", Nome = "Básico", Temas = [trabalho, cafe] } };
+        usuario = new Usuario { Id = 1, Nome = "Natan", NivelAtual = new Nivel { Id = 1, Codigo = "A2", Nome = "Básico", Ordem = 2, Temas = [trabalho, cafe] } };
+        niveis.Todos.Add(usuario.NivelAtual);
+        niveis.Todos.Add(new Nivel { Id = 3, Codigo = "C1", Nome = "Avançado", Ordem = 4 });
+        niveis.Todos.Add(new Nivel { Id = 2, Codigo = "B1", Nome = "Intermediário", Ordem = 3 });
         historiaDoCafe = new Historia
         {
             Id = 1, TemaId = cafe.Id, Tema = cafe, Titulo = "O primeiro café",
@@ -45,7 +49,7 @@ public class ObterInicioTestes
     private ObterInicio CriarCaso(bool semNivel = false, params Historia[] outrasHistorias)
     {
         var usuarioFinal = semNivel ? new Usuario { Id = 1, Nome = "Natan" } : usuario;
-        return new ObterInicio(new UsuariosFalsos(usuarioFinal), tentativas, palavras, new HistoriasFalsas([historiaDoCafe, .. outrasHistorias]));
+        return new ObterInicio(new UsuariosFalsos(usuarioFinal), tentativas, palavras, new HistoriasFalsas([historiaDoCafe, .. outrasHistorias]), niveis);
     }
 
     private Historia HistoriaDoTrabalho() => new()
@@ -171,5 +175,40 @@ public class ObterInicioTestes
         var inicio = await CriarCaso(outrasHistorias: Gerada(10, cafe, "Já jogada", new DateTime(2026, 11, 19), situacao: SituacaoDaHistoria.Jogada)).Executar(1);
 
         Assert.Equal("O primeiro café", inicio!.Continuar!.TituloDaHistoria);
+    }
+
+    [Fact]
+    public async Task Proximo_nivel_e_o_seguinte_por_ordem_e_fica_bloqueado_ate_concluir_todos_os_temas()
+    {
+        cafe.MinimoDeHistorias = 1;
+        Jogou(historiaDoCafe, 4, 4, dia: 6);
+
+        var inicio = await CriarCaso(outrasHistorias: HistoriaDoTrabalho()).Executar(1);
+
+        Assert.Equal(new ProximoNivelDto("B1", "Intermediário", Liberado: false), inicio!.ProximoNivel);
+    }
+
+    [Fact]
+    public async Task Concluir_todos_os_temas_libera_o_proximo_nivel()
+    {
+        var historiaDoTrabalho = HistoriaDoTrabalho();
+        cafe.MinimoDeHistorias = 1;
+        trabalho.MinimoDeHistorias = 1;
+        Jogou(historiaDoCafe, 4, 4, dia: 5);
+        Jogou(historiaDoTrabalho, 4, 4, dia: 6);
+
+        var inicio = await CriarCaso(outrasHistorias: historiaDoTrabalho).Executar(1);
+
+        Assert.Equal(new ProximoNivelDto("B1", "Intermediário", Liberado: true), inicio!.ProximoNivel);
+    }
+
+    [Fact]
+    public async Task Ultimo_nivel_nao_tem_proximo()
+    {
+        niveis.Todos.RemoveAll(n => n.Ordem > 2);
+
+        var inicio = await CriarCaso().Executar(1);
+
+        Assert.Null(inicio!.ProximoNivel);
     }
 }

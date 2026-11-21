@@ -2,6 +2,8 @@
 
 Os personagens são desenhados em SVG no próprio código e animados com GSAP (ver [ADR 004](../decisoes/004-personagens-em-svg-com-gsap.md)). Um **esqueleto comum** recebe uma **ficha** por personagem: o esqueleto sabe piscar, falar, mudar de expressão e gesticular; a ficha diz como o personagem é.
 
+O kit tem 10 fichas: os 6 personagens fixos (`lia`, `oliver`, `grace`, `theo`, `priya`, `marcus`) e, desde a entrega 08, os 4 figurantes dos temas do A2 — `garcom` (Ben, restaurante), `farmaceutico` (Mr. Lee, saúde e farmácia), `colega` (Maya, trabalho) e `chefe` (Mrs. Carter, trabalho). Um **figurante** é um personagem de apoio: aparece só no tema a que pertence, montado com o mesmo esqueleto e as mesmas 5 expressões do elenco fixo, sem nenhuma camada nova — óculos (Mr. Lee, Mrs. Carter) usam a camada `sobreRosto` já existente; brincos (Maya, Mrs. Carter) usam `brincos`; as rugas de testa do Mr. Lee reaproveitam `sobRosto` (até então só usada para barba, ver [guias/criar-um-personagem.md](../guias/criar-um-personagem.md)). A vitrine (`/vitrine.html`) lista as 10 fichas.
+
 ## Arquivos
 
 | Arquivo | Responsabilidade |

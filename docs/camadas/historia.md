@@ -12,7 +12,7 @@ A página `historia.html` busca a história na API — a próxima história de u
 | `precarga.ts` | `PrecargaDeAudios`: fila de pedidos de áudio ao servidor, um por vez |
 | `fala.ts` | `Narrador`: toca o áudio Kokoro do servidor (boca pelos fonemas) ou, em fallback, a Web Speech API |
 | `sons.ts` | Sons curtos de acerto e erro, sintetizados com a Web Audio API |
-| `cenarios.ts` | Cenário de cada tema (hoje, o café) |
+| `cenarios.ts` | Cenário de cada tema (café, restaurante, saúde e farmácia, trabalho) |
 | `palco.ts` | Personagens lado a lado: protagonista à esquerda, demais à direita |
 | `elementos.ts` | Monta abertura, narração, fala, interação e resumo |
 | `tela.ts` | `TelaDaHistoria`: orquestra motor, palco, narrador e elementos |
@@ -96,7 +96,17 @@ Cada trecho de fala (`montarFala`) tem a tradução guardada em `data-traducao` 
 
 ## Palco (`palco.ts`)
 
-`Palco` recebe os participantes da história, ordena o protagonista primeiro, valida que todos têm ficha no kit de personagens (se faltar uma, nenhum ator é criado) e monta um `<svg>` por personagem sobre o cenário do tema. O protagonista fica à esquerda e gesticula com o braço direito; os demais ficam à direita e gesticulam com o esquerdo.
+`Palco` recebe os participantes da história já na ordem que a API manda (protagonista, depois os não figurantes, depois os figurantes — `OrdemDoElenco` na Aplicação, ver [aplicacao.md](aplicacao.md)); uma ordenação estável só garante o protagonista primeiro. Valida que todos têm ficha no kit de personagens (se faltar uma, nenhum ator é criado) e monta um `<svg>` por personagem sobre o cenário do tema (`CENARIOS[codigoDoTema]`, de `cenarios.ts`). O protagonista fica à esquerda e gesticula com o braço direito; os demais ficam à direita (`--posicao` crescente) e gesticulam com o esquerdo.
+
+A raiz do palco ganha `data-atores` (quantos personagens, usado pelo CSS para apertar o layout com 3) e cada ator ganha `data-lugar` — `esquerda` (protagonista), `meio` ou `ponta` (o último, sempre o figurante do tema) —, usado pelo CSS para posicionar o móvel de atendimento na frente de quem interage: só na frente do farmacêutico na farmácia (ponta), na frente de quem janta no restaurante (protagonista e meio, com o garçom em pé do lado) e na frente dos dois da direita no estúdio.
+
+### Cenários (`cenarios.ts` e `historia.css`)
+
+Desde a entrega 08, os 4 temas têm cenário próprio — marcação estática por tema (`CENARIOS`) estilizada em `historia.css` com a classe `palco-<tema>` para o fundo e elementos `cenario-*` com `position: absolute` e porcentagens, sem nenhuma arte do Canva (ver spec §15): café (balcão, quadro de cardápio, janela), restaurante (parede com quadros, janela noturna com lua, luminária e mesa com toalha e vela), saúde e farmácia (cruz verde, prateleiras de caixinhas coloridas e balcão) e trabalho (janelão, quadro de post-its e mesa com monitor).
+
+Com 3 participantes (restaurante, saúde e trabalho — protagonista + 2), `.palco[data-atores="3"]` estreita cada ator para 42% da largura e centra os três em 17%/51%/84% do palco (em vez da divisão em duas metades usada com 2 personagens), para não se sobreporem demais nem no celular (390px) nem no desktop (1280px).
+
+**Limitação conhecida:** no estúdio, a mesa de trabalho fica na frente dos dois personagens da direita (Maya e Mrs. Carter); a expressão "surpresa" da Maya (mãos no rosto) atrás da mesa fica visualmente estranha — aceito por ora, sem solução nesta entrega.
 
 ## `TelaDaHistoria` (`tela.ts`)
 
@@ -113,7 +123,7 @@ Regras do botão principal e da rolagem:
 ## Testes
 
 - `motor.test.ts`, `voz.test.ts`, `fonemas.test.ts`: lógica pura, ambiente Node.
-- `palco.test.ts`, `elementos.test.ts`: happy-dom (o palco com o GSAP substituído por um dublê).
+- `palco.test.ts`, `elementos.test.ts`: happy-dom (o palco com o GSAP substituído por um dublê). `palco.test.ts` cobre, para os 4 temas, a montagem do cenário certo e, com 3 participantes, `data-atores="3"` e o `data-lugar` do figurante na ponta.
 - `precarga.test.ts`: `fetch` falso — memoização, ordem de um pedido por vez, prioridade de `obter` sobre a fila, pausa depois de um `503` e que o erro não "envenena" o cache (uma nova tentativa funciona).
 - `fala.test.ts`: happy-dom, com `Audio` e a Web Speech API substituídos por dublês — cobre o áudio do servidor (visemas na ordem, `ended`, erro cai no navegador, `play()` rejeitado cai no navegador), a simulação por tempo do navegador, a vigia de fim e a queda para simulação em erro.
 - A `TelaDaHistoria` depende do navegador (voz real, animação) e é conferida jogando a história — com a API tendo o modelo Kokoro pronto (áudio do servidor) e sem ele (`Voz:Habilitada = false`, fallback do navegador).

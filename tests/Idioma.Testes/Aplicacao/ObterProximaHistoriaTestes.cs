@@ -52,6 +52,33 @@ public class ObterProximaHistoriaTestes
             historia!.Personagens);
     }
 
+    [Theory]
+    [InlineData("restaurante", "lia:Lia:n", "ben:Ben:f", "oliver:Oliver:n", "lia,oliver,ben")]
+    [InlineData("saude", "mrlee:Mr. Lee:f", "priya:Priya:n", "lia:Lia:n", "lia,priya,mrlee")]
+    [InlineData("trabalho", "chefe:Mrs. Carter:f", "lia:Lia:n", "colega:Maya:f", "lia,colega,chefe")]
+    public async Task Lista_protagonista_depois_nao_figurantes_depois_figurantes(
+        string codigoDoTema, string primeiro, string segundo, string terceiro, string ordemEsperada)
+    {
+        var historia = CriarHistoriaDoCafe();
+        historia.Tema!.Codigo = codigoDoTema;
+        historia.Tema.Personagens = [.. new[] { primeiro, segundo, terceiro }.Select(CriarParticipacao)];
+
+        var dto = await new ObterProximaHistoria(new HistoriasFalsas(historia)).Executar(1, codigoDoTema);
+
+        Assert.Equal(ordemEsperada.Split(','), dto!.Personagens.Select(p => p.Codigo));
+    }
+
+    /// "codigo:Nome:f" cria um figurante e "codigo:Nome:n" um não figurante; a Lia é a protagonista.
+    private static TemaPersonagem CriarParticipacao(string descricao)
+    {
+        var partes = descricao.Split(':');
+        return new TemaPersonagem
+        {
+            Personagem = new Personagem { Codigo = partes[0], Nome = partes[1], Figurante = partes[2] == "f" },
+            Protagonista = partes[0] == "lia",
+        };
+    }
+
     [Fact]
     public async Task Retorna_nulo_quando_o_tema_nao_tem_historia()
     {

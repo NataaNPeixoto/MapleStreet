@@ -1,4 +1,5 @@
 using Idioma.Aplicacao.Historias;
+using Idioma.Aplicacao.Niveis;
 using Idioma.Aplicacao.Tentativas;
 using Idioma.Aplicacao.Usuarios;
 using Idioma.Dominio.Entidades;
@@ -10,7 +11,8 @@ public sealed class ObterInicio(
     IRepositorioDeUsuarios usuarios,
     IRepositorioDeTentativas tentativas,
     IRepositorioDePalavras palavras,
-    IRepositorioDeHistorias historias)
+    IRepositorioDeHistorias historias,
+    IRepositorioDeNiveis niveis)
 {
     public async Task<InicioDto?> Executar(int usuarioId, CancellationToken cancelamento = default)
     {
@@ -40,6 +42,11 @@ public sealed class ObterInicio(
             })
             .ToList();
 
+        var seguinte = await niveis.ObterSeguinte(usuario.NivelAtual.Ordem, cancelamento);
+        var proximoNivel = seguinte is null
+            ? null
+            : new ProximoNivelDto(seguinte.Codigo, seguinte.Nome, temas.Count > 0 && temas.All(t => t.progresso.Concluido));
+
         return new InicioDto(
             new UsuarioDto(usuario.Nome),
             new NivelDto(usuario.NivelAtual.Codigo, usuario.NivelAtual.Nome, temas.Count(t => t.progresso.Concluido), temas.Count),
@@ -56,7 +63,8 @@ public sealed class ObterInicio(
                 t.progresso.AcertoMedio,
                 t.progresso.Concluido,
                 t.historia is not null,
-                Participantes(t.tema))).ToList());
+                Participantes(t.tema))).ToList(),
+            proximoNivel);
     }
 
     private static ContinuarDto? EscolherContinuar(
@@ -75,9 +83,7 @@ public sealed class ObterInicio(
     }
 
     private static List<PersonagemResumoDto> Participantes(Tema tema)
-        => tema.Personagens
-            .OrderByDescending(participacao => participacao.Protagonista)
-            .ThenBy(participacao => participacao.Personagem!.Nome)
+        => OrdemDoElenco.Ordenar(tema.Personagens)
             .Select(participacao => new PersonagemResumoDto(participacao.Personagem!.Codigo, participacao.Personagem.Nome))
             .ToList();
 }

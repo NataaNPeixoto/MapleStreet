@@ -24,6 +24,18 @@ public sealed class NivelConfiguracao : IEntityTypeConfiguration<Nivel>
             Regras = "Tempos verbais: presente simples e contínuo, passado simples, going to, can/could, would like.\n"
                    + "Frases com no máximo 12 palavras.\n"
                    + "Vocabulário do cotidiano, mais o vocabulário-alvo do tema."
+        },
+        // Ainda sem temas: aparece na tela inicial como "em breve" (o conteúdo do B1 vem depois do MVP).
+        // Ordem 3 porque o A2 já ocupa a 2 (a 1 fica para um futuro A1).
+        new
+        {
+            Id = 2,
+            Codigo = "B1",
+            Nome = "Intermediário",
+            Ordem = 3,
+            Regras = "Tempos verbais do A2, mais presente perfeito, passado contínuo, will e first conditional.\n"
+                   + "Frases com no máximo 16 palavras.\n"
+                   + "Vocabulário do cotidiano e de opiniões, mais o vocabulário-alvo do tema."
         });
     }
 }

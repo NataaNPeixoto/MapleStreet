@@ -1,4 +1,4 @@
-import type { Inicio, PersonagemResumo, TemaResumo } from '../api/tipos';
+import type { Inicio, PersonagemResumo, ProximoNivel, TemaResumo } from '../api/tipos';
 import { escaparHtml } from '../util/html';
 import { aparenciaDoTema } from './aparencia';
 import { montarNavegacao } from './navegacao';
@@ -10,6 +10,12 @@ export function descreverProgresso(tema: TemaResumo): string {
   if (tema.concluido) return `Concluído · ${porcentagem(tema.acertoMedio ?? 1)}`;
   if (tema.historiasConcluidas === 0) return 'Nenhuma ainda';
   return `${tema.historiasConcluidas}/${tema.minimoDeHistorias} · ${porcentagem(tema.acertoMedio ?? 0)} de acerto`;
+}
+
+/** "Lia", "Lia e Marcus", "Lia, Maya e Mrs. Carter". */
+export function juntarNomes(nomes: string[]): string {
+  if (nomes.length <= 1) return nomes.join('');
+  return `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}`;
 }
 
 function montarAvatar(personagem: PersonagemResumo): string {
@@ -28,7 +34,7 @@ function montarContinuar(continuar: NonNullable<Inicio['continuar']>): string {
       <span class="avatares">${continuar.personagens.map(montarAvatar).join('')}</span>
       <span class="continuar-texto">
         <b>Próxima: ${escaparHtml(continuar.nomeDoTema)}</b>
-        <small>${escaparHtml(continuar.tituloDaHistoria)} · ${escaparHtml(continuar.personagens.map(p => p.nome).join(' e '))}</small>
+        <small>${escaparHtml(continuar.tituloDaHistoria)} · ${escaparHtml(juntarNomes(continuar.personagens.map(p => p.nome)))}</small>
       </span>
       <span class="botao-jogar">Jogar</span>
     </a>`;
@@ -48,6 +54,17 @@ function montarCardDeTema(tema: TemaResumo): string {
     : `<li class="${classes}" aria-disabled="true">${conteudo}</li>`;
 }
 
+/** O próximo nível ainda não tem conteúdo: aparece "em breve", bloqueado ou liberado, sempre sem link. */
+function montarProximoNivel(proximo: ProximoNivel, nivel: Inicio['nivel']): string {
+  const nome = `${escaparHtml(proximo.codigo)} · ${escaparHtml(proximo.nome)}`;
+  const texto = proximo.liberado
+    ? `${nome} liberado — em breve`
+    : `${nome} — em breve · conclua os ${nivel.totalDeTemas} temas do ${escaparHtml(nivel.codigo)}`;
+  return `
+      <h2 class="secao">Próximo nível</h2>
+      <div class="tema ${proximo.liberado ? 'liberado' : 'bloqueado'}" aria-disabled="true"><span class="icone-do-tema" aria-hidden="true">${escaparHtml(proximo.codigo)}</span><b>${texto}</b></div>`;
+}
+
 export function montarTelaInicial(dados: Inicio): string {
   const { nivel } = dados;
   return `
@@ -65,8 +82,7 @@ export function montarTelaInicial(dados: Inicio): string {
       </section>
       <h2 class="secao">Temas do ${escaparHtml(nivel.codigo)}</h2>
       <ul class="temas">${dados.temas.map(montarCardDeTema).join('')}</ul>
-      <h2 class="secao">Próximo nível</h2>
-      <div class="tema bloqueado"><span class="icone-do-tema" aria-hidden="true">?</span><b>Em breve · conclua os ${nivel.totalDeTemas} temas do ${escaparHtml(nivel.codigo)}</b></div>
+      ${dados.proximoNivel ? montarProximoNivel(dados.proximoNivel, nivel) : ''}
     </main>
     ${montarNavegacao('inicio')}`;
 }

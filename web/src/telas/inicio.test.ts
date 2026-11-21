@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Inicio } from '../api/tipos';
-import { descreverProgresso, montarTelaInicial } from './inicio';
+import { descreverProgresso, juntarNomes, montarTelaInicial } from './inicio';
 
 const lia = { codigo: 'lia', nome: 'Lia' };
 const marcus = { codigo: 'marcus', nome: 'Marcus' };
@@ -22,6 +22,7 @@ const exemplo: Inicio = {
     tema('saude'),
     tema('trabalho', { historiasConcluidas: 3, acertoMedio: 0.92, concluido: true }),
   ],
+  proximoNivel: { codigo: 'B1', nome: 'Intermediário', liberado: false },
 };
 
 describe('descreverProgresso', () => {
@@ -51,6 +52,20 @@ describe('montarTelaInicial', () => {
     expect(html).toContain('data-avatar="marcus"');
   });
 
+  it('junta os nomes do elenco com vírgula e "e" no último', () => {
+    expect(juntarNomes(['Lia'])).toBe('Lia');
+    expect(juntarNomes(['Lia', 'Marcus'])).toBe('Lia e Marcus');
+    expect(juntarNomes(['Lia', 'Maya', 'Mrs. Carter'])).toBe('Lia, Maya e Mrs. Carter');
+  });
+
+  it('lista três personagens no cartão continuar sem repetir o "e"', () => {
+    const maya = { codigo: 'colega', nome: 'Maya' };
+    const carter = { codigo: 'chefe', nome: 'Mrs. Carter' };
+    const html = montarTelaInicial({ ...exemplo, continuar: { ...exemplo.continuar!, personagens: [lia, maya, carter] } });
+
+    expect(html).toContain('Lia, Maya e Mrs. Carter');
+  });
+
   it('mostra o progresso do nível', () => {
     expect(montarTelaInicial(exemplo)).toContain('1 de 4 temas concluídos');
   });
@@ -65,8 +80,23 @@ describe('montarTelaInicial', () => {
   it('mostra o próximo nível bloqueado e a navegação com Início ativo', () => {
     const html = montarTelaInicial(exemplo);
 
-    expect(html).toContain('conclua os 4 temas do A2');
+    expect(html).toContain('B1 · Intermediário — em breve · conclua os 4 temas do A2');
+    expect(html).toContain('class="tema bloqueado"');
     expect(html).toContain('aria-current="page"');
+  });
+
+  it('com os temas concluídos, mostra o próximo nível liberado, mas ainda em breve e sem link', () => {
+    const html = montarTelaInicial({ ...exemplo, proximoNivel: { codigo: 'B1', nome: 'Intermediário', liberado: true } });
+    const secao = html.slice(html.indexOf('Próximo nível'), html.indexOf('</main>'));
+
+    expect(secao).toContain('B1 · Intermediário liberado — em breve');
+    expect(secao).not.toContain('conclua os');
+    expect(secao).toContain('class="tema liberado"');
+    expect(secao).not.toContain('<a ');
+  });
+
+  it('sem próximo nível, não mostra a seção', () => {
+    expect(montarTelaInicial({ ...exemplo, proximoNivel: null })).not.toContain('Próximo nível');
   });
 
   it('sem história sugerida, não mostra o cartão continuar', () => {

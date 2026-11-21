@@ -80,6 +80,7 @@ body {
 .tema.concluido small { color: var(--acerto-escuro); }
 .tema.em-breve { opacity: .55; }
 .tema.bloqueado { opacity: .55; grid-template-columns: auto 1fr; align-items: center; }
+.tema.liberado { grid-template-columns: auto 1fr; align-items: center; }
 
 .icone-do-tema {
   width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;

@@ -6,12 +6,16 @@ public sealed record InicioDto(
     int XpTotal,
     int PalavrasParaReforcar,
     ContinuarDto? Continuar,
-    IReadOnlyList<TemaResumoDto> Temas);
+    IReadOnlyList<TemaResumoDto> Temas,
+    ProximoNivelDto? ProximoNivel);
 
 public sealed record UsuarioDto(string Nome);
 
 /// `TemasConcluidos` de `TotalDeTemas`.
 public sealed record NivelDto(string Codigo, string Nome, int TemasConcluidos, int TotalDeTemas);
+
+/// O nível seguinte por `Ordem` (nulo no último). `Liberado`: todos os temas do nível atual concluídos.
+public sealed record ProximoNivelDto(string Codigo, string Nome, bool Liberado);
 
 public sealed record PersonagemResumoDto(string Codigo, string Nome);
 

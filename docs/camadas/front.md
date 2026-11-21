@@ -48,10 +48,10 @@ Todo texto vindo da API é escapado com `escaparHtml` antes de entrar no HTML, p
 Layout definitivo em cards (opção B validada no brainstorm, `prototipos/inicio-opcoes.html`): no celular ocupa a tela; no desktop, coluna central de até 720px com a grade de temas em 2 colunas ou mais, conforme o espaço.
 
 - **Cabeçalho:** selo do nível, nome do usuário, XP total e quantas palavras precisam de reforço.
-- **Cartão "Continuar":** a próxima história sugerida (`continuar` do `InicioDto`), com os avatares dos personagens montados pelo kit; só aparece quando a API devolve um tema sugerido.
+- **Cartão "Continuar":** a próxima história sugerida (`continuar` do `InicioDto`), com os avatares dos personagens montados pelo kit; só aparece quando a API devolve um tema sugerido. A legenda junta os nomes dos personagens com `juntarNomes` (`inicio.ts`) — "Lia", "Lia e Marcus" ou, com três ou mais, "Lia, Maya e Mrs. Carter" (vírgulas e "e" antes do último).
 - **Progresso do nível:** barra com quantos temas (de todos do nível) já foram concluídos.
 - **Cards de tema:** um por tema do nível, na ordem de `Tema.Ordem`. Cada card mostra a sigla/cor do tema (`aparenciaDoTema`), uma barra de progresso e o texto de `descreverProgresso` — "Em breve" (sem história-base ainda), "Nenhuma ainda" (tem história, zero tentativas), "X/N · Y% de acerto" (em andamento) ou "Concluído · Y%". Só os temas com história (`temHistoria`) são links; os demais ficam com `aria-disabled`.
-- **Próximo nível:** card sempre bloqueado, "Em breve · conclua os N temas do [nível]" (o B1 chega na entrega 08).
+- **Próximo nível** (`proximoNivel` do `InicioDto`; desde a entrega 08, `montarProximoNivel` em `inicio.ts`): card sempre sem link (`aria-disabled`), com dois estados — bloqueado, "B1 · Intermediário — em breve · conclua os 4 temas do A2", ou liberado (todos os temas do nível atual concluídos), "B1 · Intermediário liberado — em breve". O B1 ainda não tem conteúdo nenhum nos dois casos. Não aparece quando o nível atual já é o último (`proximoNivel` nulo).
 - **Barra de navegação:** fixa no rodapé, com as abas Início e Histórico (`montarNavegacao`).
 
 A barra de progresso de um card de tema é `historiasConcluidas / minimoDeHistorias` (ou 1 quando `concluido`), sem considerar o acerto médio — ver a limitação conhecida no [ADR 009](../decisoes/009-progresso-calculado-das-tentativas.md): com o mínimo de histórias atingido e acerto abaixo do mínimo, a barra aparece cheia sem o tema estar de fato concluído.

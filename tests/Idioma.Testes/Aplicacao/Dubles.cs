@@ -1,6 +1,7 @@
 using Idioma.Aplicacao.Comum;
 using Idioma.Aplicacao.Geracao;
 using Idioma.Aplicacao.Historias;
+using Idioma.Aplicacao.Niveis;
 using Idioma.Aplicacao.Reserva;
 using Idioma.Aplicacao.Tentativas;
 using Idioma.Aplicacao.Usuarios;
@@ -13,6 +14,14 @@ internal sealed class UsuariosFalsos(Usuario? usuario) : IRepositorioDeUsuarios
 {
     public Task<Usuario?> ObterComNivelETemas(int usuarioId, CancellationToken cancelamento)
         => Task.FromResult(usuario?.Id == usuarioId ? usuario : null);
+}
+
+internal sealed class NiveisFalsos : IRepositorioDeNiveis
+{
+    public List<Nivel> Todos { get; } = [];
+
+    public Task<Nivel?> ObterSeguinte(int ordem, CancellationToken cancelamento)
+        => Task.FromResult(Todos.Where(n => n.Ordem > ordem).OrderBy(n => n.Ordem).FirstOrDefault());
 }
 
 /// Histórias em memória. `ObterPorId` não filtra pela situação (os testes montam histórias sem situação).

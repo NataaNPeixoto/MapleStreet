@@ -10,6 +10,14 @@ export interface Inicio {
   palavrasParaReforcar: number;
   continuar: { codigoDoTema: string; nomeDoTema: string; tituloDaHistoria: string; personagens: PersonagemResumo[] } | null;
   temas: TemaResumo[];
+  /** O nível seguinte; `liberado` quando todos os temas do atual foram concluídos. Nulo no último nível. */
+  proximoNivel: ProximoNivel | null;
+}
+
+export interface ProximoNivel {
+  codigo: string;
+  nome: string;
+  liberado: boolean;
 }
 
 export interface TemaResumo {

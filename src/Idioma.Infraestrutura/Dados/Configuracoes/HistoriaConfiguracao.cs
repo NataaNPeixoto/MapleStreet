@@ -20,17 +20,24 @@ public sealed class HistoriaConfiguracao : IEntityTypeConfiguration<Historia>
         historia.HasOne<Usuario>().WithMany().HasForeignKey(h => h.UsuarioId).OnDelete(DeleteBehavior.Restrict);
         historia.HasIndex(h => new { h.TemaId, h.Origem, h.Situacao });
 
-        historia.HasData(new
-        {
-            Id = 1,
-            TemaId = 1,
-            UsuarioId = (int?)null,
-            Origem = OrigemDaHistoria.Base,
-            Situacao = SituacaoDaHistoria.Pronta,
-            Titulo = HistoriaBaseDoCafe.Titulo,
-            // Normaliza o final de linha: a raw string herda o CRLF/LF do checkout e a seed precisa ser estável.
-            Conteudo = HistoriaBaseDoCafe.Json.ReplaceLineEndings("\n"),
-            CriadaEm = new DateTime(2026, 11, 7, 0, 0, 0, DateTimeKind.Utc),
-        });
+        historia.HasData(
+            Base(1, temaId: 1, HistoriaBaseDoCafe.Titulo, HistoriaBaseDoCafe.Json, new DateTime(2026, 11, 7, 0, 0, 0, DateTimeKind.Utc)),
+            Base(2, temaId: 2, HistoriaBaseDoRestaurante.Titulo, HistoriaBaseDoRestaurante.Json, new DateTime(2026, 11, 21, 0, 0, 0, DateTimeKind.Utc)),
+            Base(3, temaId: 3, HistoriaBaseDaSaude.Titulo, HistoriaBaseDaSaude.Json, new DateTime(2026, 11, 21, 0, 0, 0, DateTimeKind.Utc)),
+            Base(4, temaId: 4, HistoriaBaseDoTrabalho.Titulo, HistoriaBaseDoTrabalho.Json, new DateTime(2026, 11, 21, 0, 0, 0, DateTimeKind.Utc)));
     }
+
+    /// Uma história-base escrita à mão (sem usuário, pronta para jogar).
+    private static object Base(int id, int temaId, string titulo, string json, DateTime criadaEm) => new
+    {
+        Id = id,
+        TemaId = temaId,
+        UsuarioId = (int?)null,
+        Origem = OrigemDaHistoria.Base,
+        Situacao = SituacaoDaHistoria.Pronta,
+        Titulo = titulo,
+        // Normaliza o final de linha: a raw string herda o CRLF/LF do checkout e a seed precisa ser estável.
+        Conteudo = json.ReplaceLineEndings("\n"),
+        CriadaEm = criadaEm,
+    };
 }

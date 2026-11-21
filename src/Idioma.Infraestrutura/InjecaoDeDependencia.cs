@@ -2,6 +2,7 @@ using Idioma.Aplicacao.Audios;
 using Idioma.Aplicacao.Comum;
 using Idioma.Aplicacao.Geracao;
 using Idioma.Aplicacao.Historias;
+using Idioma.Aplicacao.Niveis;
 using Idioma.Aplicacao.Personagens;
 using Idioma.Aplicacao.Reserva;
 using Idioma.Aplicacao.Tentativas;
@@ -25,6 +26,7 @@ public static class InjecaoDeDependencia
             opcoes.UseSqlServer(provedor.GetRequiredService<IConfiguration>().GetConnectionString("Idioma")));
 
         servicos.AddScoped<IRepositorioDeUsuarios, RepositorioDeUsuarios>();
+        servicos.AddScoped<IRepositorioDeNiveis, RepositorioDeNiveis>();
         servicos.AddScoped<IRepositorioDeHistorias, RepositorioDeHistorias>();
         servicos.AddScoped<IUnidadeDeTrabalho>(provedor => provedor.GetRequiredService<IdiomaDbContext>());
         servicos.AddScoped<IRepositorioDeTentativas, RepositorioDeTentativas>();

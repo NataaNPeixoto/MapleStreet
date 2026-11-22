@@ -110,6 +110,22 @@ describe('montarInteracao', () => {
     expect(opcoesAntesDoClique[2].getAttribute('aria-pressed')).toBe('true');
   });
 
+  it('cada opção leva uma letra decorativa (A, B, C) fora do nome acessível', () => {
+    const opcoes = [...montarInteracao(compreensao, () => {}).elemento.querySelectorAll<HTMLButtonElement>('.opcao')];
+
+    expect(opcoes.map(opcao => opcao.querySelector('.opcao-letra')?.textContent)).toEqual(['A', 'B', 'C']);
+    expect(opcoes.every(opcao => opcao.querySelector('.opcao-letra')?.getAttribute('aria-hidden') === 'true')).toBe(true);
+    expect(opcoes.map(opcao => opcao.querySelector('.opcao-texto')?.textContent)).toEqual(['A', 'B', 'C']);
+  });
+
+  it('o texto da opção não é interpretado como HTML', () => {
+    const comHtml: Interacao = { ...compreensao, opcoes: ['<b>x</b>', 'y'] };
+    const opcao = montarInteracao(comHtml, () => {}).elemento.querySelector('.opcao-texto')!;
+
+    expect(opcao.textContent).toBe('<b>x</b>');
+    expect(opcao.querySelector('b')).toBeNull();
+  });
+
   it('marca a certa e a escolhida errada, e trava as opções', () => {
     const montada = montarInteracao(compreensao, () => {});
     const opcoes = montada.elemento.querySelectorAll<HTMLButtonElement>('.opcao');
@@ -163,6 +179,19 @@ describe('montarResumo', () => {
 
   it('sem erros, diz que não há nada para revisar', () => {
     expect(montarResumo(4, 4, []).textContent).toContain('nada para revisar');
+  });
+
+  it('lista cada termo errado como uma etiqueta, sem interpretar HTML', () => {
+    const resumo = montarResumo(2, 4, ['to book', '<i>receipt</i>']);
+
+    expect([...resumo.querySelectorAll('.resumo-termos li')].map(li => li.textContent)).toEqual(['to book', '<i>receipt</i>']);
+    expect(resumo.querySelector('i')).toBeNull();
+  });
+
+  it('mostra a fachada do tema quando informado, inclusive de um tema sem fachada própria', () => {
+    expect(montarResumo(4, 4, [], 30, 'cafe').querySelector('.resumo-ilus')?.innerHTML).toContain('MAPLE CAFÉ');
+    expect(montarResumo(4, 4, [], 30, 'aeroporto').querySelector('.resumo-ilus svg')).not.toBeNull();
+    expect(montarResumo(4, 4, []).querySelector('.resumo-ilus')).toBeNull();
   });
 
   it('mostra o XP ganho quando informado', () => {

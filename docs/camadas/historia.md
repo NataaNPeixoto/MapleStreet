@@ -122,6 +122,19 @@ Regras do botão principal e da rolagem:
 - O histórico rola até o fim ao receber um elemento e também quando o rodapé muda (no celular a mensagem de acerto/erro ocupa uma linha própria e encolhe o histórico).
 - A mensagem do rodapé tem `role="status"`, para ser anunciada por leitores de tela. Como o `Palco` mede os pontos de giro dos personagens a partir do `<svg>` já renderizado (regra do kit, ver [personagens.md](personagens.md)), o construtor exige que a raiz já esteja anexada e visível no documento (`raiz.isConnected`); caso contrário lança erro.
 
+## Visual (`historia.css`)
+
+Desde a entrega 11 a tela segue a identidade "Rua ilustrada" ([ADR 014](../decisoes/014-identidade-visual-rua-ilustrada.md)), com os tokens de cor e fonte de `estilos.css`. Só a aparência mudou; o fluxo, os tempos e a acessibilidade continuam os mesmos.
+
+- **Barra superior:** "x" de sair, barra de progresso mostarda e o chip "Devagar" com ícone (escuro quando ligado, `aria-pressed="true"`).
+- **Palco:** cartão com bordas arredondadas (22 px) e margem lateral de 12 px; o histórico some num degradê de 14 px no topo (`mask-image`) ao rolar para baixo do palco.
+- **Abertura:** "Maple Street · {tema}" em tijolo e o título em Fraunces.
+- **Falas:** balões de conversa — protagonista à esquerda (cartão claro, canto inferior esquerdo reto), os demais à direita (verde-claro); o nome fica dentro do balão, em maiúsculas (tijolo à esquerda, verde-bistrô à direita); o texto em Fraunces; a fala atual ganha borda mostarda; o trecho sendo dito fica com fundo mostarda-claro e sublinhado mostarda; o botão de ouvir é um círculo verde-bistrô.
+- **Interação:** sem caixa, direto no histórico — rótulo em tijolo com ícone de brilho, pergunta em Fraunces e opções em cartões com uma letra (A, B, C) decorativa (`aria-hidden`; o nome acessível do botão continua sendo o texto da opção). Selecionada: tijolo; depois de verificar, a certa fica verde com ✓ e a errada escolhida em tijolo-claro com ✕ no lugar da letra.
+- **Rodapé:** botão principal tijolo; no acerto, fundo verde-claro, mensagem verde com ícone ✓ e botão verde; no erro, fundo tijolo-claro, mensagem com ícone ✕ (16 px, porque traz a resposta certa) e botão tijolo. Desabilitado: bege.
+- **Resumo:** cartão com a fachada do tema (`montarResumo(..., codigoDoTema)`), "História concluída!", os números (acertos e XP) lado a lado com divisória tracejada e os termos errados como etiquetas mostarda.
+- **Erro ao abrir a história:** o prédio em obra, "Esta loja não abriu", a mensagem e "Voltar ao início".
+
 ## Responsividade (`historia.css`)
 
 A tela ocupa `100dvh` e só o histórico rola; a página nunca rola (`scrollHeight == innerHeight`).
@@ -132,11 +145,14 @@ A tela ocupa `100dvh` e só o histórico rola; a página nunca rola (`scrollHeig
 | Tela larga (≥ 720 px de largura **e** > 520 px de altura) | Mesma coluna, em cartão de até 820 px com margem de 16 px; cenários com ajustes de tela larga (cruz da farmácia e quadro de post-its no vão entre os personagens) |
 | Celular deitado (`orientation: landscape` e altura ≤ 520 px) | Grade de duas colunas (45/55): palco à esquerda ocupando toda a altura; histórico e rodapé à direita; barra superior compacta (40 px) atravessando as duas. Atores um pouco mais largos (50%, ou 44% com 3), balões e opções mais compactos. As regras de tela larga não valem aqui: o palco tem a largura de um celular em pé |
 
+Na entrega 11, com o palco virando cartão (margem e borda), a página continuou sem rolar (`scrollHeight == innerHeight`) na abertura, na fala, na interação, no acerto, no erro e no resumo dos 4 temas em 390×844 e 844×390, e do café também em 360×740, 768×1024 e 1366×800.
+
 Medidas conferidas no Edge (entrega 10), na primeira interação do café: 360×740 → palco 266, histórico 331, rodapé 87; 390×844 → 304/397/87; 768×1024 → 320/542/74; 844×390 → barra 40, palco 350, histórico 290, rodapé 60; 740×360 → 320/260/60; 932×430 → 390/330/60.
 
 ## Testes
 
 - `motor.test.ts`, `voz.test.ts`, `fonemas.test.ts`: lógica pura, ambiente Node.
+- `elementos.test.ts` também cobre a letra decorativa das opções, o texto das opções sem HTML, os termos errados do resumo como etiquetas e a fachada do tema no resumo (inclusive de um tema sem fachada própria).
 - `palco.test.ts`, `elementos.test.ts`: happy-dom (o palco com o GSAP substituído por um dublê). `palco.test.ts` cobre, para os 4 temas, a montagem do cenário certo e, com 3 participantes, `data-atores="3"` e o `data-lugar` do figurante na ponta.
 - `precarga.test.ts`: `fetch` falso — memoização, ordem de um pedido por vez, prioridade de `obter` sobre a fila, pausa depois de um `503` e que o erro não "envenena" o cache (uma nova tentativa funciona).
 - `fala.test.ts`: happy-dom, com `Audio` e a Web Speech API substituídos por dublês — cobre o áudio do servidor (visemas na ordem, `ended`, erro cai no navegador, `play()` rejeitado cai no navegador), a simulação por tempo do navegador, a vigia de fim e a queda para simulação em erro.

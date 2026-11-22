@@ -1,29 +1,18 @@
-/* Estilos da tela da história, portados do protótipo validado `prototipos/historia-cafe.html`. */
+/* Tela da história na identidade "Rua ilustrada" (ADR 014). As cores e fontes vêm dos tokens de `estilos.css`. */
 
 :root {
-  --fundo-pagina: #EFE7DC;
-  --fundo-tela: #FBF7F1;
-  --tinta: #33263B;
-  --suave: #7F7386;
-  --linha: #E7DCCD;
-  --destaque: #8E5BB5;
-  --destaque-escuro: #6A3F8C;
-  --acerto: #4CC384;
-  --acerto-escuro: #349A63;
-  --erro: #F06464;
-  --erro-escuro: #C24A4A;
-  --marca-texto: #FFE58A;
-  --nome-esquerda: #C99A2E;
-  --nome-direita: #4F7E41;
+  --nome-esquerda: var(--tijolo);
+  --nome-direita: var(--bistro);
 }
 
 /* Anula o layout da tela inicial (#app/body) nesta página. */
 html, body { height: 100%; }
-body.pagina-historia { margin: 0; background: var(--fundo-pagina); color: var(--tinta); font-family: "Nunito", "Segoe UI", system-ui, sans-serif; }
+body.pagina-historia { margin: 0; background: var(--papel); color: var(--tinta); font-family: var(--sans); }
 /* :where() zera a especificidade: as classes dos botões (.botao-principal, .opcao...) precisam vencer este reset. */
 :where(body.pagina-historia) button { font: inherit; color: inherit; }
 body.pagina-historia button:focus-visible,
-body.pagina-historia input:focus-visible { outline: 3px solid var(--destaque); outline-offset: 2px; }
+body.pagina-historia a:focus-visible,
+body.pagina-historia input:focus-visible { outline: 3px solid var(--tijolo); outline-offset: 2px; }
 
 /* Oculta visualmente mas mantém acessível a leitores de tela. */
 .sr-only {
@@ -42,7 +31,7 @@ body.pagina-historia input:focus-visible { outline: 3px solid var(--destaque); o
   height: 100dvh;
   max-width: 820px;
   margin: 0 auto;
-  background: var(--fundo-tela);
+  background: var(--papel);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -50,27 +39,32 @@ body.pagina-historia input:focus-visible { outline: 3px solid var(--destaque); o
 /* "Tela larga" = 720 px ou mais de largura e mais de 520 px de altura. Com pouca altura (celular deitado)
    vale o layout de paisagem do fim do arquivo, e o palco volta a ser estreito como no celular em pé. */
 @media (min-width: 720px) and (min-height: 521px) {
-  body.pagina-historia { padding: 16px; }
-  .tela-historia { height: calc(100dvh - 32px); border-radius: 24px; box-shadow: 0 10px 40px rgba(60, 40, 30, .14); }
+  body.pagina-historia { padding: 16px; background: #F1E4D0; }
+  .tela-historia { height: calc(100dvh - 32px); border-radius: 28px; border: 1.5px solid var(--linha); box-shadow: 0 4px 0 var(--linha), 0 24px 60px -24px rgba(90, 55, 30, .28); }
 }
 
 /* topo */
-.barra-superior { display: flex; align-items: center; gap: 12px; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; }
-.botao-sair { border: 0; background: none; color: var(--suave); width: 36px; height: 36px; border-radius: 10px; cursor: pointer; display: grid; place-items: center; flex: none; }
-.botao-sair:hover { background: #F1E9DE; }
-.progresso { flex: 1; height: 14px; background: var(--linha); border-radius: 99px; overflow: hidden; }
-.progresso i { display: block; height: 100%; width: 0; background: var(--acerto); border-radius: 99px; transition: width .4s ease; }
-.botao-devagar { border: 2px solid var(--linha); background: #fff; border-radius: 99px; padding: 4px 10px; font-size: 13px; font-weight: 800; color: var(--suave); cursor: pointer; flex: none; }
-.botao-devagar[aria-pressed="true"] { border-color: var(--destaque); color: var(--destaque); background: #F6EFFB; }
+.barra-superior { display: flex; align-items: center; gap: 12px; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 10px; }
+.botao-sair { color: var(--tinta-suave); width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex: none; }
+.botao-sair .icone { width: 18px; height: 18px; }
+.botao-sair:hover { background: var(--trilho); color: var(--tinta); }
+.progresso { flex: 1; height: 12px; background: var(--trilho); border-radius: 99px; overflow: hidden; }
+.progresso i { display: block; height: 100%; width: 0; background: var(--mostarda); border-radius: 99px; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .08); transition: width .4s ease; }
+.botao-devagar {
+  flex: none; display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 11px; border-radius: 99px;
+  border: 1.5px solid var(--linha); background: var(--cartao); font-size: 13px; font-weight: 700; color: var(--tinta); cursor: pointer;
+}
+.botao-devagar .icone { width: 16px; height: 16px; }
+.botao-devagar[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
 
 /* palco */
-.palco { position: relative; flex: none; height: clamp(190px, 36vh, 320px); overflow: hidden; container-type: inline-size; }
+.palco { position: relative; flex: none; height: clamp(190px, 36vh, 320px); margin: 0 12px; border: 1.5px solid var(--linha); border-radius: 22px; overflow: hidden; container-type: inline-size; }
 /* Os móveis da frente têm a altura limitada pela LARGURA do palco (cqw): no palco estreito os personagens
    ficam menores (o desenho é limitado pela largura), e um móvel medido só pela altura escondia o tronco deles. */
 .palco-cafe { background: linear-gradient(#F3E2CB 0 70%, #E2C9A8 70% 100%); }
 .cenario-janela { position: absolute; left: 6%; top: 12%; width: 24%; height: 38%; border-radius: 10px; background: linear-gradient(#CFE6F2, #E8F3F7); border: 6px solid #FFFFFF; }
 .cenario-quadro { position: absolute; right: 7%; top: 9%; width: 30%; max-width: 190px; padding: 8px 10px; border-radius: 8px; background: #3E4A43; color: #F4EBD6; border: 4px solid #A8754F; font-size: clamp(10px, 1.6vw, 13px); line-height: 1.35; }
-.cenario-quadro b { display: block; letter-spacing: .08em; font-size: 1.05em; }
+.cenario-quadro b { display: block; font-family: var(--serifa); letter-spacing: .08em; font-size: 1.05em; }
 .cenario-balcao { position: absolute; right: 0; bottom: 0; width: 56%; height: min(24%, 10cqw); background: #A8754F; border-top: 8px solid #C08A5E; z-index: 2; }
 
 /* restaurante: parede com quadros, janela noturna, luminária e mesa com toalha */
@@ -131,7 +125,8 @@ body.pagina-historia input:focus-visible { outline: 3px solid var(--destaque); o
 .palco[data-atores="3"] .ator { width: 42%; transform: translateX(-50%); }
 .palco[data-atores="3"] .ator-esquerda { left: 17%; }
 .palco[data-atores="3"] .ator-direita { right: auto; left: calc(51% + var(--posicao, 0) * 33%); }
-.ator-nome { position: absolute; top: 4px; left: 50%; transform: translate(-50%, -4px); background: #fff; border-radius: 99px; padding: 2px 10px; font-size: 12px; font-weight: 900; opacity: 0; transition: opacity .2s, transform .2s; z-index: 5; white-space: nowrap; }
+
+.ator-nome { position: absolute; top: 6px; left: 50%; transform: translate(-50%, -4px); background: var(--cartao); border: 1.5px solid var(--linha); border-radius: 99px; padding: 2px 10px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; opacity: 0; transition: opacity .2s, transform .2s; z-index: 5; white-space: nowrap; }
 .ator.falando .ator-nome { opacity: 1; transform: translate(-50%, 0); }
 .ator-esquerda .ator-nome { color: var(--nome-esquerda); }
 .ator-direita .ator-nome { color: var(--nome-direita); }
@@ -140,75 +135,111 @@ body.pagina-historia input:focus-visible { outline: 3px solid var(--destaque); o
 /* position: relative faz do histórico o bloco de contenção dos .sr-only (absolutos) das traduções: sem isso eles
    escapam da área de rolagem e esticam o documento, e no celular a página inteira rola além do histórico. */
 .historico { position: relative; flex: 1; min-height: 0; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; scroll-behavior: smooth; }
-.narracao { align-self: center; max-width: 520px; text-align: center; color: var(--suave); font-style: italic; font-size: 15px; line-height: 1.5; margin: 0; }
+/* As falas antigas somem num degradê ao rolar para baixo do palco, em vez de serem cortadas secas. */
+.historico { -webkit-mask-image: linear-gradient(transparent, #000 14px); mask-image: linear-gradient(transparent, #000 14px); }
+.narracao { align-self: center; max-width: 520px; text-align: center; color: var(--tinta-suave); font-family: var(--serifa); font-style: italic; font-size: 16px; line-height: 1.5; margin: 0; }
 .abertura { align-self: stretch; text-align: center; padding: 8px 4px 4px; }
-.abertura-rotulo { font-size: 12px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--destaque); }
-.abertura h1 { margin: 4px 0 6px; font-size: clamp(22px, 4vw, 30px); font-weight: 900; text-wrap: balance; }
-.abertura p { margin: 0 auto; max-width: 46ch; color: var(--suave); line-height: 1.5; }
+.abertura-rotulo { font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--tijolo); }
+.abertura h1 { margin: 6px 0 8px; font-size: clamp(24px, 4vw, 32px); font-weight: 700; line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; }
+.abertura p { margin: 0 auto; max-width: 46ch; color: var(--tinta-suave); line-height: 1.5; }
 
-.fala { display: flex; flex-direction: column; gap: 3px; max-width: min(84%, 560px); }
-.fala-direita { align-self: flex-end; align-items: flex-end; }
-.fala-nome { font-size: 12px; font-weight: 900; padding: 0 6px; }
+/* falas: balões de conversa, protagonista à esquerda e os demais à direita */
+.fala { display: flex; flex-direction: column; max-width: min(86%, 560px); }
+.fala-direita { align-self: flex-end; }
+.fala-balao {
+  display: flex; align-items: flex-start; gap: 10px; padding: 10px 10px 10px 14px;
+  background: var(--cartao); border: 1.5px solid var(--linha); border-radius: 18px 18px 18px 6px; transition: border-color .2s, box-shadow .2s;
+}
+.fala-direita .fala-balao { background: #F2F6EF; border-color: #D9E5D4; border-radius: 18px 18px 6px 18px; }
+.fala-atual .fala-balao { border-color: var(--mostarda); box-shadow: 0 3px 0 var(--mostarda-suave); }
+.fala-corpo { flex: 1; min-width: 0; }
+.fala-nome { display: block; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 2px; }
 .fala-esquerda .fala-nome { color: var(--nome-esquerda); }
 .fala-direita .fala-nome { color: var(--nome-direita); }
-.fala-balao { display: flex; align-items: flex-start; gap: 8px; background: #fff; border: 2px solid var(--linha); border-radius: 16px; padding: 9px 10px 9px 14px; font-size: 17px; line-height: 1.6; }
-.fala-direita .fala-balao { background: #F2F7EE; border-color: #DCE8D3; }
-.fala-atual .fala-balao { border-color: var(--destaque); }
-.fala-balao p { margin: 0; }
-.trecho { border-bottom: 2px dotted #BBA9CC; cursor: pointer; border-radius: 4px; padding: 0 1px; }
-.trecho:hover { background: #F2EAF8; }
-.trecho.dito { background: var(--marca-texto); }
-.botao-ouvir { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--destaque); color: #fff; cursor: pointer; display: grid; place-items: center; margin-top: 1px; }
-.botao-ouvir svg { width: 16px; height: 16px; }
+.fala-balao p { margin: 0; font-family: var(--serifa); font-size: 18px; font-weight: 600; line-height: 1.35; }
+.trecho { border-bottom: 2px dotted #D3BFA4; cursor: pointer; border-radius: 4px 4px 0 0; padding: 0 1px; transition: background .12s; }
+.trecho:hover { background: var(--mostarda-suave); }
+.trecho.dito { background: var(--mostarda-suave); border-bottom: 2px solid var(--mostarda); }
+.botao-ouvir { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--bistro); color: #fff; cursor: pointer; display: grid; place-items: center; }
+.botao-ouvir .icone { width: 17px; height: 17px; }
+.botao-ouvir:hover { background: #24493F; }
 
-.interacao { container-type: inline-size; align-self: stretch; background: #fff; border: 2px solid #E3D3EF; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-.interacao-tipo { font-size: 12px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--destaque); }
-.interacao h3 { margin: 0; font-size: 18px; font-weight: 800; text-wrap: balance; }
+/* interação: rótulo, pergunta e opções em cartões com letra */
+.interacao { container-type: inline-size; align-self: stretch; padding: 6px 0 2px; display: flex; flex-direction: column; gap: 8px; }
+.interacao-tipo { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--tijolo); }
+.interacao-tipo .icone { width: 14px; height: 14px; }
+.interacao h3 { margin: 0 0 4px; font-size: 20px; font-weight: 700; line-height: 1.2; text-wrap: balance; }
 .opcoes { display: grid; gap: 8px; }
 /* Uma opção por linha. Três colunas só com opções curtas (.opcoes-tres, ver `cabemEmTresColunas`) e caixa larga:
    frases como "A Lia é a nova funcionária do café" quebravam em duas linhas numa coluna de ~220 px no tablet. */
 @container (min-width: 600px) { .opcoes-tres { grid-template-columns: repeat(3, 1fr); } }
-.opcao { text-align: left; border: 2px solid var(--linha); border-bottom-width: 4px; background: #fff; border-radius: 14px; padding: 10px 12px; font-size: 16px; font-weight: 700; cursor: pointer; }
-.opcao:hover:not(:disabled) { border-color: #CDB8DE; }
-.opcao.selecionada { border-color: var(--destaque); background: #F7F1FB; }
-.opcao.certa { border-color: var(--acerto); background: #E6F7EE; }
-.opcao.errada { border-color: var(--erro); background: #FDECEC; }
-.opcao:disabled { cursor: default; }
-.escuta { display: flex; gap: 10px; align-items: center; }
-.botao-escutar { border: 0; border-radius: 16px; background: var(--destaque); color: #fff; padding: 12px 18px; font-weight: 900; font-size: 16px; cursor: pointer; box-shadow: 0 4px 0 var(--destaque-escuro); display: inline-flex; gap: 8px; align-items: center; }
-.botao-escutar svg { width: 20px; height: 20px; }
-.lacuna { font-size: 19px; line-height: 2; margin: 0; }
-.lacuna input { width: 7ch; font: inherit; font-weight: 800; text-align: center; border: 0; border-bottom: 3px solid var(--destaque); background: #F7F1FB; border-radius: 8px 8px 0 0; padding: 0 6px; color: var(--tinta); }
-.lacuna input.certa { border-color: var(--acerto); background: #E6F7EE; }
-.lacuna input.errada { border-color: var(--erro); background: #FDECEC; }
-.dica { font-size: 14px; color: var(--suave); }
-
-.resumo { align-self: stretch; text-align: center; background: #fff; border: 2px solid var(--linha); border-radius: 18px; padding: 18px 14px; }
-.resumo h2 { margin: 0 0 4px; font-size: 24px; font-weight: 900; }
-.numeros { display: flex; justify-content: center; gap: 12px; margin: 12px 0; flex-wrap: wrap; }
-.numero { border: 2px solid var(--linha); border-radius: 14px; padding: 8px 14px; min-width: 110px; }
-.numero b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
-.numero span { font-size: 12px; font-weight: 800; color: var(--suave); text-transform: uppercase; letter-spacing: .06em; }
-.resumo-texto { margin: 6px 0 0; color: var(--suave); }
-.resumo-texto b { color: var(--tinta); }
-
-/* rodapé */
-.rodape { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 2px solid var(--linha); background: var(--fundo-tela); transition: background .2s; }
-.rodape-mensagem { flex: 1; font-weight: 800; font-size: 15px; line-height: 1.35; min-height: 1px; }
-.rodape-acertou { background: #E3F6EB; border-top-color: #BFE8D0; }
-.rodape-acertou .rodape-mensagem { color: var(--acerto-escuro); }
-.rodape-errou { background: #FCE6E6; border-top-color: #F2C3C3; }
-.rodape-errou .rodape-mensagem { color: var(--erro-escuro); }
-.botao-principal {
-  border: 0; border-radius: 16px; padding: 13px 26px; min-width: 150px; font-weight: 900; font-size: 16px; letter-spacing: .04em; text-transform: uppercase;
-  background: var(--acerto); color: #fff; box-shadow: 0 4px 0 var(--acerto-escuro); cursor: pointer;
+.opcao {
+  display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 9px 12px; text-align: left;
+  background: var(--cartao); border: 1.5px solid var(--linha); border-radius: 14px; box-shadow: 0 2px 0 var(--linha);
+  font-size: 15px; font-weight: 600; line-height: 1.3; cursor: pointer; transition: border-color .12s, background .12s;
 }
-.rodape-errou .botao-principal { background: var(--erro); box-shadow: 0 4px 0 var(--erro-escuro); }
-.botao-principal:disabled { background: #E2DAD0; color: #A79BAE; box-shadow: 0 4px 0 #D2C8BC; cursor: default; }
+.opcao-letra {
+  flex: none; width: 26px; height: 26px; border-radius: 8px; border: 1.5px solid var(--linha); display: grid; place-items: center;
+  font-size: 12px; font-weight: 800; color: var(--tinta-suave); background: no-repeat center / 13px;
+}
+.opcao:hover:not(:disabled) { border-color: #D9C6AC; }
+.opcao.selecionada { border-color: var(--tijolo); background: #FDF0EA; box-shadow: 0 2px 0 var(--tijolo); }
+.opcao.selecionada .opcao-letra { background-color: var(--tijolo); border-color: var(--tijolo); color: #fff; }
+.opcao.certa { border-color: var(--acerto); background: var(--acerto-suave); box-shadow: 0 2px 0 var(--acerto); }
+.opcao.errada { border-color: var(--tijolo); background: var(--tijolo-suave); box-shadow: 0 2px 0 var(--tijolo); }
+/* Na certa e na errada a letra vira um ícone (certo / x), desenhado em SVG no fundo. */
+.opcao.certa .opcao-letra, .opcao.errada .opcao-letra { color: transparent; }
+.opcao.certa .opcao-letra { background-color: var(--acerto); border-color: var(--acerto); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 12.5l5 5 10-11' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.opcao.errada .opcao-letra { background-color: var(--tijolo); border-color: var(--tijolo); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l12 12M18 6 6 18' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.opcao:disabled { cursor: default; color: var(--tinta); }
+.escuta { display: flex; gap: 10px; align-items: center; }
+.botao-escutar {
+  display: inline-flex; gap: 8px; align-items: center; border: 0; border-radius: 14px; background: var(--bistro); color: #fff;
+  padding: 0 18px; height: 46px; font-weight: 800; font-size: 15px; cursor: pointer; box-shadow: 0 3px 0 #1D3B33;
+}
+.botao-escutar .icone { width: 18px; height: 18px; }
+.lacuna { font-family: var(--serifa); font-size: 20px; font-weight: 600; line-height: 2; margin: 0; }
+.lacuna input { width: 7ch; font: inherit; text-align: center; border: 0; border-bottom: 3px solid var(--mostarda); background: var(--mostarda-suave); border-radius: 8px 8px 0 0; padding: 0 6px; color: var(--tinta); }
+.lacuna input.certa { border-color: var(--acerto); background: var(--acerto-suave); }
+.lacuna input.errada { border-color: var(--tijolo); background: var(--tijolo-suave); }
+.dica { font-size: 14px; color: var(--tinta-suave); }
+
+/* resumo final: a fachada do tema, os números e os termos que voltam */
+.resumo {
+  align-self: stretch; text-align: center; background: var(--cartao); border: 1.5px solid var(--linha); border-radius: 24px;
+  box-shadow: 0 3px 0 var(--linha); padding: 18px 14px; display: flex; flex-direction: column; align-items: center;
+}
+.resumo-ilus { width: 132px; margin-bottom: 6px; }
+.resumo h2 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+.numeros { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 120px); margin: 14px 0 12px; border: 1.5px solid var(--linha); border-radius: 18px; background: var(--papel); }
+.numero { padding: 10px 14px; display: flex; flex-direction: column; }
+.numero + .numero { border-left: 1.5px dashed var(--linha); }
+.numero b { font-family: var(--serifa); font-size: 26px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.numero span { font-size: 12px; font-weight: 600; color: var(--tinta-suave); }
+.resumo-texto { margin: 0; color: var(--tinta-suave); font-size: 14px; }
+.resumo-termos { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 8px 0 0; padding: 0; }
+.resumo-termos li { background: var(--mostarda-suave); border: 1.5px solid #F0D49A; border-radius: 10px; padding: 4px 10px; font-family: var(--serifa); font-weight: 600; font-size: 15px; }
+
+/* rodapé: neutro (tijolo), acerto (verde) e erro (tijolo claro) */
+.rodape { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1.5px solid var(--linha); background: var(--cartao); transition: background .2s; }
+.rodape-mensagem { flex: 1; display: flex; align-items: center; gap: 10px; font-family: var(--serifa); font-weight: 700; font-size: 18px; line-height: 1.25; min-height: 1px; }
+.rodape-mensagem:not(:empty)::before { content: ""; flex: none; width: 34px; height: 34px; border-radius: 50%; background: currentColor no-repeat center / 16px; }
+.rodape-acertou { background: var(--acerto-suave); border-top: 2px solid #BFE0C8; }
+.rodape-acertou .rodape-mensagem { color: var(--acerto); }
+.rodape-acertou .rodape-mensagem::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 12.5l5 5 10-11' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.rodape-errou { background: var(--tijolo-suave); border-top: 2px solid #EDC1B3; }
+.rodape-errou .rodape-mensagem { color: var(--tijolo-escuro); font-size: 16px; }
+.rodape-errou .rodape-mensagem::before { background-color: var(--tijolo); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l12 12M18 6 6 18' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.botao-principal {
+  border: 0; border-radius: 14px; height: 48px; padding: 0 26px; min-width: 150px; font-weight: 800; font-size: 16px;
+  background: var(--tijolo); color: #fff; box-shadow: 0 3px 0 var(--tijolo-escuro); cursor: pointer; transition: background .15s;
+}
+.rodape-acertou .botao-principal { background: var(--acerto); box-shadow: 0 3px 0 var(--acerto-escuro); }
+.botao-principal:disabled { background: var(--trilho); color: #8F7B66; box-shadow: 0 3px 0 #E2D3BD; cursor: default; }
 @media (max-width: 480px) { .rodape { flex-wrap: wrap; } .rodape-mensagem { flex-basis: 100%; } .botao-principal { flex: 1; } }
 
 .traducao {
-  position: fixed; z-index: 20; background: var(--tinta); color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 14px; font-weight: 700;
+  position: fixed; z-index: 20; background: var(--tinta); color: var(--papel); padding: 5px 9px; border-radius: 8px; font-size: 13px; font-weight: 700;
   pointer-events: none; transform: translate(-50%, calc(-100% - 8px)); opacity: 0; transition: opacity .12s; width: max-content; max-width: calc(100vw - 16px);
 }
 .traducao.visivel { opacity: 1; }
@@ -224,23 +255,27 @@ body.pagina-historia input:focus-visible { outline: 3px solid var(--destaque); o
     grid-template-areas: "barra barra" "palco historico" "palco rodape";
     padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
   }
-  .barra-superior { grid-area: barra; gap: 10px; padding: calc(4px + env(safe-area-inset-top, 0px)) 12px 4px; border-bottom: 2px solid var(--linha); }
+  .barra-superior { grid-area: barra; gap: 10px; padding: calc(4px + env(safe-area-inset-top, 0px)) 12px 4px; border-bottom: 1.5px solid var(--linha); }
   .botao-sair { width: 30px; height: 30px; }
   .progresso { height: 10px; }
-  .botao-devagar { padding: 2px 10px; font-size: 12px; }
-  .palco { grid-area: palco; height: auto; }
+  .botao-devagar { height: 28px; padding: 0 10px; font-size: 12px; }
+  .palco { grid-area: palco; height: auto; margin: 8px 0 8px 8px; border-radius: 18px; }
   /* O palco aqui é quase quadrado: atores um pouco mais largos aproveitam a altura que sobra. */
   .ator { width: 50%; }
   .palco[data-atores="3"] .ator { width: 44%; }
   .historico { grid-area: historico; padding: 12px; gap: 10px; }
   .fala { max-width: 92%; }
-  .fala-balao { font-size: 16px; line-height: 1.5; padding: 6px 8px 6px 12px; }
-  .interacao { padding: 10px 12px; gap: 8px; }
-  .interacao h3 { font-size: 16px; }
-  .opcao { padding: 8px 12px; font-size: 15px; }
-  .rodape { grid-area: rodape; gap: 10px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); border-left: 2px solid var(--linha); }
-  .rodape-mensagem { font-size: 14px; }
-  .botao-principal { padding: 10px 18px; min-width: 128px; }
+  .fala-balao { padding: 7px 8px 7px 12px; }
+  .fala-balao p { font-size: 16px; line-height: 1.3; }
+  .botao-ouvir { width: 32px; height: 32px; }
+  .interacao { gap: 6px; }
+  .interacao h3 { font-size: 17px; }
+  .opcao { min-height: 40px; padding: 6px 10px; font-size: 14px; }
+  .opcao-letra { width: 22px; height: 22px; }
+  .rodape { grid-area: rodape; gap: 10px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .rodape-mensagem { font-size: 15px; }
+  .rodape-mensagem:not(:empty)::before { width: 26px; height: 26px; background-size: 13px; }
+  .botao-principal { height: 42px; padding: 0 18px; min-width: 128px; }
 }
 
 @media (prefers-reduced-motion: reduce) { .historico { scroll-behavior: auto; } }

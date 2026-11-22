@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
 import type { Fala } from '../api/tipos';
-import { montarFala, montarInteracao, montarNarracao, montarResumo } from './elementos';
+import { cabemEmTresColunas, montarFala, montarInteracao, montarNarracao, montarResumo } from './elementos';
 import { textoDaFala, type Interacao } from './motor';
 import { planejarPalavras } from './voz';
 
@@ -80,6 +80,19 @@ describe('montarNarracao', () => {
 });
 
 describe('montarInteracao', () => {
+  it('põe três opções curtas lado a lado e frases longas uma por linha', () => {
+    expect(montarInteracao(compreensao, () => {}).elemento.querySelector('.opcoes')?.classList.contains('opcoes-tres')).toBe(true);
+    const longas: Interacao = { ...compreensao, opcoes: ['A Lia acabou de se mudar', 'A Lia é a nova funcionária do café', 'Hoje é o aniversário da Lia'] };
+    expect(montarInteracao(longas, () => {}).elemento.querySelector('.opcoes')?.classList.contains('opcoes-tres')).toBe(false);
+  });
+
+  it('só considera três colunas com exatamente três opções de até 18 letras', () => {
+    expect(cabemEmTresColunas(['De entrada', 'De sobremesa', 'De bebidas'])).toBe(true);
+    expect(cabemEmTresColunas(['Sua colega de mesa', 'Sua chefe', 'Uma cliente'])).toBe(true);
+    expect(cabemEmTresColunas(['Garganta inflamada', 'Dor de estômago', 'Dor nas costas e na cabeça'])).toBe(false);
+    expect(cabemEmTresColunas(['Sim', 'Não'])).toBe(false);
+  });
+
   it('só tem resposta depois de escolher uma opção', () => {
     const aoMudar = vi.fn();
     const montada = montarInteracao(compreensao, aoMudar);

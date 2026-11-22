@@ -23,7 +23,7 @@ A página `historia.html` busca a história na API — a próxima história de u
 1. **Abertura** com o título; botão "Começar".
 2. **Narração**: aparece no histórico; "Continuar" liberado na hora.
 3. **Fala**: aparece no histórico e é dita no palco (expressão da fala, boca, trecho destacado, braço gesticulando). "Continuar" só libera quando o áudio termina.
-4. **Interação**: o cartão entra no histórico e o botão vira "Verificar", liberado quando há resposta. Ao verificar: o rodapé fica verde ou vermelho, a protagonista comemora ou lamenta, um som toca e, no erro, a resposta certa aparece. Em "Sua vez" e "Completar", a fala seguinte é encenada antes de liberar o "Continuar".
+4. **Interação**: o cartão entra no histórico e o botão vira "Verificar", liberado quando há resposta. Ao verificar: o rodapé fica verde ou vermelho, a protagonista comemora ou lamenta, um som toca e, no erro, a resposta certa aparece. Em "Sua vez" e "Completar", a fala seguinte é encenada antes de liberar o "Continuar"; nas demais, o "Continuar" só libera quando nada mais está tocando (ex.: o áudio da escuta verificada antes de terminar).
 5. **Resumo**: acertos, XP ganho e os termos errados (que voltarão nas próximas histórias a partir da entrega 07); "Voltar ao início".
 
 ## Motor (`motor.ts`)
@@ -88,11 +88,11 @@ Desde a entrega 05, as falas tocam com a voz neural Kokoro, gerada no servidor (
 | Escuta | Opção em inglês, depois de ouvir o `audio` (toca sozinho e pelo botão "Ouvir") | Índice igual ao `correta` |
 | Completar | Texto digitado | Igual a uma das `respostas`, ignorando maiúsculas, acentos e pontuação; depois encena `falaSeguinte` |
 
-Os botões de opção marcam `aria-pressed` conforme a seleção. O campo de "Completar" tem `aria-label` e o autocomplete/autocapitalize desligados.
+Os botões de opção marcam `aria-pressed` conforme a seleção. As opções ficam uma por linha; três opções vão lado a lado só quando todas têm até 18 letras (`cabemEmTresColunas`, que põe a classe `opcoes-tres`) e a caixa da interação tem 600 px ou mais (container query) — frases mais longas quebravam em duas linhas numa coluna de ~220 px no tablet. O campo de "Completar" tem `aria-label` e o autocomplete/autocapitalize desligados.
 
 ## Tradução por trecho
 
-Cada trecho de fala (`montarFala`) tem a tradução guardada em `data-traducao` (mostrada ao passar o mouse, tocar ou focar pelo teclado, ver `TelaDaHistoria.ligarTraducao`) e, para quem usa leitor de tela, um `<span class="sr-only">` com a tradução ligado ao trecho por `aria-describedby`.
+Cada trecho de fala (`montarFala`) tem a tradução guardada em `data-traducao` (mostrada ao passar o mouse, tocar ou focar pelo teclado, ver `TelaDaHistoria.ligarTraducao`) e, para quem usa leitor de tela, um `<span class="sr-only">` com a tradução ligado ao trecho por `aria-describedby`. Esses spans são `position: absolute`; o `.historico` tem `position: relative` para contê-los — sem isso eles escapavam da área de rolagem, esticavam o documento e, no celular, a página inteira rolava além do histórico (entrega 10).
 
 ## Palco (`palco.ts`)
 
@@ -105,6 +105,8 @@ A raiz do palco ganha `data-atores` (quantos personagens, usado pelo CSS para ap
 Desde a entrega 08, os 4 temas têm cenário próprio — marcação estática por tema (`CENARIOS`) estilizada em `historia.css` com a classe `palco-<tema>` para o fundo e elementos `cenario-*` com `position: absolute` e porcentagens, sem nenhuma arte do Canva (ver spec §15): café (balcão, quadro de cardápio, janela), restaurante (parede com quadros, janela noturna com lua, luminária e mesa com toalha e vela), saúde e farmácia (cruz verde, prateleiras de caixinhas coloridas e balcão) e trabalho (janelão, quadro de post-its e mesa com monitor).
 
 Com 3 participantes (restaurante, saúde e trabalho — protagonista + 2), `.palco[data-atores="3"]` estreita cada ator para 42% da largura e centra os três em 17%/51%/84% do palco (em vez da divisão em duas metades usada com 2 personagens), para não se sobreporem demais nem no celular (390px) nem no desktop (1280px).
+
+A altura dos móveis da frente (balcão do café, mesa do restaurante, balcão da farmácia e mesa do estúdio) é `min(<porcentagem da altura>, <n>cqw)`: o `.palco` é um container (`container-type: inline-size`), e o móvel também fica limitado pela largura do palco. No palco estreito o desenho dos personagens é limitado pela largura, e um móvel medido só pela altura escondia o tronco deles (em 360 px só a cabeça do Marcus aparecia); no desktop e no tablet a porcentagem continua valendo.
 
 **Limitação conhecida:** no estúdio, a mesa de trabalho fica na frente dos dois personagens da direita (Maya e Mrs. Carter); a expressão "surpresa" da Maya (mãos no rosto) atrás da mesa fica visualmente estranha — aceito por ora, sem solução nesta entrega.
 
@@ -120,10 +122,24 @@ Regras do botão principal e da rolagem:
 - O histórico rola até o fim ao receber um elemento e também quando o rodapé muda (no celular a mensagem de acerto/erro ocupa uma linha própria e encolhe o histórico).
 - A mensagem do rodapé tem `role="status"`, para ser anunciada por leitores de tela. Como o `Palco` mede os pontos de giro dos personagens a partir do `<svg>` já renderizado (regra do kit, ver [personagens.md](personagens.md)), o construtor exige que a raiz já esteja anexada e visível no documento (`raiz.isConnected`); caso contrário lança erro.
 
+## Responsividade (`historia.css`)
+
+A tela ocupa `100dvh` e só o histórico rola; a página nunca rola (`scrollHeight == innerHeight`).
+
+| Faixa | Layout |
+|---|---|
+| Celular em pé (< 720 px de largura) | Coluna única: barra, palco (`clamp(190px, 36vh, 320px)`), histórico, rodapé; com até 480 px a mensagem do rodapé ganha linha própria e o botão ocupa a largura toda |
+| Tela larga (≥ 720 px de largura **e** > 520 px de altura) | Mesma coluna, em cartão de até 820 px com margem de 16 px; cenários com ajustes de tela larga (cruz da farmácia e quadro de post-its no vão entre os personagens) |
+| Celular deitado (`orientation: landscape` e altura ≤ 520 px) | Grade de duas colunas (45/55): palco à esquerda ocupando toda a altura; histórico e rodapé à direita; barra superior compacta (40 px) atravessando as duas. Atores um pouco mais largos (50%, ou 44% com 3), balões e opções mais compactos. As regras de tela larga não valem aqui: o palco tem a largura de um celular em pé |
+
+Medidas conferidas no Edge (entrega 10), na primeira interação do café: 360×740 → palco 266, histórico 331, rodapé 87; 390×844 → 304/397/87; 768×1024 → 320/542/74; 844×390 → barra 40, palco 350, histórico 290, rodapé 60; 740×360 → 320/260/60; 932×430 → 390/330/60.
+
 ## Testes
 
 - `motor.test.ts`, `voz.test.ts`, `fonemas.test.ts`: lógica pura, ambiente Node.
 - `palco.test.ts`, `elementos.test.ts`: happy-dom (o palco com o GSAP substituído por um dublê). `palco.test.ts` cobre, para os 4 temas, a montagem do cenário certo e, com 3 participantes, `data-atores="3"` e o `data-lugar` do figurante na ponta.
 - `precarga.test.ts`: `fetch` falso — memoização, ordem de um pedido por vez, prioridade de `obter` sobre a fila, pausa depois de um `503` e que o erro não "envenena" o cache (uma nova tentativa funciona).
 - `fala.test.ts`: happy-dom, com `Audio` e a Web Speech API substituídos por dublês — cobre o áudio do servidor (visemas na ordem, `ended`, erro cai no navegador, `play()` rejeitado cai no navegador), a simulação por tempo do navegador, a vigia de fim e a queda para simulação em erro.
-- A `TelaDaHistoria` depende do navegador (voz real, animação) e é conferida jogando a história — com a API tendo o modelo Kokoro pronto (áudio do servidor) e sem ele (`Voz:Habilitada = false`, fallback do navegador).
+- `tela.test.ts`: happy-dom, com narrador, palco, pré-carga e sons dublês — o "Continuar" da escuta verificada com o áudio tocando só libera quando o áudio termina; sem nada tocando, libera na hora.
+- `estilos.test.ts`: lê `historia.css` (`?raw`; o `vite.config.ts` libera o CSS no Vitest) e confere as regras que mantêm a página sem rolagem (`.historico` contendo os `.sr-only`), o layout de paisagem e que as regras de tela larga exigem altura > 520 px. O layout em si é conferido no navegador nos tamanhos da tabela acima.
+- O restante da `TelaDaHistoria` depende do navegador (voz real, animação) e é conferida jogando a história — com a API tendo o modelo Kokoro pronto (áudio do servidor) e sem ele (`Voz:Habilitada = false`, fallback do navegador).

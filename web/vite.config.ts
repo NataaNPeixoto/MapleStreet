@@ -18,5 +18,6 @@ export default defineConfig({
       },
     },
   },
-  test: { environment: 'node' },
+  // css.include: o teste de historia.css lê o arquivo com ?raw; sem isso o Vitest entrega CSS vazio.
+  test: { environment: 'node', css: { include: [/historia\.css/] } },
 });

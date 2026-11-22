@@ -203,17 +203,21 @@ export class TelaDaHistoria {
     this.definirRodape(
       resultado.correta ? 'acertou' : 'errou',
       'Continuar',
-      !resultado.falaSeguinte,
+      false,
       resultado.correta ? 'Muito bem!' : `Resposta certa: ${resultado.respostaCerta}`,
     );
     this.aoClicarNoPrincipal = () => this.proximo();
+    const liberarContinuar = () => {
+      if (this.motor.passoAtual === interacao) this.botaoPrincipal.disabled = false;
+    };
     const seguinte = resultado.falaSeguinte;
     if (seguinte) {
       setTimeout(() => {
-        void this.encenar(seguinte).then(() => this.quandoSilenciar()).then(() => {
-          if (this.motor.passoAtual === interacao) this.botaoPrincipal.disabled = false;
-        });
+        void this.encenar(seguinte).then(() => this.quandoSilenciar()).then(liberarContinuar);
       }, 700);
+    } else {
+      // Sem fala seguinte, o "Continuar" ainda espera o que estiver tocando (ex.: o áudio da escuta) terminar.
+      void this.quandoSilenciar().then(liberarContinuar);
     }
   }
 

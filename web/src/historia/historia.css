@@ -235,7 +235,7 @@ body.pagina-historia input:focus-visible { outline: 3px solid var(--tijolo); out
   background: var(--tijolo); color: #fff; box-shadow: 0 3px 0 var(--tijolo-escuro); cursor: pointer; transition: background .15s;
 }
 .rodape-acertou .botao-principal { background: var(--acerto); box-shadow: 0 3px 0 var(--acerto-escuro); }
-.botao-principal:disabled { background: var(--trilho); color: #A8957F; box-shadow: 0 3px 0 #E2D3BD; cursor: default; }
+.botao-principal:disabled { background: var(--trilho); color: #8F7B66; box-shadow: 0 3px 0 #E2D3BD; cursor: default; }
 @media (max-width: 480px) { .rodape { flex-wrap: wrap; } .rodape-mensagem { flex-basis: 100%; } .botao-principal { flex: 1; } }
 
 .traducao {

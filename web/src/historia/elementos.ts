@@ -77,6 +77,14 @@ export function montarFala(fala: Fala, nomeDoFalante: string, lado: LadoDaFala):
   };
 }
 
+/** Opções com até este número de letras cabem numa linha mesmo numa coluna estreita (um terço da caixa no tablet). */
+export const LETRAS_DA_OPCAO_CURTA = 18;
+
+/** Três opções curtas vão lado a lado quando a caixa é larga (ver `.opcoes-tres` no CSS); frases mais longas ficam uma por linha, sem quebrar. */
+export function cabemEmTresColunas(opcoes: string[]): boolean {
+  return opcoes.length === 3 && opcoes.every(opcao => opcao.length <= LETRAS_DA_OPCAO_CURTA);
+}
+
 export interface InteracaoMontada {
   elemento: HTMLElement;
   obterResposta(): RespostaDoAluno | null;
@@ -122,7 +130,7 @@ export function montarInteracao(interacao: Interacao, aoMudarResposta: () => voi
     };
   }
 
-  const opcoes = criar('div', `opcoes${interacao.opcoes.length === 3 ? ' opcoes-tres' : ''}`);
+  const opcoes = criar('div', `opcoes${cabemEmTresColunas(interacao.opcoes) ? ' opcoes-tres' : ''}`);
   let escolhida = -1;
   const botoes = interacao.opcoes.map((texto, indice) => {
     const botao = criar('button', 'opcao', texto);

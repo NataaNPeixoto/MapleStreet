@@ -2,6 +2,7 @@ import './estilos.css';
 import './historia/historia.css';
 import { obterHistoria, obterProximaHistoria } from './api/cliente';
 import { TelaDaHistoria } from './historia/tela';
+import { montarObra } from './telas/fachadas';
 import { escaparHtml } from './util/html';
 
 // Script de módulo: só executa depois que o documento inteiro foi analisado, então #historia
@@ -14,7 +15,9 @@ const id = parametros.get('id');
   .then(historia => new TelaDaHistoria(raiz, historia).iniciar())
   .catch((erro: Error) => {
     raiz.innerHTML = `<div class="erro-da-pagina">
+      ${montarObra()}
+      <h1>Esta loja não abriu</h1>
       <p>Não foi possível abrir a história: ${escaparHtml(erro.message)}.</p>
-      <a class="botao-voltar" href="/">Voltar ao início</a>
+      <a class="botao botao-voltar" href="/">Voltar ao início</a>
     </div>`;
   });

@@ -1,11 +1,13 @@
 import type { Fala } from '../api/tipos';
+import { montarFachada } from '../telas/fachadas';
+import { ICONES } from '../util/icones';
 import type { Interacao, RespostaDoAluno, ResultadoDaResposta } from './motor';
 
 let contadorDeTraducao = 0;
 
 export type LadoDaFala = 'esquerda' | 'direita';
 
-const ICONE_DE_SOM = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+const ICONE_DE_SOM = ICONES.som;
 
 const ROTULOS_DAS_INTERACOES: Record<Interacao['tipo'], string> = {
   compreensao: 'Compreensão',
@@ -26,7 +28,7 @@ export function montarAbertura(tituloPt: string, nomeDoTema: string): HTMLElemen
   abertura.append(
     criar('span', 'abertura-rotulo', `Maple Street · ${nomeDoTema}`),
     criar('h1', '', tituloPt),
-    criar('p', '', 'Toque nas palavras sublinhadas para ver a tradução e no botão roxo para ouvir de novo.'),
+    criar('p', '', 'Toque nas palavras sublinhadas para ver a tradução e no botão verde para ouvir de novo.'),
   );
   return abertura;
 }
@@ -68,8 +70,10 @@ export function montarFala(fala: Fala, nomeDoFalante: string, lado: LadoDaFala):
   botaoOuvir.type = 'button';
   botaoOuvir.setAttribute('aria-label', 'Ouvir de novo');
   botaoOuvir.innerHTML = ICONE_DE_SOM;
-  balao.append(texto, botaoOuvir);
-  elemento.append(criar('span', 'fala-nome', nomeDoFalante), balao);
+  const corpo = criar('div', 'fala-corpo');
+  corpo.append(criar('span', 'fala-nome', nomeDoFalante), texto);
+  balao.append(corpo, botaoOuvir);
+  elemento.append(balao);
   return {
     elemento,
     botaoOuvir,
@@ -94,7 +98,10 @@ export interface InteracaoMontada {
 
 export function montarInteracao(interacao: Interacao, aoMudarResposta: () => void, aoPedirAudio?: () => void): InteracaoMontada {
   const elemento = criar('section', 'interacao');
-  elemento.append(criar('span', 'interacao-tipo', ROTULOS_DAS_INTERACOES[interacao.tipo]), criar('h3', '', interacao.pergunta));
+  const tipo = criar('span', 'interacao-tipo');
+  tipo.innerHTML = ICONES.brilho;
+  tipo.append(ROTULOS_DAS_INTERACOES[interacao.tipo]);
+  elemento.append(tipo, criar('h3', '', interacao.pergunta));
 
   if (interacao.tipo === 'escuta' && aoPedirAudio) {
     const botao = criar('button', 'botao-escutar');
@@ -133,7 +140,11 @@ export function montarInteracao(interacao: Interacao, aoMudarResposta: () => voi
   const opcoes = criar('div', `opcoes${cabemEmTresColunas(interacao.opcoes) ? ' opcoes-tres' : ''}`);
   let escolhida = -1;
   const botoes = interacao.opcoes.map((texto, indice) => {
-    const botao = criar('button', 'opcao', texto);
+    // A letra (A, B, C…) é decorativa: o nome acessível do botão continua sendo só o texto da opção.
+    const botao = criar('button', 'opcao');
+    const letra = criar('span', 'opcao-letra', String.fromCharCode(65 + indice));
+    letra.setAttribute('aria-hidden', 'true');
+    botao.append(letra, criar('span', 'opcao-texto', texto));
     botao.type = 'button';
     botao.setAttribute('aria-pressed', 'false');
     botao.addEventListener('click', () => {
@@ -165,8 +176,13 @@ export function montarInteracao(interacao: Interacao, aoMudarResposta: () => voi
   };
 }
 
-export function montarResumo(acertos: number, total: number, termosErrados: string[], xpGanho?: number): HTMLElement {
+export function montarResumo(acertos: number, total: number, termosErrados: string[], xpGanho?: number, codigoDoTema?: string): HTMLElement {
   const resumo = criar('section', 'resumo');
+  if (codigoDoTema !== undefined) {
+    const ilustracao = criar('div', 'resumo-ilus');
+    ilustracao.innerHTML = montarFachada(codigoDoTema);
+    resumo.append(ilustracao);
+  }
   const numero = criar('div', 'numero');
   numero.append(criar('b', '', `${acertos}/${total}`), criar('span', '', 'Acertos'));
   const numeros = criar('div', 'numeros');
@@ -176,9 +192,13 @@ export function montarResumo(acertos: number, total: number, termosErrados: stri
     numeroDeXp.append(criar('b', '', `+${xpGanho}`), criar('span', '', 'XP'));
     numeros.append(numeroDeXp);
   }
-  const revisao = termosErrados.length > 0
-    ? criar('p', 'resumo-texto', `Vão voltar nas próximas histórias: ${termosErrados.join(', ')}`)
-    : criar('p', 'resumo-texto', 'Nenhum erro: nada para revisar desta vez.');
-  resumo.append(criar('h2', '', 'História concluída!'), numeros, revisao);
+  resumo.append(criar('h2', '', 'História concluída!'), numeros);
+  if (termosErrados.length > 0) {
+    const termos = criar('ul', 'resumo-termos');
+    termos.append(...termosErrados.map(termo => criar('li', '', termo)));
+    resumo.append(criar('p', 'resumo-texto', 'Vão voltar nas próximas histórias:'), termos);
+  } else {
+    resumo.append(criar('p', 'resumo-texto', 'Nenhum erro: nada para revisar desta vez.'));
+  }
   return resumo;
 }

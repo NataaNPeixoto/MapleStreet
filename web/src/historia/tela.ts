@@ -1,5 +1,6 @@
 import { registrarTentativa } from '../api/cliente';
 import type { Emocao, Fala, Historia, RespostaEnviada } from '../api/tipos';
+import { ICONES } from '../util/icones';
 import { montarAbertura, montarFala, montarInteracao, montarNarracao, montarResumo, type InteracaoMontada, type LadoDaFala } from './elementos';
 import { Narrador } from './fala';
 import { ehInteracao, MotorDaHistoria, textoDaFala, type Interacao } from './motor';
@@ -11,8 +12,6 @@ type EstadoDoRodape = 'neutro' | 'acertou' | 'errou';
 
 /** Cliques no botão principal logo depois de ele mudar de papel são ignorados (ex.: o 2º clique de um duplo clique em "Verificar" pularia o resultado). */
 const MS_DE_PROTECAO_DO_BOTAO = 350;
-
-const ICONE_DE_SAIR = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4 L16 16 M16 4 L4 16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
 
 /** A tela de uma história: palco, histórico de falas e rodapé, conduzidos pelo motor. */
 export class TelaDaHistoria {
@@ -48,9 +47,9 @@ export class TelaDaHistoria {
     raiz.classList.add('tela-historia');
     raiz.innerHTML = `
       <header class="barra-superior">
-        <a class="botao-sair" href="/" aria-label="Sair da história">${ICONE_DE_SAIR}</a>
+        <a class="botao-sair" href="/" aria-label="Sair da história">${ICONES.x}</a>
         <div class="progresso" role="progressbar" aria-label="Progresso da história" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
-        <button type="button" class="botao-devagar" aria-pressed="false">Devagar</button>
+        <button type="button" class="botao-devagar" aria-pressed="false">${ICONES.devagar}Devagar</button>
       </header>
       <section class="palco" aria-label="Cena"></section>
       <main class="historico" aria-live="polite"></main>
@@ -240,11 +239,11 @@ export class TelaDaHistoria {
         iniciadaEm: (this.iniciadaEm ?? new Date()).toISOString(),
         respostas,
       });
-      this.mostrarResumo(montarResumo(resultado.acertos, resultado.totalDeInteracoes, resultado.termosErrados, resultado.xpGanho));
+      this.mostrarResumo(montarResumo(resultado.acertos, resultado.totalDeInteracoes, resultado.termosErrados, resultado.xpGanho, this.historia.tema.codigo));
       this.definirRodape('acertou', 'Voltar ao início', true, 'História concluída!');
       this.aoClicarNoPrincipal = () => { window.location.href = '/'; };
     } catch {
-      this.mostrarResumo(montarResumo(this.motor.acertos, this.motor.totalDeInteracoes, this.motor.termosErrados));
+      this.mostrarResumo(montarResumo(this.motor.acertos, this.motor.totalDeInteracoes, this.motor.termosErrados, undefined, this.historia.tema.codigo));
       this.definirRodape('errou', 'Tentar de novo', true, 'Não foi possível salvar o resultado.');
       this.aoClicarNoPrincipal = () => void this.salvarTentativa();
     }

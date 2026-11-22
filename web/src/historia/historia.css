@@ -64,12 +64,14 @@ body.pagina-historia input:focus-visible { outline: 3px solid var(--destaque); o
 .botao-devagar[aria-pressed="true"] { border-color: var(--destaque); color: var(--destaque); background: #F6EFFB; }
 
 /* palco */
-.palco { position: relative; flex: none; height: clamp(190px, 36vh, 320px); overflow: hidden; }
+.palco { position: relative; flex: none; height: clamp(190px, 36vh, 320px); overflow: hidden; container-type: inline-size; }
+/* Os móveis da frente têm a altura limitada pela LARGURA do palco (cqw): no palco estreito os personagens
+   ficam menores (o desenho é limitado pela largura), e um móvel medido só pela altura escondia o tronco deles. */
 .palco-cafe { background: linear-gradient(#F3E2CB 0 70%, #E2C9A8 70% 100%); }
 .cenario-janela { position: absolute; left: 6%; top: 12%; width: 24%; height: 38%; border-radius: 10px; background: linear-gradient(#CFE6F2, #E8F3F7); border: 6px solid #FFFFFF; }
 .cenario-quadro { position: absolute; right: 7%; top: 9%; width: 30%; max-width: 190px; padding: 8px 10px; border-radius: 8px; background: #3E4A43; color: #F4EBD6; border: 4px solid #A8754F; font-size: clamp(10px, 1.6vw, 13px); line-height: 1.35; }
 .cenario-quadro b { display: block; letter-spacing: .08em; font-size: 1.05em; }
-.cenario-balcao { position: absolute; right: 0; bottom: 0; width: 56%; height: 24%; background: #A8754F; border-top: 8px solid #C08A5E; z-index: 2; }
+.cenario-balcao { position: absolute; right: 0; bottom: 0; width: 56%; height: min(24%, 10cqw); background: #A8754F; border-top: 8px solid #C08A5E; z-index: 2; }
 
 /* restaurante: parede com quadros, janela noturna, luminária e mesa com toalha */
 .palco-restaurante { background: linear-gradient(#F1D9C6 0 68%, #9A5A45 68% 71%, #B9765C 71% 100%); }
@@ -82,7 +84,7 @@ body.pagina-historia input:focus-visible { outline: 3px solid var(--destaque); o
 .cenario-luminaria::before { content: ""; position: absolute; left: calc(50% - 1px); top: 0; width: 2px; height: 55%; background: #5C3B30; }
 .cenario-luminaria::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 45%; border-radius: 50% 50% 6px 6px / 90% 90% 6px 6px; background: #C9573F; box-shadow: 0 10px 24px rgba(255, 214, 140, .55); }
 /* A mesa fica na frente de quem janta (Lia e o acompanhante); o garçom, na ponta, fica em pé à frente dela. */
-.cenario-mesa { position: absolute; left: 0; bottom: 0; width: 68%; height: 19%; background: linear-gradient(90deg, transparent 0 42%, #B9473A 42% 58%, transparent 58%), #FFFDF8; border-top: 7px solid #F1E6D6; box-shadow: inset 0 -10px 0 #EFE3D2; z-index: 4; }
+.cenario-mesa { position: absolute; left: 0; bottom: 0; width: 68%; height: min(19%, 8cqw); background: linear-gradient(90deg, transparent 0 42%, #B9473A 42% 58%, transparent 58%), #FFFDF8; border-top: 7px solid #F1E6D6; box-shadow: inset 0 -10px 0 #EFE3D2; z-index: 4; }
 .palco-restaurante .ator[data-lugar="ponta"] { z-index: 5; }
 .cenario-vela { position: absolute; left: 48.5%; bottom: 100%; width: 3%; max-width: 14px; height: 38%; margin-bottom: 7px; border-radius: 3px; background: #F7EFE0; }
 .cenario-vela::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 140%; aspect-ratio: .7; transform: translate(-50%, -2px); border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%; background: #FFB547; }
@@ -95,7 +97,7 @@ body.pagina-historia input:focus-visible { outline: 3px solid var(--destaque); o
 .cenario-prateleiras i:nth-child(2) { background-size: 100% 68%; transform: scaleX(-1); }
 .cenario-prateleiras i:nth-child(3) { background-size: 100% 90%; filter: hue-rotate(-50deg); }
 /* O balcão fica só na frente do farmacêutico (ponta); quem é atendido fica do lado de cá, na frente dele. */
-.cenario-balcao-farmacia { position: absolute; right: 0; bottom: 0; width: 34%; height: 20%; background: linear-gradient(#FFFFFF 0 70%, #3FA06A 70% 78%, #FFFFFF 78%); border-top: 8px solid #9CC3B3; z-index: 2; }
+.cenario-balcao-farmacia { position: absolute; right: 0; bottom: 0; width: 34%; height: min(20%, 8.5cqw); background: linear-gradient(#FFFFFF 0 70%, #3FA06A 70% 78%, #FFFFFF 78%); border-top: 8px solid #9CC3B3; z-index: 2; }
 .palco-saude .ator[data-lugar="meio"] { z-index: 3; }
 /* Em telas largas a protagonista cobre o canto esquerdo: a cruz vai para o vão entre ela e a cliente. */
 @media (min-width: 720px) and (min-height: 521px) {
@@ -112,7 +114,7 @@ body.pagina-historia input:focus-visible { outline: 3px solid var(--destaque); o
 .cenario-postits i:nth-child(3) { background: #8FD3C1; transform: rotate(-2deg); }
 .cenario-postits i:nth-child(4) { background: #9CC2F2; transform: rotate(4deg); }
 .cenario-postits i:nth-child(5) { background: #FFB870; transform: rotate(-3deg); }
-.cenario-mesa-trabalho { position: absolute; right: 0; bottom: 0; width: 70%; height: 18%; background: #F2E6D2; border-top: 8px solid #FFFFFF; z-index: 2; }
+.cenario-mesa-trabalho { position: absolute; right: 0; bottom: 0; width: 70%; height: min(18%, 8cqw); background: #F2E6D2; border-top: 8px solid #FFFFFF; z-index: 2; }
 /* Em telas largas os figurantes cobrem o canto direito: o quadro vai para o vão entre eles. */
 @media (min-width: 720px) and (min-height: 521px) {
   .cenario-postits { right: auto; left: 57%; width: 20%; max-width: 170px; top: 6%; }

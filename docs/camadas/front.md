@@ -25,6 +25,7 @@ Dependência de execução: GSAP 3, sob a licença "Standard no charge" (gratuit
 | `src/historia/` | Tela da história: motor, palco, voz, interações, registro da tentativa (ver [historia.md](historia.md)) |
 | `historia.html`, `src/historia.ts` | Página da história, terceira entrada do Vite. Abre a próxima história de um tema (`?tema=<codigo>`) ou uma história específica para rejogar (`?id=<id>`) |
 | `historico.html`, `src/historico.ts` | Página do Histórico, quarta entrada do Vite |
+| `public/favicon.svg` | Ícone das quatro páginas (balão de fala roxo `#8E5BB5`), copiado como está para a raiz do build |
 
 O cartão "Continuar" e os cards de tema com história levam a `historia.html?tema=<codigo>`; o botão "Jogar de novo" do Histórico leva a `historia.html?id=<id>`.
 
@@ -53,6 +54,14 @@ Desde a entrega 09 ([ADR 013](../decisoes/013-front-na-solucao-e-f5-unico.md)), 
 O `.slnx` não marca o `Idioma.Web` para compilar (`dotnet build Idioma.slnx` mostra "não está selecionado para compilação"), então nem o `dotnet build` nem o `dotnet test` da solução tocam no npm. As saídas do SDK (`web/obj/`, `web/bin/`), `web/node_modules/` e `web/dist/` estão no `.gitignore`.
 
 Quem sobe o Vite no F5 é o `Idioma.Api` (SpaProxy, ver [api.md](api.md#f5-unico-spaproxy)); o `Idioma.Web` não precisa ser projeto de inicialização. O `npm run dev --prefix web` manual continua funcionando — se o Vite já estiver no ar quando a API subir, o SpaProxy só redireciona para ele. A vitrine do elenco fica em `http://localhost:5173/vitrine.html`. Os testes do kit que precisam de DOM usam happy-dom, declarado no topo do arquivo de teste (`// @vitest-environment happy-dom`).
+
+## Responsividade
+
+Tamanhos de referência conferidos a cada mudança de layout (Edge headless com viewport exato): desktop 1920×1080, tablet 768×1024, celular 360×740 e 390×844, celular deitado 844×390, 740×360 e 932×430.
+
+- **Tela da história:** ocupa `100dvh` e só o histórico rola — a página nunca rola (`documentElement.scrollHeight == innerHeight`). Em pé é uma coluna (barra, palco, histórico, rodapé); com pouca altura em paisagem (`(orientation: landscape) and (max-height: 520px)`) vira duas colunas, palco à esquerda e histórico + rodapé à direita. As regras de "tela larga" usam `(min-width: 720px) and (min-height: 521px)`, para não valerem no celular deitado. Detalhes em [historia.md](historia.md#responsividade-historiacss).
+- Conteúdo `position: absolute` dentro de uma área de rolagem precisa de um ancestral posicionado dentro dela (ex.: os `.sr-only` das traduções no `.historico`), senão estica o documento.
+- **Tela inicial, Histórico e vitrine:** páginas de rolagem normal; sem rolagem horizontal em nenhum dos tamanhos.
 
 ## Segurança
 

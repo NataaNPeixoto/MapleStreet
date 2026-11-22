@@ -1,0 +1,1173 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Idioma · Redesign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,800&family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ================================================================
+   Vitrine (moldura dos protótipos)
+   ================================================================ */
+:root{--v-bg:#131316;--v-s1:#1C1C21;--v-line:#2C2C33;--v-ink:#F2F1EE;--v-ink2:#A3A1A8;}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--v-bg);color:var(--v-ink);font-family:'Geist',system-ui,sans-serif;min-height:100vh}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+ul{list-style:none}
+.v-topo{position:sticky;top:0;z-index:10;background:rgba(19,19,22,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--v-line)}
+.v-topo-in{max-width:1240px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.v-marca{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;letter-spacing:-.01em}
+.v-marca small{color:var(--v-ink2);font-weight:400}
+.v-abas{display:flex;gap:6px;margin-left:auto;background:var(--v-s1);padding:4px;border-radius:12px;border:1px solid var(--v-line)}
+.v-aba{padding:8px 14px;border-radius:9px;font-size:14px;color:var(--v-ink2);display:flex;gap:8px;align-items:center;white-space:nowrap}
+.v-aba b{font-family:'Geist Mono',monospace;font-weight:500;font-size:12px;opacity:.7}
+.v-aba[aria-selected="true"]{background:var(--v-ink);color:#141416}
+.v-aba:focus-visible{outline:2px solid #FFD166;outline-offset:2px}
+.v-pagina{max-width:1240px;margin:0 auto;padding:28px 24px 80px}
+.v-intro{color:var(--v-ink);font-family:"Geist",sans-serif;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px 48px;align-items:end;margin-bottom:30px}
+.v-num{font-family:'Geist Mono',monospace;font-size:12px;color:var(--v-ink2);letter-spacing:.08em;text-transform:uppercase}
+.v-intro h1{font-size:44px;line-height:1.05;letter-spacing:-.03em;margin:6px 0 10px;font-weight:600}
+.v-intro p{color:#CFCDD3;font-size:16px;line-height:1.55;max-width:56ch}
+.v-ficha{display:grid;gap:14px}
+.v-ficha h3{font-size:11px;font-family:'Geist Mono',monospace;color:var(--v-ink2);text-transform:uppercase;letter-spacing:.08em;font-weight:500;margin-bottom:6px}
+.v-paleta{display:flex;flex-wrap:wrap;gap:6px}
+.v-cor{display:flex;flex-direction:column;gap:4px;font-family:'Geist Mono',monospace;font-size:10px;color:var(--v-ink2)}
+.v-cor i{display:block;width:46px;height:30px;border-radius:7px;border:1px solid rgba(255,255,255,.12)}
+.v-fontes{font-size:14px;line-height:1.5;color:#DAD8DD}
+.v-grade{display:grid;grid-template-columns:410px minmax(0,1fr);gap:28px;align-items:start}
+.v-grade + .v-grade{margin-top:36px}
+.v-grade.tres{grid-template-columns:410px 410px minmax(0,1fr)}
+.v-cel{min-width:0}
+.v-leg{color:var(--v-ink2);font-size:12px;font-family:'Geist Mono',monospace;color:var(--v-ink2);margin-bottom:10px;display:flex;gap:8px}
+.v-leg b{color:var(--v-ink);font-weight:500}
+.encaixe{position:relative;width:100%;overflow:hidden}
+.encaixe > .nat{position:absolute;left:0;top:0;transform-origin:0 0}
+.celular{width:410px;height:864px;border-radius:52px;padding:10px;background:#050506;box-shadow:0 0 0 1px #3A3A42,0 30px 60px -20px rgba(0,0,0,.7)}
+.celular > .tela{border-radius:42px}
+.desk{width:1100px;height:752px;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 0 1px #3A3A42,0 30px 60px -20px rgba(0,0,0,.7)}
+.desk-barra{height:32px;background:#26262C;display:flex;align-items:center;gap:7px;padding:0 14px}
+.desk-barra i{width:11px;height:11px;border-radius:50%;background:#4A4A52}
+.desk-barra span{margin-left:16px;flex:0 1 380px;height:20px;border-radius:6px;background:#34343B;color:#9C9AA2;font-size:11px;display:flex;align-items:center;padding-left:10px;font-family:'Geist Mono',monospace}
+.desk > .tela{width:1100px;height:720px}
+.v-notas{font-family:"Geist",sans-serif;background:var(--v-s1);border:1px solid var(--v-line);border-radius:18px;padding:22px;font-size:14px;line-height:1.6;color:#D6D4D9}
+.v-notas h3{font-size:16px;color:var(--v-ink);margin-bottom:10px;font-weight:600}
+.v-notas li{padding-left:16px;position:relative;margin-bottom:8px}
+.v-notas li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--v-ink2)}
+[hidden]{display:none !important}
+@media (max-width:1180px){.v-grade.tres{grid-template-columns:410px minmax(0,1fr)}.v-grade.tres .v-notas{grid-column:1/-1}}
+@media (max-width:900px){
+  .v-topo-in{padding:12px 16px}.v-abas{margin-left:0;width:100%;overflow-x:auto}.v-aba{flex:1;justify-content:center;padding:8px 10px}
+  .v-pagina{padding:22px 16px 60px}.v-intro{grid-template-columns:1fr}.v-intro h1{font-size:34px}
+  .v-grade,.v-grade.tres{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:520px){.v-aba{font-size:13px}.v-aba b{display:none}}
+
+/* ================================================================
+   Base comum das telas
+   ================================================================ */
+.tela{position:relative;width:390px;height:844px;overflow:hidden;font-size:15px;line-height:1.35}
+.tela svg{display:block}
+.av{display:inline-block;border-radius:50%;overflow:hidden;flex:none}
+.av svg{width:100%;height:100%}
+.pilha{display:flex}
+.pilha .av + .av{margin-left:-9px}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ================================================================
+   Direção 1 · Rua ilustrada
+   ================================================================ */
+.d1{--paper:#FBF3E6;--card:#FFFCF6;--ink:#2A1F17;--ink2:#6B5747;--line:#EBDCC5;--brick:#B5402A;--brick-d:#8E3B26;--brick-s:#F6DCD2;--mustard:#E8A93B;--green:#2F5D50;--teal:#1E7767;--slate:#3E5578;--ok:#2E7D4F;--ok-s:#E1F1E5;
+  --c-cafe:#C8553D;--c-rest:#2F5D50;--c-saude:#1E7767;--c-trab:#3E5578;
+  --s-cafe:#F9DDC6;--s-rest:#DCE9DF;--s-saude:#D8EFE8;--s-trab:#DCE3F0;
+  font-family:'Figtree',sans-serif;color:var(--ink)}
+.d1 .tela{background:var(--paper)}
+.d1 .serif{font-family:'Fraunces',serif;font-optical-sizing:auto}
+.d1 .chip{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px;border-radius:99px;background:var(--card);border:1.5px solid var(--line);font-size:13px;font-weight:700;color:var(--ink)}
+.d1 .chip svg{width:14px;height:14px}
+.d1 .chip.nivel{background:var(--ink);border-color:var(--ink);color:#FBF3E6}
+.d1 .placa{display:inline-flex;flex-direction:column;align-items:center;background:#2F6B4F;color:#fff;border:2px solid #fff;outline:1.5px solid #2F6B4F;border-radius:5px;padding:2px 9px 1px;font-family:'Figtree';font-weight:800;font-size:11px;letter-spacing:.12em;transform:rotate(-3deg);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.d1 .barra{height:8px;border-radius:99px;background:#EFE3D2;overflow:hidden}
+.d1 .barra i{display:block;height:100%;border-radius:99px}
+.d1 .botao{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px;border-radius:14px;background:var(--brick);color:#fff;font-weight:800;font-size:15px;box-shadow:0 3px 0 var(--brick-d)}
+.d1 .botao svg{width:14px;height:14px}
+/* início · celular */
+.d1-topo{padding:22px 20px 4px;position:relative}
+.d1-topo .linha1{display:flex;align-items:center;justify-content:space-between}
+.d1-topo h1{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:8px 0 10px;line-height:1.05}
+.d1-topo h1 em{font-style:italic;font-weight:500;color:var(--brick)}
+.d1-chips{display:flex;gap:6px;flex-wrap:wrap}
+.d1-sino{width:38px;height:38px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);display:grid;place-items:center}
+.d1-cont{margin:14px 16px 0;background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:12px;display:grid;grid-template-columns:118px 1fr;gap:14px;box-shadow:0 3px 0 var(--line)}
+.d1-cont .ilus{background:var(--s-saude);border-radius:16px;height:118px;display:flex;align-items:flex-end;overflow:hidden}
+.d1-cont .ilus svg{width:100%}
+.d1-cont small{font-size:12px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.06em}
+.d1-cont b{display:block;font-family:'Fraunces';font-size:19px;line-height:1.15;margin:3px 0 7px;font-weight:700}
+.d1-cont .quem{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink2);margin-bottom:10px}
+.d1-cont .botao{height:38px;width:100%;border-radius:12px;font-size:14px}
+.d1-nivel{margin:14px 16px 0;padding:0 4px}
+.d1-nivel .l{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.d1-nivel b{font-family:'Fraunces';font-size:16px;font-weight:700}
+.d1-nivel small{font-size:13px;color:var(--ink2);font-weight:600}
+.d1-segs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.d1-segs i{height:8px;border-radius:99px;background:#EFE3D2;position:relative;overflow:hidden}
+.d1-segs i::after{content:"";position:absolute;inset:0;width:var(--f);background:var(--c);border-radius:99px}
+.d1-sec{display:flex;align-items:baseline;justify-content:space-between;margin:16px 20px 9px}
+.d1-sec h2{font-family:'Fraunces';font-size:20px;font-weight:700;letter-spacing:-.01em}
+.d1-sec span{font-size:12px;color:var(--ink2);font-weight:600}
+.d1-rua{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
+.d1-loja{background:var(--card);border:1.5px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 3px 0 var(--line);position:relative}
+.d1-loja .ilus{height:100px;display:flex;align-items:flex-end;padding:0 8px}
+.d1-loja .ilus svg{width:100%}
+.d1-loja .corpo{padding:9px 12px 12px}
+.d1-loja b{font-family:'Fraunces';font-size:16px;font-weight:700;display:block;margin-bottom:7px;line-height:1.1}
+.d1-loja small{display:block;font-size:12px;color:var(--ink2);font-weight:600;margin-top:6px}
+.d1-selo{position:absolute;top:var(--selo,88px);right:10px;box-shadow:0 2px 0 rgba(0,0,0,.12);font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:#fff;color:var(--ink)}
+.d1-selo.ok{background:var(--ok);color:#fff;display:flex;gap:4px;align-items:center}
+.d1-selo.ok svg{width:10px;height:10px}
+.d1-selo.novo{background:var(--mustard);color:#2A1F17}
+.d1-nav{position:absolute;left:0;right:0;bottom:0;height:78px;background:var(--card);border-top:1.5px solid var(--line);display:grid;grid-template-columns:1fr 1fr;padding:9px 40px 18px;gap:12px}
+.d1-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:700;color:var(--ink2);border-radius:14px}
+.d1-nav a svg{width:24px;height:24px}
+.d1-nav a.ativo{color:var(--brick);background:var(--brick-s)}
+/* história · celular */
+.d1-h-topo{display:flex;align-items:center;gap:12px;padding:16px 16px 12px}
+.d1-h-topo .x{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;color:var(--ink2)}
+.d1-h-topo .x svg{width:18px;height:18px}
+.d1-h-prog{flex:1;height:12px;border-radius:99px;background:#EFE3D2;overflow:hidden;position:relative}
+.d1-h-prog i{position:absolute;inset:0;width:42%;background:var(--mustard);border-radius:99px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
+.d1-devagar{display:flex;align-items:center;gap:5px;height:34px;padding:0 11px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font-size:13px;font-weight:700}
+.d1-devagar svg{width:16px;height:16px}
+.d1-palco{height:262px;margin:0 12px;border-radius:22px;overflow:hidden;border:1.5px solid var(--line)}
+.d1-palco svg{width:100%;height:100%}
+.d1-fala{margin:12px 16px 0 54px;background:var(--card);border:1.5px solid var(--line);border-radius:18px 18px 18px 6px;padding:10px 12px 10px 14px;display:flex;gap:10px;align-items:flex-start;position:relative}
+.d1-fala .quem{position:absolute;left:-42px;bottom:0}
+.d1-fala .txt{flex:1}
+.d1-fala .txt small{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--green);margin-bottom:2px}
+.d1-fala p{font-family:'Fraunces';font-size:18px;font-weight:600;line-height:1.3}
+.d1-fala .tr{border-bottom:2px dotted #D3BFA4}
+.d1-fala .tr.on{background:#FCEBC8;border-bottom:2px solid var(--mustard);border-radius:4px 4px 0 0}
+.d1-dica{position:absolute;top:-30px;left:64px;background:var(--ink);color:#FBF3E6;font-size:12px;font-weight:700;padding:5px 9px;border-radius:8px;white-space:nowrap}
+.d1-dica::after{content:"";position:absolute;left:16px;bottom:-5px;border:5px solid transparent;border-bottom:0;border-top-color:var(--ink)}
+.d1-som{width:36px;height:36px;border-radius:50%;background:var(--green);display:grid;place-items:center;color:#fff;flex:none}
+.d1-som svg{width:17px;height:17px}
+.d1-q{margin:14px 16px 0}
+.d1-q .rot{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--brick)}
+.d1-q .rot svg{width:14px;height:14px}
+.d1-q h3{font-family:'Fraunces';font-size:20px;font-weight:700;line-height:1.2;margin:5px 0 10px}
+.d1-op{display:flex;align-items:center;gap:10px;min-height:46px;padding:9px 12px;margin-bottom:8px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;font-weight:600;font-size:15px;box-shadow:0 2px 0 var(--line)}
+.d1-op i{width:26px;height:26px;border-radius:8px;border:1.5px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;color:var(--ink2);flex:none}
+.d1-op.certa{border-color:var(--ok);background:var(--ok-s);box-shadow:0 2px 0 var(--ok)}
+.d1-op.certa i{background:var(--ok);border-color:var(--ok);color:#fff}
+.d1-op.certa i svg{width:13px;height:13px}
+.d1-rodape{position:absolute;left:0;right:0;bottom:0;padding:14px 16px 22px;background:var(--ok-s);border-top:2px solid #BFE0C8}
+.d1-rodape .msg{display:flex;align-items:center;gap:10px;margin-bottom:12px;color:var(--ok)}
+.d1-rodape .msg .ic{width:34px;height:34px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center}
+.d1-rodape .msg .ic svg{width:16px;height:16px}
+.d1-rodape b{font-family:'Fraunces';font-size:19px;display:block}
+.d1-rodape small{font-size:13px;color:#2B5E3D;font-weight:600}
+.d1-rodape .botao{width:100%;background:var(--ok);box-shadow:0 3px 0 #1F5A37}
+/* histórico · celular */
+.d1-hh{padding:26px 20px 0}
+.d1-hh h1{font-family:'Fraunces';font-size:30px;font-weight:700;letter-spacing:-.02em}
+.d1-hh p{color:var(--ink2);font-size:14px;margin-top:2px}
+.d1-resumo{margin:14px 16px 0;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1.5px solid var(--line);border-radius:20px;box-shadow:0 3px 0 var(--line)}
+.d1-resumo div{padding:12px 8px;text-align:center}
+.d1-resumo div + div{border-left:1.5px dashed var(--line)}
+.d1-resumo b{display:block;font-family:'Fraunces';font-size:24px;font-weight:700;line-height:1}
+.d1-resumo small{font-size:12px;color:var(--ink2);font-weight:600}
+.d1-ref{margin:12px 16px 0;padding:12px 14px;border-radius:18px;background:#FCEBC8;border:1.5px solid #F0D49A}
+.d1-ref .t{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;margin-bottom:8px}
+.d1-ref .t a{color:var(--brick)}
+.d1-ref .ps{display:flex;gap:6px;flex-wrap:wrap}
+.d1-ref .ps span{background:var(--card);border-radius:10px;padding:5px 10px;font-family:'Fraunces';font-weight:600;font-size:15px;border:1.5px solid #F0D49A}
+.d1-dia{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin:16px 20px 8px}
+.d1-item{display:grid;grid-template-columns:54px 1fr auto;gap:12px;align-items:center;margin:0 16px 8px;padding:8px 12px 8px 8px;background:var(--card);border:1.5px solid var(--line);border-radius:16px}
+.d1-item .mini{width:54px;height:54px;border-radius:12px;display:flex;align-items:flex-end;overflow:hidden;padding:0 2px}
+.d1-item .mini svg{width:100%}
+.d1-item b{font-weight:700;font-size:14.5px;display:block;line-height:1.2}
+.d1-item small{font-size:12.5px;color:var(--ink2)}
+.d1-item .nota{text-align:right}
+.d1-item .nota b{font-family:'Fraunces';font-size:18px}
+.d1-item .nota small{color:var(--ok);font-weight:700}
+/* desktop */
+.d1-d{display:grid;grid-template-rows:68px 1fr;height:100%}
+.d1-d-topo{display:flex;align-items:center;gap:28px;padding:0 36px;border-bottom:1.5px solid var(--line);background:var(--card)}
+.d1-logo{display:flex;align-items:center;gap:9px;font-family:'Fraunces';font-weight:800;font-size:22px;letter-spacing:-.02em}
+.d1-logo svg{width:30px;height:30px}
+.d1-d-nav{display:flex;gap:6px}
+.d1-d-nav a{display:flex;align-items:center;gap:7px;height:40px;padding:0 14px;border-radius:12px;font-weight:700;font-size:14px;color:var(--ink2)}
+.d1-d-nav a svg{width:19px;height:19px}
+.d1-d-nav a.ativo{background:var(--brick-s);color:var(--brick)}
+.d1-d-topo .d1-chips{margin-left:auto}
+.d1-d-corpo{display:grid;grid-template-columns:1fr 290px;gap:26px;padding:26px 36px;overflow:hidden}
+.d1-d-ola{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.d1-d-ola h1{font-family:'Fraunces';font-size:34px;font-weight:700;letter-spacing:-.02em}
+.d1-d-ola h1 em{font-style:italic;font-weight:500;color:var(--brick)}
+.d1-d-hero{display:grid;grid-template-columns:1fr 260px;background:var(--card);border:1.5px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:0 4px 0 var(--line)}
+.d1-d-hero .txt{padding:22px 24px}
+.d1-d-hero small{font-size:12px;font-weight:800;color:var(--teal);text-transform:uppercase;letter-spacing:.08em}
+.d1-d-hero b{display:block;font-family:'Fraunces';font-size:28px;font-weight:700;line-height:1.1;margin:6px 0 8px;letter-spacing:-.01em}
+.d1-d-hero p{color:var(--ink2);font-size:14px;margin-bottom:14px}
+.d1-d-hero .acoes{display:flex;align-items:center;gap:14px}
+.d1-d-hero .quem{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
+.d1-d-hero .ilus{background:var(--s-saude);display:flex;align-items:flex-end;padding:0 20px}
+.d1-d-hero .ilus svg{width:100%}
+.d1-d-rua{margin-top:18px;background:linear-gradient(#F6E6CF,#F6E6CF) bottom/100% 14px no-repeat;border-radius:0 0 8px 8px}
+.d1-d-rua ul{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.d1-d-rua li .ilus{height:150px;display:flex;align-items:flex-end;border-radius:18px 18px 0 0;padding:0 6px}
+.d1-d-rua li .ilus svg{width:100%}
+.d1-d-rua li .corpo{background:var(--card);border:1.5px solid var(--line);border-top:0;border-radius:0 0 16px 16px;padding:10px 12px 12px;position:relative}
+.d1-d-rua b{font-family:'Fraunces';font-size:16px;font-weight:700;display:block;margin-bottom:7px}
+.d1-d-rua small{display:block;font-size:12px;color:var(--ink2);font-weight:600;margin-top:6px}
+.d1-d-rua li{position:relative;--selo:138px}
+.d1-lado{display:grid;gap:14px;align-content:start}
+.d1-caixa{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 3px 0 var(--line)}
+.d1-caixa h3{font-family:'Fraunces';font-size:17px;font-weight:700;margin-bottom:4px}
+.d1-caixa p{font-size:13px;color:var(--ink2);margin-bottom:10px}
+.d1-caixa .ps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.d1-caixa .ps span{background:#FCEBC8;border-radius:10px;padding:5px 10px;font-family:'Fraunces';font-weight:600;font-size:14px}
+.d1-caixa .botao.sec{background:var(--card);color:var(--brick);border:1.5px solid var(--brick);box-shadow:0 3px 0 var(--brick-s);height:38px;font-size:14px;width:100%}
+.d1-b1{display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:center;background:#F3EADC;border:1.5px dashed #D9C6AC;border-radius:20px;padding:12px}
+.d1-b1 svg{width:84px}
+.d1-b1 b{font-family:'Fraunces';font-size:16px;display:block}
+.d1-b1 small{font-size:12.5px;color:var(--ink2)}
+
+/* ================================================================
+   Direção 2 · Cartões vívidos
+   ================================================================ */
+.d2{--bg:#0F1016;--s1:#1A1B25;--s2:#252735;--s3:#30334A;--ink:#F6F4FB;--ink2:#ABABC0;--dark:#1B1324;--sun:#FFD166;--ok:#3DDC97;--ok-d:#1F9C66;
+  --g-cafe:linear-gradient(145deg,#FFD3A8 0%,#FF9A66 100%);--g-rest:linear-gradient(145deg,#FFC0CB 0%,#F26A8D 100%);--g-saude:linear-gradient(145deg,#B5F2DE 0%,#3FC4A6 100%);--g-trab:linear-gradient(145deg,#C9D6FF 0%,#7D8CFF 100%);
+  font-family:'Onest',sans-serif;color:var(--ink)}
+.d2 .tela{background:var(--bg)}
+.d2 .disp{font-family:'Bricolage Grotesque',sans-serif;font-optical-sizing:auto}
+.d2 .anel-fundo{stroke:rgba(27,19,36,.16)}
+.d2 .anel-valor{stroke:var(--dark)}
+.d2 .claro .anel-fundo{stroke:rgba(255,255,255,.12)}
+.d2 .claro .anel-valor{stroke:var(--sun)}
+.d2-topo{display:flex;align-items:center;gap:12px;padding:24px 20px 0}
+.d2-topo .eu{width:44px;height:44px;border-radius:15px;background:var(--sun);color:var(--dark);display:grid;place-items:center;font-family:'Bricolage Grotesque';font-weight:800;font-size:19px}
+.d2-topo small{display:block;color:var(--ink2);font-size:13px}
+.d2-topo b{font-family:'Bricolage Grotesque';font-size:22px;font-weight:700;letter-spacing:-.02em}
+.d2-topo .sino{margin-left:auto;width:42px;height:42px;border-radius:14px;background:var(--s1);display:grid;place-items:center;color:var(--ink2)}
+.d2-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 16px 0}
+.d2-stat{background:var(--s1);border-radius:18px;padding:11px 12px;display:flex;flex-direction:column;gap:2px}
+.d2-stat b{font-family:'Bricolage Grotesque';font-size:22px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:5px}
+.d2-stat b svg{width:16px;height:16px}
+.d2-stat small{font-size:12px;color:var(--ink2)}
+.d2-hero{display:block;margin:14px 16px 0;min-height:186px;border-radius:28px;background:var(--g-saude);color:var(--dark);position:relative;overflow:hidden;padding:18px}
+.d2-hero::before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.28);right:-60px;top:-70px}
+.d2-hero .obj{position:absolute;right:-8px;bottom:-6px;width:150px}
+.d2-tag{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:99px;background:rgba(27,19,36,.1);font-size:12px;font-weight:700}
+.d2-hero b{display:block;font-family:'Bricolage Grotesque';font-size:24px;font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:10px 0 8px;max-width:190px;position:relative}
+.d2-hero .quem{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;position:relative}
+.d2-hero .quem .av{box-shadow:0 0 0 2.5px #8FE3CB}
+.d2-play{position:relative;margin-top:14px;width:max-content;height:40px;padding:0 16px 0 12px;border-radius:99px;background:var(--dark);color:#fff;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.d2-play span{width:22px;height:22px;border-radius:50%;background:var(--sun);display:grid;place-items:center;color:var(--dark)}
+.d2-play svg{width:10px;height:10px}
+.d2-sec{display:flex;justify-content:space-between;align-items:center;margin:20px 20px 10px}
+.d2-sec h2{font-family:'Bricolage Grotesque';font-size:19px;font-weight:700;letter-spacing:-.01em}
+.d2-sec .nv{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2)}
+.d2-temas{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}
+.d2-tema{height:164px;border-radius:24px;color:var(--dark);position:relative;overflow:hidden;padding:14px}
+.d2-tema .obj{position:absolute;right:-12px;top:-8px;width:112px}
+.d2-tema .pe{position:absolute;left:14px;right:14px;bottom:13px}
+.d2-tema b{display:block;font-family:'Bricolage Grotesque';font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin-bottom:8px}
+.d2-tema .prog{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600}
+.d2-tema .prog .anel{flex:none}
+.d2-tema .prog small{display:block;font-weight:500;opacity:.75;font-size:11.5px}
+.d2-tema .ok{position:absolute;left:14px;top:14px;height:24px;padding:0 9px;border-radius:99px;background:var(--dark);color:#fff;display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700}
+.d2-tema .ok svg{width:10px;height:10px;color:var(--ok)}
+.d2-tema .novo{position:absolute;left:14px;top:14px;height:24px;padding:0 9px;border-radius:99px;background:rgba(255,255,255,.7);display:flex;align-items:center;font-size:11px;font-weight:700}
+.g-cafe{background:var(--g-cafe)}.g-rest{background:var(--g-rest)}.g-saude{background:var(--g-saude)}.g-trab{background:var(--g-trab)}
+.d2-nav{position:absolute;left:50%;transform:translateX(-50%);bottom:18px;display:flex;gap:4px;padding:6px;border-radius:99px;background:rgba(37,39,53,.92);backdrop-filter:blur(12px);box-shadow:0 12px 30px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.06)}
+.d2-nav a{height:48px;padding:0 20px;border-radius:99px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--ink2)}
+.d2-nav a svg{width:21px;height:21px}
+.d2-nav a.ativo{background:var(--sun);color:var(--dark)}
+.d2-fade{position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,var(--bg) 70%);pointer-events:none}
+/* história */
+.d2-h-topo{display:flex;align-items:center;gap:12px;padding:18px 16px 12px}
+.d2-h-topo .x{width:40px;height:40px;border-radius:14px;background:var(--s1);display:grid;place-items:center;color:var(--ink2)}
+.d2-h-topo .x svg{width:17px;height:17px}
+.d2-h-prog{flex:1;height:10px;border-radius:99px;background:var(--s2);overflow:hidden}
+.d2-h-prog i{display:block;width:42%;height:100%;border-radius:99px;background:linear-gradient(90deg,#FFB37E,var(--sun))}
+.d2-devagar{display:flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:14px;background:var(--s1);font-size:13px;font-weight:600;color:var(--ink)}
+.d2-devagar svg{width:16px;height:16px;color:var(--sun)}
+.d2-palco{height:232px;margin:0 12px;border-radius:28px;overflow:hidden}
+.d2-palco svg{width:100%;height:100%}
+.d2-fala{margin:12px 16px 0;position:relative;background:var(--s2);border-radius:20px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.d2-fala .txt{flex:1}
+.d2-fala small{display:block;font-size:12px;font-weight:700;color:#FFB37E;margin-bottom:2px}
+.d2-fala p{font-family:'Bricolage Grotesque';font-size:19px;font-weight:600;line-height:1.25;letter-spacing:-.01em}
+.d2-fala .tr{border-bottom:2px dotted rgba(255,255,255,.3)}
+.d2-fala .tr.on{border-bottom:2px solid var(--sun);color:var(--sun)}
+.d2-dica{position:absolute;top:-34px;left:66px;background:var(--sun);color:var(--dark);font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:10px;white-space:nowrap}
+.d2-dica::after{content:"";position:absolute;left:18px;bottom:-5px;border:5px solid transparent;border-bottom:0;border-top-color:var(--sun)}
+.d2-som{width:38px;height:38px;border-radius:12px;background:var(--sun);color:var(--dark);display:grid;place-items:center;flex:none}
+.d2-som svg{width:17px;height:17px}
+.d2-q{margin:16px 16px 0}
+.d2-q .rot{font-size:12px;font-weight:700;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.d2-q .rot i{width:6px;height:6px;border-radius:50%;background:#FFB37E}
+.d2-q h3{font-family:'Bricolage Grotesque';font-size:21px;font-weight:700;line-height:1.15;margin:5px 0 12px;letter-spacing:-.01em}
+.d2-op{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 14px;margin-bottom:8px;background:var(--s1);border-radius:16px;font-weight:500;font-size:15px;border:1.5px solid transparent}
+.d2-op i{width:24px;height:24px;border-radius:50%;border:2px solid var(--s3);flex:none;display:grid;place-items:center}
+.d2-op.certa{border-color:var(--ok);background:rgba(61,220,151,.1)}
+.d2-op.certa i{background:var(--ok);border-color:var(--ok);color:var(--dark)}
+.d2-op.certa i svg{width:12px;height:12px}
+.d2-rodape{position:absolute;left:10px;right:10px;bottom:10px;padding:14px;border-radius:28px;background:#163A2C;box-shadow:inset 0 0 0 1.5px rgba(61,220,151,.35)}
+.d2-rodape .msg{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.d2-rodape .msg b{font-family:'Bricolage Grotesque';font-size:19px;color:var(--ok);display:block}
+.d2-rodape .msg small{font-size:13px;color:#B9E9D2}
+.d2-rodape .xp{margin-left:auto;font-weight:700;font-size:13px;background:rgba(61,220,151,.16);color:var(--ok);padding:5px 10px;border-radius:99px}
+.d2-botao{height:50px;width:100%;border-radius:18px;background:var(--ok);color:var(--dark);font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+.d2-botao svg{width:15px;height:15px}
+/* histórico */
+.d2-hh{padding:24px 20px 0}
+.d2-hh h1{font-family:'Bricolage Grotesque';font-size:30px;font-weight:800;letter-spacing:-.03em}
+.d2-hh p{color:var(--ink2);font-size:14px}
+.d2-ref{margin:14px 16px 0;border-radius:22px;padding:14px;background:var(--s1);display:flex;gap:12px;align-items:center}
+.d2-ref .t{flex:1}
+.d2-ref .t b{font-size:14px;display:block;margin-bottom:6px}
+.d2-ref .ps{display:flex;gap:6px;flex-wrap:wrap}
+.d2-ref .ps span{background:var(--s2);border-radius:99px;padding:4px 10px;font-size:13.5px;font-weight:600}
+.d2-ref .ir{width:42px;height:42px;border-radius:14px;background:var(--sun);color:var(--dark);display:grid;place-items:center}
+.d2-ref .ir svg{width:15px;height:15px}
+.d2-dia{font-size:12.5px;font-weight:600;color:var(--ink2);margin:18px 20px 8px}
+.d2-item{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;margin:0 16px 8px;padding:8px 12px 8px 8px;background:var(--s1);border-radius:20px}
+.d2-item .mini{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;overflow:hidden}
+.d2-item .mini svg{width:46px}
+.d2-item b{font-size:14.5px;font-weight:600;display:block;line-height:1.2}
+.d2-item small{font-size:12.5px;color:var(--ink2)}
+.d2-item .nota{display:flex;align-items:center;gap:8px}
+.d2-item .nota .anel{flex:none}
+.d2-item .nota span{font-size:12px;font-weight:700;color:var(--sun);font-family:'Bricolage Grotesque'}
+.d2-item .pc{position:relative;display:grid;place-items:center}
+.d2-item .pc em{position:absolute;font-style:normal;font-size:11px;font-weight:700}
+/* desktop */
+.d2-d{display:grid;grid-template-columns:220px 1fr;height:100%}
+.d2-d-lado{background:var(--s1);padding:24px 16px;display:flex;flex-direction:column;gap:6px}
+.d2-logo{display:flex;align-items:center;gap:10px;font-family:'Bricolage Grotesque';font-weight:800;font-size:22px;letter-spacing:-.03em;margin:0 8px 22px}
+.d2-logo svg{width:32px;height:32px}
+.d2-d-lado a{display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;border-radius:14px;font-weight:600;color:var(--ink2);font-size:15px}
+.d2-d-lado a svg{width:20px;height:20px}
+.d2-d-lado a.ativo{background:var(--sun);color:var(--dark)}
+.d2-d-lado .rodape-l{margin-top:auto;background:var(--s2);border-radius:18px;padding:14px;font-size:13px;color:var(--ink2)}
+.d2-d-lado .rodape-l b{display:block;color:var(--ink);font-family:'Bricolage Grotesque';font-size:16px;margin-bottom:2px}
+.d2-d-main{padding:26px 30px;display:grid;grid-template-columns:1fr 268px;gap:22px;overflow:hidden;align-content:start}
+.d2-d-ola{grid-column:1/-1;display:flex;align-items:center;gap:16px}
+.d2-d-ola h1{font-family:'Bricolage Grotesque';font-size:32px;font-weight:800;letter-spacing:-.03em}
+.d2-d-ola p{color:var(--ink2);font-size:14px}
+.d2-d-ola .d2-stats{margin:0 0 0 auto;display:flex;gap:8px}
+.d2-d-ola .d2-stat{flex-direction:row;align-items:center;gap:8px;padding:10px 14px}
+.d2-d-ola .d2-stat b{font-size:19px}
+.d2-d-hero{display:block;padding:22px 26px !important;border-radius:30px;background:var(--g-saude);color:var(--dark);position:relative;overflow:hidden;padding:26px 28px}
+.d2-d-hero::before{content:"";position:absolute;width:320px;height:320px;border-radius:50%;background:rgba(255,255,255,.28);right:-40px;top:-120px}
+.d2-d-hero .obj{position:absolute;right:14px;bottom:-12px;width:196px}
+.d2-d-hero b{display:block;max-width:330px;font-family:'Bricolage Grotesque';font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:12px 0 8px;position:relative}
+.d2-d-hero p{font-size:14px;max-width:300px;position:relative;margin-bottom:14px;opacity:.85}
+.d2-d-hero .acoes{display:flex;gap:14px;align-items:center;position:relative}
+.d2-d-hero .d2-play{position:static}
+.d2-d-hero .quem{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.d2-d-hero .quem .av{box-shadow:0 0 0 2.5px #8FE3CB}
+.d2-d-temas{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.d2-d-temas .d2-tema{height:126px}
+.d2-d-temas .d2-tema .pe{bottom:11px}
+.d2-d-temas .d2-tema .obj{width:116px;right:6px;top:10px}
+.d2-d-temas .d2-tema b{max-width:72%;position:relative}
+.d2-d-temas .d2-tema .obj{width:98px !important;right:4px !important;top:14px !important}
+.d2-d-dir{display:grid;gap:12px;align-content:start}
+.d2-caixa{background:var(--s1);border-radius:24px;padding:18px}
+.d2-caixa h3{font-family:'Bricolage Grotesque';font-size:17px;font-weight:700;margin-bottom:4px}
+.d2-caixa p{color:var(--ink2);font-size:13px}
+.d2-nivel{display:flex;align-items:center;gap:14px}
+.d2-nivel .pc{position:relative;display:grid;place-items:center}
+.d2-nivel .pc em{position:absolute;font-style:normal;font-family:'Bricolage Grotesque';font-weight:800;font-size:17px}
+.d2-caixa .ps{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
+.d2-caixa .ps span{background:var(--s2);border-radius:99px;padding:5px 11px;font-size:13.5px;font-weight:600}
+.d2-caixa .btn{height:40px;border-radius:14px;background:var(--s3);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px}
+.d2-b1{border:1.5px dashed var(--s3);background:transparent;display:flex;align-items:center;gap:12px}
+.d2-b1 .cad{width:46px;height:46px;border-radius:15px;background:var(--s2);display:grid;place-items:center;color:var(--ink2)}
+.d2-b1 .cad svg{width:20px;height:20px}
+
+/* ================================================================
+   Direção 3 · Minimal editorial
+   ================================================================ */
+.d3{--paper:#F4F0E8;--paper2:#ECE6DB;--ink:#161616;--ink2:#5A564E;--rule:#D6CEC0;--ok:#2A7A63;
+  --a-cafe:#B4532A;--a-rest:#9C2F47;--a-saude:#2A7A63;--a-trab:#2D4FA2;
+  font-family:'Geist',sans-serif;color:var(--ink)}
+.d3 .tela{background:var(--paper)}
+.d3 .serif{font-family:'Instrument Serif',serif;font-weight:400}
+.d3 .mono{font-family:'Geist Mono',monospace}
+.ic-linha{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.d3-cab{display:flex;justify-content:space-between;align-items:center;padding:22px 22px 0;font-size:12px}
+.d3-cab .marca{display:flex;align-items:center;gap:7px;font-weight:600;font-size:14px;letter-spacing:-.01em}
+.d3-cab .marca svg{width:20px;height:20px}
+.d3-cab .mono{color:var(--ink2);text-transform:uppercase;letter-spacing:.06em}
+.d3-mast{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:end;padding:16px 22px 18px;border-bottom:1px solid var(--ink)}
+.d3-mast .big{font-family:'Instrument Serif';font-size:116px;line-height:.78;letter-spacing:-.04em}
+.d3-mast .info{padding-bottom:4px}
+.d3-mast .info b{font-family:'Instrument Serif';font-size:26px;font-weight:400;font-style:italic;display:block;line-height:1}
+.d3-mast .info small{display:block;font-size:12.5px;color:var(--ink2);margin-top:6px}
+.d3-stats{display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid var(--rule)}
+.d3-stats div{padding:12px 22px 12px 22px}
+.d3-stats div + div{border-left:1px solid var(--rule);padding-left:14px}
+.d3-stats b{font-family:'Geist Mono';font-weight:500;font-size:17px;display:block}
+.d3-stats small{font-size:11.5px;color:var(--ink2)}
+.d3-rot{font-family:'Geist Mono';font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);display:flex;justify-content:space-between}
+.d3-cont{padding:18px 22px 18px;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:end}
+.d3-cont .d3-rot{grid-column:1/-1;justify-content:flex-start;gap:8px;align-items:center}
+.d3-cont .d3-rot i{width:8px;height:8px;border-radius:50%;background:var(--a-saude)}
+.d3-cont h2{font-family:'Instrument Serif';font-weight:400;font-size:34px;line-height:1;letter-spacing:-.01em}
+.d3-cont .meta{grid-column:1;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);margin-top:6px}
+.d3-ir{grid-row:2/4;grid-column:2;width:56px;height:56px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center}
+.d3-ir svg{width:20px;height:20px}
+.d3-lista{padding:6px 22px 0}
+.d3-lista .d3-rot{padding:10px 0 4px}
+.d3-tema{display:grid;grid-template-columns:30px 44px 1fr auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--rule);color:var(--ink)}
+.d3-tema .n{font-family:'Geist Mono';font-size:12px;color:var(--ink2)}
+.d3-tema .ic{width:44px;height:44px;color:var(--ink)}
+.d3-tema b{font-family:'Instrument Serif';font-weight:400;font-size:25px;line-height:1;display:block}
+.d3-tema .linha{height:2px;background:var(--rule);margin-top:9px;position:relative}
+.d3-tema .linha i{position:absolute;left:0;top:-1px;height:4px;width:var(--f);background:var(--a)}
+.d3-tema .est{font-family:'Geist Mono';font-size:12px;text-align:right;color:var(--ink2);line-height:1.4}
+.d3-tema .est b{font-family:'Geist Mono';font-size:15px;color:var(--a);font-weight:500}
+.d3-tema .est .ok{display:inline-flex;align-items:center;gap:4px;color:var(--a);font-weight:500}
+.d3-tema .est .ok svg{width:12px;height:12px}
+.d3-nav{position:absolute;left:0;right:0;bottom:0;height:78px;background:var(--paper);border-top:1px solid var(--ink);display:grid;grid-template-columns:1fr 1fr;padding:0 22px 14px}
+.d3-nav a{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:var(--ink2);position:relative}
+.d3-nav a svg{width:22px;height:22px}
+.d3-nav a.ativo{color:var(--ink);font-weight:600}
+.d3-nav a.ativo::before{content:"";position:absolute;top:-1px;left:30%;right:30%;height:3px;background:var(--ink)}
+/* história */
+.d3-h-topo{display:flex;align-items:center;gap:14px;padding:18px 18px 12px}
+.d3-h-topo .x svg{width:20px;height:20px}
+.d3-h-prog{flex:1;display:grid;grid-template-columns:repeat(12,1fr);gap:3px}
+.d3-h-prog i{height:3px;background:var(--rule)}
+.d3-h-prog i.f{background:var(--ink)}
+.d3-devagar{display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:1px solid var(--ink);border-radius:99px;font-size:12.5px;font-weight:500}
+.d3-devagar svg{width:15px;height:15px}
+.d3-palco{height:236px;margin:0 18px;border:1px solid var(--ink);overflow:hidden;position:relative}
+.d3-palco svg{width:100%;height:100%}
+.d3-palco .leg{position:absolute;left:10px;top:9px;font-family:'Geist Mono';font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.d3-fala{margin:16px 22px 0;display:grid;grid-template-columns:1fr auto;gap:4px 12px;position:relative}
+.d3-fala small{font-family:'Geist Mono';font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--a-cafe)}
+.d3-fala p{grid-column:1;font-family:'Instrument Serif';font-size:27px;line-height:1.1}
+.d3-fala .tr{background:linear-gradient(var(--rule),var(--rule)) bottom/100% 1px no-repeat}
+.d3-fala .tr.on{background:linear-gradient(#F3D9C9,#F3D9C9) 0 70%/100% 45% no-repeat}
+.d3-fala .tr-dica{display:block;font-family:'Geist';font-size:13px;color:var(--ink2);margin-top:4px;font-style:normal}
+.d3-fala .tr-dica b{color:var(--ink);font-weight:500}
+.d3-som{grid-row:1/4;grid-column:2;align-self:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--ink);display:grid;place-items:center}
+.d3-som svg{width:18px;height:18px}
+.d3-q{margin:16px 22px 0;padding-top:14px;border-top:1px solid var(--rule)}
+.d3-q h3{font-family:'Instrument Serif';font-weight:400;font-size:24px;line-height:1.1;margin:6px 0 8px;font-style:italic}
+.d3-op{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.d3-op .n{font-family:'Geist Mono';font-size:12px;color:var(--ink2)}
+.d3-op.certa{color:var(--ok);font-weight:600;border-bottom-color:var(--ok)}
+.d3-op.certa .n{color:var(--ok)}
+.d3-op svg{width:18px;height:18px}
+.d3-rodape{position:absolute;left:0;right:0;bottom:0;padding:14px 22px 22px;background:var(--ok);color:#F4F0E8}
+.d3-rodape .msg{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.d3-rodape .msg b{font-family:'Instrument Serif';font-weight:400;font-size:28px;font-style:italic}
+.d3-rodape .msg small{font-family:'Geist Mono';font-size:12px;opacity:.9}
+.d3-botao{height:50px;width:100%;background:#F4F0E8;color:var(--ok);border-radius:99px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:15px}
+.d3-botao svg{width:16px;height:16px}
+/* histórico */
+.d3-hh{padding:16px 22px 14px;border-bottom:1px solid var(--ink)}
+.d3-hh h1{font-family:'Instrument Serif';font-weight:400;font-size:56px;line-height:.9;letter-spacing:-.02em}
+.d3-hh h1 em{color:var(--ink2)}
+.d3-hnums{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--rule)}
+.d3-hnums div{padding:12px 0 12px 22px}
+.d3-hnums div + div{border-left:1px solid var(--rule);padding-left:14px}
+.d3-hnums b{font-family:'Instrument Serif';font-weight:400;font-size:34px;line-height:1;display:block}
+.d3-hnums small{font-size:11.5px;color:var(--ink2)}
+.d3-ref{padding:12px 22px 14px;border-bottom:1px solid var(--rule)}
+.d3-ref .ps{display:flex;gap:16px;margin-top:6px;font-family:'Instrument Serif';font-size:23px;font-style:italic}
+.d3-ref .ps span{border-bottom:1px solid var(--ink)}
+.d3-dia{padding:14px 22px 2px}
+.d3-item{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;padding:11px 0;margin:0 22px;border-bottom:1px solid var(--rule)}
+.d3-item .ic{width:36px;height:36px}
+.d3-item b{font-family:'Instrument Serif';font-weight:400;font-size:20px;line-height:1.05;display:block}
+.d3-item small{font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:6px;margin-top:3px}
+.d3-item small i{width:7px;height:7px;border-radius:50%;background:var(--a)}
+.d3-item .nota{font-family:'Geist Mono';text-align:right;font-size:15px;line-height:1.3}
+.d3-item .nota small{display:block;font-size:11px;margin:0}
+/* desktop */
+.d3-d{height:100%;display:grid;grid-template-rows:56px auto 1fr}
+.d3-d-cab{display:flex;align-items:center;gap:30px;padding:0 44px;border-bottom:1px solid var(--rule)}
+.d3-d-cab .marca{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px}
+.d3-d-cab .marca svg{width:22px;height:22px}
+.d3-d-cab nav{display:flex;gap:26px;font-size:14px}
+.d3-d-cab nav a{color:var(--ink2);display:flex;gap:7px;align-items:center;height:56px;position:relative}
+.d3-d-cab nav a svg{width:18px;height:18px}
+.d3-d-cab nav a.ativo{color:var(--ink);font-weight:600}
+.d3-d-cab nav a.ativo::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ink)}
+.d3-d-cab .mono{margin-left:auto;font-size:12px;color:var(--ink2);letter-spacing:.06em;text-transform:uppercase}
+.d3-d-mast{display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:28px;padding:22px 44px 20px;border-bottom:1px solid var(--ink)}
+.d3-d-mast .big{font-family:'Instrument Serif';font-size:150px;line-height:.76;letter-spacing:-.04em}
+.d3-d-mast .info b{font-family:'Instrument Serif';font-weight:400;font-style:italic;font-size:36px;display:block;line-height:1}
+.d3-d-mast .info small{display:block;font-size:14px;color:var(--ink2);margin-top:8px;max-width:340px}
+.d3-d-mast .nums{display:flex;gap:0}
+.d3-d-mast .nums div{padding:0 22px;border-left:1px solid var(--rule)}
+.d3-d-mast .nums b{font-family:'Geist Mono';font-weight:500;font-size:24px;display:block}
+.d3-d-mast .nums small{font-size:12px;color:var(--ink2)}
+.d3-d-corpo{display:grid;grid-template-columns:340px 1fr;overflow:hidden}
+.d3-d-cont{padding:24px 32px 24px 44px;border-right:1px solid var(--rule);display:flex;flex-direction:column;gap:10px}
+.d3-d-cont .d3-rot{justify-content:flex-start;gap:8px;align-items:center}
+.d3-d-cont .d3-rot i{width:8px;height:8px;border-radius:50%;background:var(--a-saude)}
+.d3-d-cont h2{font-family:'Instrument Serif';font-weight:400;font-size:46px;line-height:.98;letter-spacing:-.015em}
+.d3-d-cont p{font-size:14px;color:var(--ink2);line-height:1.5}
+.d3-d-cont .meta{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
+.d3-d-cont .btn{margin-top:6px;align-self:flex-start;height:48px;padding:0 22px;border-radius:99px;background:var(--ink);color:var(--paper);display:flex;align-items:center;gap:10px;font-weight:500;font-size:15px}
+.d3-d-cont .btn svg{width:17px;height:17px}
+.d3-d-cont .ref{margin-top:auto;padding-top:14px;border-top:1px solid var(--rule)}
+.d3-d-cont .ref .ps{display:flex;gap:14px;margin-top:6px;font-family:'Instrument Serif';font-size:22px;font-style:italic}
+.d3-d-cont .ref .ps span{border-bottom:1px solid var(--ink)}
+.d3-d-temas{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr auto}
+.d3-d-tema{padding:22px 22px 20px;border-right:1px solid var(--rule);display:flex;flex-direction:column;gap:8px}
+.d3-d-tema:last-child{border-right:0}
+.d3-d-tema .top{display:flex;flex-direction:column;align-items:flex-start}
+.d3-d-tema .top .n{font-family:'Instrument Serif';font-size:54px;line-height:.8;color:var(--a)}
+.d3-d-tema .ic{width:118px;height:118px;align-self:center;margin:18px 0 0}
+.d3-d-tema b{font-family:'Instrument Serif';font-weight:400;font-size:28px;line-height:1;margin-top:auto}
+.d3-d-tema p{font-size:12.5px;color:var(--ink2);line-height:1.45}
+.d3-d-tema .linha{height:2px;background:var(--rule);position:relative;margin-top:6px}
+.d3-d-tema .linha i{position:absolute;left:0;top:-1px;height:4px;width:var(--f);background:var(--a)}
+.d3-d-tema .est{font-family:'Geist Mono';font-size:12px;color:var(--ink2);display:flex;justify-content:space-between}
+.d3-d-tema .est b{font-family:'Geist Mono';font-size:12px;margin:0;color:var(--a);font-weight:500}
+.d3-d-b1{grid-column:1/-1;border-top:1px solid var(--rule);padding:14px 22px;display:flex;align-items:center;gap:14px;font-size:13px;color:var(--ink2)}
+.d3-d-b1 .serif{font-size:22px;color:var(--ink)}
+.d3-d-b1 svg{width:16px;height:16px}
+</style>
+</head>
+<body>
+
+<!-- ============ Biblioteca de SVG (símbolos reutilizados) ============ -->
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+<defs>
+  <!-- padrões e gradientes -->
+  <pattern id="lst-cafe" width="12" height="20" patternUnits="userSpaceOnUse" patternTransform="translate(14 0)"><rect width="6" height="20" fill="#FBEBD3"/><rect x="6" width="6" height="20" fill="#C8553D"/></pattern>
+  <pattern id="lst-rest" width="12" height="20" patternUnits="userSpaceOnUse" patternTransform="translate(14 0)"><rect width="6" height="20" fill="#F3E3C3"/><rect x="6" width="6" height="20" fill="#B8442F"/></pattern>
+  <pattern id="lst-farm" width="12" height="20" patternUnits="userSpaceOnUse" patternTransform="translate(14 0)"><rect width="6" height="20" fill="#E4F4EE"/><rect x="6" width="6" height="20" fill="#1E7767"/></pattern>
+  <linearGradient id="g2-xic" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFE2CC"/></linearGradient>
+  <linearGradient id="g2-cafe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8B4A28"/><stop offset="1" stop-color="#5A2C15"/></linearGradient>
+  <linearGradient id="g2-cloche" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#E5E7EF"/><stop offset="1" stop-color="#B7BCCB"/></linearGradient>
+  <linearGradient id="g2-frasco" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFC15E"/><stop offset="1" stop-color="#E37A14"/></linearGradient>
+  <linearGradient id="g2-tela" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EEF2FF"/><stop offset="1" stop-color="#C7D0FF"/></linearGradient>
+  <linearGradient id="g2-palco" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD9B3"/><stop offset="1" stop-color="#FF9E6E"/></linearGradient>
+
+  <!-- ===== Elenco (bustos 64×64) ===== -->
+  <symbol id="av-lia" viewBox="0 0 64 64">
+    <circle cx="32" cy="9.5" r="6.5" fill="#4A2C1E"/>
+    <path d="M16 31c0-12 7-19 16-19s16 7 16 19v10c0 2-2 3-4 2l-2-12H22l-2 12c-2 1-4 0-4-2z" fill="#4A2C1E"/>
+    <path d="M10 64c0-11 9-17 22-17s22 6 22 17z" fill="#F4B63A"/>
+    <path d="M22 58l4.5-7 4.5 7z" fill="#E8697B"/><circle cx="40" cy="55.5" r="2.6" fill="#3E8FD6"/>
+    <rect x="28" y="39" width="8" height="10" rx="3.5" fill="#E7B08A"/>
+    <ellipse cx="32" cy="30" rx="12" ry="13" fill="#F3C9A3"/>
+    <path d="M19.6 28c1.5-8 7.5-12 13-12 6 0 11 4 11.6 10-5.5-.5-10.5-3-13.7-6.6C28.4 24 24.6 27 19.6 28z" fill="#4A2C1E"/>
+    <circle cx="27.4" cy="31" r="1.7" fill="#2A1F17"/><circle cx="36.6" cy="31" r="1.7" fill="#2A1F17"/>
+    <circle cx="24.4" cy="35" r="2.2" fill="#F0907E" opacity=".55"/><circle cx="39.6" cy="35" r="2.2" fill="#F0907E" opacity=".55"/>
+    <path d="M28.8 36.2q3.2 2.8 6.4 0" fill="none" stroke="#8A3B2A" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="20.3" cy="34.5" r="1.3" fill="#E8A93B"/><circle cx="43.7" cy="34.5" r="1.3" fill="#E8A93B"/>
+  </symbol>
+  <symbol id="av-marcus" viewBox="0 0 64 64">
+    <path d="M9 64c0-11 10-17 23-17s23 6 23 17z" fill="#F4EFE6"/>
+    <path d="M21 64V52c3-2 7-3 11-3s8 1 11 3v12z" fill="#3F7A4A"/>
+    <path d="M21 52l-4-5M43 52l4-5" stroke="#3F7A4A" stroke-width="2.4"/>
+    <circle cx="32" cy="57" r="2.6" fill="#C9A36A"/>
+    <rect x="28" y="39" width="8" height="10" rx="3.5" fill="#B27650"/>
+    <ellipse cx="32" cy="30" rx="12.4" ry="13" fill="#C68B5E"/>
+    <path d="M19.4 29c-1.4-9 4.6-15 12.6-15s14 6 12.6 15c-1.6-4.4-4.4-6.6-7.6-6.8-1.4 1.8-3.4 2.4-5.6 1.4-2.2 1.6-5 1.6-7 .2-2 1.2-3.6 2.8-5 5.2z" fill="#2E1F17"/>
+    <circle cx="35" cy="13.5" r="3.2" fill="#2E1F17"/>
+    <path d="M24.6 27.4l5-1M34.4 26.4l5 1" stroke="#2E1F17" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="27.4" cy="30.6" r="1.7" fill="#1E1410"/><circle cx="36.6" cy="30.6" r="1.7" fill="#1E1410"/>
+    <path d="M25.6 36.6c2.2-2.4 4.4-2.4 6.4-.6 2-1.8 4.2-1.8 6.4.6-2.2 1.8-4.4 2-6.4.8-2 1.2-4.2 1-6.4-.8z" fill="#2E1F17"/>
+    <path d="M29.6 39.4q2.4 1.6 4.8 0" fill="none" stroke="#7A3B2A" stroke-width="1.4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="av-mrlee" viewBox="0 0 64 64">
+    <path d="M9 64c0-11 10-17 23-17s23 6 23 17z" fill="#FFFFFF"/>
+    <path d="M26 48l6 10 6-10z" fill="#2BA394"/>
+    <path d="M23 48l9 16M41 48l-9 16" stroke="#D8DEE6" stroke-width="1.6"/>
+    <rect x="28" y="39" width="8" height="10" rx="3.5" fill="#DDB08A"/>
+    <ellipse cx="32" cy="30" rx="12" ry="13" fill="#EBC49B"/>
+    <path d="M19.8 28c-.6-9 5-14 12.2-14s12.8 4.6 12.2 13c-4-3.6-9.6-5.4-16-5-3.2 1.4-6.2 3.4-8.4 6z" fill="#A3A3A8"/>
+    <circle cx="27.2" cy="31" r="3.8" fill="#fff" fill-opacity=".35" stroke="#2C2C34" stroke-width="1.4"/><circle cx="36.8" cy="31" r="3.8" fill="#fff" fill-opacity=".35" stroke="#2C2C34" stroke-width="1.4"/>
+    <path d="M31 31h2" stroke="#2C2C34" stroke-width="1.4"/>
+    <circle cx="27.2" cy="31" r="1.4" fill="#1E1410"/><circle cx="36.8" cy="31" r="1.4" fill="#1E1410"/>
+    <path d="M28.8 37q3.2 2.4 6.4 0" fill="none" stroke="#7A3B2A" stroke-width="1.5" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="av-ben" viewBox="0 0 64 64">
+    <path d="M9 64c0-11 10-17 23-17s23 6 23 17z" fill="#FFFFFF"/>
+    <path d="M14 64c1-8 6-13 12-15l6 15zM50 64c-1-8-6-13-12-15l-6 15z" fill="#2A2A33"/>
+    <path d="M26 51l6 3-6 3zM38 51l-6 3 6 3z" fill="#B8442F"/><circle cx="32" cy="54" r="1.6" fill="#8E2F20"/>
+    <rect x="28" y="39" width="8" height="10" rx="3.5" fill="#6E4129"/>
+    <ellipse cx="32" cy="30" rx="12" ry="13" fill="#7E4D31"/>
+    <path d="M20 26c0-8 5-11.6 12-11.6S44 18 44 26c-3-2.4-7.4-3.6-12-3.6S23 23.6 20 26z" fill="#15100E"/>
+    <circle cx="27.4" cy="31" r="1.7" fill="#120C09"/><circle cx="36.6" cy="31" r="1.7" fill="#120C09"/>
+    <path d="M28 36q4 3.4 8 0" fill="#fff" stroke="#3B1D12" stroke-width="1.3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="av-oliver" viewBox="0 0 64 64">
+    <path d="M9 64c0-11 10-17 23-17s23 6 23 17z" fill="#4C7BD9"/>
+    <path d="M25 48c2 4 4 6 7 6s5-2 7-6" fill="none" stroke="#3A63B8" stroke-width="2.4"/>
+    <path d="M29 54v6M35 54v6" stroke="#E8EEFB" stroke-width="1.4"/>
+    <rect x="28" y="39" width="8" height="10" rx="3.5" fill="#EBBE9B"/>
+    <ellipse cx="32" cy="30" rx="12" ry="13" fill="#F6D2B5"/>
+    <path d="M19.6 29c-2-8 3-15 12.4-15 7 0 13 4 12.4 13l-2.4-3-2 3-3-4-3 3-3-4-3.4 3.4-2-2.4-3 3z" fill="#C8642B"/>
+    <circle cx="27.4" cy="31" r="1.7" fill="#1E1410"/><circle cx="36.6" cy="31" r="1.7" fill="#1E1410"/>
+    <g fill="#D9875A" opacity=".8"><circle cx="24.6" cy="34.6" r=".8"/><circle cx="26.4" cy="35.6" r=".8"/><circle cx="37.6" cy="35.6" r=".8"/><circle cx="39.4" cy="34.6" r=".8"/></g>
+    <path d="M29 37q3 2.4 6 0" fill="none" stroke="#8A3B2A" stroke-width="1.5" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="av-maya" viewBox="0 0 64 64">
+    <circle cx="20" cy="22" r="7" fill="#1E1512"/><circle cx="44" cy="22" r="7" fill="#1E1512"/><circle cx="18" cy="33" r="7" fill="#1E1512"/><circle cx="46" cy="33" r="7" fill="#1E1512"/><circle cx="32" cy="16" r="10" fill="#1E1512"/><circle cx="24" cy="15" r="7" fill="#1E1512"/><circle cx="40" cy="15" r="7" fill="#1E1512"/>
+    <path d="M9 64c0-11 10-17 23-17s23 6 23 17z" fill="#FF7F6B"/>
+    <path d="M26 47.5q6 5 12 0" fill="none" stroke="#E5604C" stroke-width="2"/>
+    <rect x="28" y="39" width="8" height="10" rx="3.5" fill="#8E5737"/>
+    <ellipse cx="32" cy="30.4" rx="11.6" ry="12.6" fill="#A0663F"/>
+    <path d="M20.6 27c2-6 6-8.6 11.4-8.6s9.6 2.6 11.4 8.6c-4-2.2-7.6-3.8-11.4-3.8S24.6 24.8 20.6 27z" fill="#1E1512"/>
+    <circle cx="27.4" cy="31" r="1.7" fill="#120C09"/><circle cx="36.6" cy="31" r="1.7" fill="#120C09"/>
+    <path d="M28.6 36q3.4 2.8 6.8 0" fill="none" stroke="#3B1D12" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="20.6" cy="35" r="1.6" fill="#E8A93B"/><circle cx="43.4" cy="35" r="1.6" fill="#E8A93B"/>
+  </symbol>
+  <symbol id="av-carter" viewBox="0 0 64 64">
+    <path d="M17 30c-1-11 6-17 15-17s16 6 15 17l1 10H16z" fill="#CFC9C2"/>
+    <path d="M9 64c0-11 10-17 23-17s23 6 23 17z" fill="#27344F"/>
+    <path d="M26 47l6 11 6-11z" fill="#F4F1EA"/>
+    <path d="M26 47l-4 4 6 6 4 1zM38 47l4 4-6 6-4 1z" fill="#1C2740"/>
+    <rect x="28" y="39" width="8" height="10" rx="3.5" fill="#E7B898"/>
+    <g fill="#FFFFFF"><circle cx="28.6" cy="48.6" r="1"/><circle cx="30.2" cy="49.6" r="1"/><circle cx="32" cy="50" r="1"/><circle cx="33.8" cy="49.6" r="1"/><circle cx="35.4" cy="48.6" r="1"/></g>
+    <ellipse cx="32" cy="30" rx="12" ry="13" fill="#F1CBAA"/>
+    <path d="M19.4 31c-.4-10 5.4-15 12.6-15s13 5 12.6 15c-1.4-4.6-4-8-9.6-9-3.2 3-9.4 5-15.6 9z" fill="#CFC9C2"/>
+    <circle cx="27.4" cy="31.6" r="1.6" fill="#1E1410"/><circle cx="36.6" cy="31.6" r="1.6" fill="#1E1410"/>
+    <path d="M25.4 28.6l3.4-.6M35.2 28l3.4.6" stroke="#8A8580" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M29.2 37q2.8 1.8 5.6 0" fill="none" stroke="#9E3B3B" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- ===== Direção 1 · fachadas da Maple Street (160×130) ===== -->
+  <symbol id="d1-cafe" viewBox="0 0 160 130">
+    <rect x="14" y="16" width="132" height="108" fill="#E9A57A"/>
+    <rect x="14" y="16" width="132" height="108" fill="url(#lst-cafe)" opacity="0"/>
+    <rect x="10" y="10" width="140" height="10" rx="2" fill="#8E3B26"/>
+    <rect x="36" y="25" width="88" height="18" rx="3" fill="#2A1F17"/>
+    <text x="80" y="37.6" text-anchor="middle" font-family="Fraunces, serif" font-size="10" font-weight="700" letter-spacing="1.6" fill="#F8E7C9">MAPLE CAFÉ</text>
+    <path d="M18 50h124l4 12H14z" fill="url(#lst-cafe)"/>
+    <path d="M14 62q5.5 7 11 0q5.5 7 11 0q5.5 7 11 0q5.5 7 11 0q5.5 7 11 0q5.5 7 11 0q5.5 7 11 0q5.5 7 11 0q5.5 7 11 0q5.5 7 11 0q5.5 7 11 0q5.5 7 11 0z" fill="url(#lst-cafe)"/>
+    <rect x="22" y="74" width="72" height="44" rx="2" fill="#FFEBC4" stroke="#8E3B26" stroke-width="3"/>
+    <ellipse cx="58" cy="110" rx="17" ry="3.6" fill="#FFFDF8" stroke="#8E3B26" stroke-width="1.4"/>
+    <path d="M46 92h24v6a12 12 0 0 1-24 0z" fill="#FFFDF8" stroke="#8E3B26" stroke-width="1.6"/>
+    <path d="M70 94.5a5 5 0 0 1 0 9.4" fill="none" stroke="#8E3B26" stroke-width="2"/>
+    <ellipse cx="58" cy="92.4" rx="10.6" ry="1.7" fill="#7A3F22"/>
+    <path d="M53 87c-3-3.5 3-5.5 0-9.5M60 87c-3-3.5 3-5.5 0-9.5" fill="none" stroke="#C9846A" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="34" cy="105" r="5" fill="#E8A93B"/><circle cx="34" cy="105" r="2" fill="#B5762A"/>
+    <rect x="104" y="72" width="34" height="50" rx="2" fill="#5A2A1C"/>
+    <rect x="109" y="77" width="24" height="20" rx="1.5" fill="#FFEBC4" opacity=".92"/>
+    <rect x="111" y="100" width="20" height="8" rx="1.5" fill="#FBF3E6"/>
+    <text x="121" y="106.2" text-anchor="middle" font-family="Figtree, sans-serif" font-size="5.6" font-weight="800" fill="#B5402A">OPEN</text>
+    <circle cx="133" cy="112" r="1.6" fill="#E8A93B"/>
+    <rect x="6" y="110" width="12" height="12" rx="1.5" fill="#8E3B26"/>
+    <circle cx="9" cy="106" r="4" fill="#5E8C4A"/><circle cx="15" cy="105" r="4.5" fill="#6FA055"/>
+    <rect x="0" y="122" width="160" height="8" fill="#D9C6AC"/>
+    <rect x="100" y="121" width="42" height="3" fill="#B89C7E"/>
+  </symbol>
+  <symbol id="d1-rest" viewBox="0 0 160 130">
+    <rect x="14" y="16" width="132" height="108" fill="#2F5D50"/>
+    <rect x="10" y="10" width="140" height="10" rx="2" fill="#1D3B33"/>
+    <rect x="40" y="25" width="80" height="18" rx="9" fill="#F3E3C3"/>
+    <text x="80" y="38" text-anchor="middle" font-family="Fraunces, serif" font-size="11" font-style="italic" font-weight="700" fill="#2F5D50">Bistro</text>
+    <path d="M18 50h124l4 12H14z" fill="url(#lst-rest)"/>
+    <path d="M14 62q5.5 7 11 0q5.5 7 11 0q5.5 7 11 0q5.5 7 11 0q5.5 7 11 0q5.5 7 11 0q5.5 7 11 0q5.5 7 11 0q5.5 7 11 0q5.5 7 11 0q5.5 7 11 0q5.5 7 11 0z" fill="url(#lst-rest)"/>
+    <rect x="22" y="74" width="72" height="44" rx="2" fill="#FFDFA0" stroke="#1D3B33" stroke-width="3"/>
+    <path d="M24 82q34 8 68 0" fill="none" stroke="#1D3B33" stroke-width=".8"/>
+    <g fill="#FFF4D6"><circle cx="32" cy="84" r="1.6"/><circle cx="44" cy="86" r="1.6"/><circle cx="58" cy="86.6" r="1.6"/><circle cx="72" cy="86" r="1.6"/><circle cx="84" cy="84" r="1.6"/></g>
+    <rect x="24" y="111" width="68" height="3" fill="#B8442F"/>
+    <ellipse cx="58" cy="109" rx="16" ry="3" fill="#FFFDF8" stroke="#1D3B33" stroke-width="1.2"/>
+    <path d="M46 108a12 11.5 0 0 1 24 0z" fill="#E9ECEF" stroke="#1D3B33" stroke-width="1.5"/>
+    <circle cx="58" cy="95" r="1.8" fill="#1D3B33"/>
+    <path d="M51 102a8 8 0 0 1 4-4.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M37 98v13M35 98v4.5q2 2 4 0V98" fill="none" stroke="#1D3B33" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M79 98c3 0 3 7 0 7v6" fill="none" stroke="#1D3B33" stroke-width="1.5" stroke-linecap="round"/>
+    <rect x="104" y="72" width="34" height="50" rx="2" fill="#6B3B23"/>
+    <path d="M109 98v-12a12 12 0 0 1 24 0v12z" fill="#FFDFA0" opacity=".92"/>
+    <circle cx="133" cy="110" r="1.6" fill="#E8A93B"/>
+    <circle cx="99" cy="80" r="3.4" fill="#FFE29A"/><rect x="97.5" y="72" width="3" height="5" fill="#1D3B33"/>
+    <rect x="0" y="122" width="160" height="8" fill="#D9C6AC"/>
+    <rect x="100" y="121" width="42" height="3" fill="#B89C7E"/>
+    <path d="M144 122l5-18h8l-1 18" fill="#2A1F17"/><rect x="146.5" y="107" width="8" height="8" fill="#F3E3C3"/>
+  </symbol>
+  <symbol id="d1-saude" viewBox="0 0 160 130">
+    <rect x="14" y="16" width="132" height="108" fill="#F4F1EA"/>
+    <rect x="14" y="110" width="132" height="14" fill="#9CD3C3"/>
+    <rect x="10" y="10" width="140" height="10" rx="2" fill="#1E7767"/>
+    <rect x="22" y="25" width="86" height="18" rx="3" fill="#1E7767"/>
+    <text x="65" y="37.6" text-anchor="middle" font-family="Figtree, sans-serif" font-size="9.4" font-weight="800" letter-spacing="1.8" fill="#FFFFFF">PHARMACY</text>
+    <rect x="116" y="23" width="22" height="22" rx="5" fill="#2E9C7E"/>
+    <path d="M124 27h6v6h6v6h-6v6h-6v-6h-6v-6h6z" fill="#FFFFFF" transform="translate(-.2 -3.4) scale(1 1)"/>
+    <path d="M18 50h124l4 12H14z" fill="url(#lst-farm)"/>
+    <path d="M14 62q5.5 7 11 0q5.5 7 11 0q5.5 7 11 0q5.5 7 11 0q5.5 7 11 0q5.5 7 11 0q5.5 7 11 0q5.5 7 11 0q5.5 7 11 0q5.5 7 11 0q5.5 7 11 0q5.5 7 11 0z" fill="url(#lst-farm)"/>
+    <rect x="22" y="74" width="72" height="44" rx="2" fill="#E6F4EF" stroke="#1E7767" stroke-width="3"/>
+    <path d="M24 95h68M24 112h68" stroke="#1E7767" stroke-width="2"/>
+    <rect x="30" y="81" width="8" height="13" rx="2" fill="#D98A2B"/><rect x="30" y="79" width="8" height="3.4" rx="1" fill="#fff" stroke="#1E7767" stroke-width=".6"/>
+    <rect x="43" y="84" width="7" height="10" rx="2" fill="#5B8FD9"/><rect x="43" y="82" width="7" height="3" rx="1" fill="#fff"/>
+    <rect x="55" y="80" width="16" height="14" rx="1.5" fill="#fff" stroke="#1E7767" stroke-width=".8"/><path d="M61.5 83.5h3v3h3v3h-3v3h-3v-3h-3v-3h3z" fill="#E5534B"/>
+    <rect x="76" y="83" width="10" height="11" rx="5" fill="#F2B8C6"/>
+    <g transform="rotate(-24 40 106)"><rect x="32" y="102" width="16" height="7" rx="3.5" fill="#fff" stroke="#1E7767" stroke-width=".8"/><path d="M35.5 102h4.5v7h-4.5a3.5 3.5 0 0 1 0-7z" fill="#E5534B"/></g>
+    <rect x="56" y="100" width="18" height="11" rx="1.5" fill="#FBD38D"/><rect x="58" y="103" width="14" height="2" fill="#fff"/>
+    <circle cx="83" cy="107" r="4" fill="#fff" stroke="#1E7767" stroke-width=".8"/><path d="M80 107h6" stroke="#1E7767" stroke-width=".7"/>
+    <rect x="104" y="72" width="34" height="50" rx="2" fill="#1E7767"/>
+    <rect x="108" y="76" width="26" height="42" rx="1.5" fill="#CFEDE4"/>
+    <path d="M114 80l10 30" stroke="#fff" stroke-width="2" opacity=".7"/>
+    <rect x="129" y="92" width="2.4" height="12" rx="1.2" fill="#1E7767"/>
+    <rect x="0" y="122" width="160" height="8" fill="#D9C6AC"/>
+  </symbol>
+  <symbol id="d1-trab" viewBox="0 0 160 130">
+    <rect x="14" y="8" width="132" height="116" fill="#3E5578"/>
+    <g stroke="#34496A" stroke-width="1"><path d="M14 30h132M14 52h132M14 74h132M14 96h132"/></g>
+    <rect x="10" y="3" width="140" height="9" rx="2" fill="#2A3B57"/>
+    <rect x="20" y="16" width="76" height="102" rx="2" fill="#FFF1C9" stroke="#2A3B57" stroke-width="3"/>
+    <path d="M45.3 16v102M70.6 16v102M20 50h76M20 84h76" stroke="#2A3B57" stroke-width="2"/>
+    <rect x="27" y="24" width="12" height="12" fill="#FFD95A" transform="rotate(-6 33 30)"/>
+    <rect x="77" y="56" width="11" height="11" fill="#FF9EC4" transform="rotate(7 82 61)"/>
+    <rect x="52" y="27" width="11" height="11" fill="#9EE0C8" transform="rotate(4 57 32)"/>
+    <rect x="24" y="106" width="68" height="3" fill="#8C6A4F"/>
+    <rect x="38" y="88" width="34" height="18" rx="2" fill="#2A3B57"/><rect x="40.5" y="90.5" width="29" height="13" rx="1" fill="#9EC3F0"/>
+    <path d="M44 94h12M44 97.5h18M44 101h9" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="84" cy="98" r="5" fill="#5E8C4A"/><circle cx="80" cy="101" r="3.6" fill="#6FA055"/><rect x="79" y="101" width="9" height="5" rx="1" fill="#C8553D"/>
+    <rect x="104" y="18" width="36" height="14" rx="2" fill="#E8A93B"/>
+    <text x="122" y="28" text-anchor="middle" font-family="Figtree, sans-serif" font-size="7.4" font-weight="800" letter-spacing="1" fill="#2A1F17">STUDIO 5</text>
+    <rect x="100" y="64" width="44" height="4" rx="1" fill="#E8A93B"/>
+    <rect x="106" y="70" width="32" height="52" rx="1.5" fill="#9EC3F0" stroke="#2A3B57" stroke-width="2.4"/>
+    <path d="M122 70v52" stroke="#2A3B57" stroke-width="1.6"/>
+    <rect x="117" y="88" width="2" height="12" rx="1" fill="#2A3B57"/><rect x="125" y="88" width="2" height="12" rx="1" fill="#2A3B57"/>
+    <rect x="0" y="122" width="160" height="8" fill="#D9C6AC"/>
+  </symbol>
+  <symbol id="d1-obra" viewBox="0 0 160 130">
+    <rect x="20" y="20" width="120" height="104" fill="#E4D8C6"/>
+    <g stroke="#A88E6E" stroke-width="3"><path d="M26 20v102M74 20v102M122 20v102M20 52h120M20 88h120"/></g>
+    <g stroke="#C7AE8C" stroke-width="2"><path d="M26 52l48 36M74 52l48 36M26 88l48 34"/></g>
+    <rect x="34" y="60" width="92" height="20" rx="3" fill="#E8A93B" transform="rotate(-6 80 70)"/>
+    <text x="80" y="74" text-anchor="middle" font-family="Figtree, sans-serif" font-size="11" font-weight="800" letter-spacing="1.4" fill="#2A1F17" transform="rotate(-6 80 70)">EM BREVE</text>
+    <rect x="0" y="122" width="160" height="8" fill="#D9C6AC"/>
+  </symbol>
+  <!-- cena do café (390×262) -->
+  <symbol id="d1-cena" viewBox="0 0 390 262">
+    <rect width="390" height="262" fill="#F6DFC1"/>
+    <rect y="176" width="390" height="86" fill="#EDCBA2"/>
+    <path d="M0 176h390" stroke="#D9B285" stroke-width="3"/>
+    <rect x="22" y="22" width="96" height="112" rx="8" fill="#CFE6EE" stroke="#FFF8EC" stroke-width="7"/>
+    <path d="M70 22v112M22 78h96" stroke="#FFF8EC" stroke-width="4"/>
+    <path d="M34 40l18-14M36 60l30-24" stroke="#fff" stroke-width="3" opacity=".7" stroke-linecap="round"/>
+    <rect x="246" y="20" width="124" height="82" rx="6" fill="#2F3A33" stroke="#8E5B3A" stroke-width="6"/>
+    <text x="308" y="42" text-anchor="middle" font-family="Fraunces, serif" font-size="12.5" font-weight="700" letter-spacing="1.4" fill="#F8E7C9">MAPLE CAFÉ</text>
+    <g font-family="Figtree, sans-serif" font-size="10" fill="#E8DCC6"><text x="260" y="62">cinnamon latte</text><text x="350" y="62" text-anchor="end">$4</text><text x="260" y="77">black coffee</text><text x="350" y="77" text-anchor="end">$3</text><text x="260" y="92">lemon tea</text><text x="350" y="92" text-anchor="end">$3</text></g>
+    <path d="M190 0v30" stroke="#2A1F17" stroke-width="2"/><path d="M174 46a16 16 0 0 1 32 0z" fill="#E8A93B"/><ellipse cx="190" cy="47" rx="7" ry="3" fill="#FFF4D0"/>
+    <use href="#av-marcus" x="200" y="80" width="166" height="166"/>
+    <rect x="176" y="204" width="214" height="58" fill="#A65A3A"/>
+    <rect x="168" y="194" width="222" height="13" rx="3" fill="#7A3F27"/>
+    <path d="M190 216h180M190 234h180" stroke="#94502F" stroke-width="2"/>
+    <rect x="334" y="160" width="40" height="34" rx="4" fill="#5B6670"/><rect x="340" y="166" width="28" height="10" rx="2" fill="#8C9AA6"/><rect x="348" y="180" width="4" height="8" fill="#2A1F17"/>
+    <path d="M196 184h16v5a8 8 0 0 1-16 0z" fill="#FFFDF8"/><path d="M212 186a3.4 3.4 0 0 1 0 6" fill="none" stroke="#FFFDF8" stroke-width="2"/>
+    <use href="#av-lia" x="34" y="112" width="152" height="152"/>
+  </symbol>
+
+  <!-- ===== Direção 2 · objetos (120×120) ===== -->
+  <symbol id="d2-cafe" viewBox="0 0 120 120">
+    <ellipse cx="60" cy="102" rx="40" ry="8" fill="#5A2C15" opacity=".14"/>
+    <ellipse cx="60" cy="96" rx="42" ry="11" fill="#FFF7F0"/>
+    <ellipse cx="60" cy="94" rx="30" ry="6" fill="#FFE8D8"/>
+    <path d="M92 58c15-3 20 9 15 18-3.6 6-11 9-18 8" fill="none" stroke="#FFE2CC" stroke-width="8" stroke-linecap="round"/>
+    <path d="M28 52h64v12c0 20-14 32-32 32S28 84 28 64z" fill="url(#g2-xic)"/>
+    <path d="M36 62c0 14 6 22 14 26" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+    <ellipse cx="60" cy="52" rx="32" ry="8" fill="#FFFFFF"/>
+    <ellipse cx="60" cy="53" rx="27" ry="5.6" fill="url(#g2-cafe)"/>
+    <path d="M60 57c-6-3-8-6.4-5-8 2-1 4 0 5 1.6 1-1.6 3-2.6 5-1.6 3 1.6 1 5-5 8z" fill="#F7D9BE"/>
+    <g fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".85"><path d="M47 40c-6-7 6-11 0-19"/><path d="M61 36c-6-7 6-11 0-19"/><path d="M75 40c-6-7 6-11 0-19"/></g>
+  </symbol>
+  <symbol id="d2-rest" viewBox="0 0 120 120">
+    <ellipse cx="60" cy="100" rx="44" ry="8" fill="#5A1530" opacity=".16"/>
+    <ellipse cx="60" cy="92" rx="46" ry="12" fill="#FFFFFF"/>
+    <ellipse cx="60" cy="90" rx="34" ry="7" fill="#FBEFF3"/>
+    <path d="M24 88a36 35 0 0 1 72 0z" fill="url(#g2-cloche)"/>
+    <rect x="20" y="85" width="80" height="7" rx="3.5" fill="#A6ACBD"/>
+    <path d="M38 76a24 24 0 0 1 14-20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+    <rect x="57" y="46" width="6" height="8" rx="2" fill="#B7BCCB"/>
+    <circle cx="60" cy="44" r="6" fill="#ECEEF4"/>
+    <g fill="none" stroke="#FFF8F0" stroke-width="3.4" stroke-linecap="round"><path d="M9 52v50"/><path d="M5 52v12q4 5 8 0V52"/><path d="M111 52c7 0 7 20 0 20v30"/></g>
+    <g fill="#FFE066"><path d="M100 26l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>
+  </symbol>
+  <symbol id="d2-saude" viewBox="0 0 120 120">
+    <ellipse cx="54" cy="106" rx="34" ry="6" fill="#0B4A3B" opacity=".16"/>
+    <rect x="28" y="38" width="44" height="66" rx="12" fill="url(#g2-frasco)"/>
+    <path d="M34 50v40" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".45"/>
+    <rect x="25" y="24" width="50" height="18" rx="6" fill="#FFFFFF"/>
+    <path d="M33 28v10M41 28v10M49 28v10M57 28v10M65 28v10" stroke="#E2E6EA" stroke-width="2"/>
+    <rect x="34" y="56" width="32" height="30" rx="7" fill="#FFFFFF"/>
+    <path d="M46.5 62h7v6h6v7h-6v6h-7v-6h-6v-7h6z" fill="#20B38D"/>
+    <g transform="rotate(-32 90 84)"><rect x="72" y="76" width="38" height="17" rx="8.5" fill="#FFFFFF"/><path d="M80.5 76H91v17H80.5a8.5 8.5 0 0 1 0-17z" fill="#FF6B6B"/><path d="M78 80h8" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".7"/></g>
+    <ellipse cx="96" cy="108" rx="9" ry="4.4" fill="#FFFFFF"/><path d="M89 108h14" stroke="#D5DCE2" stroke-width="1.4"/>
+  </symbol>
+  <symbol id="d2-trab" viewBox="0 0 120 120">
+    <ellipse cx="60" cy="108" rx="34" ry="5" fill="#141A4A" opacity=".18"/>
+    <rect x="12" y="22" width="96" height="64" rx="9" fill="#1F2340"/>
+    <rect x="18" y="28" width="84" height="52" rx="5" fill="url(#g2-tela)"/>
+    <rect x="25" y="35" width="34" height="5" rx="2.5" fill="#7D8CFF"/>
+    <rect x="25" y="45" width="46" height="4" rx="2" fill="#AEB8FF"/><rect x="25" y="53" width="38" height="4" rx="2" fill="#AEB8FF"/>
+    <rect x="74" y="58" width="6" height="15" rx="2" fill="#7D8CFF"/><rect x="83" y="50" width="6" height="23" rx="2" fill="#FF9EC4"/><rect x="92" y="62" width="6" height="11" rx="2" fill="#3FC4A6"/>
+    <path d="M50 86h20l4 16H46z" fill="#1F2340"/><rect x="38" y="100" width="44" height="7" rx="3.5" fill="#2C3156"/>
+    <g transform="rotate(9 98 20)"><rect x="86" y="8" width="24" height="24" rx="2" fill="#FFE066"/><path d="M91 16h14M91 21h10" stroke="#C9A52A" stroke-width="2" stroke-linecap="round"/></g>
+    <g transform="rotate(-10 14 70)"><rect x="2" y="60" width="22" height="22" rx="2" fill="#FF9EC4"/><path d="M7 68h12M7 73h8" stroke="#D0628E" stroke-width="2" stroke-linecap="round"/></g>
+  </symbol>
+  <symbol id="d2-cena" viewBox="0 0 366 232">
+    <rect width="366" height="232" fill="url(#g2-palco)"/>
+    <circle cx="300" cy="40" r="90" fill="#fff" opacity=".22"/>
+    <circle cx="40" cy="220" r="70" fill="#fff" opacity=".14"/>
+    <circle cx="176" cy="44" r="5" fill="#fff" opacity=".5"/><circle cx="196" cy="28" r="3" fill="#fff" opacity=".5"/>
+    <use href="#av-marcus" x="200" y="56" width="148" height="148"/>
+    <rect x="176" y="172" width="210" height="80" rx="22" fill="#1B1324"/>
+    <rect x="176" y="172" width="210" height="10" rx="5" fill="#33284A"/><use href="#d2-cafe" x="300" y="128" width="54" height="54"/>
+    <use href="#av-lia" x="22" y="78" width="154" height="154"/>
+  </symbol>
+
+  <!-- ===== Direção 3 · ícones de traço (48×48) ===== -->
+  <symbol id="d3-cafe" viewBox="0 0 48 48"><circle cx="31" cy="30" r="10" style="fill:var(--a-cafe)" opacity=".22" stroke="none"/><g class="ic-linha"><path d="M10 22h22v7a11 11 0 0 1-22 0z"/><path d="M32 24.5h2.5a4.5 4.5 0 0 1 0 9H31"/><path d="M6 41h30"/><path d="M17 17c-2-2.4 2-3.6 0-7M24 17c-2-2.4 2-3.6 0-7"/></g></symbol>
+  <symbol id="d3-rest" viewBox="0 0 48 48"><circle cx="31" cy="29" r="10" style="fill:var(--a-rest)" opacity=".22" stroke="none"/><g class="ic-linha"><path d="M6 35h36"/><path d="M9 35a15 15 0 0 1 30 0"/><path d="M24 20v-3M21 17h6"/><path d="M4 39h40"/><path d="M15 30a9 9 0 0 1 5-6"/></g></symbol>
+  <symbol id="d3-saude" viewBox="0 0 48 48"><circle cx="31" cy="30" r="10" style="fill:var(--a-saude)" opacity=".22" stroke="none"/><g class="ic-linha"><path d="M10 9h16v6H10z"/><path d="M11 15h14v3l2 3v19a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V21l2-3z"/><path d="M18 26v8M14 30h8"/><path d="M31 34l7-7a3.6 3.6 0 0 1 5.1 5.1l-7 7a3.6 3.6 0 0 1-5.1-5.1z"/><path d="M34.5 30.5l5 5"/></g></symbol>
+  <symbol id="d3-trab" viewBox="0 0 48 48"><circle cx="31" cy="27" r="10" style="fill:var(--a-trab)" opacity=".22" stroke="none"/><g class="ic-linha"><path d="M5 12h38v23H5z"/><path d="M24 35v6M16 41h16"/><path d="M10 18h12M10 23h16M10 28h9"/><path d="M33 7l9 1.5-1.5 9-9-1.5z"/></g></symbol>
+  <symbol id="d3-cena" viewBox="0 0 352 236">
+    <rect width="352" height="236" fill="#ECE6DB"/>
+    <circle cx="262" cy="104" r="62" fill="#B4532A" opacity=".18"/>
+    <g fill="none" stroke="#161616" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M30 34h74v84H30zM67 34v84M30 76h74"/>
+      <path d="M200 46h130M210 46v-14h18v14M244 46v-10h12v10M274 46v-16h10v16M300 46v-12h16v12"/>
+      <path d="M176 0v22M162 34a14 12 0 0 1 28 0z"/>
+    </g>
+    <use href="#av-marcus" x="190" y="78" width="148" height="148"/>
+    <rect x="156" y="190" width="196" height="46" fill="#ECE6DB"/>
+    <path d="M150 190h202M162 190v46" fill="none" stroke="#161616" stroke-width="1.4"/>
+    <g fill="none" stroke="#161616" stroke-width="1.4" stroke-linecap="round"><path d="M180 172h14v6a7 7 0 0 1-14 0z"/><path d="M194 174a3 3 0 0 1 0 6"/><path d="M176 186h22"/></g>
+    <use href="#av-lia" x="14" y="80" width="166" height="166"/>
+  </symbol>
+
+  <!-- ===== Ícones de interface (24×24) ===== -->
+  <symbol id="i-casa" viewBox="0 0 24 24"><path d="M3.5 10.6 12 3.5l8.5 7.1V19a1.6 1.6 0 0 1-1.6 1.6H15v-6.1H9v6.1H5.1A1.6 1.6 0 0 1 3.5 19z" fill="currentColor"/></symbol>
+  <symbol id="i-casa-l" viewBox="0 0 24 24"><path d="M3.5 10.6 12 3.5l8.5 7.1V19a1.6 1.6 0 0 1-1.6 1.6H15v-6.1H9v6.1H5.1A1.6 1.6 0 0 1 3.5 19z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-hist" viewBox="0 0 24 24"><path d="M3.8 12a8.2 8.2 0 1 0 2.4-5.8L3.8 8.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.8 4.2v4.4h4.4M12 7.6V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-hist-l" viewBox="0 0 24 24"><path d="M3.8 12a8.2 8.2 0 1 0 2.4-5.8L3.8 8.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.8 4.2v4.4h4.4M12 7.6V12l3 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-brilho" viewBox="0 0 24 24"><path d="M12 2.5c.8 4.6 2.9 6.7 7.5 7.5-4.6.8-6.7 2.9-7.5 7.5-.8-4.6-2.9-6.7-7.5-7.5 4.6-.8 6.7-2.9 7.5-7.5zM19 15.5c.4 2 1.3 2.9 3.3 3.3-2 .4-2.9 1.3-3.3 3.3-.4-2-1.3-2.9-3.3-3.3 2-.4 2.9-1.3 3.3-3.3z" fill="currentColor"/></symbol>
+  <symbol id="i-reforco" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-13.7 5.6M4 12a8 8 0 0 1 13.7-5.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M18.5 2.8v4.4h-4.4M5.5 21.2v-4.4h4.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z" fill="currentColor"/></symbol>
+  <symbol id="i-seta" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-som" viewBox="0 0 24 24"><path d="M3.5 9.2v5.6a1 1 0 0 0 1 1h3.2l4.6 3.9a.8.8 0 0 0 1.3-.6V4.9a.8.8 0 0 0-1.3-.6L7.7 8.2H4.5a1 1 0 0 0-1 1z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19.3 5.8a9 9 0 0 1 0 12.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-som-l" viewBox="0 0 24 24"><path d="M3.5 9.2v5.6a1 1 0 0 0 1 1h3.2l4.6 3.9a.8.8 0 0 0 1.3-.6V4.9a.8.8 0 0 0-1.3-.6L7.7 8.2H4.5a1 1 0 0 0-1 1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19.3 5.8a9 9 0 0 1 0 12.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-devagar" viewBox="0 0 24 24"><path d="M3 18.5h12.5a5.5 5.5 0 1 0-5.5-5.5v1.5a2.5 2.5 0 0 0 5 0V13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M15.5 18.5c3 0 5.5-1 5.5-4M19 9.5V6.5M21.5 10V7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-sino" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5zM10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-cadeado" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-balao" viewBox="0 0 32 32"><path d="M6 4h20a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H14l-6.5 5.2A.9.9 0 0 1 6 28.5V24a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="currentColor"/><path d="M10 12.5h12M10 17h8" stroke="var(--logo-tinta,#fff)" stroke-width="2.4" stroke-linecap="round"/></symbol>
+</defs>
+</svg>
+
+<header class="v-topo">
+  <div class="v-topo-in">
+    <div class="v-marca">Idioma <small>· protótipos de redesign</small></div>
+    <div class="v-abas" role="tablist" aria-label="Direções visuais">
+      <button class="v-aba" role="tab" id="aba-d1" aria-controls="painel-d1" aria-selected="true"><b>01</b>Rua ilustrada</button>
+      <button class="v-aba" role="tab" id="aba-d2" aria-controls="painel-d2" aria-selected="false"><b>02</b>Cartões vívidos</button>
+      <button class="v-aba" role="tab" id="aba-d3" aria-controls="painel-d3" aria-selected="false"><b>03</b>Minimal editorial</button>
+    </div>
+  </div>
+</header>
+
+<main class="v-pagina" id="paineis"></main>
+
+<script>
+/* ---------- dados realistas ---------- */
+const TEMAS = [
+  { c: 'cafe',  nome: 'Café',             feitas: 2, acerto: 85, desc: 'Pedidos, preços e conversa de balcão com o Marcus.' },
+  { c: 'rest',  nome: 'Restaurante',      feitas: 1, acerto: 78, desc: 'Reserva, cardápio e a conta, com o garçom Ben.' },
+  { c: 'saude', nome: 'Saúde e farmácia', feitas: 0, desc: 'Sintomas, remédios e conselhos do Mr. Lee.' },
+  { c: 'trab',  nome: 'Trabalho',         feitas: 3, acerto: 92, concluido: true, desc: 'Reuniões, prazos e colegas no estúdio.' },
+];
+const HIST = [
+  { dia: 'Hoje', itens: [
+    { t: 'Um pedido trocado', c: 'cafe', quem: 'Lia e Marcus', nota: 82, hora: '14:20' },
+    { t: 'Uma mesa para dois', c: 'rest', quem: 'Lia, Oliver e Ben', nota: 78, hora: '13:05' } ] },
+  { dia: 'Ontem', itens: [
+    { t: 'Feedback do cliente', c: 'trab', quem: 'Lia e Maya', nota: 91, hora: '20:40' },
+    { t: 'O primeiro café na Maple Street', c: 'cafe', quem: 'Lia e Marcus', nota: 88, hora: '19:15' } ] },
+  { dia: 'Qua, 19 nov', itens: [
+    { t: 'A agenda da Mrs. Carter', c: 'trab', quem: 'Lia e Mrs. Carter', nota: 90, hora: '21:10' },
+    { t: 'Primeiro dia no estúdio', c: 'trab', quem: 'Lia, Maya e Mrs. Carter', nota: 95, hora: '20:30' } ] },
+];
+const NOME = Object.fromEntries(TEMAS.map(t => [t.c, t.nome]));
+const PALAVRAS = ['receipt', 'to book', 'deadline'];
+const fr = t => t.concluido ? 1 : t.feitas / 3;
+const estado = t => t.concluido ? `Concluído · ${t.acerto}%` : t.feitas === 0 ? 'Nenhuma ainda' : `${t.feitas}/3 · ${t.acerto}% de acerto`;
+
+/* ---------- utilitários ---------- */
+const use = (id, cls = '', vb = '0 0 24 24') => `<svg class="${cls}" viewBox="${vb}" aria-hidden="true"><use href="#${id}" width="100%" height="100%"/></svg>`;
+const av = (id, px, bg) => `<span class="av" style="width:${px}px;height:${px}px;background:${bg}"><svg viewBox="0 0 64 64" role="img" aria-label="${id}"><use href="#av-${id}"/></svg></span>`;
+const anel = (f, s = 44, w = 5) => { const r = (s - w) / 2, c = 2 * Math.PI * r; return `<svg class="anel" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true"><circle class="anel-fundo" cx="${s/2}" cy="${s/2}" r="${r}" fill="none" stroke-width="${w}"/><circle class="anel-valor" cx="${s/2}" cy="${s/2}" r="${r}" fill="none" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${s/2} ${s/2})"/></svg>`; };
+const OPCOES = ['A Lia acabou de se mudar', 'A Lia é a nova funcionária do café', 'Hoje é o aniversário da Lia'];
+
+/* ================= Direção 1 ================= */
+const D1 = {
+  sky: c => `var(--s-${c})`, cor: c => `var(--c-${c})`,
+  fach: (c, cls = '') => use(`d1-${c}`, cls, '0 0 160 130'),
+  selo(t) { return t.concluido ? `<span class="d1-selo ok">${use('i-check')}Concluído</span>` : t.feitas === 0 ? `<span class="d1-selo novo">Nova</span>` : ''; },
+  chips: () => `<div class="d1-chips"><span class="chip nivel">A2 · Básico</span><span class="chip">${use('i-brilho')}120 XP</span><span class="chip" style="color:var(--brick)">${use('i-reforco')}3 para reforçar</span></div>`,
+  nav: (a) => `<nav class="d1-nav"><a class="${a===0?'ativo':''}">${use('i-casa')}Início</a><a class="${a===1?'ativo':''}">${use('i-hist')}Histórico</a></nav>`,
+  inicio() {
+    return `<div class="tela">
+      <header class="d1-topo">
+        <div class="linha1"><span class="placa">MAPLE ST.</span><span class="d1-sino">${use('i-sino','', '0 0 24 24').replace('<svg','<svg width="20" height="20"')}</span></div>
+        <h1>Olá, Natan! <em>Bora passear?</em></h1>
+        ${this.chips()}
+      </header>
+      <a class="d1-cont">
+        <div class="ilus">${this.fach('saude')}</div>
+        <div><small>Continuar · Saúde</small><b>Uma dor de cabeça chata</b>
+          <div class="quem"><span class="pilha">${av('lia',26,'#FCE3C2')}${av('mrlee',26,'#D8EFE8')}</span>Lia e Mr. Lee</div>
+          <span class="botao">${use('i-play')}Jogar</span></div>
+      </a>
+      <section class="d1-nivel"><div class="l"><b>Nível A2 · Básico</b><small>1 de 4 lugares concluídos</small></div>
+        <div class="d1-segs">${TEMAS.map(t => `<i style="--f:${fr(t)*100}%;--c:${this.cor(t.c)}"></i>`).join('')}</div></section>
+      <div class="d1-sec"><h2>A rua do A2</h2><span>4 lugares</span></div>
+      <ul class="d1-rua">${TEMAS.map(t => `<li class="d1-loja">
+        <div class="ilus" style="background:${this.sky(t.c)}">${this.fach(t.c)}</div>${this.selo(t)}
+        <div class="corpo"><b>${t.nome}</b><div class="barra"><i style="width:${fr(t)*100}%;background:${this.cor(t.c)}"></i></div><small>${estado(t)}</small></div></li>`).join('')}</ul>
+      ${this.nav(0)}</div>`;
+  },
+  desktop() {
+    return `<div class="tela" style="background:var(--paper)"><div class="d1-d">
+      <header class="d1-d-topo"><div class="d1-logo" style="color:var(--brick)">${use('i-balao','','0 0 32 32')}<span style="color:var(--ink)">Idioma</span></div>
+        <nav class="d1-d-nav"><a class="ativo">${use('i-casa')}Início</a><a>${use('i-hist')}Histórico</a></nav>${this.chips()}</header>
+      <div class="d1-d-corpo"><div>
+        <div class="d1-d-ola"><span class="placa">MAPLE ST.</span><h1>Olá, Natan! <em>Bora passear?</em></h1></div>
+        <a class="d1-d-hero"><div class="txt"><small>Continuar · Saúde e farmácia</small><b>Uma dor de cabeça chata</b>
+          <p>A Lia acorda com dor de cabeça e vai até a farmácia pedir um conselho ao Mr. Lee.</p>
+          <div class="acoes"><span class="botao">${use('i-play')}Jogar agora</span><span class="quem"><span class="pilha">${av('lia',30,'#FCE3C2')}${av('mrlee',30,'#D8EFE8')}</span>Lia e Mr. Lee</span></div></div>
+          <div class="ilus">${this.fach('saude')}</div></a>
+        <div class="d1-sec" style="margin:22px 2px 10px"><h2>A rua do A2</h2><span>Café · Restaurante · Saúde · Trabalho</span></div>
+        <div class="d1-d-rua"><ul>${TEMAS.map(t => `<li><div class="ilus" style="background:${this.sky(t.c)}">${this.fach(t.c)}</div>${this.selo(t)}
+          <div class="corpo"><b>${t.nome}</b><div class="barra"><i style="width:${fr(t)*100}%;background:${this.cor(t.c)}"></i></div><small>${estado(t)}</small></div></li>`).join('')}</ul></div>
+      </div>
+      <aside class="d1-lado">
+        <div class="d1-caixa"><h3>Nível A2 · Básico</h3><p>1 de 4 lugares concluídos</p><div class="d1-segs">${TEMAS.map(t => `<i style="--f:${fr(t)*100}%;--c:${this.cor(t.c)}"></i>`).join('')}</div></div>
+        <div class="d1-caixa"><h3>3 para reforçar</h3><p>Palavras que escaparam nas últimas histórias.</p><div class="ps">${PALAVRAS.map(p=>`<span>${p}</span>`).join('')}</div><span class="botao sec">Revisar agora</span></div>
+        <div class="d1-b1">${use('d1-obra','','0 0 160 130')}<div><b>B1 · Intermediário</b><small>Em breve. Conclua os 4 lugares do A2 para liberar.</small></div></div>
+      </aside></div></div></div>`;
+  },
+  historia() {
+    return `<div class="tela">
+      <div class="d1-h-topo"><span class="x">${use('i-x')}</span><div class="d1-h-prog"><i></i></div><span class="d1-devagar">${use('i-devagar')}Devagar</span></div>
+      <div class="d1-palco">${use('d1-cena','','0 0 390 262')}</div>
+      <div class="d1-fala"><span class="quem">${av('marcus',34,'#E4EFE6')}</span><span class="d1-dica">bem-vinda ao bairro!</span>
+        <div class="txt"><small>Marcus</small><p><span class="tr">Oh,</span> <span class="tr on">welcome to the neighborhood!</span></p></div><span class="d1-som">${use('i-som')}</span></div>
+      <div class="d1-q"><div class="rot">${use('i-brilho')}Compreensão</div><h3>Por que o Marcus dá as boas-vindas ao bairro?</h3>
+        ${OPCOES.map((o,i)=>`<div class="d1-op ${i===0?'certa':''}"><i>${i===0?use('i-check'):String.fromCharCode(65+i)}</i>${o}</div>`).join('')}</div>
+      <div class="d1-rodape"><div class="msg"><span class="ic">${use('i-check')}</span><div><b>Isso mesmo!</b><small>Ela acabou de se mudar para a Maple Street.</small></div></div><span class="botao">Continuar</span></div>
+    </div>`;
+  },
+  historico() {
+    return `<div class="tela">
+      <div class="d1-hh"><h1>Histórico</h1><p>Seus passeios pela Maple Street</p></div>
+      <div class="d1-resumo"><div><b>6</b><small>histórias</small></div><div><b>87%</b><small>acerto médio</small></div><div><b>120</b><small>XP</small></div></div>
+      <div class="d1-ref"><div class="t"><span>3 palavras para reforçar</span><a>Revisar ›</a></div><div class="ps">${PALAVRAS.map(p=>`<span>${p}</span>`).join('')}</div></div>
+      ${HIST.map(g => `<div class="d1-dia">${g.dia}</div>${g.itens.map(it => `<div class="d1-item"><span class="mini" style="background:${this.sky(it.c)}">${this.fach(it.c)}</span>
+        <div><b>${it.t}</b><small>${NOME[it.c]} · ${it.quem}</small></div><div class="nota"><b>${it.nota}%</b><small>+20 XP</small></div></div>`).join('')}`).join('')}
+      ${this.nav(1)}</div>`;
+  },
+};
+
+/* ================= Direção 2 ================= */
+const D2 = {
+  obj: (c, cls = 'obj') => use(`d2-${c}`, cls, '0 0 120 120'),
+  stats: () => `<div class="d2-stats"><div class="d2-stat"><b>A2</b><small>Básico</small></div><div class="d2-stat"><b>${use('i-brilho').replace('<svg','<svg style="color:var(--sun)"')}120</b><small>XP</small></div><div class="d2-stat"><b>${use('i-reforco').replace('<svg','<svg style="color:#FF9EC4"')}3</b><small>para reforçar</small></div></div>`,
+  tema(t) {
+    const marca = t.concluido ? `<span class="ok">${use('i-check')}Concluído</span>` : t.feitas === 0 ? `<span class="novo">Nova</span>` : '';
+    const prog = t.concluido ? `${anel(1,40,5)}<span>3/3<small>${t.acerto}% de acerto</small></span>` : t.feitas === 0 ? `${anel(0,40,5)}<span>0/3<small>Nenhuma ainda</small></span>` : `${anel(fr(t),40,5)}<span>${t.feitas}/3<small>${t.acerto}% de acerto</small></span>`;
+    return `<li class="d2-tema g-${t.c}">${this.obj(t.c)}${marca}<div class="pe"><b>${t.nome}</b><div class="prog">${prog}</div></div></li>`;
+  },
+  inicio() {
+    return `<div class="tela">
+      <div class="d2-topo"><span class="eu">N</span><div><small>Boa tarde,</small><b>Natan</b></div><span class="sino">${use('i-sino').replace('<svg','<svg width="20" height="20"')}</span></div>
+      ${this.stats()}
+      <a class="d2-hero">${this.obj('saude')}<span class="d2-tag">Continuar · Saúde</span><b>Uma dor de cabeça chata</b>
+        <span class="quem"><span class="pilha">${av('lia',26,'#FCE3C2')}${av('mrlee',26,'#E9FBF4')}</span>Lia e Mr. Lee</span>
+        <span class="d2-play"><span>${use('i-play')}</span>Jogar</span></a>
+      <div class="d2-sec"><h2>Temas do A2</h2><span class="nv claro">${anel(.25,22,3.5)}1 de 4 concluídos</span></div>
+      <ul class="d2-temas">${TEMAS.map(t => this.tema(t)).join('')}</ul>
+      <div class="d2-fade"></div>
+      <nav class="d2-nav"><a class="ativo">${use('i-casa')}Início</a><a>${use('i-hist')}Histórico</a></nav></div>`;
+  },
+  desktop() {
+    return `<div class="tela" style="background:var(--bg)"><div class="d2-d">
+      <aside class="d2-d-lado"><div class="d2-logo" style="color:var(--sun);--logo-tinta:#1B1324">${use('i-balao','','0 0 32 32')}<span style="color:var(--ink)">Idioma</span></div>
+        <a class="ativo">${use('i-casa')}Início</a><a>${use('i-hist')}Histórico</a>
+        <div class="rodape-l" style="display:flex;gap:10px;align-items:center"><span class="eu" style="width:38px;height:38px;border-radius:13px;background:var(--sun);color:var(--dark);display:grid;place-items:center;font-family:Bricolage Grotesque;font-weight:800">N</span><span><b>Natan</b>A2 · 120 XP</span></div></aside>
+      <div class="d2-d-main">
+        <div class="d2-d-ola"><div><p>Boa tarde,</p><h1>Natan</h1></div>
+          <div class="d2-stats"><div class="d2-stat"><b>A2</b><small>Básico</small></div><div class="d2-stat"><b>${use('i-brilho').replace('<svg','<svg style="color:var(--sun)"')}120</b><small>XP</small></div><div class="d2-stat"><b>${use('i-reforco').replace('<svg','<svg style="color:#FF9EC4"')}3</b><small>para reforçar</small></div></div></div>
+        <div>
+          <a class="d2-d-hero">${this.obj('saude')}<span class="d2-tag">Continuar · Saúde e farmácia</span><b>Uma dor de cabeça chata</b>
+            <p>A Lia acorda com dor de cabeça e pede um conselho ao Mr. Lee na farmácia.</p>
+            <div class="acoes"><span class="d2-play"><span>${use('i-play')}</span>Jogar agora</span><span class="quem"><span class="pilha">${av('lia',30,'#FCE3C2')}${av('mrlee',30,'#E9FBF4')}</span>Lia e Mr. Lee</span></div></a>
+          <div class="d2-sec" style="margin:18px 2px 10px"><h2>Temas do A2</h2></div>
+          <ul class="d2-d-temas">${TEMAS.map(t => this.tema(t)).join('')}</ul>
+        </div>
+        <div class="d2-d-dir">
+          <div class="d2-caixa d2-nivel claro"><span class="pc">${anel(.25,64,7)}<em>1/4</em></span><div><h3>Nível A2</h3><p>1 de 4 temas concluídos</p></div></div>
+          <div class="d2-caixa"><h3>3 para reforçar</h3><p>Palavras que escaparam nas últimas histórias.</p><div class="ps">${PALAVRAS.map(p=>`<span>${p}</span>`).join('')}</div><div class="btn">Revisar agora</div></div>
+          <div class="d2-caixa d2-b1"><span class="cad">${use('i-cadeado')}</span><div><h3>B1 · Intermediário</h3><p>Em breve</p></div></div>
+        </div>
+      </div></div></div>`;
+  },
+  historia() {
+    return `<div class="tela">
+      <div class="d2-h-topo"><span class="x">${use('i-x')}</span><div class="d2-h-prog"><i></i></div><span class="d2-devagar">${use('i-devagar')}Devagar</span></div>
+      <div class="d2-palco">${use('d2-cena','','0 0 366 232')}</div>
+      <div class="d2-fala"><span class="d2-dica">bem-vinda ao bairro!</span><div class="txt"><small>Marcus</small><p><span class="tr">Oh,</span> <span class="tr on">welcome to the neighborhood!</span></p></div><span class="d2-som">${use('i-som')}</span></div>
+      <div class="d2-q"><div class="rot"><i></i>Compreensão</div><h3>Por que o Marcus dá as boas-vindas ao bairro?</h3>
+        ${OPCOES.map((o,i)=>`<div class="d2-op ${i===0?'certa':''}"><i>${i===0?use('i-check'):''}</i>${o}</div>`).join('')}</div>
+      <div class="d2-rodape"><div class="msg"><div><b>Isso mesmo!</b><small>Ela acabou de se mudar.</small></div><span class="xp">+10 XP</span></div><span class="d2-botao">Continuar${use('i-seta')}</span></div>
+    </div>`;
+  },
+  historico() {
+    return `<div class="tela">
+      <div class="d2-hh"><h1>Histórico</h1><p>6 histórias · 87% de acerto médio</p></div>
+      ${this.stats().replace('<div class="d2-stat"><b>A2</b><small>Básico</small></div>','<div class="d2-stat"><b>6</b><small>histórias</small></div>')}
+      <div class="d2-ref"><div class="t"><b>Para reforçar</b><div class="ps">${PALAVRAS.map(p=>`<span>${p}</span>`).join('')}</div></div><span class="ir">${use('i-play')}</span></div>
+      ${HIST.map(g => `<div class="d2-dia">${g.dia}</div>${g.itens.map(it => `<div class="d2-item"><span class="mini g-${it.c}">${use('d2-'+it.c,'','0 0 120 120')}</span>
+        <div><b>${it.t}</b><small>${NOME[it.c]} · ${it.hora}</small></div><div class="nota claro"><span>+20 XP</span><span class="pc">${anel(it.nota/100,40,4)}<em>${it.nota}</em></span></div></div>`).join('')}`).join('')}
+      <div class="d2-fade"></div>
+      <nav class="d2-nav"><a>${use('i-casa')}Início</a><a class="ativo">${use('i-hist')}Histórico</a></nav></div>`;
+  },
+};
+
+/* ================= Direção 3 ================= */
+const D3 = {
+  ic: (c, cls = 'ic') => `<span class="${cls}" style="--a:var(--a-${c})">${use('d3-'+c,'','0 0 48 48').replace('<svg','<svg width="100%" height="100%"')}</span>`,
+  nav: a => `<nav class="d3-nav"><a class="${a===0?'ativo':''}">${use('i-casa-l')}Início</a><a class="${a===1?'ativo':''}">${use('i-hist-l')}Histórico</a></nav>`,
+  marca: () => `<span class="marca">${use('i-balao','','0 0 32 32').replace('<svg','<svg style="--logo-tinta:#F4F0E8"')}Idioma</span>`,
+  est(t) { return t.concluido ? `<span class="ok">${use('i-check')}<b>${t.acerto}%</b></span><br>concluído` : t.feitas === 0 ? `—<br>nenhuma ainda` : `<b>${t.acerto}%</b><br>${t.feitas}/3 histórias`; },
+  inicio() {
+    return `<div class="tela">
+      <div class="d3-cab">${this.marca()}<span class="mono">Sáb · 21 nov</span></div>
+      <div class="d3-mast"><span class="big">A2</span><div class="info"><b>Básico</b><small>Nível 1 de 4 temas concluídos.<br>Olá, Natan.</small></div></div>
+      <div class="d3-stats"><div><b>120</b><small>XP</small></div><div><b>3</b><small>para reforçar</small></div><div><b>87%</b><small>acerto médio</small></div></div>
+      <a class="d3-cont"><div class="d3-rot"><i></i>Continuar · Saúde e farmácia</div><h2>Uma dor de cabeça chata</h2><span class="d3-ir">${use('i-seta')}</span>
+        <div class="meta"><span class="pilha">${av('lia',24,'#E6DDCF')}${av('mrlee',24,'#D9E8E1')}</span>com Lia e Mr. Lee</div></a>
+      <div class="d3-lista"><div class="d3-rot"><span>Temas do A2</span><span>04</span></div>
+        ${TEMAS.map((t,i) => `<div class="d3-tema" style="--a:var(--a-${t.c});--f:${fr(t)*100}%"><span class="n">0${i+1}</span>${this.ic(t.c)}<div><b>${t.nome}</b><div class="linha"><i></i></div></div><div class="est">${this.est(t)}</div></div>`).join('')}</div>
+      ${this.nav(0)}</div>`;
+  },
+  desktop() {
+    return `<div class="tela" style="background:var(--paper)"><div class="d3-d">
+      <header class="d3-d-cab">${this.marca()}<nav><a class="ativo">${use('i-casa-l')}Início</a><a>${use('i-hist-l')}Histórico</a></nav><span class="mono">Sábado, 21 de novembro</span></header>
+      <section class="d3-d-mast"><span class="big">A2</span><div class="info"><b>Básico — Olá, Natan.</b><small>Quatro lugares da Maple Street para conversar em inglês. Você concluiu 1 de 4 temas.</small></div>
+        <div class="nums"><div><b>120</b><small>XP</small></div><div><b>3</b><small>para reforçar</small></div><div><b>87%</b><small>acerto médio</small></div></div></section>
+      <div class="d3-d-corpo">
+        <div class="d3-d-cont"><div class="d3-rot"><i></i>Continuar · Saúde e farmácia</div><h2>Uma dor de cabeça chata</h2>
+          <p>A Lia acorda com dor de cabeça e vai à farmácia pedir um conselho ao Mr. Lee.</p>
+          <div class="meta"><span class="pilha">${av('lia',28,'#E6DDCF')}${av('mrlee',28,'#D9E8E1')}</span>com Lia e Mr. Lee</div>
+          <span class="btn">Começar história${use('i-seta')}</span>
+          <div class="ref"><div class="d3-rot"><span>Para reforçar</span><span>03</span></div><div class="ps">${PALAVRAS.map(p=>`<span>${p}</span>`).join('')}</div></div></div>
+        <div class="d3-d-temas">${TEMAS.map((t,i) => `<div class="d3-d-tema" style="--a:var(--a-${t.c});--f:${fr(t)*100}%"><div class="top"><span class="n">0${i+1}</span>${this.ic(t.c)}</div>
+            <b>${t.nome}</b><p>${t.desc}</p><div class="linha"><i></i></div><div class="est"><span>${t.concluido?'Concluído':t.feitas===0?'Nenhuma ainda':t.feitas+'/3 histórias'}</span>${t.acerto?`<b>${t.acerto}%</b>`:''}</div></div>`).join('')}
+          <div class="d3-d-b1">${use('i-cadeado')}<span class="serif"><span class="mono" style="font-size:16px">B1</span> · Intermediário</span><span>Em breve — conclua os quatro temas do A2.</span></div></div>
+      </div></div></div>`;
+  },
+  historia() {
+    return `<div class="tela">
+      <div class="d3-h-topo"><span class="x">${use('i-x')}</span><div class="d3-h-prog">${Array.from({length:12},(_,i)=>`<i class="${i<5?'f':''}"></i>`).join('')}</div><span class="d3-devagar">${use('i-devagar')}Devagar</span></div>
+      <div class="d3-palco">${use('d3-cena','','0 0 352 236')}<span class="leg">Maple Café · cena 5/12</span></div>
+      <div class="d3-fala"><small>Marcus</small><p><span class="tr">Oh,</span> <span class="tr on">welcome to the neighborhood!</span><span class="tr-dica">↳ <b>bem-vinda ao bairro</b></span></p><span class="d3-som">${use('i-som-l')}</span></div>
+      <div class="d3-q"><div class="d3-rot"><span>Compreensão</span><span>Pergunta 2</span></div><h3>Por que o Marcus dá as boas-vindas ao bairro?</h3>
+        ${OPCOES.map((o,i)=>`<div class="d3-op ${i===0?'certa':''}"><span class="n">0${i+1}</span>${o}${i===0?use('i-check'):'<span></span>'}</div>`).join('')}</div>
+      <div class="d3-rodape"><div class="msg"><b>Isso mesmo.</b><small>+10 XP</small></div><span class="d3-botao">Continuar${use('i-seta')}</span></div>
+    </div>`;
+  },
+  historico() {
+    return `<div class="tela">
+      <div class="d3-cab">${this.marca()}<span class="mono">Sáb · 21 nov</span></div>
+      <div class="d3-hh"><h1>Histórico <em>— A2</em></h1></div>
+      <div class="d3-hnums"><div><b>6</b><small>histórias</small></div><div><b>87%</b><small>acerto médio</small></div><div><b>120</b><small>XP</small></div></div>
+      <div class="d3-ref"><div class="d3-rot"><span>Para reforçar</span><span>Revisar →</span></div><div class="ps">${PALAVRAS.map(p=>`<span>${p}</span>`).join('')}</div></div>
+      ${HIST.map(g => `<div class="d3-dia d3-rot"><span>${g.dia}</span></div>${g.itens.map(it => `<div class="d3-item" style="--a:var(--a-${it.c})">${this.ic(it.c)}
+        <div><b>${it.t}</b><small><i></i>${NOME[it.c]} · ${it.quem}</small></div><div class="nota">${it.nota}%<small>+20 XP</small></div></div>`).join('')}`).join('')}
+      ${this.nav(1)}</div>`;
+  },
+};
+
+/* ---------- direções ---------- */
+const DIRECOES = [
+  { id: 'd1', r: D1, nome: 'Rua ilustrada',
+    ideia: 'Cada tema é uma fachada da Maple Street. Você não escolhe "um módulo": você entra no café, no bistrô, na farmácia ou no estúdio. Cores quentes de papel, fachadas ilustradas e um selo de rua dão sensação de lugar e continuidade com o elenco.',
+    paleta: [['#FBF3E6','papel'],['#2A1F17','tinta'],['#B5402A','tijolo'],['#E8A93B','mostarda'],['#2F5D50','bistrô'],['#1E7767','farmácia'],['#3E5578','estúdio']],
+    fontes: '<b>Fraunces</b> (títulos, serifa macia e calorosa) + <b>Figtree</b> (interface, legível e amigável).' },
+  { id: 'd2', r: D2, nome: 'Cartões vívidos',
+    ideia: 'Fundo escuro e calmo; cada tema é um cartão com gradiente suave e um objeto grande em destaque — xícara, cloche, frasco, monitor. Progresso em anéis, navegação em pílula flutuante: visual de app atual, limpo e com muita energia.',
+    paleta: [['#0F1016','fundo'],['#1A1B25','superfície'],['#FFD166','sol (ação)'],['#FF9A66','café'],['#F26A8D','restaurante'],['#3FC4A6','saúde'],['#7D8CFF','trabalho']],
+    fontes: '<b>Bricolage Grotesque</b> (títulos, grotesca expressiva) + <b>Onest</b> (interface, geométrica e nítida).' },
+  { id: 'd3', r: D3, nome: 'Minimal editorial',
+    ideia: 'Como uma revista: muito espaço, tipografia forte, filetes finos e ícones de traço. Cada tema tem uma única cor de destaque (ferrugem, vinho, verde, azul) que aparece num ponto, numa linha de progresso e no número.',
+    paleta: [['#F4F0E8','papel'],['#161616','tinta'],['#D6CEC0','filete'],['#B4532A','café'],['#9C2F47','restaurante'],['#2A7A63','saúde'],['#2D4FA2','trabalho']],
+    fontes: '<b>Instrument Serif</b> (títulos e números grandes) + <b>Geist</b> (interface) + <b>Geist Mono</b> (dados e rótulos).' },
+];
+const NOTAS = {
+  d1: ['A ilustração carrega o significado: nenhum tema depende de sigla ou texto para ser reconhecido.', 'Conversa com o palco da história (mesma paleta quente, mesmo traço flat), então a transição início → história não "quebra".', 'Custa mais ilustração: cada tema novo (B1…) pede uma fachada nova — mas isso vira parte da graça.', 'Feedback de acerto: verde em todo o rodapé, botão verde; erro usaria o tijolo.'],
+  d2: ['Objetos grandes e gradientes tornam os temas reconhecíveis à distância; os anéis mostram progresso sem texto.', 'Modo escuro confortável para estudar à noite; amarelo "sol" reservado para a ação principal.', 'Risco: o palco ilustrado (quente, claro) contrasta com o resto escuro — exigiria uma moldura como a mostrada.', 'Fácil de escalar: um tema novo = um objeto + um gradiente.'],
+  d3: ['Mais sóbrio e adulto; a hierarquia vem da tipografia, não de caixas.', 'Ícones de traço com um "ponto de cor" por tema mantêm a leveza, mas com menos encanto que as outras direções.', 'O inglês ensinado ganha destaque em serifa grande, ótimo para leitura.', 'Combina menos com personagens fofos e coloridos — o elenco fica como a única nota lúdica.'],
+};
+
+function painel(d) {
+  return `<section class="${d.id}" id="painel-${d.id}" role="tabpanel" aria-labelledby="aba-${d.id}">
+    <div class="v-intro"><div><span class="v-num">Direção ${d.id.slice(1).padStart(2,'0')}</span><h1>${d.nome}</h1><p>${d.ideia}</p></div>
+      <div class="v-ficha"><div><h3>Paleta</h3><div class="v-paleta">${d.paleta.map(([c,n])=>`<span class="v-cor"><i style="background:${c}"></i>${n}</span>`).join('')}</div></div>
+      <div><h3>Tipografia</h3><p class="v-fontes">${d.fontes}</p></div></div></div>
+    <div class="v-grade">
+      <div class="v-cel"><div class="v-leg"><b>a</b> Início · celular</div><div class="encaixe" data-w="410" data-h="864" data-max="1"><div class="nat celular">${d.r.inicio()}</div></div></div>
+      <div class="v-cel"><div class="v-leg"><b>b</b> Início · desktop 1100 px</div><div class="encaixe" data-w="1100" data-h="752"><div class="nat desk"><div class="desk-barra"><i></i><i></i><i></i><span>localhost:5173</span></div>${d.r.desktop()}</div></div></div>
+    </div>
+    <div class="v-grade tres">
+      <div class="v-cel"><div class="v-leg"><b>c</b> História · compreensão (acerto)</div><div class="encaixe" data-w="410" data-h="864" data-max="1"><div class="nat celular">${d.r.historia()}</div></div></div>
+      <div class="v-cel"><div class="v-leg"><b>d</b> Histórico · celular</div><div class="encaixe" data-w="410" data-h="864" data-max="1"><div class="nat celular">${d.r.historico()}</div></div></div>
+      <aside class="v-notas"><h3>Como ela resolve o problema</h3><ul>${NOTAS[d.id].map(n=>`<li>${n}</li>`).join('')}</ul></aside>
+    </div></section>`;
+}
+
+const raiz = document.getElementById('paineis');
+raiz.innerHTML = DIRECOES.map(painel).join('');
+
+function encaixar() {
+  document.querySelectorAll('section:not([hidden]) .encaixe').forEach(el => {
+    const w = +el.dataset.w, h = +el.dataset.h, max = +(el.dataset.max || 9);
+    const s = Math.min(max, el.clientWidth / w);
+    el.firstElementChild.style.transform = `scale(${s})`;
+    el.style.height = `${h * s}px`;
+  });
+}
+function mostrar(id) {
+  DIRECOES.forEach(d => {
+    document.getElementById('painel-' + d.id).hidden = d.id !== id;
+    document.getElementById('aba-' + d.id).setAttribute('aria-selected', d.id === id);
+  });
+  if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+  encaixar();
+}
+document.querySelectorAll('.v-aba').forEach((b, i, todas) => {
+  b.addEventListener('click', () => mostrar(b.id.slice(4)));
+  b.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const prox = todas[(i + (e.key === 'ArrowRight' ? 1 : todas.length - 1)) % todas.length];
+    prox.focus(); prox.click();
+  });
+});
+new ResizeObserver(encaixar).observe(raiz);
+mostrar(/^#d[123]$/.test(location.hash) ? location.hash.slice(1) : 'd1');
+document.fonts?.ready.then(encaixar);
+</script>
+</body>
+</html>

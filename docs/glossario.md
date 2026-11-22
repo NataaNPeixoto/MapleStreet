@@ -6,6 +6,8 @@
 | **Trilhos** | Os limites fixos que o projeto impõe à IA ao gerar uma história: cenário e situações do tema, personagens, regras do nível e vocabulário-alvo. |
 | **Nível** | Um degrau da escala CEFR. Define regras de gramática e vocabulário para a IA. |
 | **Tema** | Um cenário dentro de um nível (Café, Restaurante...). Os temas de um nível são de escolha livre. |
+| **Maple Street** | A rua onde as histórias acontecem. Na tela inicial, cada tema é um "lugar" da rua (a rua do A2 tem 4 lugares). |
+| **Fachada** | O desenho SVG da loja de um tema (MAPLE CAFÉ, Bistro, PHARMACY, STUDIO 5), com a cor e o céu do tema, registrado em `web/src/telas/fachadas.ts`; um tema sem fachada própria usa a loja genérica (ver [ADR 014](decisoes/014-identidade-visual-rua-ilustrada.md)). |
 | **História** | Um diálogo interativo entre personagens, com narração, falas e interações. |
 | **Passo** | Cada momento de uma história: narração, fala ou interação. |
 | **Interação** | Um momento em que o aluno responde: compreensão, sua vez, escuta ou completar. |

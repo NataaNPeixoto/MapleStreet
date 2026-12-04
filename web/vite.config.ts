@@ -15,6 +15,8 @@ export default defineConfig({
         vitrine: fileURLToPath(new URL('./vitrine.html', import.meta.url)),
         historia: fileURLToPath(new URL('./historia.html', import.meta.url)),
         historico: fileURLToPath(new URL('./historico.html', import.meta.url)),
+        bemVindo: fileURLToPath(new URL('./bem-vindo.html', import.meta.url)),
+        entrar: fileURLToPath(new URL('./entrar.html', import.meta.url)),
       },
     },
   },

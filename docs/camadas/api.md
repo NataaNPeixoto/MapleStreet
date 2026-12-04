@@ -4,8 +4,14 @@ Expõe os casos de uso por HTTP e monta a aplicação.
 
 ## Endpoints
 
+Desde a entrega 13 ([ADR 015](../decisoes/015-contas-com-identity-e-cookie.md)), **toda rota exige sessão** (cookie `idioma.sessao`), menos `POST /api/contas`, `POST /api/sessao` e `DELETE /api/sessao`. Sem sessão (ou com um cookie inválido), a resposta é **`401` sem corpo e sem redirecionar** — nunca para uma página de login; o front decide para onde ir. O usuário de cada rota é o da sessão (`IUsuarioAtual`, abaixo).
+
 | Método e rota | Caso de uso | Resposta |
 |---|---|---|
+| `POST /api/contas` | `CriarConta` | Corpo `{ "nomeDeUsuario", "senha" }`. `201` com `{ "nome" }` (`SessaoDto`, `Location: /api/sessao`) e a sessão já aberta (cookie de sessão do navegador); `400` ValidationProblem (`title: "Dados inválidos."`) com `errors.nomeDeUsuario` e/ou `errors.senha` em português; `409` ProblemDetails `detail: "Esse nome de usuário já está em uso."` (sem diferenciar maiúsculas). A primeira conta herda o usuário 1 (o progresso anterior às contas) |
+| `POST /api/sessao` | `Entrar` | Corpo `{ "nomeDeUsuario", "senha", "lembrar" }`. `200` com `{ "nome" }` (o nome como foi cadastrado) e o cookie — persistente por 30 dias com `lembrar: true`, senão de sessão do navegador; `401` ProblemDetails `detail: "Usuário ou senha incorretos."` (também para nome inexistente ou campos vazios); `423` ProblemDetails `detail: "Muitas tentativas. Tente de novo em alguns minutos."` (5 senhas erradas seguidas bloqueiam por 5 minutos, mesmo com a senha certa depois) |
+| `GET /api/sessao` | — | `200` com `{ "nome" }` da sessão aberta; `401` sem sessão |
+| `DELETE /api/sessao` | — (`IServicoDeContas.Sair`) | `204`, apaga o cookie; também `204` sem sessão |
 | `GET /api/inicio` | `ObterInicio` | `200` com `InicioDto`; `404` se o usuário atual não existir ou não tiver nível atual |
 | `GET /api/temas/{codigo}/proxima-historia` | `ObterProximaHistoria` | `200` com `HistoriaDto` (a gerada `Pronta` mais antiga do usuário, se houver — ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md) —, senão a história-base); `404` se o tema não existir ou não tiver nenhuma história pronta |
 | `GET /api/historias/{id}` | `ObterHistoria` | `200` com `HistoriaDto`; `404` se a história não existir ou pertencer a outro usuário |
@@ -168,10 +174,11 @@ Em desenvolvimento, o documento OpenAPI fica em `http://localhost:5100/openapi/v
 
 ## Inicialização (`Program.cs`)
 
-1. Registra controllers, OpenAPI, Aplicação, Infraestrutura e o usuário atual (`UsuarioUnico`).
-2. Prepara o banco (`PrepararBanco`): aplica migrations se `Banco:AplicarMigracoesAoIniciar` for `true`.
-3. Em desenvolvimento, publica o documento OpenAPI (`MapOpenApi`).
-4. Mapeia os controllers.
+1. Registra controllers, OpenAPI, Aplicação e Infraestrutura (que inclui o Identity, ver [infraestrutura.md](infraestrutura.md)).
+2. Registra a sessão ([ADR 015](../decisoes/015-contas-com-identity-e-cookie.md)): `AddHttpContextAccessor`; `AddAuthentication(IdentityConstants.ApplicationScheme).AddApplicationCookie()` (só o cookie da aplicação: sem login externo nem 2FA); `ConfigureApplicationCookie` com nome `idioma.sessao`, `HttpOnly`, `SameSite=Strict`, `SecurePolicy = SameAsRequest` (o app roda em HTTP no computador e pela rede local; com HTTPS o cookie sai `Secure`), `ExpireTimeSpan` de 30 dias com expiração deslizante e os eventos `OnRedirectToLogin`/`OnRedirectToAccessDenied` trocados por `401`/`403` sem redirecionar; `AddAuthorization`; e o usuário atual (`UsuarioDaSessao`, *scoped*).
+3. Prepara o banco (`PrepararBanco`): aplica migrations se `Banco:AplicarMigracoesAoIniciar` for `true`.
+4. Em desenvolvimento, publica o documento OpenAPI (`MapOpenApi`, sem exigir sessão).
+5. `UseAuthentication`, `UseAuthorization` e `MapControllers().RequireAuthorization()`: todo controller exige usuário autenticado; `ContasController` e as ações `POST`/`DELETE` do `SessaoController` são `[AllowAnonymous]`.
 
 ## Configuração (`appsettings.json`)
 
@@ -190,7 +197,7 @@ Em desenvolvimento, o documento OpenAPI fica em `http://localhost:5100/openapi/v
 | `Gemini:IntervaloMinimoEntreChamadas` | Espera mínima entre o início de duas chamadas ao Gemini (7 s — limite por minuto do plano gratuito) |
 | `Gemini:TempoLimite` | Tempo máximo de uma chamada ao Gemini (2 min); passou disso, a geração fica indisponível (`503`) |
 | `Reserva:Habilitada` | Desde a entrega 07 ([ADR 012](../decisoes/012-reserva-em-segundo-plano.md)). Padrão `true`; `false` desliga a reserva em segundo plano inteira (nenhuma geração automática) — usado pelos testes de integração (`FabricaDaApi`) |
-| `Reserva:Temas` | Temas cuja reserva é reposta ao subir a API; vazio usa o padrão — desde a entrega 08, os 4 temas do A2 (`["cafe", "restaurante", "saude", "trabalho"]`) |
+| `Reserva:Temas` | Temas cuja reserva é reposta, para cada usuário com conta, ao subir a API, ao criar a conta e ao entrar (desde a entrega 13; antes, só para `Reserva:UsuarioId`, removida); vazio usa o padrão — desde a entrega 08, os 4 temas do A2 (`["cafe", "restaurante", "saude", "trabalho"]`) |
 | `Reserva:AtrasoAoIniciar` | Espera antes de atender o primeiro pedido de reserva ao subir (padrão 20 s), para o banco e a voz terminarem de subir |
 
 A API escuta em `http://localhost:5100` (`Properties/launchSettings.json`).
@@ -209,11 +216,15 @@ Desde a entrega 09 ([ADR 013](../decisoes/013-front-na-solucao-e-f5-unico.md)), 
 
 ## Usuário atual
 
-Enquanto não há login, `UsuarioUnico` responde sempre o usuário 1. Quando o login chegar, só essa implementação muda.
+Desde a entrega 13 ([ADR 015](../decisoes/015-contas-com-identity-e-cookie.md)), `UsuarioDaSessao` (`Usuarios/UsuarioDaSessao.cs`, no lugar de `UsuarioUnico`, que respondia sempre o usuário 1) lê o usuário das claims do cookie, via `IHttpContextAccessor`: `Id` da claim `idioma.usuario` (o `Usuario` do domínio, gravada pela `FabricaDeClaimsDaConta` da Infraestrutura) e `Nome` do nome de usuário (`ClaimTypes.Name`). Só é usado em rotas que exigem sessão — sem ela, a requisição já parou com `401`.
+
+O cookie é cifrado pelo Data Protection padrão do ASP.NET Core (no Windows, chaves no perfil do usuário), então a sessão sobrevive a reinícios da API. A proteção contra CSRF é o `SameSite=Strict`: o front fala com a API pela mesma origem (o proxy `/api` do Vite).
 
 ## Testes
 
 `tests/Idioma.Testes/Api/` sobe a API inteira com `WebApplicationFactory` (`FabricaDaApi`) contra o banco `IdiomaTestes`, recriado a cada execução.
+
+Desde a entrega 13, `FabricaDaApi` sobrescreve `CreateHost` para criar a conta **"Natan"** (`CadastroDeContas`, senha `SenhaDoNatan`) logo depois de subir — sempre a primeira conta, então herda o usuário 1 em qualquer ordem dos testes. Como toda rota exige sessão, os testes usam `CriarClienteDoNatan()` (um `HttpClient` que entrou com `POST /api/sessao` e guarda o cookie) ou `CriarClienteComNovaConta()` (cadastra um nome único, `NomeUnico()`, e devolve o cliente com a sessão dela). `ContasApiTestes` e `SessaoApiTestes` cobrem o contrato inteiro: cadastro `201`/`400`/`409` (inclusive em outra caixa), a herança do usuário 1 e a conta seguinte com usuário próprio (XP 0), entrar `200` (nome gravado, mesmo digitado em outra caixa) / `401` / `423` na 5.ª senha errada, sair (`204`, inclusive sem sessão), `401` sem `Location` em cada rota protegida e com cookie adulterado, e os atributos do cookie (`httponly`, `samesite=strict`, sem `secure` em HTTP, `expires` em ~30 dias só com `lembrar`; o cadastro abre sessão do navegador). Cadastro e entrada pedem a reserva de todos os temas (`FilaDeReservaFalsa.UsuariosRepostos`).
 
 As classes de teste de API ficam na coleção `Api` (`ColecaoDaApi`, com `[CollectionDefinition("Api")]` e `ICollectionFixture<FabricaDaApi>`): compartilham uma única `FabricaDaApi`, recriam o banco `IdiomaTestes` uma vez e não rodam em paralelo.
 

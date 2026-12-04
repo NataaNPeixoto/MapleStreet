@@ -52,10 +52,22 @@ Abrir `http://localhost:5173`. O Vite usa `strictPort`: se a 5173 estiver ocupad
 
 Na primeira vez, a API baixa o modelo de voz Kokoro (~156 MB) em segundo plano para `%LOCALAPPDATA%\Idioma\modelos\` (ver [ADR 010](../decisoes/010-voz-local-com-kokoro.md) e [infraestrutura.md](../camadas/infraestrutura.md)); acompanhe o progresso no log do console (`Modelo de voz: N% baixado...`). Enquanto o modelo não termina de baixar/carregar, a história é jogável normalmente, com a voz do navegador. Para trocar a voz de um personagem depois: editar o `HasData` em `PersonagemConfiguracao` e gerar uma nova migration, ou rodar um `UPDATE` direto na tabela `Personagens` do banco local — como o hash do cache de áudio inclui a voz, o áudio antigo simplesmente deixa de ser usado, sem precisar apagar nada.
 
+### Criar a primeira conta (desde a entrega 13)
+
+Desde a entrega 13 ([ADR 015](../decisoes/015-contas-com-identity-e-cookie.md)), o app exige uma conta (nome de usuário + senha). Na primeira subida depois de atualizar, a migration `AdicionaContas` só cria as tabelas das contas — vazias; nada do progresso existente é apagado.
+
+1. Abrir o app e escolher **criar conta** (`POST /api/contas`). Nome de usuário de 3 a 20 caracteres (letras sem acento, números, `.`, `_`, `-`), senha de 8 a 100.
+2. **A primeira conta criada herda o progresso que já existe** (o usuário 1, "Natan": XP, tentativas, palavras para reforçar, histórias geradas), e o nome mostrado no app passa a ser o nome de usuário escolhido. Por isso, crie a sua conta **antes** de deixar outra pessoa se cadastrar.
+3. As contas seguintes começam do zero, no A2, cada uma com o próprio progresso e a própria reserva.
+
+Para conferir quem herdou: `SELECT c.UserName, c.UsuarioId, u.Nome FROM Contas c JOIN Usuarios u ON u.Id = c.UsuarioId` no banco `Idioma` (a conta com `UsuarioId = 1` é a herdeira).
+
+Sem sessão, toda rota da API responde `401`. Com "lembrar de mim", a sessão dura 30 dias no navegador; 5 senhas erradas seguidas bloqueiam a conta por 5 minutos. Não há recuperação de senha: se esquecer, apague a conta no banco (`DELETE FROM Contas WHERE UserName = '...'`) e crie de novo — o progresso continua no usuário, e a nova conta só o herda se for do usuário 1 (que volta a ficar sem conta).
+
 ## Testes
 
 ```powershell
-dotnet test              # unidade + integração (cria o banco IdiomaTestes no LocalDB)
+dotnet test              # unidade + integração (cria os bancos IdiomaTestes e IdiomaTestesContas no LocalDB)
 npm test --prefix web
 ```
 

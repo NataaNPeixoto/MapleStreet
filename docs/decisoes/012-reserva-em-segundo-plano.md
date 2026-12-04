@@ -1,6 +1,6 @@
 # 012 — Reserva em segundo plano com áudio antecipado
 
-**Situação:** aceita (2026-11-20)
+**Situação:** aceita (2026-11-20) — desde a entrega 13, a subida repõe os temas de cada usuário com conta, e `Reserva:UsuarioId` saiu (ver [ADR 015](015-contas-com-identity-e-cookie.md))
 
 ## Contexto
 

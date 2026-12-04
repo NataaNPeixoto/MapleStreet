@@ -6,11 +6,12 @@ Orquestra os casos de uso. Conhece o domínio e declara, por interfaces, tudo o 
 
 | Interface | Para quê | Implementação atual |
 |---|---|---|
-| `IUsuarioAtual` | Saber quem está usando o app | `UsuarioUnico` na API (sempre o usuário 1) |
-| `IRepositorioDeUsuarios` | Carregar o usuário com nível, temas e personagens | `RepositorioDeUsuarios` na Infraestrutura |
+| `IUsuarioAtual` | Saber quem está usando o app: `Id` do usuário e `Nome` (nome de usuário) da sessão aberta | `UsuarioDaSessao` na API (lê as claims do cookie; desde a entrega 13 — antes, `UsuarioUnico`, sempre o usuário 1) |
+| `IServicoDeContas` | Contas e sessão (desde a entrega 13, ver [ADR 015](../decisoes/015-contas-com-identity-e-cookie.md)): `CriarEEntrar` (cria a conta — a primeira herda o usuário 1 — e abre a sessão; `null` se o nome estiver em uso), `Entrar` (confere a senha, conta as erradas para o bloqueio e abre a sessão; devolve `ResultadoDaEntrada` com `SituacaoDaEntrada` `Aberta`/`Incorreta`/`Bloqueada`) e `Sair` | `ServicoDeContas` na Infraestrutura (ASP.NET Identity); `ServicoDeContasFalso` nos testes |
+| `IRepositorioDeUsuarios` | Carregar o usuário com nível, temas e personagens; listar os usuários com conta (`ListarIdsComConta`, desde a entrega 13, usado pela reserva ao subir) | `RepositorioDeUsuarios` na Infraestrutura |
 | `IRepositorioDeNiveis` | Achar o nível seguinte por `Ordem` (`ObterSeguinte`, sem os temas; nulo se não houver — desde a entrega 08) | `RepositorioDeNiveis` na Infraestrutura; `NiveisFalsos` nos testes |
 | `IRepositorioDeHistorias` | Carregar a história-base de um tema (`ObterBaseDoTema`), uma história por id (`ObterPorId`), a história gerada `Pronta` mais antiga do usuário num tema (`ObterGeradaPronta`), as histórias-base prontas de cada tema (`ListarBasesProntas`) e, desde a entrega 07, as histórias geradas `Pronta` de cada tema do usuário (`ListarGeradasProntas`), sempre com o tema, as participações e os personagens; marcar uma história gerada como jogada (`MarcarComoJogada`) | `RepositorioDeHistorias` na Infraestrutura |
-| `IFilaDeReserva` | Enfileirar a reposição da reserva de um tema para um usuário (`Enfileirar`), sem esperar o resultado (ver [ADR 012](../decisoes/012-reserva-em-segundo-plano.md)) | `ServicoDeReserva` na Infraestrutura; `FilaDeReservaFalsa` nos testes (só anota os pedidos) |
+| `IFilaDeReserva` | Enfileirar a reposição da reserva de um tema para um usuário (`Enfileirar`), ou de todos os temas configurados (`EnfileirarTodosOsTemas`, desde a entrega 13: ao criar a conta e ao entrar), sem esperar o resultado (ver [ADR 012](../decisoes/012-reserva-em-segundo-plano.md)) | `ServicoDeReserva` na Infraestrutura; `FilaDeReservaFalsa` nos testes (só anota os pedidos) |
 | `IUnidadeDeTrabalho` | Gravar de uma vez tudo o que os repositórios alteraram (`Salvar`) | O próprio `IdiomaDbContext`, na Infraestrutura |
 | `IRepositorioDeTentativas` | Adicionar uma tentativa (`Adicionar`) e listar as do usuário, com a história e o tema de cada uma, da mais recente para a mais antiga (`ListarDoUsuario`) | `RepositorioDeTentativas` na Infraestrutura |
 | `IRepositorioDePalavras` | Listar as palavras do usuário com rastreamento (`ListarDoUsuario`) e adicionar uma nova (`Adicionar`) — as alterações são gravadas pela unidade de trabalho | `RepositorioDePalavras` na Infraestrutura |
@@ -26,9 +27,18 @@ Orquestra os casos de uso. Conhece o domínio e declara, por interfaces, tudo o 
 - `ErroDeValidacao` (`Comum/ErroDeValidacao.cs`): exceção para dados enviados que não fazem sentido para a operação (ex.: respostas que não cobrem exatamente as interações da história). A API traduz essa exceção em `400` (ver [api.md](api.md)).
 - `TextoOuVozInvalidos` (`Audios/TextoOuVozInvalidos.cs`): o gerador de voz não conseguiu transformar o texto em fala (ex.: só emoji, ou nenhum fonema reconhecido) ou a voz pedida não existe; `PrepararAudio` converte essa exceção em `ErroDeValidacao` (400), para não vazar um tipo da Infraestrutura.
 - `VozIndisponivel` (`Audios/VozIndisponivel.cs`): o modelo de voz ainda está sendo baixado ou carregado; a API traduz em `503`.
+- `CamposInvalidos`, `NomeDeUsuarioEmUso`, `EntradaRecusada` e `ContaBloqueada` (`Contas/`, desde a entrega 13): recusas do cadastro e da entrada; a API traduz em `400` (com as mensagens por campo), `409`, `401` e `423`. As mensagens (`Message`) são as que o front mostra.
 - `GeracaoIndisponivel` (`Geracao/GeracaoIndisponivel.cs`): o Gemini não respondeu (sem chave configurada, cota esgotada, erro HTTP incluindo `402`/`4xx`/`5xx`, ou tempo esgotado); a API traduz em `503` (ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md)). Também é o sinal que o `ServicoDeReserva` usa para decidir se reagenda uma reposição (ver [ADR 012](../decisoes/012-reserva-em-segundo-plano.md)).
 
 ## Casos de uso
+
+### `CriarConta` e `Entrar` (`Contas/`, desde a entrega 13)
+
+Ver [ADR 015](../decisoes/015-contas-com-identity-e-cookie.md).
+
+- **`RegrasDaConta`:** `NormalizarNome` tira os espaços das pontas; `Validar(nome, senha)` devolve as mensagens por campo (chaves `nomeDeUsuario` e `senha`, as mesmas do JSON): nome vazio ("Informe o nome de usuário."), fora de 3 a 20 caracteres ("O nome de usuário deve ter de 3 a 20 caracteres.") ou com caractere fora de `CaracteresDoNome` — letras sem acento, dígitos, `.`, `_`, `-` ("Use só letras sem acento, números, ponto (.), hífen (-) ou sublinhado (_)."); senha vazia ("Informe a senha."), com menos de 8 ("A senha deve ter pelo menos 8 caracteres.") ou mais de 100 caracteres ("A senha deve ter no máximo 100 caracteres."). Sem exigência de símbolo, maiúscula ou dígito.
+- **`CriarConta.Executar(NovaContaDto)`:** normaliza e valida (erros → `CamposInvalidos`, com `Erros` por campo; a API responde 400); chama `IServicoDeContas.CriarEEntrar` (`null` → `NomeDeUsuarioEmUso`, 409); pede `IFilaDeReserva.EnfileirarTodosOsTemas` do usuário da conta e devolve `SessaoDto(Nome)`.
+- **`Entrar.Executar(PedidoDeEntradaDto)`:** nome (normalizado) ou senha vazios → `EntradaRecusada` (401) sem chamar o serviço; senão `IServicoDeContas.Entrar` com o `Lembrar`: `Aberta` → pede a reserva de todos os temas e devolve `SessaoDto` com o nome **como foi cadastrado** (entrar como "NATAN" devolve "Natan"); `Incorreta` → `EntradaRecusada`; `Bloqueada` → `ContaBloqueada` (423).
 
 ### `ObterInicio`
 
@@ -120,12 +130,12 @@ Ordena os participantes de um tema para o front: o protagonista primeiro, depois
 
 ## DTOs
 
-Os DTOs (`InicioDto`, `NivelDto`, `ProximoNivelDto`, `TemaResumoDto`, `ContinuarDto`, `PersonagemResumoDto`, `HistoriaDto`, `TemaDaHistoriaDto`, `PersonagemDaHistoriaDto`, `NovaTentativaDto`, `RespostaEnviadaDto`, `ResultadoDaTentativaDto`, `HistoricoDto`, `HistoricoDoTemaDto`, `HistoriaJogadaDto`, `ResultadoDaGeracaoDto`...) são o contrato com a API e o front. Entidades nunca saem desta camada; `HistoriaDto` leva o `ConteudoDaHistoria` do Domínio porque ele já é um modelo de valor, não uma entidade (ver [dominio.md](dominio.md)). `PedidoDeGeracao` (`Geracao/PedidoDeGeracao.cs`) não é um DTO de API: é o contrato interno entre `GerarHistoria` e `IGeradorDeHistorias`/`IRevisorDeHistorias`, com tudo que o Gemini recebe (nível, tema, participantes, situações recentes, palavras de reforço e os erros da tentativa anterior). `ResultadoDaReposicao` (`Reserva/ResultadoDaReposicao.cs`) também não é um DTO de API: é o resultado interno de `ReporReserva` para o `ServicoDeReserva` (Infraestrutura) decidir o que logar e se reagenda.
+Os DTOs (`InicioDto`, `NivelDto`, `ProximoNivelDto`, `TemaResumoDto`, `ContinuarDto`, `PersonagemResumoDto`, `HistoriaDto`, `TemaDaHistoriaDto`, `PersonagemDaHistoriaDto`, `NovaTentativaDto`, `RespostaEnviadaDto`, `ResultadoDaTentativaDto`, `HistoricoDto`, `HistoricoDoTemaDto`, `HistoriaJogadaDto`, `ResultadoDaGeracaoDto`, e desde a entrega 13 `NovaContaDto`, `PedidoDeEntradaDto` e `SessaoDto`...) são o contrato com a API e o front. Entidades nunca saem desta camada; `HistoriaDto` leva o `ConteudoDaHistoria` do Domínio porque ele já é um modelo de valor, não uma entidade (ver [dominio.md](dominio.md)). `PedidoDeGeracao` (`Geracao/PedidoDeGeracao.cs`) não é um DTO de API: é o contrato interno entre `GerarHistoria` e `IGeradorDeHistorias`/`IRevisorDeHistorias`, com tudo que o Gemini recebe (nível, tema, participantes, situações recentes, palavras de reforço e os erros da tentativa anterior). `ResultadoDaReposicao` (`Reserva/ResultadoDaReposicao.cs`) também não é um DTO de API: é o resultado interno de `ReporReserva` para o `ServicoDeReserva` (Infraestrutura) decidir o que logar e se reagenda.
 
 ## Registro
 
-`AdicionarAplicacao()` registra os casos de uso no contêiner de injeção de dependência (incluindo `ReporReserva`, `AddScoped`) e um `TimeProvider.System` como singleton (usado por `RegistrarTentativa`/`GerarHistoria` para saber a hora atual; os testes substituem por um `TimeProvider` falso). `IFilaDeReserva` não é registrada aqui: quem a implementa é a Infraestrutura (`ServicoDeReserva`, ver [infraestrutura.md](infraestrutura.md)).
+`AdicionarAplicacao()` registra os casos de uso no contêiner de injeção de dependência (incluindo `ReporReserva`, `CriarConta` e `Entrar`, `AddScoped`) e um `TimeProvider.System` como singleton (usado por `RegistrarTentativa`/`GerarHistoria` para saber a hora atual; os testes substituem por um `TimeProvider` falso). `IFilaDeReserva` não é registrada aqui: quem a implementa é a Infraestrutura (`ServicoDeReserva`, ver [infraestrutura.md](infraestrutura.md)).
 
 ## Testes
 
-`tests/Idioma.Testes/Aplicacao/` testa os casos de uso com repositórios falsos, sem banco.
+`tests/Idioma.Testes/Aplicacao/` testa os casos de uso com repositórios falsos, sem banco. `CriarContaTestes` e `EntrarTestes` (entrega 13) usam `ServicoDeContasFalso` e `FilaDeReservaFalsa` (que anota também `UsuariosRepostos`) para conferir as regras e mensagens, o nome normalizado, a recusa sem chamar o serviço e o pedido de reserva só quando a sessão abre.

@@ -71,14 +71,14 @@ Cookie: `idioma.sessao`, `HttpOnly`, `SameSite=Strict`, `Secure` só quando a re
 
 **Arquivos:** criar `src/Idioma.Aplicacao/Contas/*`; testes `tests/Idioma.Testes/Aplicacao/CriarContaTestes.cs`, `EntrarTestes.cs`; dublê `ServicoDeContasFalso` em `tests/Idioma.Testes/Aplicacao/Dubles.cs`.
 
-- [ ] **Passo 1: testes que falham** — `CriarContaTestes`:
+- [x] **Passo 1: testes que falham** — `CriarContaTestes`:
   - nome válido (`"  natan.p "` → `"natan.p"`), senha de 8 → chama `CriarEEntrar("natan.p", senha)`, devolve `SessaoDto("natan.p")` e pede `EnfileirarTodosOsTemas(usuarioId)`;
   - `[Theory]` nomes inválidos (`""`, `"ab"`, 21 caracteres, `"joão"`, `"com espaço"`, `"a/b"`) → `CamposInvalidos` com `Erros["nomeDeUsuario"]`; senhas inválidas (`null`, 7 e 101 caracteres) → `Erros["senha"]`; os dois juntos → as duas chaves; o serviço não é chamado;
   - serviço devolve `null` → `NomeDeUsuarioEmUso`, nada enfileirado.
   
   `EntrarTestes`: aberta → `SessaoDto(nome)` + `EnfileirarTodosOsTemas`; incorreta → `EntradaRecusada`; bloqueada → `ContaBloqueada`; nome ou senha vazios → `EntradaRecusada` sem chamar o serviço; `lembrar` é repassado.
-- [ ] **Passo 2:** `dotnet test --filter "FullyQualifiedName~CriarContaTestes|FullyQualifiedName~EntrarTestes"` → falha de compilação.
-- [ ] **Passo 3: implementação mínima**
+- [x] **Passo 2:** `dotnet test --filter "FullyQualifiedName~CriarContaTestes|FullyQualifiedName~EntrarTestes"` → falha de compilação.
+- [x] **Passo 3: implementação mínima**
 
 ```csharp
 // RegrasDaConta.cs
@@ -110,29 +110,29 @@ public sealed class CriarConta(IServicoDeContas contas, IFilaDeReserva reserva)
 ```
 
   Mensagens: "Informe o nome de usuário.", "O nome de usuário deve ter de 3 a 20 caracteres.", "Use só letras sem acento, números, ponto (.), hífen (-) ou sublinhado (_).", "Informe a senha.", "A senha deve ter pelo menos 8 caracteres.", "A senha deve ter no máximo 100 caracteres." Registrar `CriarConta` e `Entrar` em `AdicionarAplicacao`. `IFilaDeReserva` ganha `EnfileirarTodosOsTemas(int usuarioId)` (o `FilaDeReservaFalsa` anota em `UsuariosRepostos`; o `ServicoDeReserva` implementa na Tarefa 4).
-- [ ] **Passo 4:** os testes passam.
-- [ ] **Passo 5:** commit "Adiciona os casos de uso de criar conta e entrar".
+- [x] **Passo 4:** os testes passam.
+- [x] **Passo 5:** commit "Adiciona os casos de uso de criar conta e entrar".
 
 ### Tarefa 2: Identity na Infraestrutura, tabelas e migration
 
 **Arquivos:** `Idioma.Infraestrutura.csproj`, `Contas/ContaDeUsuario.cs`, `Contas/TiposDeClaim.cs`, `Contas/FabricaDeClaimsDaConta.cs`, `Dados/Configuracoes/ContaDeUsuarioConfiguracao.cs`, `Dados/IdiomaDbContext.cs`, `InjecaoDeDependencia.cs`, migration.
 
-- [ ] `PackageReference Microsoft.AspNetCore.Identity.EntityFrameworkCore 10.0.14` + `FrameworkReference Microsoft.AspNetCore.App`.
-- [ ] `IdiomaDbContext : IdentityUserContext<ContaDeUsuario, int>`; `OnModelCreating` chama `base.OnModelCreating` antes de `ApplyConfigurationsFromAssembly` e renomeia as tabelas (`Contas`, `ClaimsDasContas`, `LoginsDasContas`, `TokensDasContas`, passkeys se houver). Sem papéis (roles): o app não tem perfis.
-- [ ] `ContaDeUsuarioConfiguracao`: `HasOne(c => c.Usuario).WithOne().HasForeignKey<ContaDeUsuario>(c => c.UsuarioId).OnDelete(Restrict)` + índice único em `UsuarioId` (é ele que impede duas contas de herdarem o usuário 1).
-- [ ] `AddIdentityCore<ContaDeUsuario>(opcoes)` com usuário (`AllowedUserNameCharacters = RegrasDaConta.CaracteresDoNome`), senha (8, sem exigências), bloqueio (5 tentativas, 5 min, vale para contas novas), `.AddEntityFrameworkStores<IdiomaDbContext>().AddSignInManager().AddClaimsPrincipalFactory<FabricaDeClaimsDaConta>()`. A normalização padrão do Identity (`UpperInvariantLookupNormalizer`) faz a unicidade sem diferenciar maiúsculas (`NormalizedUserName` + índice único `UserNameIndex`).
-- [ ] Migration: `dotnet ef migrations add AdicionaContas --project src/Idioma.Infraestrutura --startup-project src/Idioma.Api --output-dir Dados/Migracoes --configuration Release` (Release porque a API do usuário pode estar rodando e travando `bin/Debug`). Conferir: `Up` só tem `CreateTable`/`CreateIndex`; nenhum `UpdateData` em `Historias`; `dotnet ef migrations has-pending-model-changes` limpo.
-- [ ] Testes existentes continuam verdes; commit "Adiciona as tabelas de contas do ASP.NET Identity".
+- [x] `PackageReference Microsoft.AspNetCore.Identity.EntityFrameworkCore 10.0.14` + `FrameworkReference Microsoft.AspNetCore.App`.
+- [x] `IdiomaDbContext : IdentityUserContext<ContaDeUsuario, int>`; `OnModelCreating` chama `base.OnModelCreating` antes de `ApplyConfigurationsFromAssembly` e renomeia as tabelas (`Contas`, `ClaimsDasContas`, `LoginsDasContas`, `TokensDasContas`, passkeys se houver). Sem papéis (roles): o app não tem perfis.
+- [x] `ContaDeUsuarioConfiguracao`: `HasOne(c => c.Usuario).WithOne().HasForeignKey<ContaDeUsuario>(c => c.UsuarioId).OnDelete(Restrict)` + índice único em `UsuarioId` (é ele que impede duas contas de herdarem o usuário 1).
+- [x] `AddIdentityCore<ContaDeUsuario>(opcoes)` com usuário (`AllowedUserNameCharacters = RegrasDaConta.CaracteresDoNome`), senha (8, sem exigências), bloqueio (5 tentativas, 5 min, vale para contas novas), `.AddEntityFrameworkStores<IdiomaDbContext>().AddSignInManager().AddClaimsPrincipalFactory<FabricaDeClaimsDaConta>()`. A normalização padrão do Identity (`UpperInvariantLookupNormalizer`) faz a unicidade sem diferenciar maiúsculas (`NormalizedUserName` + índice único `UserNameIndex`).
+- [x] Migration: `dotnet ef migrations add AdicionaContas --project src/Idioma.Infraestrutura --startup-project src/Idioma.Api --output-dir Dados/Migracoes --configuration Release` (Release porque a API do usuário pode estar rodando e travando `bin/Debug`). Conferir: `Up` só tem `CreateTable`/`CreateIndex`; nenhum `UpdateData` em `Historias`; `dotnet ef migrations has-pending-model-changes` limpo.
+- [x] Testes existentes continuam verdes; commit "Adiciona as tabelas de contas do ASP.NET Identity".
 
 ### Tarefa 3: Cadastro com a regra da primeira conta (TDD, banco próprio)
 
 **Arquivos:** `Contas/CadastroDeContas.cs`, `Contas/ServicoDeContas.cs`; teste `tests/Idioma.Testes/Infraestrutura/CadastroDeContasTestes.cs`.
 
-- [ ] **Teste que falha** (banco `IdiomaTestesContas`, recriado a cada teste com `EnsureDeleted` + `Migrate`, apagado no fim; `ServiceCollection` com `AddDbContext`, `AddLogging`, `AddIdentityCore` igual à produção via `AdicionarContas`):
+- [x] **Teste que falha** (banco `IdiomaTestesContas`, recriado a cada teste com `EnsureDeleted` + `Migrate`, apagado no fim; `ServiceCollection` com `AddDbContext`, `AddLogging`, `AddIdentityCore` igual à produção via `AdicionarContas`):
   - primeira conta → `UsuarioId == 1` e `Usuarios[1].Nome == nome escolhido`; segunda → usuário novo, nível A2, nome = nome de usuário, `UsuarioId != 1`;
   - nome repetido com outra caixa (`"Natan"` / `"NATAN"`) → `null`;
   - duas contas criadas ao mesmo tempo (escopos separados, `Task.WhenAll`) → exatamente uma com `UsuarioId == 1`.
-- [ ] **Implementação:**
+- [x] **Implementação:**
 
 ```csharp
 public sealed class CadastroDeContas(IdiomaDbContext banco, UserManager<ContaDeUsuario> contas, TimeProvider relogio)
@@ -154,25 +154,25 @@ public sealed class CadastroDeContas(IdiomaDbContext banco, UserManager<ContaDeU
 ```
 
   `TentarCriar` monta a conta (com `UsuarioId = 1` e o `Usuario` 1 renomeado no mesmo `SaveChanges`, ou com um `Usuario` novo no grafo), chama `UserManager.CreateAsync` (um único `SaveChanges` = uma transação), trata `DuplicateUserName` como nome em uso e, em `DbUpdateException`, limpa o rastreador e decide: nome já existe → em uso; senão → herança perdida para outra conta, cria com usuário novo.
-- [ ] `ServicoDeContas : IServicoDeContas` — `CriarEEntrar` (cadastro + `SignInManager.SignInAsync(conta, isPersistent: false)`), `Entrar` (`PasswordSignInAsync(nome, senha, lembrar, lockoutOnFailure: true)` → `Aberta`/`Incorreta`/`Bloqueada`; nome devolvido = `UserName` gravado), `Sair` (`SignOutAsync`).
-- [ ] `IRepositorioDeUsuarios.ListarIdsComConta` em `RepositorioDeUsuarios`.
-- [ ] Commit "Cria contas com a regra da primeira conta herdando o usuário 1".
+- [x] `ServicoDeContas : IServicoDeContas` — `CriarEEntrar` (cadastro + `SignInManager.SignInAsync(conta, isPersistent: false)`), `Entrar` (`PasswordSignInAsync(nome, senha, lembrar, lockoutOnFailure: true)` → `Aberta`/`Incorreta`/`Bloqueada`; nome devolvido = `UserName` gravado), `Sair` (`SignOutAsync`).
+- [x] `IRepositorioDeUsuarios.ListarIdsComConta` em `RepositorioDeUsuarios`.
+- [x] Commit "Cria contas com a regra da primeira conta herdando o usuário 1".
 
 ### Tarefa 4: Reserva por usuário com conta
 
 **Arquivos:** `Reserva/OpcoesDaReserva.cs`, `Reserva/ServicoDeReserva.cs`, `tests/Idioma.Testes/Infraestrutura/ServicoDeReservaTestes.cs`.
 
-- [ ] **Testes que falham:** ao subir, repõe os temas configurados de cada usuário com conta (dublê de `IRepositorioDeUsuarios` devolvendo `[1, 2]` → pedidos `(1,cafe),(1,trabalho),(2,cafe),(2,trabalho)`); sem contas, não gera nada; `EnfileirarTodosOsTemas(3)` enfileira os temas configurados para o usuário 3.
-- [ ] **Implementação:** remover `OpcoesDaReserva.UsuarioId`; depois de `AtrasoAoIniciar`, ler `ListarIdsComConta` num escopo (falha logada, a fila segue) e enfileirar `EnfileirarTodosOsTemas` de cada um; `EnfileirarTodosOsTemas` percorre `TemasParaRepor()`.
-- [ ] Commit "Repõe a reserva de cada usuário com conta".
+- [x] **Testes que falham:** ao subir, repõe os temas configurados de cada usuário com conta (dublê de `IRepositorioDeUsuarios` devolvendo `[1, 2]` → pedidos `(1,cafe),(1,trabalho),(2,cafe),(2,trabalho)`); sem contas, não gera nada; `EnfileirarTodosOsTemas(3)` enfileira os temas configurados para o usuário 3.
+- [x] **Implementação:** remover `OpcoesDaReserva.UsuarioId`; depois de `AtrasoAoIniciar`, ler `ListarIdsComConta` num escopo (falha logada, a fila segue) e enfileirar `EnfileirarTodosOsTemas` de cada um; `EnfileirarTodosOsTemas` percorre `TemasParaRepor()`.
+- [x] Commit "Repõe a reserva de cada usuário com conta".
 
 ### Tarefa 5: Sessão na API (cookie, 401, controllers)
 
 **Arquivos:** `Program.cs`, `Usuarios/UsuarioDaSessao.cs` (remove `UsuarioUnico.cs`), `Controllers/ContasController.cs`, `Controllers/SessaoController.cs`, `tests/Idioma.Testes/Api/*`.
 
-- [ ] **Fábrica de testes:** `CreateHost` cria a conta "Natan" (senha fixa dos testes) com `CadastroDeContas` logo depois de subir — sempre a primeira conta, então herda o usuário 1 em qualquer ordem de testes. `CriarClienteDoNatan()` (entra com `POST /api/sessao`, o `HttpClient` guarda o cookie) e `CriarClienteComNovaConta()` (nome único `t` + 12 hex). Testes existentes passam a usar `CriarClienteDoNatan()`.
-- [ ] **Testes que falham** (`ContasApiTestes`, `SessaoApiTestes`): cadastro 201 com `nome` + cookie e `GET /api/sessao` 200; 400 com `errors.nomeDeUsuario`/`errors.senha` em português; 409 com o `detail` exato (inclusive outra caixa); a segunda conta tem usuário próprio (`/api/inicio` com o próprio nome e XP 0; a conta Natan aponta para o usuário 1 no banco); entrar 200 (nome gravado, mesmo digitando em outra caixa); 401 com o `detail`; 423 na 5.ª senha errada e com a senha certa depois; sair 204 e `GET /api/sessao` 401 depois; `[Theory]` com cada rota protegida → 401 sem `Location`; cookie `idioma.sessao` com `httponly`, `samesite=strict`, sem `secure` em HTTP, com `expires` só quando `lembrar`; cadastro e entrada pedem `EnfileirarTodosOsTemas`.
-- [ ] **Implementação:**
+- [x] **Fábrica de testes:** `CreateHost` cria a conta "Natan" (senha fixa dos testes) com `CadastroDeContas` logo depois de subir — sempre a primeira conta, então herda o usuário 1 em qualquer ordem de testes. `CriarClienteDoNatan()` (entra com `POST /api/sessao`, o `HttpClient` guarda o cookie) e `CriarClienteComNovaConta()` (nome único `t` + 12 hex). Testes existentes passam a usar `CriarClienteDoNatan()`.
+- [x] **Testes que falham** (`ContasApiTestes`, `SessaoApiTestes`): cadastro 201 com `nome` + cookie e `GET /api/sessao` 200; 400 com `errors.nomeDeUsuario`/`errors.senha` em português; 409 com o `detail` exato (inclusive outra caixa); a segunda conta tem usuário próprio (`/api/inicio` com o próprio nome e XP 0; a conta Natan aponta para o usuário 1 no banco); entrar 200 (nome gravado, mesmo digitando em outra caixa); 401 com o `detail`; 423 na 5.ª senha errada e com a senha certa depois; sair 204 e `GET /api/sessao` 401 depois; `[Theory]` com cada rota protegida → 401 sem `Location`; cookie `idioma.sessao` com `httponly`, `samesite=strict`, sem `secure` em HTTP, com `expires` só quando `lembrar`; cadastro e entrada pedem `EnfileirarTodosOsTemas`.
+- [x] **Implementação:**
 
 ```csharp
 construtor.Services.AddHttpContextAccessor();
@@ -197,18 +197,18 @@ aplicacao.MapControllers().RequireAuthorization();
 ```
 
   `ContasController` e `SessaoController` com `[AllowAnonymous]` em `POST /api/contas`, `POST /api/sessao` e `DELETE /api/sessao`; `GET /api/sessao` exige sessão e devolve `SessaoDto(usuarioAtual.Nome)`. `CamposInvalidos` → `ValidationProblem` com as chaves do contrato e título "Dados inválidos."; `NomeDeUsuarioEmUso` → 409; `EntradaRecusada` → 401; `ContaBloqueada` → 423.
-- [ ] `dotnet build` sem avisos, `dotnet test` verde; commit "Exige sessão nas rotas da API e adiciona contas e sessão".
+- [x] `dotnet build` sem avisos, `dotnet test` verde; commit "Exige sessão nas rotas da API e adiciona contas e sessão".
 
 ### Tarefa 6: Verificação manual e banco do usuário
 
-- [ ] Publicar a API numa pasta temporária (`dotnet build src/Idioma.Api -o <temp>`), subir com `ConnectionStrings__Idioma` → `IdiomaVerificacao13`, `Reserva__Habilitada=false`, `Voz__Habilitada=false`, `ASPNETCORE_URLS=http://localhost:5198`; com `curl -c/-b` exercitar: 401 sem sessão, cadastro 400/201/409, `GET /api/sessao`, `/api/inicio` (a primeira conta herdou o usuário 1, renomeado para o nome escolhido), segunda conta, sair, entrar 401/200, bloqueio 423, `Set-Cookie`. Parar, apagar o banco e as pastas.
-- [ ] Conferir o SQL da migration (`dotnet ef migrations script <anterior> AdicionaContas`): só `CREATE TABLE`/`CREATE INDEX`.
+- [x] Publicar a API numa pasta temporária (`dotnet build src/Idioma.Api -o <temp>`), subir com `ConnectionStrings__Idioma` → `IdiomaVerificacao13`, `Reserva__Habilitada=false`, `Voz__Habilitada=false`, `ASPNETCORE_URLS=http://localhost:5198`; com `curl -c/-b` exercitar: 401 sem sessão, cadastro 400/201/409, `GET /api/sessao`, `/api/inicio` (a primeira conta herdou o usuário 1, renomeado para o nome escolhido), segunda conta, sair, entrar 401/200, bloqueio 423, `Set-Cookie`. Parar, apagar o banco e as pastas.
+- [x] Conferir o SQL da migration (`dotnet ef migrations script <anterior> AdicionaContas`): só `CREATE TABLE`/`CREATE INDEX`.
 
 ### Tarefa 7: Documentação
 
-- [ ] ADR 015 "Contas com ASP.NET Identity e cookie" (`docs/decisoes/015-contas-com-identity-e-cookie.md`).
-- [ ] `docs/camadas/{dominio,aplicacao,infraestrutura,api}.md`, `docs/arquitetura.md` (o usuário atual vem da sessão), spec (§2 login sai de "fica para depois"; §6.3 `ContaDeUsuario`; §6.4 rotas novas e 401; §13 entrega 13), guia `configurar-ambiente.md` (criar a primeira conta herda o progresso), `docs/README.md`, glossário.
-- [ ] Commit "Documenta as contas (ADR 015)".
+- [x] ADR 015 "Contas com ASP.NET Identity e cookie" (`docs/decisoes/015-contas-com-identity-e-cookie.md`).
+- [x] `docs/camadas/{dominio,aplicacao,infraestrutura,api}.md`, `docs/arquitetura.md` (o usuário atual vem da sessão), spec (§2 login sai de "fica para depois"; §6.3 `ContaDeUsuario`; §6.4 rotas novas e 401; §13 entrega 13), guia `configurar-ambiente.md` (criar a primeira conta herda o progresso), `docs/README.md`, glossário.
+- [x] Commit "Documenta as contas (ADR 015)".
 
 ---
 

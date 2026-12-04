@@ -1,6 +1,7 @@
 using System.Threading.Channels;
 using Idioma.Aplicacao.Geracao;
 using Idioma.Aplicacao.Reserva;
+using Idioma.Aplicacao.Usuarios;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -13,7 +14,8 @@ public sealed record PedidoDeReserva(int UsuarioId, string CodigoDoTema);
 
 /// Fila em memória da reserva (spec §4.3): atende um pedido por vez, na ordem, cada um num escopo de DI
 /// próprio, chamando `ReporReserva`. Um pedido igual a outro ainda pendente é ignorado.
-/// Ao subir, pede a reposição dos temas configurados (a fila não sobrevive a um reinício; é reconstruída assim).
+/// Ao subir, pede a reposição dos temas configurados de cada usuário com conta (a fila não sobrevive a um
+/// reinício; é reconstruída assim).
 /// `GeracaoIndisponivel` (cota, rede, sem chave) reagenda o pedido com espera crescente (1, 5 e 15 min) e depois
 /// desiste até o próximo gatilho; outras falhas são logadas e a fila segue.
 public sealed class ServicoDeReserva(
@@ -47,6 +49,7 @@ public sealed class ServicoDeReserva(
         Colocar(pedido);
     }
 
+    /// Os temas configurados (`OpcoesDaReserva.TemasParaRepor`), na ordem; ao criar a conta, ao entrar e ao subir.
     public void EnfileirarTodosOsTemas(int usuarioId)
     {
         foreach (var tema in opcoes.Value.TemasParaRepor())
@@ -67,18 +70,13 @@ public sealed class ServicoDeReserva(
             return;
         }
 
-        var temas = configuracao.TemasParaRepor();
-        foreach (var tema in temas)
-        {
-            Enfileirar(configuracao.UsuarioId, tema);
-        }
-
-        log.LogInformation("Reserva: repondo {Temas} do usuário {UsuarioId} daqui a {Segundos:F0} s.",
-            string.Join(", ", temas), configuracao.UsuarioId, configuracao.AtrasoAoIniciar.TotalSeconds);
+        log.LogInformation("Reserva: repondo {Temas} de cada usuário com conta daqui a {Segundos:F0} s.",
+            string.Join(", ", configuracao.TemasParaRepor()), configuracao.AtrasoAoIniciar.TotalSeconds);
 
         try
         {
             await Task.Delay(configuracao.AtrasoAoIniciar, relogio, cancelamento);
+            await ReporUsuariosComConta(cancelamento);
             await foreach (var pedido in fila.Reader.ReadAllAsync(cancelamento))
             {
                 lock (trava)
@@ -94,6 +92,30 @@ public sealed class ServicoDeReserva(
         {
             // A API está parando; os temas configurados são repostos na próxima subida.
         }
+    }
+
+    /// Lido depois da espera inicial (o banco já subiu). Uma falha aqui só é logada: os pedidos das
+    /// tentativas e das entradas continuam sendo atendidos.
+    private async Task ReporUsuariosComConta(CancellationToken cancelamento)
+    {
+        IReadOnlyList<int> usuarios;
+        try
+        {
+            await using var escopo = escopos.CreateAsyncScope();
+            usuarios = await escopo.ServiceProvider.GetRequiredService<IRepositorioDeUsuarios>().ListarIdsComConta(cancelamento);
+        }
+        catch (Exception erro) when (erro is not OperationCanceledException)
+        {
+            log.LogError(erro, "Reserva: não foi possível ler os usuários com conta; nada é reposto ao subir.");
+            return;
+        }
+
+        foreach (var usuarioId in usuarios)
+        {
+            EnfileirarTodosOsTemas(usuarioId);
+        }
+
+        log.LogInformation("Reserva: {Quantidade} usuário(s) com conta na fila de reposição.", usuarios.Count);
     }
 
     private void Colocar(PedidoDeReserva pedido)

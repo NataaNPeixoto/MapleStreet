@@ -15,6 +15,9 @@ internal sealed class UsuariosFalsos(Usuario? usuario) : IRepositorioDeUsuarios
 {
     public Task<Usuario?> ObterComNivelETemas(int usuarioId, CancellationToken cancelamento)
         => Task.FromResult(usuario?.Id == usuarioId ? usuario : null);
+
+    public Task<IReadOnlyList<int>> ListarIdsComConta(CancellationToken cancelamento)
+        => Task.FromResult<IReadOnlyList<int>>(usuario is null ? [] : [usuario.Id]);
 }
 
 internal sealed class NiveisFalsos : IRepositorioDeNiveis

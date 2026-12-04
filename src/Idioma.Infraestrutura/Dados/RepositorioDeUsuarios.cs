@@ -15,4 +15,7 @@ public sealed class RepositorioDeUsuarios(IdiomaDbContext banco) : IRepositorioD
                         .ThenInclude(p => p.Personagem)
             .AsSplitQuery()
             .FirstOrDefaultAsync(u => u.Id == usuarioId, cancelamento);
+
+    public async Task<IReadOnlyList<int>> ListarIdsComConta(CancellationToken cancelamento)
+        => await banco.Contas.OrderBy(c => c.UsuarioId).Select(c => c.UsuarioId).ToListAsync(cancelamento);
 }

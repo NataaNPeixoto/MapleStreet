@@ -269,7 +269,7 @@ Emoções válidas: `neutra`, `feliz`, `triste`, `confusa`, `surpresa`. `falante
 
 ### 7.3 Validação (C#, em `Idioma.Dominio`, `ValidadorDeHistoria`)
 
-Uma história só vira **Pronta** se passar em todas as regras (14 regras ao todo, cada uma devolvendo mensagens em português que citam o passo):
+Uma história só vira **Pronta** se passar em todas as regras (15 regras ao todo — a 15ª exige terceira pessoa, sem "você", na narração, nas perguntas e nas dicas — cada uma devolvendo mensagens em português que citam o passo):
 
 1. **Estrutura:** desserializa no modelo (leitura estrita — campo obrigatório ausente ou `emocao` fora do texto vira erro de contrato); falantes existem no tema; emoções válidas; 8–14 falas; exatamente 4 interações, uma de cada tipo; começa com narração; termina com fala; nunca duas interações seguidas.
 2. **Coerência:** trechos concatenados = texto da fala; `correta` dentro das opções, sem opções vazias ou repetidas; na escuta, a opção correta precisa ser o próprio `audio` (o que o aluno de fato ouve); o `audio` aparece, como palavras inteiras, numa fala anterior do mesmo falante; `textoAntes + resposta + textoDepois` (com o mesmo espaçamento do front) corresponde à `falaSeguinte` do completar; a `falaSeguinte` de "sua vez" repete exatamente a opção correta.

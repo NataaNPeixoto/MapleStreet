@@ -142,3 +142,29 @@ export interface AudioPreparado {
   duracao: number;
   fonemas: Fonema[];
 }
+
+// ---------- contas e sessão ----------
+
+/** `GET /api/sessao`, e a resposta de criar conta ou entrar. */
+export interface Sessao {
+  nome: string;
+}
+
+export interface DadosDeCadastro {
+  nomeDeUsuario: string;
+  senha: string;
+}
+
+export interface DadosDeEntrada extends DadosDeCadastro {
+  /** Manter conectado depois de fechar o navegador. */
+  lembrar: boolean;
+}
+
+/** Erros de criar conta ou entrar: por campo (400) ou uma mensagem geral (401, 409, 423, falha de rede). */
+export interface ErrosDeAcesso {
+  nomeDeUsuario?: string;
+  senha?: string;
+  geral?: string;
+}
+
+export type ResultadoDoAcesso = { ok: true; sessao: Sessao } | { ok: false; erros: ErrosDeAcesso };

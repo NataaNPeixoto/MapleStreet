@@ -132,5 +132,5 @@ export function montarTelaInicial(dados: Inicio): string {
         <ul class="lojas">${dados.temas.map(montarLoja).join('')}</ul>
       </section>
     </main>
-    ${montarNavegacao('inicio')}`;
+    ${montarNavegacao('inicio', dados.usuario.nome)}`;
 }

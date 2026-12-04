@@ -1,6 +1,6 @@
 import './estilos.css';
 import './historia/historia.css';
-import { obterHistoria, obterProximaHistoria } from './api/cliente';
+import { exigirSessao, obterHistoria, obterProximaHistoria, SemSessaoErro } from './api/cliente';
 import { TelaDaHistoria } from './historia/tela';
 import { montarObra } from './telas/fachadas';
 import { escaparHtml } from './util/html';
@@ -11,9 +11,11 @@ const raiz = document.querySelector<HTMLElement>('#historia')!;
 const parametros = new URLSearchParams(window.location.search);
 const id = parametros.get('id');
 
-(id ? obterHistoria(Number(id)) : obterProximaHistoria(parametros.get('tema') ?? 'cafe'))
-  .then(historia => new TelaDaHistoria(raiz, historia).iniciar())
+// Sem sessão, exigirSessao (ou a busca da história) manda para /bem-vindo.html.
+Promise.all([exigirSessao(), id ? obterHistoria(Number(id)) : obterProximaHistoria(parametros.get('tema') ?? 'cafe')])
+  .then(([, historia]) => new TelaDaHistoria(raiz, historia).iniciar())
   .catch((erro: Error) => {
+    if (erro instanceof SemSessaoErro) return;
     raiz.innerHTML = `<div class="erro-da-pagina">
       ${montarObra()}
       <h1>Esta loja não abriu</h1>

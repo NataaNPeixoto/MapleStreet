@@ -57,7 +57,7 @@ function montarResumo(jogadas: JogadaDoTema[]): string {
 }
 
 /** As jogadas vêm agrupadas por tema; a tela mostra todas juntas, da mais recente para a mais antiga, agrupadas por dia. */
-export function montarTelaDoHistorico(dados: Historico, agora = new Date()): string {
+export function montarTelaDoHistorico(dados: Historico, agora = new Date(), nome?: string): string {
   const jogadas: JogadaDoTema[] = dados.temas
     .flatMap(tema => tema.historias.map(jogada => ({ ...jogada, codigoDoTema: tema.codigo, nomeDoTema: tema.nome })))
     .sort((a, b) => Date.parse(b.concluidaEm) - Date.parse(a.concluidaEm));
@@ -82,5 +82,5 @@ export function montarTelaDoHistorico(dados: Historico, agora = new Date()): str
       <header class="titulo-da-pagina"><h1>Histórico</h1><p>Seus passeios pela Maple Street</p></header>
       ${conteudo}
     </main>
-    ${montarNavegacao('historico')}`;
+    ${montarNavegacao('historico', nome)}`;
 }

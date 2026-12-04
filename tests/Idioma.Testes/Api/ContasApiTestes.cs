@@ -69,7 +69,7 @@ public class ContasApiTestes(FabricaDaApi fabrica)
         Assert.False(resposta.Headers.Contains("Set-Cookie"));
         var erros = (await LerJson(resposta)).GetProperty("errors");
         Assert.Equal("O nome de usuário deve ter de 3 a 20 caracteres.", erros.GetProperty("nomeDeUsuario")[0].GetString());
-        Assert.Equal("A senha deve ter pelo menos 8 caracteres.", erros.GetProperty("senha")[0].GetString());
+        Assert.Equal("A senha deve ter de 8 a 100 caracteres.", erros.GetProperty("senha")[0].GetString());
     }
 
     [Fact]

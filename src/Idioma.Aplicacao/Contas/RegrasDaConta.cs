@@ -32,8 +32,7 @@ public static class RegrasDaConta
         }
 
         var erroDaSenha = string.IsNullOrEmpty(senha) ? "Informe a senha."
-            : senha.Length < TamanhoMinimoDaSenha ? "A senha deve ter pelo menos 8 caracteres."
-            : senha.Length > TamanhoMaximoDaSenha ? "A senha deve ter no máximo 100 caracteres."
+            : senha.Length is < TamanhoMinimoDaSenha or > TamanhoMaximoDaSenha ? "A senha deve ter de 8 a 100 caracteres."
             : null;
         if (erroDaSenha is not null)
         {

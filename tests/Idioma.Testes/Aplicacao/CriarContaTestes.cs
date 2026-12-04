@@ -54,7 +54,7 @@ public class CriarContaTestes
     [Theory]
     [InlineData(null, "Informe a senha.")]
     [InlineData("", "Informe a senha.")]
-    [InlineData("1234567", "A senha deve ter pelo menos 8 caracteres.")]
+    [InlineData("1234567", "A senha deve ter de 8 a 100 caracteres.")]
     public async Task Senha_invalida_e_recusada(string? senha, string mensagem)
     {
         var erro = await Assert.ThrowsAsync<CamposInvalidos>(() => Criar().Executar(new NovaContaDto("natan", senha), CancellationToken.None));
@@ -69,7 +69,7 @@ public class CriarContaTestes
         var longa = await Assert.ThrowsAsync<CamposInvalidos>(() => Criar().Executar(new NovaContaDto("natan", new string('a', 101)), CancellationToken.None));
         await Criar().Executar(new NovaContaDto("natan", new string('a', 100)), CancellationToken.None);
 
-        Assert.Equal(["A senha deve ter no máximo 100 caracteres."], longa.Erros["senha"]);
+        Assert.Equal(["A senha deve ter de 8 a 100 caracteres."], longa.Erros["senha"]);
         Assert.Single(contas.Criadas);
     }
 

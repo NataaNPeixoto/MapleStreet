@@ -340,4 +340,31 @@ public class ValidadorDeHistoriaTestes
         Assert.Single(erros);
         AssertCitaOPasso(erros, 0);
     }
+
+    [Fact]
+    public void Regra_15_pergunta_com_voce_mistura_o_aluno_com_a_personagem()
+    {
+        var suaVez = Passo<PassoSuaVez>(SuaVez) with { Pergunta = "Marcus pergunta se você quer algo para comer. O que a Lia deveria responder?" };
+
+        var erros = Validar(Trocar(SuaVez, suaVez));
+
+        var erro = Assert.Single(erros);
+        Assert.StartsWith($"Passo {SuaVez}:", erro);
+        Assert.Contains("terceira pessoa", erro);
+    }
+
+    [Fact]
+    public void Regra_15_vale_para_a_narracao_e_a_dica_mas_nao_para_as_falas()
+    {
+        var narracao = new PassoDeNarracao("Você entra no café da esquina.");
+        var completar = Passo<PassoDeCompletar>(Completar) with { Dica = "Em português: \"Aqui está, voce.\"" };
+
+        var erros = Validar(Trocar(Completar, completar) with { Passos = [narracao, .. Trocar(Completar, completar).Passos.Skip(1)] });
+
+        Assert.Equal(2, erros.Count);
+        AssertCitaOPasso(erros, 0);
+        AssertCitaOPasso(erros, Completar);
+        // As traduções das falas ("O que você gostaria de beber?") continuam livres: é o personagem falando.
+        Assert.Empty(Validar(Base));
+    }
 }

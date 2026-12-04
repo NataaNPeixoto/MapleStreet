@@ -47,11 +47,12 @@ public static class MontadorDoPrompt
             CONTENT
             - "titulo" in English and "tituloPt" in Portuguese (max 120 characters each). "situacao" is a short Portuguese label for the situation (e.g. "pedir um muffin para viagem").
             - Questions, comprehension options, hints, the narration and every "pt" are in Brazilian Portuguese; dialogue, "suaVez" and "escuta" options are in English.
+            - The narration, every "pergunta" and every "dica" talk ABOUT the characters in the third person, by name, with the article as in natural Brazilian Portuguese ("a Lia", "o Marcus"). Never use "você"/"vocês" in them and never mix the learner with the protagonist. Right: "O Marcus pergunta se a Lia quer algo para comer. O que ela deveria responder?". Wrong: "Marcus pergunta se você quer algo para comer. O que a Lia deveria responder?". ("você" is fine inside the "pt" translation of a character's line.) Questions must be clear, complete sentences that a Brazilian reads without effort.
             - Each character keeps their personality and way of speaking. Friendly, everyday situations, appropriate for all ages.
             - Write a NEW situation: do not repeat the recent situations listed in the request.
             - REINFORCEMENT WORDS ARE REQUIRED: when the request lists reinforcement words (words the learner keeps getting wrong), use at least half of them (ideally all), word for word in the English lines of the dialogue ("fala" or "falaSeguinte"), not only in questions or options. When possible, make a reinforcement word the "termo" of an interaction and list it in "vocabulario" with "reforco": true.
 
-            BEFORE ANSWERING, CHECK: no two interactions in a row; exactly one of each interaction type; 8 to 14 spoken lines; "falaSeguinte" of "suaVez" equals the correct option; "textoAntes" + " " + "respostas"[0] + "textoDepois" equals "falaSeguinte" of "completar"; both "falaSeguinte" have "falante": "{{protagonista.Codigo}}"; "audio" appears word for word in an earlier "fala" of the same "falante".
+            BEFORE ANSWERING, CHECK: no two interactions in a row; exactly one of each interaction type; 8 to 14 spoken lines; "falaSeguinte" of "suaVez" equals the correct option; "textoAntes" + " " + "respostas"[0] + "textoDepois" equals "falaSeguinte" of "completar"; both "falaSeguinte" have "falante": "{{protagonista.Codigo}}"; "audio" appears word for word in an earlier "fala" of the same "falante"; no "você" in the narration, questions or hints.
 
             FORMAT EXAMPLE (only the format: write a different situation, with different lines)
             {{ExemploDeFormato()}}
@@ -99,6 +100,7 @@ public static class MontadorDoPrompt
         - an English line that a native American speaker would not naturally say;
         - a Portuguese translation ("pt", "tituloPt", "vocabulario") that is wrong or changes the meaning;
         - a question whose correct option is ambiguous, or that has more than one correct option, or whose "correta" points to a wrong answer;
+        - a Portuguese question, hint or narration that is confusing, unnatural for a Brazilian, or mixes persons (e.g. "você" for a character, or "você" and "a Lia" for the same person);
         - content that is inappropriate for all ages.
         Use "gravidade": "sugestao" for everything else (style, word choice, small improvements). Do not report matters of taste as "erro".
         Write "descricao" in Brazilian Portuguese, short and specific (quote the text you mean).

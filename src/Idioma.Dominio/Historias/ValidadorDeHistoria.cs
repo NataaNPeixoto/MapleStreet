@@ -135,6 +135,8 @@ public static partial class ValidadorDeHistoria
         var passo = passos[indice];
         var prefixo = $"Passo {indice}:";
 
+        ValidarTerceiraPessoa(passo, prefixo, erros);
+
         switch (passo)
         {
             case PassoDeNarracao narracao:
@@ -186,6 +188,31 @@ public static partial class ValidadorDeHistoria
                 break;
         }
     }
+
+    // Regra 15: narração, perguntas e dicas falam dos personagens pelo nome, em terceira pessoa.
+    // "você" aí mistura o aluno com a personagem ("Marcus pergunta se você quer... O que a Lia deveria responder?").
+    private static void ValidarTerceiraPessoa(Passo passo, string prefixo, List<string> erros)
+    {
+        (string Descricao, string? Texto)[] textos = passo switch
+        {
+            PassoDeNarracao narracao => [("a narração", narracao.Texto)],
+            PassoDeCompreensao compreensao => [("a pergunta", compreensao.Pergunta)],
+            PassoSuaVez suaVez => [("a pergunta", suaVez.Pergunta)],
+            PassoDeEscuta escuta => [("a pergunta", escuta.Pergunta)],
+            PassoDeCompletar completar => [("a pergunta", completar.Pergunta), ("a dica", completar.Dica)],
+            _ => [],
+        };
+        foreach (var (descricao, texto) in textos)
+        {
+            if (texto is not null && SegundaPessoa().IsMatch(texto))
+            {
+                erros.Add($"{prefixo} {descricao} (\"{texto}\") usa \"você\"; fale dos personagens pelo nome, em terceira pessoa (ex.: \"o Marcus pergunta se a Lia quer...\").");
+            }
+        }
+    }
+
+    [GeneratedRegex(@"\bvoc[êe]s?\b", RegexOptions.IgnoreCase)]
+    private static partial Regex SegundaPessoa();
 
     // Regras 5 e 6.
     private static void ValidarFala(string falante, IReadOnlyList<Trecho>? trechos, string prefixo, string descricao, ContextoDaValidacao contexto, List<string> erros)

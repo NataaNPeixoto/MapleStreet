@@ -47,6 +47,14 @@ public sealed class ServicoDeReserva(
         Colocar(pedido);
     }
 
+    public void EnfileirarTodosOsTemas(int usuarioId)
+    {
+        foreach (var tema in opcoes.Value.TemasParaRepor())
+        {
+            Enfileirar(usuarioId, tema);
+        }
+    }
+
     protected override async Task ExecuteAsync(CancellationToken cancelamento)
     {
         // Libera a subida da API: todo o trabalho segue fora do caminho de inicialização.

@@ -1,4 +1,5 @@
 using Idioma.Aplicacao.Comum;
+using Idioma.Aplicacao.Contas;
 using Idioma.Aplicacao.Geracao;
 using Idioma.Aplicacao.Historias;
 using Idioma.Aplicacao.Niveis;
@@ -193,5 +194,44 @@ public sealed class FilaDeReservaFalsa : IFilaDeReserva
         pedidos.Enqueue((usuarioId, codigoDoTema));
     }
 
-    public void Limpar() => pedidos.Clear();
+    private readonly System.Collections.Concurrent.ConcurrentQueue<int> usuariosRepostos = new();
+
+    /// Os usuários com pedido de reposição de todos os temas (ao criar a conta e ao entrar).
+    public IReadOnlyList<int> UsuariosRepostos => usuariosRepostos.ToList();
+
+    public void EnfileirarTodosOsTemas(int usuarioId) => usuariosRepostos.Enqueue(usuarioId);
+
+    public void Limpar()
+    {
+        pedidos.Clear();
+        usuariosRepostos.Clear();
+    }
+}
+
+/// Contas em memória: anota as chamadas e devolve o que o teste mandar.
+internal sealed class ServicoDeContasFalso : IServicoDeContas
+{
+    public List<(string Nome, string Senha)> Criadas { get; } = [];
+    public List<(string Nome, string Senha, bool Lembrar)> Entradas { get; } = [];
+    public ContaAberta? AoCriar { get; set; } = new(7, "natan");
+    public ResultadoDaEntrada AoEntrar { get; set; } = new(SituacaoDaEntrada.Aberta, new ContaAberta(7, "Natan"));
+    public int Saidas { get; private set; }
+
+    public Task<ContaAberta?> CriarEEntrar(string nomeDeUsuario, string senha, CancellationToken cancelamento)
+    {
+        Criadas.Add((nomeDeUsuario, senha));
+        return Task.FromResult(AoCriar);
+    }
+
+    public Task<ResultadoDaEntrada> Entrar(string nomeDeUsuario, string senha, bool lembrar, CancellationToken cancelamento)
+    {
+        Entradas.Add((nomeDeUsuario, senha, lembrar));
+        return Task.FromResult(AoEntrar);
+    }
+
+    public Task Sair()
+    {
+        Saidas++;
+        return Task.CompletedTask;
+    }
 }

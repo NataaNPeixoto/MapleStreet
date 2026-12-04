@@ -9,7 +9,7 @@ public class HistoriasApiTestes(FabricaDaApi fabrica)
     [Fact]
     public async Task Proxima_historia_do_cafe_vem_com_os_participantes_e_os_passos()
     {
-        var resposta = await fabrica.CreateClient().GetAsync("/api/temas/cafe/proxima-historia");
+        var resposta = await (await fabrica.CriarClienteDoNatan()).GetAsync("/api/temas/cafe/proxima-historia");
 
         Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
         using var json = JsonDocument.Parse(await resposta.Content.ReadAsStringAsync());
@@ -27,7 +27,7 @@ public class HistoriasApiTestes(FabricaDaApi fabrica)
     [Fact]
     public async Task Tema_sem_historia_responde_404()
     {
-        var resposta = await fabrica.CreateClient().GetAsync("/api/temas/inexistente/proxima-historia");
+        var resposta = await (await fabrica.CriarClienteDoNatan()).GetAsync("/api/temas/inexistente/proxima-historia");
 
         Assert.Equal(HttpStatusCode.NotFound, resposta.StatusCode);
     }

@@ -9,7 +9,7 @@ public class InicioApiTestes(FabricaDaApi fabrica)
     [Fact]
     public async Task Inicio_retorna_o_usuario_o_nivel_A2_e_os_quatro_temas_em_ordem()
     {
-        var cliente = fabrica.CreateClient();
+        var cliente = await fabrica.CriarClienteDoNatan();
 
         var inicio = await cliente.GetFromJsonAsync<InicioDto>("/api/inicio");
 

@@ -45,7 +45,7 @@ public class GeracaoApiTestes : IAsyncLifetime
     [Fact]
     public async Task Gerar_responde_201_e_a_gerada_e_a_proxima_ate_ser_jogada()
     {
-        var cliente = fabrica.CreateClient();
+        var cliente = await fabrica.CriarClienteDoNatan();
 
         var resposta = await cliente.PostAsync("/api/temas/cafe/historias", null);
 
@@ -71,7 +71,7 @@ public class GeracaoApiTestes : IAsyncLifetime
     [Fact]
     public async Task Inicio_mostra_no_continuar_o_titulo_da_gerada_pronta()
     {
-        var cliente = fabrica.CreateClient();
+        var cliente = await fabrica.CriarClienteDoNatan();
 
         var resposta = await cliente.PostAsync("/api/temas/cafe/historias", null);
         Assert.Equal(HttpStatusCode.Created, resposta.StatusCode);
@@ -86,7 +86,7 @@ public class GeracaoApiTestes : IAsyncLifetime
         var falanteDeFora = JsonNode.Parse(GeradorDeHistoriasFalso.JsonPadrao)!;
         falanteDeFora["passos"]![1]!["falante"] = "grace";
         fabrica.GeradorDeHistorias.Enfileirar("{}", "não é json", falanteDeFora.ToJsonString());
-        var cliente = fabrica.CreateClient();
+        var cliente = await fabrica.CriarClienteDoNatan();
 
         var resposta = await cliente.PostAsync("/api/temas/cafe/historias", null);
 
@@ -105,7 +105,7 @@ public class GeracaoApiTestes : IAsyncLifetime
     [Fact]
     public async Task Tema_inexistente_responde_404()
     {
-        var resposta = await fabrica.CreateClient().PostAsync("/api/temas/inexistente/historias", null);
+        var resposta = await (await fabrica.CriarClienteDoNatan()).PostAsync("/api/temas/inexistente/historias", null);
 
         Assert.Equal(HttpStatusCode.NotFound, resposta.StatusCode);
     }
@@ -114,7 +114,7 @@ public class GeracaoApiTestes : IAsyncLifetime
     public async Task Gerador_indisponivel_responde_503_com_a_mensagem()
     {
         fabrica.GeradorDeHistorias.Falha = new GeracaoIndisponivel("A chave do Gemini não está configurada.");
-        var cliente = fabrica.CreateClient();
+        var cliente = await fabrica.CriarClienteDoNatan();
 
         var resposta = await cliente.PostAsync("/api/temas/cafe/historias", null);
 

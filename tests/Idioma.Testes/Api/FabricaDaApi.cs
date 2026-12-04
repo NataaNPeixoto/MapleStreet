@@ -1,6 +1,8 @@
 using Idioma.Aplicacao.Audios;
 using Idioma.Aplicacao.Geracao;
+using System.Net.Http.Json;
 using Idioma.Aplicacao.Reserva;
+using Idioma.Infraestrutura.Contas;
 using Idioma.Testes.Aplicacao;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -8,6 +10,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 
 namespace Idioma.Testes.Api;
 
@@ -16,8 +19,14 @@ namespace Idioma.Testes.Api;
 /// e os áudios vão para uma pasta temporária, apagada no fim. O Gemini nunca é chamado: sem chave,
 /// e o gerador e o revisor de histórias são dublês. A reserva em segundo plano fica desligada e a fila
 /// de reserva é trocada por uma que só anota os pedidos.
+/// Logo depois de subir, cria a conta "Natan": sempre a primeira, então herda o usuário 1 em qualquer
+/// ordem dos testes. Todas as rotas exigem sessão: use `CriarClienteDoNatan` ou `CriarClienteComNovaConta`.
 public sealed class FabricaDaApi : WebApplicationFactory<Program>
 {
+    public const string NomeDoNatan = "Natan";
+    public const string SenhaDoNatan = "senha-do-natan";
+    public const string SenhaDeTeste = "senha-de-teste";
+
     public string PastaDosAudios { get; } = Path.Combine(Path.GetTempPath(), "IdiomaTestes-audios-" + Guid.NewGuid().ToString("N"));
 
     public GeradorDeVozFalso GeradorDeVoz { get; } = new();
@@ -49,6 +58,44 @@ public sealed class FabricaDaApi : WebApplicationFactory<Program>
             servicos.AddSingleton<IFilaDeReserva>(FilaDeReserva);
         });
     }
+
+    protected override IHost CreateHost(IHostBuilder builder)
+    {
+        var host = base.CreateHost(builder);
+        using var escopo = host.Services.CreateScope();
+        var natan = escopo.ServiceProvider.GetRequiredService<CadastroDeContas>()
+            .Criar(NomeDoNatan, SenhaDoNatan, CancellationToken.None).GetAwaiter().GetResult();
+        if (natan?.UsuarioId != CadastroDeContas.UsuarioDoProgressoAnterior)
+        {
+            throw new InvalidOperationException("A conta Natan dos testes deveria herdar o usuário 1.");
+        }
+
+        return host;
+    }
+
+    /// Um cliente com a sessão do Natan (usuário 1) aberta; o cookie fica guardado no próprio cliente.
+    public Task<HttpClient> CriarClienteDoNatan() => CriarClienteQueEntrou(NomeDoNatan, SenhaDoNatan);
+
+    public async Task<HttpClient> CriarClienteQueEntrou(string nomeDeUsuario, string senha)
+    {
+        var cliente = CreateClient();
+        var resposta = await cliente.PostAsJsonAsync("/api/sessao", new { nomeDeUsuario, senha, lembrar = false });
+        resposta.EnsureSuccessStatusCode();
+        return cliente;
+    }
+
+    /// Cria uma conta nova (usuário novo, sem progresso) com nome único e devolve o cliente já com a sessão dela.
+    public async Task<(HttpClient Cliente, string Nome)> CriarClienteComNovaConta()
+    {
+        var nome = NomeUnico();
+        var cliente = CreateClient();
+        var resposta = await cliente.PostAsJsonAsync("/api/contas", new { nomeDeUsuario = nome, senha = SenhaDeTeste });
+        resposta.EnsureSuccessStatusCode();
+        return (cliente, nome);
+    }
+
+    /// Nome de usuário válido e único (o banco é compartilhado pela coleção).
+    public static string NomeUnico() => "t" + Guid.NewGuid().ToString("N")[..12];
 
     protected override void Dispose(bool disposing)
     {

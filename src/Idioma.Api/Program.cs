@@ -13,9 +13,9 @@ construtor.Services.AdicionarAplicacao();
 construtor.Services.AdicionarInfraestrutura();
 
 // Sessão: cookie do ASP.NET Identity (ADR 015). A API nunca redireciona para uma página de login:
-// sem sessão, responde 401 e o front decide para onde ir.
+// sem sessão, responde 401 e o front decide para onde ir. Só o cookie da aplicação: sem login externo nem 2FA.
 construtor.Services.AddHttpContextAccessor();
-construtor.Services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
+construtor.Services.AddAuthentication(IdentityConstants.ApplicationScheme).AddApplicationCookie();
 construtor.Services.ConfigureApplicationCookie(cookie =>
 {
     cookie.Cookie.Name = "idioma.sessao";

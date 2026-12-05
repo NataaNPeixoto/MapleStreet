@@ -2,7 +2,7 @@
    Entrar / criar conta (entrar.html) — ADR 016.
    A ficha é sempre papel claro com tinta escura (contraste fixo em todas as horas); o fundo segue a hora.
    ===================================================================== */
-.tela-entrar { --calcada: 56px; position: relative; display: block; min-height: 100svh; overflow: hidden; }
+.tela-entrar { --calcada: 56px; position: relative; display: flex; flex-direction: column; min-height: 100svh; overflow: hidden; }
 .entrar-fundo { position: absolute; inset: 0; z-index: 0; }
 .entrar-skyline { position: absolute; left: 0; right: 0; bottom: calc(var(--calcada) - 2px); height: 30%; min-height: 160px; overflow: hidden; }
 .entrar-skyline svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -23,7 +23,7 @@
 .tela-entrar .espaco { flex: 1; }
 .entrar-envelope {
   position: relative; z-index: 1; display: grid; justify-items: center; align-items: center; gap: 24px;
-  padding: 18px 16px calc(var(--calcada) + 24px); max-width: 1080px; margin: 0 auto; min-height: calc(100svh - 64px);
+  flex: 1; width: 100%; padding: 18px 16px calc(var(--calcada) + 24px); max-width: 1080px; margin: 0 auto;
 }
 .entrar-lado { display: none; }
 
@@ -89,7 +89,7 @@ html[data-hora="noite"] .ficha { box-shadow: 8px 8px 0 var(--mostarda), 0 30px 6
 /* ---------- desktop: a frase e a Lia de pé na calçada, à esquerda ---------- */
 @media (min-width: 900px) {
   .tela-entrar .topo-heroi { padding: 22px 32px 0; }
-  .entrar-envelope { grid-template-columns: minmax(0, 1fr) 440px; justify-items: stretch; align-items: stretch; gap: 56px; padding: 10px 32px var(--calcada); min-height: calc(100svh - 86px); }
+  .entrar-envelope { grid-template-columns: minmax(0, 1fr) 440px; justify-items: stretch; align-items: stretch; gap: 56px; padding: 10px 32px var(--calcada); }
   .ficha { align-self: center; margin-bottom: 24px; }
   .entrar-lado { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; min-height: 0; color: var(--ceu-texto); }
   .entrar-frase { margin: 6vh 0 0; font-family: var(--f-titulo); font-size: clamp(36px, 3.6vw, 48px); line-height: 1.08; max-width: 13ch; text-shadow: 0 1px 14px color-mix(in srgb, var(--pilula-base) 45%, transparent); }
@@ -101,5 +101,5 @@ html[data-hora="noite"] .ficha { box-shadow: 8px 8px 0 var(--mostarda), 0 30px 6
 }
 @media (orientation: landscape) and (max-height: 520px) {
   .tela-entrar { --calcada: 32px; }
-  .entrar-envelope { min-height: 0; padding-top: 12px; }
+  .entrar-envelope { padding-top: 12px; }
 }

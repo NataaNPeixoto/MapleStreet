@@ -2,7 +2,7 @@
    Apresentação (bem-vindo.html) — ADR 016.
    ===================================================================== */
 .tela-apresentacao .cena { height: max(600px, 100svh); --hp-frac: .40; }
-.cena-decorativa .seta-rua, .cena-decorativa .dica-arraste { display: none; }
+.cena-decorativa .seta-rua, .cena-decorativa .dica-arraste, .cena-decorativa .passaros { display: none; }
 
 .topo-heroi {
   position: absolute; z-index: 9; inset: 0 0 auto 0; display: flex; align-items: center; gap: 10px;
@@ -28,7 +28,8 @@ html[data-hora="noite"] .heroi-texto h1 em, html[data-hora="entardecer"] .heroi-
 /* Celular em pé: o sol/lua fica num canto só dele, à direita, e o título não chega lá. */
 @media (max-width: 600px) and (orientation: portrait) {
   .tela-apresentacao .cena .astro { left: calc(100% - 38px); top: calc(118px + env(safe-area-inset-top)); width: 44px; }
-  .heroi-texto .olho, .heroi-texto h1 { max-width: min(15ch, calc(100% - 56px)); }
+  .heroi-texto .olho { max-width: calc(100% - 56px); }
+  .heroi-texto h1 { max-width: min(15ch, calc(100% - 56px)); }
 }
 
 /* ---------- como funciona ---------- */
@@ -60,7 +61,7 @@ html[data-hora="noite"] .passo-card { border-color: #0B0820; }
 .arte-volta span:nth-child(1) { rotate: -4deg; }
 .arte-volta span:nth-child(2) { rotate: 3deg; translate: 18px 0; }
 .arte-volta span:nth-child(3) { rotate: -2deg; border-style: dashed; }
-.titulo-vizinhos { margin-top: 48px; }
+.como .titulo-vizinhos { margin-top: 48px; }
 .vizinhos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
 .vizinhos li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: var(--cartao); border: 2px solid var(--linha); min-width: 0; }
 .vizinhos .rosto { flex: none; width: 46px; height: 46px; border-radius: 50%; background: #F5DCC4; overflow: hidden; }

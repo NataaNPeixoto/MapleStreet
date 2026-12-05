@@ -64,7 +64,7 @@ div.predio { pointer-events: none; }
   opacity: 0; scale: .8; transition: opacity .2s, scale .25s var(--ease-mola); box-shadow: 0 8px 18px -8px rgba(0, 0, 0, .4); pointer-events: none;
 }
 .predio .tabuleta b { color: #A63F1A; }
-.predio:hover .tabuleta, .predio:focus-visible .tabuleta, .predio.aberta .tabuleta { opacity: 1; scale: 1; }
+.predio:focus-visible .tabuleta { opacity: 1; scale: 1; }
 .predio:focus-visible { outline-offset: 4px; }
 /* toldo e porta: animam ao abrir */
 .predio .toldo { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(.72); transition: transform .5s var(--ease-mola); }

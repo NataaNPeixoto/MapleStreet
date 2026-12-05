@@ -72,3 +72,11 @@ describe('moradores', () => {
     expect(falaDoMorador('alguem', 'tarde')).toBe('Hello!');
   });
 });
+
+describe('rosto dos avatares', () => {
+  it('o recorte acompanha a escala do personagem (o Theo é menor e não pode sair sem rosto)', async () => {
+    const { recorteDoRosto } = await import('../telas/avatares');
+    expect(recorteDoRosto()).toBe('95 40 170 170');
+    expect(recorteDoRosto(0.84)).toBe('108.6 121.9 142.8 142.8');
+  });
+});

@@ -199,9 +199,9 @@ html[data-hora="entardecer"] .ceu-entardecer, html[data-hora="noite"] .ceu-noite
   box-shadow: 0 0 0 14px color-mix(in srgb, var(--astro-cor) 30%, transparent), 0 0 80px 30px color-mix(in srgb, var(--astro-cor) 55%, transparent);
   transition: left 1.4s var(--ease-cine), top 1.4s var(--ease-cine), width 1.4s, background-color 1.4s, box-shadow 1.4s;
 }
-html[data-hora="noite"] .astro { background: radial-gradient(circle at 36% 38%, #FFF8DE 0 52%, #EDE0B0 53% 100%); overflow: visible; }
+html[data-hora="noite"] .astro { background: radial-gradient(circle at 36% 38%, #FFF8DE 0 52%, #EDE0B0 53% 100%); }
 html[data-hora="noite"] .astro::after { /* lua crescente: a sombra do céu morde o disco */
-  content: ""; position: absolute; inset: -2px -2px 0 22%; border-radius: 50%; background: #121946; transform: translate(26%, -12%);
+  content: ""; position: absolute; inset: -4% -4% 4% 30%; border-radius: 50%; background: #1A2155; transform: translate(22%, -14%);
 }
 .estrelas { position: absolute; inset: 0 0 40% 0; opacity: 0; transition: opacity 1.2s; }
 html[data-hora="noite"] .estrelas { opacity: 1; }

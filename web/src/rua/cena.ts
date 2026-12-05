@@ -89,7 +89,6 @@ const OBJETOS: Readonly<Record<TipoDeObjeto, string>> = {
     <g class="folhas"><circle cx="120" cy="150" r="96" fill="#C8432E"/><circle cx="58" cy="210" r="62" fill="#D9572B"/><circle cx="186" cy="200" r="66" fill="#B23A26"/><circle cx="96" cy="96" r="54" fill="#E06A2C"/><circle cx="160" cy="110" r="50" fill="#D24B2A"/><circle cx="132" cy="236" r="52" fill="#E58A2E"/></g>
     <rect x="80" y="446" width="72" height="14" rx="3" fill="#8B7A66"/></svg>`,
   banco: '<svg viewBox="0 0 200 110"><rect x="10" y="20" width="180" height="14" rx="4" fill="#C9803F"/><rect x="10" y="40" width="180" height="14" rx="4" fill="#B5702F"/><rect x="6" y="62" width="188" height="14" rx="4" fill="#C9803F"/><path d="M24 20v90M176 20v90" stroke="#22303A" stroke-width="8"/></svg>',
-  hidrante: '<svg viewBox="0 0 60 100"><rect x="14" y="30" width="32" height="64" rx="6" fill="#D8452E"/><path d="M14 34a16 16 0 0 1 32 0z" fill="#B23A26"/><rect x="4" y="50" width="52" height="12" rx="5" fill="#B23A26"/><rect x="8" y="92" width="44" height="8" rx="2" fill="#8E2F1F"/></svg>',
   cavalete: '<svg viewBox="0 0 90 140"><path d="M10 140L30 4h30l20 136" fill="#8B4A2B"/><rect x="18" y="14" width="54" height="80" rx="4" fill="#2A1F17"/><path d="M28 32h34M28 48h26M28 64h30M28 80h20" stroke="#F4EBD6" stroke-width="4" stroke-linecap="round" opacity=".85"/><circle cx="60" cy="48" r="5" fill="#F2B33D"/></svg>',
 };
 
@@ -165,7 +164,7 @@ export class CenaDaRua {
     this.camadas = [
       [elemento.querySelector<HTMLElement>('.camada-distante')!, 0.8],
       [elemento.querySelector<HTMLElement>('.camada-fundo')!, 0.5],
-      [elemento.querySelector<HTMLElement>('.camada-frente')!, -0.22],
+      [elemento.querySelector<HTMLElement>('.camada-frente')!, -0.12],
     ];
     this.setas = {
       esquerda: elemento.querySelector<HTMLButtonElement>('[data-seta="-1"]'),

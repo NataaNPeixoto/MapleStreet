@@ -65,7 +65,7 @@ export function centroDoLugar(rua: Rua, id: string): number | null {
   return lugar ? lugar.x + lugar.w / 2 : null;
 }
 
-export type TipoDeObjeto = 'poste' | 'placa' | 'arvore' | 'banco' | 'hidrante' | 'cavalete';
+export type TipoDeObjeto = 'poste' | 'placa' | 'arvore' | 'banco' | 'cavalete';
 
 export interface ObjetoDaFrente {
   tipo: TipoDeObjeto;
@@ -75,12 +75,14 @@ export interface ObjetoDaFrente {
 }
 
 export const ALTURA_DOS_OBJETOS: Readonly<Record<TipoDeObjeto, number>> = {
-  poste: 400, placa: 420, arvore: 460, banco: 110, hidrante: 100, cavalete: 140,
+  poste: 400, placa: 420, arvore: 460, banco: 110, cavalete: 140,
 };
 
 /**
  * O primeiro plano: a placa da rua no começo, um poste entre cada par de lojas (e depois da obra), uma árvore e um
- * banco diante de cada casa do meio, o cavalete do primeiro tema e um hidrante diante do último.
+ * banco diante de cada casa do meio, e o cavalete do primeiro tema. (O
+ * primeiro plano anda mais rápido que as lojas no parallax; peças baixas, como um hidrante, acabavam na frente
+ * das pernas dos moradores.)
  */
 export function objetosDaFrente(rua: Rua): ObjetoDaFrente[] {
   const objetos: ObjetoDaFrente[] = [{ tipo: 'placa', x: MARGEM - 60, h: ALTURA_DOS_OBJETOS.placa }];
@@ -99,6 +101,5 @@ export function objetosDaFrente(rua: Rua): ObjetoDaFrente[] {
     objetos.push({ tipo: 'banco', x: c.x + c.w - 70, h: ALTURA_DOS_OBJETOS.banco });
   }
   if (temas[0]) objetos.push({ tipo: 'cavalete', x: temas[0].x + temas[0].w - 60, h: ALTURA_DOS_OBJETOS.cavalete });
-  if (temas.length > 1) objetos.push({ tipo: 'hidrante', x: temas[temas.length - 1].x + 20, h: ALTURA_DOS_OBJETOS.hidrante });
   return objetos;
 }

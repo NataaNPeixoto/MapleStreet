@@ -284,11 +284,132 @@ public class ClienteGeminiTestes
     }
 
     [Fact]
-    public async Task Tempo_esgotado_deixa_a_geracao_indisponivel()
+    public async Task Tempo_esgotado_sem_modelo_de_reserva_deixa_a_geracao_indisponivel()
     {
         var http = new HttpFalsoDoGemini { Atraso = TimeSpan.FromSeconds(10) }.ResponderTexto("{}");
 
-        await Assert.ThrowsAsync<GeracaoIndisponivel>(() => Gerar(Criar(http, o => o.TempoLimite = TimeSpan.FromMilliseconds(100))));
+        var erro = await Assert.ThrowsAsync<GeracaoIndisponivel>(() => Gerar(Criar(http, o =>
+        {
+            o.ModeloReserva = "";
+            o.TempoLimite = TimeSpan.FromMilliseconds(100);
+            o.TempoLimiteDoPrincipal = TimeSpan.FromSeconds(30);
+        })));
+
+        Assert.Contains("não respondeu", erro.Message);
+        Assert.Single(http.Pedidos);
+    }
+
+    private static readonly TimeSpan Demora = TimeSpan.FromSeconds(10);
+
+    private static void LimitesCurtos(OpcoesDoGemini opcoes)
+    {
+        opcoes.ModeloReserva = "gemini-3.5-flash-lite";
+        opcoes.TempoLimiteDoPrincipal = TimeSpan.FromMilliseconds(150);
+        opcoes.TempoLimite = TimeSpan.FromSeconds(5);
+    }
+
+    [Fact]
+    public async Task Tempo_esgotado_no_principal_tenta_o_modelo_reserva_e_devolve_o_texto()
+    {
+        var http = new HttpFalsoDoGemini()
+            .ResponderDepoisDe(Demora, HttpStatusCode.OK, HttpFalsoDoGemini.CorpoComTexto("{\"lento\":true}"))
+            .ResponderDepoisDe(TimeSpan.FromMilliseconds(300), HttpStatusCode.OK, HttpFalsoDoGemini.CorpoComTexto("{\"ok\":true}"));
+
+        var texto = await Gerar(Criar(http, LimitesCurtos));
+
+        // A reserva demorou mais que o limite do principal (300 ms > 150 ms): vale o tempo-limite normal.
+        Assert.Equal("{\"ok\":true}", texto);
+        Assert.Equal(2, http.Pedidos.Count);
+        Assert.EndsWith("/models/gemini-3.8-flash:generateContent", http.Pedidos[0].Requisicao.RequestUri!.ToString());
+        Assert.EndsWith("/models/gemini-3.5-flash-lite:generateContent", http.Pedidos[1].Requisicao.RequestUri!.ToString());
+    }
+
+    [Fact]
+    public async Task Tempo_esgotado_no_principal_e_na_reserva_deixa_a_geracao_indisponivel()
+    {
+        var http = new HttpFalsoDoGemini()
+            .ResponderDepoisDe(Demora, HttpStatusCode.OK, "{}")
+            .ResponderDepoisDe(Demora, HttpStatusCode.OK, "{}");
+
+        var erro = await Assert.ThrowsAsync<GeracaoIndisponivel>(() => Gerar(Criar(http, o =>
+        {
+            LimitesCurtos(o);
+            o.TempoLimite = TimeSpan.FromMilliseconds(200);
+        })));
+
+        Assert.Contains("não respondeu", erro.Message);
+        Assert.Equal(2, http.Pedidos.Count);
+    }
+
+    [Fact]
+    public async Task Tempo_esgotado_no_principal_e_erro_na_reserva_nao_tenta_de_novo()
+    {
+        var http = new HttpFalsoDoGemini()
+            .ResponderDepoisDe(Demora, HttpStatusCode.OK, "{}")
+            .Responder(HttpStatusCode.ServiceUnavailable, """{"error":{"message":"fora do ar"}}""");
+
+        var erro = await Assert.ThrowsAsync<GeracaoIndisponivel>(() => Gerar(Criar(http, LimitesCurtos)));
+
+        Assert.Contains("fora do ar", erro.Message);
+        Assert.Contains("gemini-3.8-flash", erro.Message);
+        Assert.Equal(2, http.Pedidos.Count);
+    }
+
+    [Fact]
+    public async Task Reserva_apos_tempo_esgotado_respeita_o_intervalo_minimo_entre_chamadas()
+    {
+        var http = new HttpFalsoDoGemini()
+            .ResponderDepoisDe(Demora, HttpStatusCode.OK, "{}")
+            .ResponderTexto("{}");
+
+        await Gerar(Criar(http, o =>
+        {
+            LimitesCurtos(o);
+            o.IntervaloMinimoEntreChamadas = TimeSpan.FromMilliseconds(400);
+        }));
+
+        Assert.True(http.Pedidos[1].Momento - http.Pedidos[0].Momento >= TimeSpan.FromMilliseconds(350));
+    }
+
+    [Fact]
+    public async Task Cancelamento_de_quem_chama_nao_cai_na_reserva()
+    {
+        var http = new HttpFalsoDoGemini()
+            .ResponderDepoisDe(Demora, HttpStatusCode.OK, "{}")
+            .ResponderTexto("{}");
+        using var cancelamento = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            Criar(http, o =>
+            {
+                LimitesCurtos(o);
+                o.TempoLimiteDoPrincipal = TimeSpan.FromSeconds(5);
+            }).GerarJson("i", "p", SchemaSimples, 0.5, cancelamento.Token));
+
+        Assert.Single(http.Pedidos);
+    }
+
+    [Fact]
+    public async Task Principal_dentro_do_seu_limite_nao_chama_a_reserva()
+    {
+        var http = new HttpFalsoDoGemini()
+            .ResponderDepoisDe(TimeSpan.FromMilliseconds(50), HttpStatusCode.OK, HttpFalsoDoGemini.CorpoComTexto("{}"));
+
+        Assert.Equal("{}", await Gerar(Criar(http, o =>
+        {
+            LimitesCurtos(o);
+            o.TempoLimiteDoPrincipal = TimeSpan.FromSeconds(5);
+        })));
+        Assert.Single(http.Pedidos);
+    }
+
+    [Fact]
+    public void Limite_do_principal_padrao_e_menor_que_o_tempo_limite()
+    {
+        var opcoes = new OpcoesDoGemini();
+
+        Assert.Equal(TimeSpan.FromSeconds(45), opcoes.TempoLimiteDoPrincipal);
+        Assert.True(opcoes.TempoLimiteDoPrincipal < opcoes.TempoLimite);
     }
 
     [Fact]

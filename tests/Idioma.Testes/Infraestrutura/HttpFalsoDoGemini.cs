@@ -7,7 +7,7 @@ namespace Idioma.Testes.Infraestrutura;
 /// Faz o papel do servidor do Gemini nos testes: devolve respostas em fila e guarda os pedidos.
 public sealed class HttpFalsoDoGemini : HttpMessageHandler, IHttpClientFactory
 {
-    private readonly Queue<Func<HttpResponseMessage>> respostas = new();
+    private readonly Queue<(TimeSpan? Atraso, Func<HttpResponseMessage> Criar)> respostas = new();
 
     public List<(HttpRequestMessage Requisicao, string Corpo, DateTimeOffset Momento)> Pedidos { get; } = [];
 
@@ -15,13 +15,17 @@ public sealed class HttpFalsoDoGemini : HttpMessageHandler, IHttpClientFactory
     public TimeSpan Atraso { get; set; } = TimeSpan.Zero;
 
     public HttpFalsoDoGemini Responder(HttpStatusCode status, string corpo, Action<HttpResponseMessage>? ajustar = null)
+        => ResponderDepoisDe(null, status, corpo, ajustar);
+
+    /// Esta resposta (só ela) demora `atraso` (nulo = o `Atraso` geral); o cancelamento interrompe a espera.
+    public HttpFalsoDoGemini ResponderDepoisDe(TimeSpan? atraso, HttpStatusCode status, string corpo, Action<HttpResponseMessage>? ajustar = null)
     {
-        respostas.Enqueue(() =>
+        respostas.Enqueue((atraso, () =>
         {
             var resposta = new HttpResponseMessage(status) { Content = new StringContent(corpo, Encoding.UTF8, "application/json") };
             ajustar?.Invoke(resposta);
             return resposta;
-        });
+        }));
         return this;
     }
 
@@ -39,13 +43,18 @@ public sealed class HttpFalsoDoGemini : HttpMessageHandler, IHttpClientFactory
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         Pedidos.Add((request, await request.Content!.ReadAsStringAsync(cancellationToken), DateTimeOffset.UtcNow));
-        if (Atraso > TimeSpan.Zero)
+        if (respostas.Count == 0)
         {
-            await Task.Delay(Atraso, cancellationToken);
+            throw new InvalidOperationException("O teste não preparou resposta para este pedido.");
         }
 
-        return respostas.Count > 0
-            ? respostas.Dequeue()()
-            : throw new InvalidOperationException("O teste não preparou resposta para este pedido.");
+        var (atraso, criar) = respostas.Dequeue();
+        var espera = atraso ?? Atraso;
+        if (espera > TimeSpan.Zero)
+        {
+            await Task.Delay(espera, cancellationToken);
+        }
+
+        return criar();
     }
 }

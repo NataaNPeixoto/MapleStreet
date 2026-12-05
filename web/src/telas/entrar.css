@@ -94,6 +94,7 @@ html[data-hora="noite"] .ficha { box-shadow: 8px 8px 0 var(--mostarda), 0 30px 6
   .entrar-lado { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; min-height: 0; color: var(--ceu-texto); }
   .entrar-frase { margin: 6vh 0 0; font-family: var(--f-titulo); font-size: clamp(36px, 3.6vw, 48px); line-height: 1.08; max-width: 13ch; text-shadow: 0 1px 14px color-mix(in srgb, var(--pilula-base) 45%, transparent); }
   .entrar-frase em { display: block; margin-top: 8px; font-style: normal; font-family: var(--f-placa); font-size: .62em; color: var(--acento-forte); }
+  html[data-hora="manha"] .entrar-frase em { color: #8A3216; }
   html[data-hora="tarde"] .entrar-frase em { color: #7A1F18; }
   html[data-hora="noite"] .entrar-frase em, html[data-hora="entardecer"] .entrar-frase em { color: var(--mostarda); }
   /* Os pés da Lia (y ≈ 552 de 570 no desenho do kit) pousam na borda de cima da calçada. */

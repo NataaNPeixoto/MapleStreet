@@ -16,6 +16,7 @@
   letter-spacing: -.015em; text-wrap: balance; text-shadow: 0 1px 14px color-mix(in srgb, var(--pilula-base) 45%, transparent);
 }
 .heroi-texto h1 em { font-style: normal; font-family: var(--f-placa); font-size: .84em; color: var(--acento-forte); }
+html[data-hora="manha"] .heroi-texto h1 em { color: #8A3216; }
 html[data-hora="tarde"] .heroi-texto h1 em { color: #7A1F18; }
 html[data-hora="noite"] .heroi-texto h1 em, html[data-hora="entardecer"] .heroi-texto h1 em { color: var(--mostarda); }
 .heroi-texto p { margin: 0; max-width: 40ch; font-size: clamp(15px, 4vw, 19px); line-height: 1.45; color: var(--ceu-texto-suave); }

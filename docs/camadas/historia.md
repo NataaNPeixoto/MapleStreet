@@ -126,7 +126,7 @@ Regras do botão principal e da rolagem:
 
 ## Visual (`historia.css`)
 
-Desde a entrega 11 a tela segue a identidade "Rua ilustrada" ([ADR 014](../decisoes/014-identidade-visual-rua-ilustrada.md)), com os tokens de cor e fonte de `estilos.css`. Só a aparência mudou; o fluxo, os tempos e a acessibilidade continuam os mesmos.
+Desde a entrega 11 a tela segue a identidade "Rua ilustrada" ([ADR 014](../decisoes/014-identidade-visual-rua-ilustrada.md)), com os tokens de cor e fonte de `estilos.css`; a etapa 2 da entrega 14 a leva para a base "Mundo vivo" (`web/src/visual/`, [ADR 016](../decisoes/016-identidade-visual-mundo-vivo-e-nome-maple-street.md)). Só a aparência mudou; o fluxo, os tempos e a acessibilidade continuam os mesmos.
 
 - **Barra superior:** "x" de sair, barra de progresso mostarda e o chip "Devagar" com ícone (escuro quando ligado, `aria-pressed="true"`).
 - **Palco:** cartão com bordas arredondadas (22 px) e margem lateral de 12 px; o histórico some num degradê de 14 px no topo (`mask-image`) ao rolar para baixo do palco.

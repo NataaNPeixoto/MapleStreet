@@ -57,6 +57,8 @@ describe('montarTelaInicial', () => {
     montar();
     expect(document.querySelector('h1#saudacao')!.textContent).toContain('Bom dia, Natan!');
     expect(montarSaudacao('Natan', 'noite')).toContain('Boa noite, Natan.');
+    expect(montarSaudacao('natan', 'noite')).toContain('Boa noite, Natan.');
+    expect(montarSaudacao('<b>x', 'manha')).toContain('&lt;b&gt;x');
     expect(textoDoRelogio('auto', 'manha', new Date(2026, 11, 5, 7, 5))).toBe('Maple Street · 7h05');
     expect(textoDoRelogio('noite', 'noite', new Date())).toBe('Maple Street · noite');
   });

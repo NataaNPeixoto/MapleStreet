@@ -51,8 +51,13 @@ const SAUDACOES: Record<Hora, (nome: string) => string> = {
 };
 
 /** A saudação do topo da rua, pela hora (o nome vem da API e é escapado). */
+/** O nome de usuário costuma vir em minúsculas ("natan"); na saudação ele aparece com a inicial maiúscula. */
+export function nomeParaSaudacao(nome: string): string {
+  return nome.charAt(0).toLocaleUpperCase('pt-BR') + nome.slice(1);
+}
+
 export function montarSaudacao(nome: string, hora: Hora): string {
-  return SAUDACOES[hora](escaparHtml(nome));
+  return SAUDACOES[hora](escaparHtml(nomeParaSaudacao(nome)));
 }
 
 /** "Maple Street · 7h40" no automático; "Maple Street · noite" quando a hora foi escolhida no seletor. */

@@ -105,6 +105,10 @@ export interface Historia {
   tema: { codigo: string; nome: string };
   personagens: PersonagemDaHistoria[];
   conteudo: ConteudoDaHistoria;
+  /** Só na próxima história do tema: o usuário já terminou esta (pelo id, sempre falso). */
+  jaJogada: boolean;
+  /** Só na próxima história do tema: a reserva está preparando uma nova. */
+  novaEmPreparo: boolean;
 }
 
 export interface RespostaEnviada {

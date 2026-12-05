@@ -13,7 +13,7 @@ Desde a entrega 13 ([ADR 015](../decisoes/015-contas-com-identity-e-cookie.md)),
 | `GET /api/sessao` | — | `200` com `{ "nome" }` da sessão aberta; `401` sem sessão |
 | `DELETE /api/sessao` | — (`IServicoDeContas.Sair`) | `204`, apaga o cookie; também `204` sem sessão |
 | `GET /api/inicio` | `ObterInicio` | `200` com `InicioDto`; `404` se o usuário atual não existir ou não tiver nível atual. Desde 2026-12-05, cada tema e o `continuar` trazem `preparandoHistoria`: sem história gerada pronta e com a reserva preparando uma (na fila, gerando ou esperando nova tentativa — ver [ADR 012](../decisoes/012-reserva-em-segundo-plano.md)) |
-| `GET /api/temas/{codigo}/proxima-historia` | `ObterProximaHistoria` | `200` com `HistoriaDto` (a gerada `Pronta` mais antiga do usuário, se houver — ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md) —, senão a história-base); `404` se o tema não existir ou não tiver nenhuma história pronta |
+| `GET /api/temas/{codigo}/proxima-historia` | `ObterProximaHistoria` | `200` com `HistoriaDto` (a gerada `Pronta` mais antiga do usuário, se houver — ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md) —, senão a história-base); `404` se o tema não existir ou não tiver nenhuma história pronta. Desde 2026-12-05, traz `jaJogada` (o usuário já terminou esta história) e `novaEmPreparo` (a reserva está preparando uma nova para o tema); já jogada e sem nada em preparo, **enfileira a reposição do tema** nessa chamada (ver [ADR 012](../decisoes/012-reserva-em-segundo-plano.md)) |
 | `GET /api/historias/{id}` | `ObterHistoria` | `200` com `HistoriaDto`; `404` se a história não existir ou pertencer a outro usuário |
 | `POST /api/historias/{id}/tentativas` | `RegistrarTentativa` | `200` com `ResultadoDaTentativaDto`; `400` se as respostas não cobrirem exatamente as interações da história ou alguma resposta for inválida para o seu passo; `404` se a história não existir ou pertencer a outro usuário. Desde a entrega 07, também enfileira a reposição da reserva do tema jogado (`IFilaDeReserva.Enfileirar`), em segundo plano — a resposta não espera por isso (ver [ADR 012](../decisoes/012-reserva-em-segundo-plano.md)) |
 | `GET /api/historico` | `ObterHistorico` | `200` com `HistoricoDto` (sempre; sem tentativas, `temas` vem vazio) |
@@ -123,7 +123,7 @@ Exemplo de corpo de `POST /api/audios` e da resposta (ver [ADR 010](../decisoes/
 
 O WAV correspondente fica em `GET /api/audios/9f2b7a1c.../` — mesmo hash da resposta acima. Uma segunda chamada com o mesmo texto, personagem e velocidade devolve do cache, sem gerar de novo.
 
-`GET /api/historias/{id}` devolve o mesmo formato de `/api/temas/{codigo}/proxima-historia`, pelo id em vez do tema — é o endpoint que o Histórico usa para reabrir uma história já jogada.
+`GET /api/historias/{id}` devolve o mesmo formato de `/api/temas/{codigo}/proxima-historia`, pelo id em vez do tema — é o endpoint que o Histórico usa para reabrir uma história já jogada. Por ele, `jaJogada` e `novaEmPreparo` vêm sempre `false` (rejogar pelo Histórico é escolha explícita, sem aviso).
 
 Exemplo de resposta de `/api/temas/cafe/proxima-historia` (resumida):
 
@@ -145,7 +145,9 @@ Exemplo de resposta de `/api/temas/cafe/proxima-historia` (resumida):
       { "tipo": "fala", "falante": "marcus", "emocao": "feliz", "trechos": [ { "en": "Good morning!", "pt": "Bom dia!" } ] }
     ],
     "vocabulario": [ { "en": "neighborhood", "pt": "bairro", "reforco": false } ]
-  }
+  },
+  "jaJogada": true,
+  "novaEmPreparo": true
 }
 ```
 

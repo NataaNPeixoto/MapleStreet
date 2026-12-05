@@ -16,10 +16,12 @@ A página `historia.html` busca a história na API — a próxima história de u
 | `palco.ts` | Personagens lado a lado: protagonista à esquerda, demais à direita |
 | `elementos.ts` | Monta abertura, narração, fala, interação e resumo |
 | `tela.ts` | `TelaDaHistoria`: orquestra motor, palco, narrador e elementos |
+| `aviso.ts` | Aviso antes de rejogar uma história já jogada (`montarAvisoDeRejogar`, `textoDoAvisoDeRejogar`, `doTema`) |
 | `../historia.ts`, `../../historia.html` | Ponto de entrada da página (terceira entrada do Vite) |
 
 ## Fluxo
 
+0. **Aviso de rejogar** (desde 2026-12-05, só pelo tema — `?tema=`): se a API disser que a próxima história já foi jogada (`jaJogada`), antes de começar aparece um diálogo por cima da tela, com a fachada do tema. Com uma nova em preparo (`novaEmPreparo`): "Quase pronta!" — "A próxima história do {tema} está quase pronta. Quer jogar de novo esta enquanto isso?"; sem: "Esta você já conhece" — "Você já jogou esta história. Estamos preparando uma nova — quer jogar de novo esta enquanto isso?" ("do Café", "da Saúde e farmácia": `doTema`). Botões "Jogar de novo" (fecha e segue para o "Começar") e "Voltar à rua" (link para `/`). Aberto pelo Histórico (`?id=`), nunca aparece: `historia.ts` só passa `avisarSeJaJogada` sem `id` (e a API devolve os dois campos falsos pelo id). A dinâmica do jogo não muda.
 1. **Abertura** com o título; botão "Começar".
 2. **Narração**: aparece no histórico; "Continuar" liberado na hora.
 3. **Fala**: aparece no histórico e é dita no palco (expressão da fala, boca, trecho destacado, braço gesticulando). "Continuar" só libera quando o áudio termina.
@@ -147,6 +149,8 @@ A tela ocupa `100dvh` e só o histórico rola; a página nunca rola (`scrollHeig
 
 Na entrega 11, com o palco virando cartão (margem e borda), a página continuou sem rolar (`scrollHeight == innerHeight`) na abertura, na fala, na interação, no acerto, no erro e no resumo dos 4 temas em 390×844 e 844×390, e do café também em 360×740, 768×1024 e 1366×800.
 
+**Aviso de rejogar** (`mostrarAvisoDeRejogar`): `role="dialog"` com `aria-modal`, `aria-labelledby` (título) e `aria-describedby` (texto); abre com o foco em "Jogar de novo"; enquanto aberto, os outros filhos da raiz ficam `inert` (fora do foco e dos cliques) e o Enter global do botão principal é ignorado; Esc fecha como "Jogar de novo"; ao fechar, o foco vai para o "Começar". No CSS (`.aviso-rejogar`), cobre a `.tela-historia` (que ganhou `position: relative`) com `position: absolute; inset: 0` — nunca estica a página; em pé, a fachada fica em cima e os botões empilhados; no celular deitado, o cartão vira duas colunas (fachada à esquerda, botões lado a lado); a entrada (sobe 12 px) some com `prefers-reduced-motion`. Conferido no Edge (2026-12-05) em 390×844, 844×390 e 1366×800, com os dois textos: `scrollHeight == innerHeight` em todos.
+
 Medidas conferidas no Edge (entrega 10), na primeira interação do café: 360×740 → palco 266, histórico 331, rodapé 87; 390×844 → 304/397/87; 768×1024 → 320/542/74; 844×390 → barra 40, palco 350, histórico 290, rodapé 60; 740×360 → 320/260/60; 932×430 → 390/330/60.
 
 ## Testes
@@ -156,6 +160,6 @@ Medidas conferidas no Edge (entrega 10), na primeira interação do café: 360×
 - `palco.test.ts`, `elementos.test.ts`: happy-dom (o palco com o GSAP substituído por um dublê). `palco.test.ts` cobre, para os 4 temas, a montagem do cenário certo e, com 3 participantes, `data-atores="3"` e o `data-lugar` do figurante na ponta.
 - `precarga.test.ts`: `fetch` falso — memoização, ordem de um pedido por vez, prioridade de `obter` sobre a fila, pausa depois de um `503` e que o erro não "envenena" o cache (uma nova tentativa funciona).
 - `fala.test.ts`: happy-dom, com `Audio` e a Web Speech API substituídos por dublês — cobre o áudio do servidor (visemas na ordem, `ended`, erro cai no navegador, `play()` rejeitado cai no navegador), a simulação por tempo do navegador, a vigia de fim e a queda para simulação em erro.
-- `tela.test.ts`: happy-dom, com narrador, palco, pré-carga e sons dublês — o "Continuar" da escuta verificada com o áudio tocando só libera quando o áudio termina; sem nada tocando, libera na hora.
-- `estilos.test.ts`: lê `historia.css` (`?raw`; o `vite.config.ts` libera o CSS no Vitest) e confere as regras que mantêm a página sem rolagem (`.historico` contendo os `.sr-only`), o layout de paisagem e que as regras de tela larga exigem altura > 520 px. O layout em si é conferido no navegador nos tamanhos da tabela acima.
+- `tela.test.ts`: happy-dom, com narrador, palco, pré-carga e sons dublês — o "Continuar" da escuta verificada com o áudio tocando só libera quando o áudio termina; sem nada tocando, libera na hora. Desde 2026-12-05, também o aviso de rejogar: os dois textos, o diálogo acessível com o foco em "Jogar de novo" e o resto inerte, "Jogar de novo" fechando e a história começando, "Voltar à rua" levando a `/`, Esc, e que não aparece sem `jaJogada` nem sem `avisarSeJaJogada` (Histórico); e `doTema`.
+- `estilos.test.ts`: lê `historia.css` (`?raw`; o `vite.config.ts` libera o CSS no Vitest) e confere as regras que mantêm a página sem rolagem (`.historico` contendo os `.sr-only`), o layout de paisagem e que as regras de tela larga exigem altura > 520 px; desde 2026-12-05, que o aviso de rejogar é absoluto dentro da tela (`inset: 0`) e tem o layout de duas colunas no celular deitado. O layout em si é conferido no navegador nos tamanhos da tabela acima.
 - O restante da `TelaDaHistoria` depende do navegador (voz real, animação) e é conferida jogando a história — com a API tendo o modelo Kokoro pronto (áudio do servidor) e sem ele (`Voz:Habilitada = false`, fallback do navegador).

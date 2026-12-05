@@ -80,6 +80,9 @@ internal sealed class TentativasFalsas : IRepositorioDeTentativas
 
     public Task<IReadOnlyList<Tentativa>> ListarDoUsuario(int usuarioId, CancellationToken cancelamento)
         => Task.FromResult<IReadOnlyList<Tentativa>>(Todas.Where(t => t.UsuarioId == usuarioId).OrderByDescending(t => t.ConcluidaEm).ToList());
+
+    public Task<bool> UsuarioJaJogou(int usuarioId, int historiaId, CancellationToken cancelamento)
+        => Task.FromResult(Todas.Any(t => t.UsuarioId == usuarioId && t.HistoriaId == historiaId));
 }
 
 internal sealed class PalavrasFalsas : IRepositorioDePalavras

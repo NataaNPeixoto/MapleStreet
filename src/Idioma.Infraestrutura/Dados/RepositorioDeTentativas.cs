@@ -15,4 +15,7 @@ public sealed class RepositorioDeTentativas(IdiomaDbContext banco) : IRepositori
             .Where(t => t.UsuarioId == usuarioId)
             .OrderByDescending(t => t.ConcluidaEm)
             .ToListAsync(cancelamento);
+
+    public Task<bool> UsuarioJaJogou(int usuarioId, int historiaId, CancellationToken cancelamento)
+        => banco.Tentativas.AnyAsync(t => t.UsuarioId == usuarioId && t.HistoriaId == historiaId, cancelamento);
 }

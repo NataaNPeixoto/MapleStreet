@@ -13,7 +13,8 @@ const id = parametros.get('id');
 
 // Sem sessão, exigirSessao (ou a busca da história) manda para /bem-vindo.html.
 Promise.all([exigirSessao(), id ? obterHistoria(Number(id)) : obterProximaHistoria(parametros.get('tema') ?? 'cafe')])
-  .then(([, historia]) => new TelaDaHistoria(raiz, historia).iniciar())
+  // Pelo Histórico (?id=) o aluno escolheu rejogar: sem o aviso de "já jogada".
+  .then(([, historia]) => new TelaDaHistoria(raiz, historia, { avisarSeJaJogada: !id }).iniciar())
   .catch((erro: Error) => {
     if (erro instanceof SemSessaoErro) return;
     raiz.innerHTML = `<div class="erro-da-pagina">

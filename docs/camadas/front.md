@@ -29,7 +29,7 @@ Dependência de execução: GSAP 3, sob a licença "Standard no charge" (gratuit
 | `src/personagens/` | Kit de personagens SVG + GSAP (ver [personagens.md](personagens.md)) |
 | `vitrine.html`, `src/vitrine.ts` | Vitrine do elenco, segunda entrada do Vite |
 | `src/historia/` | Tela da história: motor, palco, voz, interações, registro da tentativa (ver [historia.md](historia.md)) |
-| `historia.html`, `src/historia.ts` | Página da história, terceira entrada do Vite. Abre a próxima história de um tema (`?tema=<codigo>`) ou uma história específica para rejogar (`?id=<id>`) |
+| `historia.html`, `src/historia.ts` | Página da história, terceira entrada do Vite (pelo tema, avisa antes de rejogar uma história já jogada — ver [historia.md](historia.md)). Abre a próxima história de um tema (`?tema=<codigo>`) ou uma história específica para rejogar (`?id=<id>`) |
 | `historico.html`, `src/historico.ts` | Página do Histórico, quarta entrada do Vite |
 | `bem-vindo.html`, `src/bem-vindo.ts` | Página pública de apresentação (entrada `bemVindo` do Vite) |
 | `entrar.html`, `src/entrar.ts` | Página pública de entrar / criar conta (`?modo=cadastro` ou `?modo=entrar`), entrada `entrar` do Vite |

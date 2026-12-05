@@ -1,6 +1,7 @@
 import { registrarTentativa } from '../api/cliente';
 import type { Emocao, Fala, Historia, RespostaEnviada } from '../api/tipos';
 import { ICONES } from '../util/icones';
+import { montarAvisoDeRejogar } from './aviso';
 import { montarAbertura, montarFala, montarInteracao, montarNarracao, montarResumo, type InteracaoMontada, type LadoDaFala } from './elementos';
 import { Narrador } from './fala';
 import { ehInteracao, MotorDaHistoria, textoDaFala, type Interacao } from './motor';
@@ -12,6 +13,11 @@ type EstadoDoRodape = 'neutro' | 'acertou' | 'errou';
 
 /** Cliques no botão principal logo depois de ele mudar de papel são ignorados (ex.: o 2º clique de um duplo clique em "Verificar" pularia o resultado). */
 const MS_DE_PROTECAO_DO_BOTAO = 350;
+
+export interface OpcoesDaTela {
+  /** Aberta pelo tema (não pelo Histórico): avisa antes de começar se a história já foi jogada. */
+  avisarSeJaJogada?: boolean;
+}
 
 /** A tela de uma história: palco, histórico de falas e rodapé, conduzidos pelo motor. */
 export class TelaDaHistoria {
@@ -35,14 +41,19 @@ export class TelaDaHistoria {
   private aoSilenciar: (() => void)[] = [];
   private iniciadaEm?: Date;
   private resumoAtual?: HTMLElement;
+  private readonly raiz: HTMLElement;
+  private readonly opcoes: OpcoesDaTela;
+  private avisoAberto = false;
 
-  constructor(raiz: HTMLElement, historia: Historia) {
+  constructor(raiz: HTMLElement, historia: Historia, opcoes: OpcoesDaTela = {}) {
     // O Palco mede os pontos de giro dos personagens a partir do SVG já renderizado:
     // a raiz precisa estar anexada e visível no documento antes de montá-lo.
     if (!raiz.isConnected) {
       throw new Error('A raiz da tela da história precisa estar anexada ao documento antes de montar o palco.');
     }
     this.historia = historia;
+    this.raiz = raiz;
+    this.opcoes = opcoes;
     this.motor = new MotorDaHistoria(historia.conteudo);
     raiz.classList.add('tela-historia');
     raiz.innerHTML = `
@@ -81,7 +92,7 @@ export class TelaDaHistoria {
     // Página de uma tela só: os ouvintes em `document` vivem tanto quanto a página.
     document.addEventListener('keydown', evento => {
       const alvo = document.activeElement?.tagName;
-      if (evento.key !== 'Enter' || evento.repeat || alvo === 'BUTTON' || alvo === 'A' || this.botaoPrincipal.disabled) return;
+      if (this.avisoAberto || evento.key !== 'Enter' || evento.repeat || alvo === 'BUTTON' || alvo === 'A' || this.botaoPrincipal.disabled) return;
       evento.preventDefault();
       this.botaoPrincipal.click();
     });
@@ -94,6 +105,35 @@ export class TelaDaHistoria {
     this.definirRodape('neutro', 'Começar', true);
     this.aoClicarNoPrincipal = () => this.proximo();
     this.atualizarProgresso();
+    if (this.opcoes.avisarSeJaJogada && this.historia.jaJogada) this.mostrarAvisoDeRejogar();
+  }
+
+  /**
+   * Antes de começar uma história já jogada: diálogo modal com "Jogar de novo" (fecha e segue para o Começar)
+   * e "Voltar à rua". Enquanto aberto, o resto da tela fica `inert` (fora do foco e dos cliques); Esc = jogar de novo.
+   */
+  private mostrarAvisoDeRejogar(): void {
+    const aviso = montarAvisoDeRejogar(this.historia);
+    const fundo = [...this.raiz.children] as HTMLElement[];
+    fundo.forEach(elemento => { elemento.inert = true; });
+    this.avisoAberto = true;
+    const fechar = () => {
+      document.removeEventListener('keydown', aoTeclar);
+      aviso.remove();
+      fundo.forEach(elemento => { elemento.inert = false; });
+      this.avisoAberto = false;
+      this.momentoDaUltimaTroca = performance.now();
+      this.botaoPrincipal.focus();
+    };
+    const aoTeclar = (evento: KeyboardEvent) => {
+      if (evento.key !== 'Escape') return;
+      evento.preventDefault();
+      fechar();
+    };
+    aviso.querySelector('.aviso-rejogar-jogar')!.addEventListener('click', fechar);
+    document.addEventListener('keydown', aoTeclar);
+    this.raiz.append(aviso);
+    aviso.querySelector<HTMLButtonElement>('.aviso-rejogar-jogar')!.focus();
   }
 
   private proximo(): void {

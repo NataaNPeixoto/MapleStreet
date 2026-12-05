@@ -3,6 +3,8 @@ using Idioma.Aplicacao.Geracao;
 using System.Net.Http.Json;
 using Idioma.Aplicacao.Reserva;
 using Idioma.Infraestrutura.Contas;
+using Idioma.Infraestrutura.Dados;
+using Microsoft.EntityFrameworkCore;
 using Idioma.Testes.Aplicacao;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -94,6 +96,14 @@ public sealed class FabricaDaApi : WebApplicationFactory<Program>
         var resposta = await cliente.PostAsJsonAsync("/api/contas", new { nomeDeUsuario = nome, senha = SenhaDeTeste });
         resposta.EnsureSuccessStatusCode();
         return (cliente, nome);
+    }
+
+    /// O id do usuário (progresso) ligado à conta com esse nome.
+    public async Task<int> UsuarioIdDe(string nomeDeUsuario)
+    {
+        using var escopo = Services.CreateScope();
+        return await escopo.ServiceProvider.GetRequiredService<IdiomaDbContext>()
+            .Contas.Where(c => c.UserName == nomeDeUsuario).Select(c => c.UsuarioId).SingleAsync();
     }
 
     /// Nome de usuário válido e único (o banco é compartilhado pela coleção).

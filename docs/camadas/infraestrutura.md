@@ -55,7 +55,7 @@ Se a API estiver rodando (e travando `bin/Debug`), gere migrations com `--config
 
 `RepositorioDeHistorias.ObterBaseDoTema` e `ObterPorId` carregam, da mesma forma (`AsNoTracking` + `AsSplitQuery`), a história com o tema, as participações e os personagens — a primeira filtrando por tema e por `Origem = Base`/`Situacao = Pronta`, a segunda pelo id. `ListarBasesProntas` traz todas as histórias-base prontas com o tema (sem participações), uma por tema, usada por `ObterInicio` para saber quais temas têm história.
 
-`RepositorioDeTentativas.Adicionar` só marca a tentativa para inserção (`banco.Tentativas.Add`); quem grava é a unidade de trabalho. `ListarDoUsuario` lê sem rastreamento, incluindo a história e o tema de cada tentativa (`Include(t => t.Historia!).ThenInclude(h => h.Tema)`), ordenada da mais recente para a mais antiga.
+`RepositorioDeTentativas.Adicionar` só marca a tentativa para inserção (`banco.Tentativas.Add`); quem grava é a unidade de trabalho. `ListarDoUsuario` lê sem rastreamento, incluindo a história e o tema de cada tentativa (`Include(t => t.Historia!).ThenInclude(h => h.Tema)`), ordenada da mais recente para a mais antiga. `UsuarioJaJogou` (desde 2026-12-05) é um `AnyAsync` por usuário e história.
 
 **Atenção:** esse `Include` da história traz também a coluna `Conteudo` (o JSON do roteiro) de cada história distinta jogada. Não é possível evitar isso com `Include` sem deixar de rastrear a entidade `Historia` como está hoje; aceito por ora (uso pessoal, poucas tentativas) — ver [ADR 009](../decisoes/009-progresso-calculado-das-tentativas.md). Se o volume crescer, a alternativa é projetar só os campos necessários em vez de `Include`.
 

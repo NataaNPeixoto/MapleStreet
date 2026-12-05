@@ -35,6 +35,7 @@ body.pagina-historia input:focus-visible { outline: 3px solid var(--tijolo); out
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  position: relative;
 }
 /* "Tela larga" = 720 px ou mais de largura e mais de 520 px de altura. Com pouca altura (celular deitado)
    vale o layout de paisagem do fim do arquivo, e o palco volta a ser estreito como no celular em pé. */
@@ -244,6 +245,33 @@ body.pagina-historia input:focus-visible { outline: 3px solid var(--tijolo); out
 }
 .traducao.visivel { opacity: 1; }
 
+/* Aviso antes de rejogar uma história (aberta pelo tema e já jogada): diálogo por cima da tela, que fica
+   parada por baixo. Cabe na janela sem rolar: em pé, fachada em cima; deitado, fachada à esquerda. */
+.aviso-rejogar {
+  position: absolute; inset: 0; z-index: 15; display: grid; place-items: center;
+  padding: 16px calc(16px + env(safe-area-inset-right, 0px)) 16px calc(16px + env(safe-area-inset-left, 0px));
+  background: rgba(42, 31, 23, .42);
+}
+.aviso-rejogar-cartao {
+  width: min(100%, 380px); background: var(--cartao); border: 1.5px solid var(--linha); border-radius: 24px;
+  box-shadow: 0 4px 0 var(--linha), 0 24px 60px -24px rgba(42, 31, 23, .5); overflow: hidden;
+  animation: aviso-rejogar-entrada .22s ease-out;
+}
+.aviso-rejogar-ilus { display: flex; align-items: flex-end; height: 120px; padding: 10px 24px 0; background: var(--ceu-do-tema); border-bottom: 3px solid var(--cor-do-tema); }
+.aviso-rejogar-ilus .fachada { max-height: 100%; width: auto; max-width: 100%; margin: 0 auto; }
+.aviso-rejogar-corpo { padding: 18px 20px 20px; }
+.aviso-rejogar-corpo h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.15; color: var(--tinta); }
+.aviso-rejogar-corpo p { margin: 0 0 18px; font-size: 15px; line-height: 1.45; color: var(--tinta-suave); font-weight: 600; text-wrap: pretty; }
+.aviso-rejogar-acoes { display: flex; flex-direction: column; gap: 10px; }
+.aviso-rejogar-jogar, .aviso-rejogar-voltar {
+  display: flex; align-items: center; justify-content: center; height: 46px; padding: 0 20px; border-radius: 14px;
+  font-weight: 800; font-size: 15px; text-decoration: none; cursor: pointer;
+}
+.aviso-rejogar-jogar { border: 0; background: var(--tijolo); color: #fff; box-shadow: 0 3px 0 var(--tijolo-escuro); }
+.aviso-rejogar-voltar { background: var(--cartao); color: var(--tinta); border: 1.5px solid var(--linha); box-shadow: 0 3px 0 var(--linha); }
+.aviso-rejogar-voltar:hover { background: var(--trilho); }
+@keyframes aviso-rejogar-entrada { from { opacity: 0; transform: translateY(12px); } }
+
 /* Celular deitado (paisagem com pouca altura): palco à esquerda; histórico e rodapé à direita; barra compacta.
    Tudo cabe em 100dvh, sem rolagem da página. */
 @media (orientation: landscape) and (max-height: 520px) {
@@ -276,6 +304,17 @@ body.pagina-historia input:focus-visible { outline: 3px solid var(--tijolo); out
   .rodape-mensagem { font-size: 15px; }
   .rodape-mensagem:not(:empty)::before { width: 26px; height: 26px; background-size: 13px; }
   .botao-principal { height: 42px; padding: 0 18px; min-width: 128px; }
+  .aviso-rejogar { padding-top: 10px; padding-bottom: 10px; }
+  .aviso-rejogar-cartao { width: min(100%, 600px); display: grid; grid-template-columns: 200px minmax(0, 1fr); }
+  .aviso-rejogar-ilus { height: auto; padding: 14px 14px 0; border-bottom: 0; border-right: 3px solid var(--cor-do-tema); }
+  .aviso-rejogar-corpo { padding: 16px 18px; align-self: center; }
+  .aviso-rejogar-corpo h2 { font-size: 19px; }
+  .aviso-rejogar-corpo p { font-size: 14px; margin-bottom: 14px; }
+  .aviso-rejogar-acoes { flex-direction: row; }
+  .aviso-rejogar-jogar, .aviso-rejogar-voltar { flex: 1; height: 42px; padding: 0 14px; }
 }
 
-@media (prefers-reduced-motion: reduce) { .historico { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) {
+  .historico { scroll-behavior: auto; }
+  .aviso-rejogar-cartao { animation: none; }
+}

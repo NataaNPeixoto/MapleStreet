@@ -39,6 +39,14 @@ describe('historia.css', () => {
     expect(regra('.palco', paisagem)).toMatch(/height:\s*auto/);
   });
 
+  it('o aviso de rejogar cobre a tela por dentro, sem esticar a página', () => {
+    expect(regra('.tela-historia')).toMatch(/position:\s*relative/);
+    expect(regra('.aviso-rejogar')).toMatch(/position:\s*absolute/);
+    expect(regra('.aviso-rejogar')).toMatch(/inset:\s*0/);
+    const paisagem = blocoDaMidia('(orientation: landscape) and (max-height: 520px)');
+    expect(regra('.aviso-rejogar-cartao', paisagem)).toMatch(/grid-template-columns/);
+  });
+
   it('as regras de tela larga não valem no celular deitado (o palco dele é estreito)', () => {
     expect(css).not.toMatch(/@media \(min-width: 720px\) \{/);
     expect(css).toMatch(/@media \(min-width: 720px\) and \(min-height: 521px\)/);

@@ -8,7 +8,14 @@ export interface Inicio {
   nivel: { codigo: string; nome: string; temasConcluidos: number; totalDeTemas: number };
   xpTotal: number;
   palavrasParaReforcar: number;
-  continuar: { codigoDoTema: string; nomeDoTema: string; tituloDaHistoria: string; personagens: PersonagemResumo[] } | null;
+  /** `preparandoHistoria`: o mesmo do tema sugerido (ver `TemaResumo`). */
+  continuar: {
+    codigoDoTema: string;
+    nomeDoTema: string;
+    tituloDaHistoria: string;
+    personagens: PersonagemResumo[];
+    preparandoHistoria: boolean;
+  } | null;
   temas: TemaResumo[];
   /** O nível seguinte; `liberado` quando todos os temas do atual foram concluídos. Nulo no último nível. */
   proximoNivel: ProximoNivel | null;
@@ -31,6 +38,8 @@ export interface TemaResumo {
   concluido: boolean;
   temHistoria: boolean;
   personagens: PersonagemResumo[];
+  /** Sem história gerada pronta e com a reserva preparando uma (na fila, gerando ou esperando nova tentativa). */
+  preparandoHistoria: boolean;
 }
 
 export type Emocao = 'neutra' | 'feliz' | 'triste' | 'confusa' | 'surpresa';
@@ -96,6 +105,10 @@ export interface Historia {
   tema: { codigo: string; nome: string };
   personagens: PersonagemDaHistoria[];
   conteudo: ConteudoDaHistoria;
+  /** Só na próxima história do tema: o usuário já terminou esta (pelo id, sempre falso). */
+  jaJogada: boolean;
+  /** Só na próxima história do tema: a reserva está preparando uma nova. */
+  novaEmPreparo: boolean;
 }
 
 export interface RespostaEnviada {
@@ -142,3 +155,29 @@ export interface AudioPreparado {
   duracao: number;
   fonemas: Fonema[];
 }
+
+// ---------- contas e sessão ----------
+
+/** `GET /api/sessao`, e a resposta de criar conta ou entrar. */
+export interface Sessao {
+  nome: string;
+}
+
+export interface DadosDeCadastro {
+  nomeDeUsuario: string;
+  senha: string;
+}
+
+export interface DadosDeEntrada extends DadosDeCadastro {
+  /** Manter conectado depois de fechar o navegador. */
+  lembrar: boolean;
+}
+
+/** Erros de criar conta ou entrar: por campo (400) ou uma mensagem geral (401, 409, 423, falha de rede). */
+export interface ErrosDeAcesso {
+  nomeDeUsuario?: string;
+  senha?: string;
+  geral?: string;
+}
+
+export type ResultadoDoAcesso = { ok: true; sessao: Sessao } | { ok: false; erros: ErrosDeAcesso };

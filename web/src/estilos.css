@@ -99,6 +99,44 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--tijolo); outlin
   .aba .icone { width: 20px; height: 20px; }
 }
 
+/* Conta: terceira "aba" (inicial + nome) que abre o menu com "Sair" — acima do botão no rodapé, abaixo no topo. */
+.abas.com-conta { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 480px; }
+.conta { position: relative; display: flex; min-width: 0; }
+.conta-botao { width: 100%; min-width: 0; border: 0; background: none; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.conta-botao[aria-expanded="true"] { color: var(--tinta); background: var(--trilho); }
+.conta-inicial {
+  display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--placa); color: #fff; font-family: var(--serifa); font-size: 13px; font-weight: 700;
+  box-shadow: 0 0 0 2px var(--cartao), 0 0 0 3.5px var(--placa);
+}
+.conta-nome { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conta-botao > .icone { display: none; }
+.conta-menu {
+  position: absolute; right: 0; bottom: calc(100% + 12px); z-index: 11; width: max-content; min-width: 200px; max-width: calc(100vw - 32px);
+  padding: 12px; background: var(--cartao); border: 1.5px solid var(--linha); border-radius: 16px; box-shadow: 0 3px 0 var(--linha), 0 12px 30px rgba(42, 31, 23, .12);
+}
+.conta-menu[hidden] { display: none; }
+.conta-menu p { margin: 2px 4px 10px; font-size: 13px; color: var(--tinta-suave); overflow-wrap: anywhere; }
+.conta-menu p b { color: var(--tinta); }
+.conta-sair {
+  display: flex; align-items: center; gap: 8px; width: 100%; height: 42px; padding: 0 12px; border: 1.5px solid var(--tijolo-suave);
+  border-radius: 12px; background: var(--tijolo-suave); color: var(--tijolo-escuro); font: inherit; font-weight: 800; cursor: pointer;
+}
+.conta-sair:hover { border-color: var(--tijolo); }
+.conta-sair:disabled { opacity: .7; cursor: progress; }
+.conta-sair .icone { width: 18px; height: 18px; }
+
+@media (min-width: 900px) {
+  .abas.com-conta { flex: 1; max-width: none; }
+  .conta { margin-left: auto; }
+  .abas .conta-botao { gap: 9px; padding: 0 10px 0 6px; font-size: 14px; color: var(--tinta); }
+  .conta-inicial { width: 28px; height: 28px; font-size: 15px; }
+  .conta-nome { max-width: 180px; }
+  .conta-botao > .icone { display: block; width: 16px; height: 16px; color: var(--tinta-suave); transition: transform .15s; }
+  .conta-botao[aria-expanded="true"] > .icone { transform: rotate(180deg); }
+  .conta-menu { bottom: auto; top: calc(100% + 10px); }
+}
+
 @media (min-width: 900px) {
   .navegacao {
     top: 0; bottom: auto; height: 68px; display: flex; align-items: center; gap: 28px;
@@ -180,6 +218,22 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--tijolo); outlin
 .selo .icone { width: 10px; height: 10px; }
 .selo-concluido { background: var(--acerto); color: #fff; }
 .selo-nova { background: var(--mostarda); color: var(--tinta); }
+
+/* A reserva está preparando a próxima história do tema: aviso discreto, com três pontos "pensando". */
+.preparando {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 3px 9px 3px 7px;
+  background: var(--mostarda-suave); color: var(--tinta-suave); border-radius: 99px;
+  font-size: 11.5px; font-weight: 700; line-height: 1.25; text-wrap: balance;
+}
+.continuar-texto .preparando { align-self: flex-start; margin: 0 0 10px; }
+.preparando-pontos { display: inline-flex; gap: 2px; flex: none; }
+.preparando-pontos i { width: 4px; height: 4px; border-radius: 50%; background: var(--tijolo); animation: preparando 1.2s ease-in-out infinite; }
+.preparando-pontos i:nth-child(2) { animation-delay: .15s; }
+.preparando-pontos i:nth-child(3) { animation-delay: .3s; }
+@keyframes preparando {
+  0%, 60%, 100% { transform: translateY(0); opacity: .45; }
+  30% { transform: translateY(-3px); opacity: 1; }
+}
 
 /* próximo nível: prédio em obra */
 .proximo-nivel {
@@ -269,5 +323,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--tijolo); outlin
 
 @media (prefers-reduced-motion: reduce) {
   .continuar, .loja { transition: none; }
+  .preparando-pontos i { animation: none; opacity: .8; }
   .continuar:hover, .loja:has(a.loja-link:hover) { transform: none; }
 }

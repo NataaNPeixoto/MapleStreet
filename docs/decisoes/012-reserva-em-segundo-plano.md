@@ -1,6 +1,6 @@
 # 012 — Reserva em segundo plano com áudio antecipado
 
-**Situação:** aceita (2026-11-20)
+**Situação:** aceita (2026-11-20) — desde a entrega 13, a subida repõe os temas de cada usuário com conta, e `Reserva:UsuarioId` saiu (ver [ADR 015](015-contas-com-identity-e-cookie.md))
 
 ## Contexto
 
@@ -42,9 +42,21 @@ Um único `BackgroundService` que também implementa `IFilaDeReserva`, registrad
 
 `ObterInicio` (Aplicação) passou a listar também as histórias geradas `Pronta` do usuário (`IRepositorioDeHistorias.ListarGeradasProntas`, uma por tema — a mais antiga, mesma regra de `ObterGeradaPronta`) e prefere essa história sobre a história-base tanto para `TemaResumoDto.TemHistoria` quanto para o título do cartão "Continuar" (`ContinuarDto.TituloDaHistoria`). Assim, o aluno vê de antemão o título da história que vai jogar a seguir.
 
+### Estado consultável e aviso na tela inicial (2026-12-05)
+
+**Contexto:** no uso real, a reposição do café falhava (o `gemini-3.8-flash` não respondia em 120 s), a reserva reagendava e, enquanto isso, o aluno abria o tema e caía de novo na história-base já jogada, sem aviso nenhum — e ela não contava para o progresso. O tempo esgotado agora cai no modelo reserva (ver [ADR 011](011-geracao-de-historias-com-gemini.md)), mas a tela também precisa mostrar quando uma história nova ainda está a caminho.
+
+**Decisão:** o `ServicoDeReserva` passou a implementar também `IEstadoDaReserva` (Aplicação): `EstaPreparando(usuarioId, codigoDoTema)` é verdadeiro enquanto o pedido está na fila, sendo atendido ou esperando um reagendamento (1/5/15 min) — o serviço já guardava os pendentes; ganhou o pedido em andamento e os que esperam o reagendamento. `ObterInicio` expõe isso como `PreparandoHistoria` em cada `TemaResumoDto` e no `ContinuarDto` (só quando o tema ainda não tem gerada pronta), e a tela inicial mostra no card da loja (e no cartão "Continuar") um selo discreto "Preparando uma história nova…" com três pontos animados, parados com `prefers-reduced-motion`.
+
+**Alternativas:** guardar o estado no banco (ex. uma situação "Gerando" consultável) — a fila já é em memória e se reconstrói ao subir, então um estado em memória é coerente com ela e não exige migração; consultar `RegistrosDeGeracao` recentes — mostraria falhas antigas, não o que está acontecendo agora.
+
+**Ao abrir um tema cuja próxima história já foi jogada:** `GET /api/temas/{codigo}/proxima-historia` passou a informar `jaJogada` (o usuário já terminou essa história — na prática, a história-base de novo) e `novaEmPreparo` (o estado acima). Se já jogada e nada estiver em preparo — a reserva desistiu depois dos reagendamentos, ou a API reiniciou e a reposição ainda não chegou ao tema —, `ObterProximaHistoria` **enfileira a reposição do tema nessa chamada** (um gatilho a mais, ao lado da tentativa registrada, da subida, da criação da conta e da entrada; zera a contagem de reagendamentos como qualquer `Enfileirar`). A tela da história, aberta pelo tema, avisa antes de começar e oferece "Jogar de novo" ou "Voltar à rua"; aberta pelo Histórico (`?id=`), não avisa. Alternativa descartada: esconder a história-base já jogada até a nova ficar pronta — deixaria o tema sem nada para jogar quando a geração está fora do ar.
+
+**Consequências:** logo depois de subir a API, de criar a conta ou de entrar, todos os temas sem gerada pronta aparecem "em preparo" até a reposição de cada um terminar — é verdade (a reserva está gerando), só um pouco mais de selo do que o caso que motivou a mudança. O estado some num reinício, junto com a fila.
+
 ### Testes de API
 
-`FabricaDaApi` desliga a reserva (`Reserva:Habilitada = false`) e troca `IFilaDeReserva` por `FilaDeReservaFalsa` (`tests/Idioma.Testes/Aplicacao/Dubles.cs`), que só anota os pedidos recebidos — nenhum teste de API dispara geração em segundo plano nem precisa esperar por ela.
+`FabricaDaApi` desliga a reserva (`Reserva:Habilitada = false`) e troca `IFilaDeReserva` e `IEstadoDaReserva` por `FilaDeReservaFalsa` (`tests/Idioma.Testes/Aplicacao/Dubles.cs`), que só anota os pedidos recebidos (e marca o tema como em preparo até o teste chamar `Concluir`) — nenhum teste de API dispara geração em segundo plano nem precisa esperar por ela.
 
 ## Alternativas consideradas
 

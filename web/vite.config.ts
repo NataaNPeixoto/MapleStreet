@@ -15,9 +15,11 @@ export default defineConfig({
         vitrine: fileURLToPath(new URL('./vitrine.html', import.meta.url)),
         historia: fileURLToPath(new URL('./historia.html', import.meta.url)),
         historico: fileURLToPath(new URL('./historico.html', import.meta.url)),
+        bemVindo: fileURLToPath(new URL('./bem-vindo.html', import.meta.url)),
+        entrar: fileURLToPath(new URL('./entrar.html', import.meta.url)),
       },
     },
   },
-  // css.include: o teste de historia.css lê o arquivo com ?raw; sem isso o Vitest entrega CSS vazio.
-  test: { environment: 'node', css: { include: [/historia\.css/] } },
+  // css.include: os testes de historia.css e estilos.css leem o arquivo com ?raw; sem isso o Vitest entrega CSS vazio.
+  test: { environment: 'node', css: { include: [/historia\.css/, /estilos\.css/] } },
 });

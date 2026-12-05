@@ -1,6 +1,7 @@
 using System.Threading.Channels;
 using Idioma.Aplicacao.Geracao;
 using Idioma.Aplicacao.Reserva;
+using Idioma.Aplicacao.Usuarios;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -13,14 +14,17 @@ public sealed record PedidoDeReserva(int UsuarioId, string CodigoDoTema);
 
 /// Fila em memória da reserva (spec §4.3): atende um pedido por vez, na ordem, cada um num escopo de DI
 /// próprio, chamando `ReporReserva`. Um pedido igual a outro ainda pendente é ignorado.
-/// Ao subir, pede a reposição dos temas configurados (a fila não sobrevive a um reinício; é reconstruída assim).
+/// Ao subir, pede a reposição dos temas configurados de cada usuário com conta (a fila não sobrevive a um
+/// reinício; é reconstruída assim).
 /// `GeracaoIndisponivel` (cota, rede, sem chave) reagenda o pedido com espera crescente (1, 5 e 15 min) e depois
 /// desiste até o próximo gatilho; outras falhas são logadas e a fila segue.
+/// Também responde `IEstadoDaReserva`: um tema está "em preparo" enquanto o pedido está na fila, sendo
+/// atendido ou esperando um reagendamento.
 public sealed class ServicoDeReserva(
     IServiceScopeFactory escopos,
     IOptions<OpcoesDaReserva> opcoes,
     TimeProvider relogio,
-    ILogger<ServicoDeReserva> log) : BackgroundService, IFilaDeReserva
+    ILogger<ServicoDeReserva> log) : BackgroundService, IFilaDeReserva, IEstadoDaReserva
 {
     public static readonly IReadOnlyList<TimeSpan> EsperasAposIndisponivel =
         [TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(5), TimeSpan.FromMinutes(15)];
@@ -29,6 +33,22 @@ public sealed class ServicoDeReserva(
     private readonly Lock trava = new();
     private readonly HashSet<PedidoDeReserva> pendentes = [];
     private readonly Dictionary<PedidoDeReserva, int> indisponiveisSeguidas = [];
+    private readonly HashSet<PedidoDeReserva> aguardandoReagendamento = [];
+    private PedidoDeReserva? emAndamento;
+
+    public bool EstaPreparando(int usuarioId, string codigoDoTema)
+    {
+        if (!opcoes.Value.Habilitada)
+        {
+            return false;
+        }
+
+        var pedido = new PedidoDeReserva(usuarioId, codigoDoTema);
+        lock (trava)
+        {
+            return pendentes.Contains(pedido) || aguardandoReagendamento.Contains(pedido) || emAndamento == pedido;
+        }
+    }
 
     /// Gatilho externo (tentativa registrada, subida da API): zera a contagem de reagendamentos do pedido.
     public void Enfileirar(int usuarioId, string codigoDoTema)
@@ -47,6 +67,15 @@ public sealed class ServicoDeReserva(
         Colocar(pedido);
     }
 
+    /// Os temas configurados (`OpcoesDaReserva.TemasParaRepor`), na ordem; ao criar a conta, ao entrar e ao subir.
+    public void EnfileirarTodosOsTemas(int usuarioId)
+    {
+        foreach (var tema in opcoes.Value.TemasParaRepor())
+        {
+            Enfileirar(usuarioId, tema);
+        }
+    }
+
     protected override async Task ExecuteAsync(CancellationToken cancelamento)
     {
         // Libera a subida da API: todo o trabalho segue fora do caminho de inicialização.
@@ -59,33 +88,63 @@ public sealed class ServicoDeReserva(
             return;
         }
 
-        var temas = configuracao.TemasParaRepor();
-        foreach (var tema in temas)
-        {
-            Enfileirar(configuracao.UsuarioId, tema);
-        }
-
-        log.LogInformation("Reserva: repondo {Temas} do usuário {UsuarioId} daqui a {Segundos:F0} s.",
-            string.Join(", ", temas), configuracao.UsuarioId, configuracao.AtrasoAoIniciar.TotalSeconds);
+        log.LogInformation("Reserva: repondo {Temas} de cada usuário com conta daqui a {Segundos:F0} s.",
+            string.Join(", ", configuracao.TemasParaRepor()), configuracao.AtrasoAoIniciar.TotalSeconds);
 
         try
         {
             await Task.Delay(configuracao.AtrasoAoIniciar, relogio, cancelamento);
+            await ReporUsuariosComConta(cancelamento);
             await foreach (var pedido in fila.Reader.ReadAllAsync(cancelamento))
             {
                 lock (trava)
                 {
                     // Sai dos pendentes ao começar: um gatilho durante a reposição volta a entrar na fila.
                     pendentes.Remove(pedido);
+                    emAndamento = pedido;
                 }
 
-                await Atender(pedido, cancelamento);
+                try
+                {
+                    await Atender(pedido, cancelamento);
+                }
+                finally
+                {
+                    lock (trava)
+                    {
+                        emAndamento = null;
+                    }
+                }
             }
         }
         catch (OperationCanceledException) when (cancelamento.IsCancellationRequested)
         {
             // A API está parando; os temas configurados são repostos na próxima subida.
         }
+    }
+
+    /// Lido depois da espera inicial (o banco já subiu). Uma falha aqui só é logada: os pedidos das
+    /// tentativas e das entradas continuam sendo atendidos.
+    private async Task ReporUsuariosComConta(CancellationToken cancelamento)
+    {
+        IReadOnlyList<int> usuarios;
+        try
+        {
+            await using var escopo = escopos.CreateAsyncScope();
+            usuarios = await escopo.ServiceProvider.GetRequiredService<IRepositorioDeUsuarios>().ListarIdsComConta(cancelamento);
+        }
+        catch (Exception erro) when (erro is not OperationCanceledException)
+        {
+            log.LogError(erro, "Reserva: não foi possível ler os usuários com conta; nada é reposto ao subir.");
+            return;
+        }
+
+        foreach (var usuarioId in usuarios)
+        {
+            EnfileirarTodosOsTemas(usuarioId);
+        }
+
+        log.LogInformation("Reserva: {Quantidade} usuário(s) com conta na fila de reposição.", usuarios.Count);
     }
 
     private void Colocar(PedidoDeReserva pedido)
@@ -159,6 +218,11 @@ public sealed class ServicoDeReserva(
         var espera = EsperasAposIndisponivel[falhas - 1];
         log.LogWarning("Reserva de '{Tema}' (usuário {UsuarioId}): geração indisponível ({Erro}); nova tentativa em {Minutos:F0} min.",
             pedido.CodigoDoTema, pedido.UsuarioId, erro.Message, espera.TotalMinutes);
+        lock (trava)
+        {
+            aguardandoReagendamento.Add(pedido);
+        }
+
         _ = ColocarDepois(pedido, espera, cancelamento);
     }
 
@@ -173,6 +237,14 @@ public sealed class ServicoDeReserva(
         catch (OperationCanceledException)
         {
             // A API parou antes da hora: o pedido é refeito na próxima subida.
+        }
+        finally
+        {
+            // Já voltou para os pendentes (ou a API parou): não está mais só esperando.
+            lock (trava)
+            {
+                aguardandoReagendamento.Remove(pedido);
+            }
         }
     }
 }

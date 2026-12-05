@@ -46,6 +46,10 @@ public sealed class PrepararAudio(IGeradorDeVoz gerador, IArmazenamentoDeAudios 
         {
             throw new ErroDeValidacao(erro.Message);
         }
+        catch (VozFalhouNoTexto)
+        {
+            throw new ErroDeValidacao("A voz não conseguiu gerar áudio para este texto; use a voz do navegador.");
+        }
 
         // Áudio com duração 0 nunca é guardado (ex.: um gerador que não lance TextoOuVozInvalidos
         // mas também não consiga produzir som).

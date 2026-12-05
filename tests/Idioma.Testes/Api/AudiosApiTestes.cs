@@ -5,9 +5,13 @@ using Idioma.Aplicacao.Audios;
 namespace Idioma.Testes.Api;
 
 [Collection("Api")]
-public class AudiosApiTestes(FabricaDaApi fabrica)
+public class AudiosApiTestes(FabricaDaApi fabrica) : IAsyncLifetime
 {
-    private readonly HttpClient cliente = fabrica.CreateClient();
+    private HttpClient cliente = null!;
+
+    public async Task InitializeAsync() => cliente = await fabrica.CriarClienteDoNatan();
+
+    public Task DisposeAsync() => Task.CompletedTask;
 
     /// Cada teste usa um texto próprio: a API e o cache em disco são compartilhados pela coleção.
     private static string TextoUnico() => $"Hi! I'm Lia. ({Guid.NewGuid():N})";

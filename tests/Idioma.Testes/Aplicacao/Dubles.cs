@@ -1,4 +1,5 @@
 using Idioma.Aplicacao.Comum;
+using Idioma.Aplicacao.Contas;
 using Idioma.Aplicacao.Geracao;
 using Idioma.Aplicacao.Historias;
 using Idioma.Aplicacao.Niveis;
@@ -14,6 +15,9 @@ internal sealed class UsuariosFalsos(Usuario? usuario) : IRepositorioDeUsuarios
 {
     public Task<Usuario?> ObterComNivelETemas(int usuarioId, CancellationToken cancelamento)
         => Task.FromResult(usuario?.Id == usuarioId ? usuario : null);
+
+    public Task<IReadOnlyList<int>> ListarIdsComConta(CancellationToken cancelamento)
+        => Task.FromResult<IReadOnlyList<int>>(usuario is null ? [] : [usuario.Id]);
 }
 
 internal sealed class NiveisFalsos : IRepositorioDeNiveis
@@ -76,6 +80,9 @@ internal sealed class TentativasFalsas : IRepositorioDeTentativas
 
     public Task<IReadOnlyList<Tentativa>> ListarDoUsuario(int usuarioId, CancellationToken cancelamento)
         => Task.FromResult<IReadOnlyList<Tentativa>>(Todas.Where(t => t.UsuarioId == usuarioId).OrderByDescending(t => t.ConcluidaEm).ToList());
+
+    public Task<bool> UsuarioJaJogou(int usuarioId, int historiaId, CancellationToken cancelamento)
+        => Task.FromResult(Todas.Any(t => t.UsuarioId == usuarioId && t.HistoriaId == historiaId));
 }
 
 internal sealed class PalavrasFalsas : IRepositorioDePalavras
@@ -178,8 +185,19 @@ internal sealed class RevisorFalso(params IReadOnlyList<ProblemaDeRevisao>[] res
 }
 
 /// Fila de reserva que só anota os pedidos (nunca gera nada). Usada também pela `FabricaDaApi`.
-public sealed class FilaDeReservaFalsa : IFilaDeReserva
+/// Também faz o papel do estado da reserva: um pedido enfileirado fica "em preparo" até `Concluir`
+/// (ou `Limpar`), como no serviço real; `Preparar` marca um tema sem passar pela fila.
+public sealed class FilaDeReservaFalsa : IFilaDeReserva, IEstadoDaReserva
 {
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<(int UsuarioId, string CodigoDoTema), bool> emPreparo = new();
+
+    public bool EstaPreparando(int usuarioId, string codigoDoTema) => emPreparo.ContainsKey((usuarioId, codigoDoTema));
+
+    public void Preparar(int usuarioId, string codigoDoTema) => emPreparo[(usuarioId, codigoDoTema)] = true;
+
+    /// A reposição terminou (ou desistiu): o tema deixa de estar em preparo.
+    public void Concluir(int usuarioId, string codigoDoTema) => emPreparo.TryRemove((usuarioId, codigoDoTema), out _);
+
     private readonly System.Collections.Concurrent.ConcurrentQueue<(int UsuarioId, string CodigoDoTema)> pedidos = new();
 
     public IReadOnlyList<(int UsuarioId, string CodigoDoTema)> Pedidos => pedidos.ToList();
@@ -191,7 +209,48 @@ public sealed class FilaDeReservaFalsa : IFilaDeReserva
     {
         AoEnfileirar?.Invoke();
         pedidos.Enqueue((usuarioId, codigoDoTema));
+        Preparar(usuarioId, codigoDoTema);
     }
 
-    public void Limpar() => pedidos.Clear();
+    private readonly System.Collections.Concurrent.ConcurrentQueue<int> usuariosRepostos = new();
+
+    /// Os usuários com pedido de reposição de todos os temas (ao criar a conta e ao entrar).
+    public IReadOnlyList<int> UsuariosRepostos => usuariosRepostos.ToList();
+
+    public void EnfileirarTodosOsTemas(int usuarioId) => usuariosRepostos.Enqueue(usuarioId);
+
+    public void Limpar()
+    {
+        pedidos.Clear();
+        usuariosRepostos.Clear();
+        emPreparo.Clear();
+    }
+}
+
+/// Contas em memória: anota as chamadas e devolve o que o teste mandar.
+internal sealed class ServicoDeContasFalso : IServicoDeContas
+{
+    public List<(string Nome, string Senha)> Criadas { get; } = [];
+    public List<(string Nome, string Senha, bool Lembrar)> Entradas { get; } = [];
+    public ContaAberta? AoCriar { get; set; } = new(7, "natan");
+    public ResultadoDaEntrada AoEntrar { get; set; } = new(SituacaoDaEntrada.Aberta, new ContaAberta(7, "Natan"));
+    public int Saidas { get; private set; }
+
+    public Task<ContaAberta?> CriarEEntrar(string nomeDeUsuario, string senha, CancellationToken cancelamento)
+    {
+        Criadas.Add((nomeDeUsuario, senha));
+        return Task.FromResult(AoCriar);
+    }
+
+    public Task<ResultadoDaEntrada> Entrar(string nomeDeUsuario, string senha, bool lembrar, CancellationToken cancelamento)
+    {
+        Entradas.Add((nomeDeUsuario, senha, lembrar));
+        return Task.FromResult(AoEntrar);
+    }
+
+    public Task Sair()
+    {
+        Saidas++;
+        return Task.CompletedTask;
+    }
 }

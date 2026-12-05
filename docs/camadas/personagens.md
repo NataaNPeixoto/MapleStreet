@@ -69,6 +69,7 @@ Gestos que usam as mãos (mão no queixo com o braço esquerdo gesticulando, mã
 | `animarPalavra(palavra, segundosPorLetra)` | Lip sync de uma palavra |
 | `comecarAFalar()` / `pararDeFalar()` | Liga e desliga o modo de fala |
 | `comemorar()` / `lamentar()` | Reações a acerto e erro. Um novo `comemorar()` interrompe o pulo anterior. |
+| `acenar(lado)` | Levanta a mão ao lado da cabeça e balança o antebraço (usado na página de apresentação e no entrar/criar conta). Com `prefers-reduced-motion`, a linha do tempo fica parada na pose inicial. |
 | `destruir()` | Para timers e animações e limpa o `<svg>`. Depois de destruído, os métodos públicos não fazem nada. |
 
 ## Cuidados ao usar

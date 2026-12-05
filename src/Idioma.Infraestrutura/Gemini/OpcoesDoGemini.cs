@@ -21,4 +21,8 @@ public sealed class OpcoesDoGemini
 
     /// Tempo máximo de uma chamada; passou disso, a geração fica indisponível.
     public TimeSpan TempoLimite { get; set; } = TimeSpan.FromSeconds(120);
+
+    /// Tempo máximo de uma chamada ao `Modelo` quando há `ModeloReserva`: passou disso, a mesma chamada vai
+    /// uma vez para a reserva (com o `TempoLimite`). Sem reserva, o principal usa o `TempoLimite`.
+    public TimeSpan TempoLimiteDoPrincipal { get; set; } = TimeSpan.FromSeconds(45);
 }

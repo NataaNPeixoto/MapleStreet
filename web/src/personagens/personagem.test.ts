@@ -128,6 +128,34 @@ describe('Personagem', () => {
     expect(primeira.kill).toHaveBeenCalled();
   });
 
+  it('acena com uma linha do tempo própria, que um novo aceno interrompe', () => {
+    const svg = criarSvg();
+    const personagem = new Personagem(svg, lia);
+    const antes = vi.mocked(gsap.timeline).mock.calls.length;
+
+    personagem.acenar('direito');
+    const primeiro = vi.mocked(gsap.timeline).mock.results[antes].value;
+    personagem.acenar('direito');
+
+    expect(vi.mocked(gsap.timeline).mock.calls.length).toBe(antes + 2);
+    expect(primeiro.kill).toHaveBeenCalled();
+    expect(primeiro.to).toHaveBeenCalledTimes(2);
+  });
+
+  it('não acena enquanto fala nem depois de destruído', () => {
+    const svg = criarSvg();
+    const personagem = new Personagem(svg, lia);
+    personagem.comecarAFalar();
+    const antes = vi.mocked(gsap.timeline).mock.calls.length;
+
+    personagem.acenar();
+    personagem.pararDeFalar();
+    personagem.destruir();
+    personagem.acenar();
+
+    expect(vi.mocked(gsap.timeline).mock.calls.length).toBe(antes);
+  });
+
   it('ignora chamadas depois de destruído', () => {
     const svg = criarSvg();
     const personagem = new Personagem(svg, lia);

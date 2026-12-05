@@ -158,6 +158,24 @@ export class Personagem {
       .call(() => { if (this.expressaoAtual === 'feliz') this.definirExpressao('feliz'); });
   }
 
+  /** Ergue a mão do `lado` ao lado da cabeça, balança o antebraço algumas vezes e volta à pose da expressão. */
+  acenar(lado: Lado = this.bracoQueGesticula): void {
+    if (this.destruido || this.falando) return;
+    this.pararGesto();
+    const braco = this.bracos[lado];
+    const sentido = lado === 'direito' ? 1 : -1;
+    const erguido = calcularPoseDoBraco(braco.ombroNoSvg, { x: braco.ombroNoSvg.x + 68 * sentido, y: 170 }, false);
+    const aplicar = () => this.aplicarBraco(lado);
+    this.linhaDoGesto = gsap.timeline({
+      onComplete: () => {
+        this.linhaDoGesto = undefined;
+        this.posicionarBracos(this.expressoes[this.expressaoAtual]);
+      },
+    })
+      .to(braco, { ombro: erguido.ombro, cotovelo: erguido.cotovelo, duration: 0.35, ease: 'back.out(1.6)', onUpdate: aplicar })
+      .to(braco, { cotovelo: erguido.cotovelo - 26 * sentido, duration: 0.2, ease: 'sine.inOut', repeat: 5, yoyo: true, onUpdate: aplicar });
+  }
+
   lamentar(): void {
     if (this.destruido) return;
     this.definirExpressao('triste');

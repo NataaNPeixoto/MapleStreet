@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using System.Text.Json;
 using Idioma.Aplicacao.Inicio;
 
 namespace Idioma.Testes.Api;
@@ -9,7 +10,7 @@ public class InicioApiTestes(FabricaDaApi fabrica)
     [Fact]
     public async Task Inicio_retorna_o_usuario_o_nivel_A2_e_os_quatro_temas_em_ordem()
     {
-        var cliente = fabrica.CreateClient();
+        var cliente = await fabrica.CriarClienteDoNatan();
 
         var inicio = await cliente.GetFromJsonAsync<InicioDto>("/api/inicio");
 
@@ -20,5 +21,28 @@ public class InicioApiTestes(FabricaDaApi fabrica)
         Assert.Equal(new[] { "lia", "marcus" }, inicio.Temas[0].Personagens.Select(p => p.Codigo));
         Assert.All(inicio.Temas, tema => Assert.True(tema.TemHistoria, $"{tema.Codigo} sem história-base."));
         Assert.Equal(("B1", "Intermediário"), (inicio.ProximoNivel!.Codigo, inicio.ProximoNivel.Nome));
+    }
+
+    [Fact]
+    public async Task Inicio_informa_o_tema_cuja_historia_nova_esta_sendo_preparada()
+    {
+        var (cliente, nome) = await fabrica.CriarClienteComNovaConta();
+        var usuarioId = await fabrica.UsuarioIdDe(nome);
+
+        fabrica.FilaDeReserva.Preparar(usuarioId, "cafe");
+        try
+        {
+            var json = await cliente.GetFromJsonAsync<JsonElement>("/api/inicio");
+
+            var temas = json.GetProperty("temas").EnumerateArray()
+                .ToDictionary(t => t.GetProperty("codigo").GetString()!, t => t.GetProperty("preparandoHistoria").GetBoolean());
+            Assert.Equal(new Dictionary<string, bool> { ["cafe"] = true, ["restaurante"] = false, ["saude"] = false, ["trabalho"] = false }, temas);
+            Assert.Equal("cafe", json.GetProperty("continuar").GetProperty("codigoDoTema").GetString());
+            Assert.True(json.GetProperty("continuar").GetProperty("preparandoHistoria").GetBoolean());
+        }
+        finally
+        {
+            fabrica.FilaDeReserva.Concluir(usuarioId, "cafe");
+        }
     }
 }

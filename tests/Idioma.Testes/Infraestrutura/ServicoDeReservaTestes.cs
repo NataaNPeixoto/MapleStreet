@@ -6,6 +6,7 @@ using Idioma.Aplicacao.Geracao;
 using Idioma.Aplicacao.Historias;
 using Idioma.Aplicacao.Personagens;
 using Idioma.Aplicacao.Tentativas;
+using Idioma.Aplicacao.Usuarios;
 using Idioma.Dominio.Entidades;
 using Idioma.Infraestrutura.Dados.HistoriasBase;
 using Idioma.Infraestrutura.Reserva;
@@ -26,6 +27,7 @@ public sealed class ServicoDeReservaTestes : IAsyncDisposable
     private readonly RelogioComTimers relogio = new();
     private readonly GeradorRoteirizado gerador = new();
     private readonly GeracaoFalsa geracao;
+    private readonly UsuariosComConta usuarios = new() { Ids = [1] };
     private readonly ServiceProvider provedor;
     private ServicoDeReserva? servico;
 
@@ -50,6 +52,7 @@ public sealed class ServicoDeReservaTestes : IAsyncDisposable
         servicos.AddSingleton<IGeradorDeVoz>(new VozNaoPronta());
         servicos.AddSingleton<IArmazenamentoDeAudios>(new SemAudios());
         servicos.AddSingleton<IRepositorioDePersonagens>(new PersonagensComVoz());
+        servicos.AddSingleton<IRepositorioDeUsuarios>(usuarios);
         provedor = servicos.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
     }
 
@@ -85,6 +88,54 @@ public sealed class ServicoDeReservaTestes : IAsyncDisposable
         Assert.Equal(["Café", "Trabalho", "Café"], gerador.Temas);
         Assert.Equal([1, 2, 1], geracao.Historias.Select(h => h.TemaId));
         Assert.All(geracao.Historias, h => Assert.Equal(1, h.UsuarioId));
+    }
+
+    [Fact]
+    public async Task Ao_iniciar_repoe_os_temas_de_cada_usuario_com_conta()
+    {
+        usuarios.Ids = [1, 2];
+
+        await Iniciar("cafe", "trabalho");
+        await Esperar(() => geracao.Historias.Count == 4);
+
+        Assert.Equal([(1, 1), (1, 2), (2, 1), (2, 2)], geracao.Historias.Select(h => (h.UsuarioId!.Value, h.TemaId)));
+    }
+
+    [Fact]
+    public async Task Sem_contas_nao_repoe_nada_ao_iniciar_mas_atende_os_pedidos()
+    {
+        usuarios.Ids = [];
+
+        var reserva = await Iniciar("cafe");
+        await Task.Delay(200);
+        Assert.Empty(gerador.Temas);
+
+        reserva.Enfileirar(1, "cafe");
+        await Esperar(() => geracao.Historias.Count == 1);
+    }
+
+    [Fact]
+    public async Task Todos_os_temas_de_um_usuario_sao_os_temas_configurados()
+    {
+        usuarios.Ids = [];
+        var reserva = await Iniciar("cafe", "trabalho");
+
+        reserva.EnfileirarTodosOsTemas(3);
+        await Esperar(() => geracao.Historias.Count == 2);
+
+        Assert.Equal([(3, 1), (3, 2)], geracao.Historias.Select(h => (h.UsuarioId!.Value, h.TemaId)));
+    }
+
+    [Fact]
+    public async Task Falha_ao_ler_as_contas_e_logada_e_a_fila_segue()
+    {
+        usuarios.Falha = new InvalidOperationException("Banco fora do ar.");
+
+        var reserva = await Iniciar("cafe");
+        reserva.Enfileirar(2, "cafe");
+        await Esperar(() => geracao.Historias.Count == 1);
+
+        Assert.Equal(2, Assert.Single(geracao.Historias).UsuarioId);
     }
 
     [Fact]
@@ -174,6 +225,58 @@ public sealed class ServicoDeReservaTestes : IAsyncDisposable
         await Task.Delay(200);
 
         Assert.Empty(gerador.Temas);
+    }
+
+    [Fact]
+    public async Task Estado_mostra_o_tema_em_preparo_na_fila_e_em_andamento_e_some_ao_terminar()
+    {
+        gerador.Segurar();
+        var reserva = await Iniciar("cafe");
+        await Esperar(() => gerador.Temas.Count == 1);
+
+        reserva.Enfileirar(1, "trabalho");
+
+        Assert.True(reserva.EstaPreparando(1, "cafe"));
+        Assert.True(reserva.EstaPreparando(1, "trabalho"));
+        Assert.False(reserva.EstaPreparando(2, "cafe"));
+        Assert.False(reserva.EstaPreparando(1, "saude"));
+
+        gerador.Liberar();
+        await Esperar(() => geracao.Historias.Count == 2);
+        await Esperar(() => !reserva.EstaPreparando(1, "cafe") && !reserva.EstaPreparando(1, "trabalho"));
+    }
+
+    [Fact]
+    public async Task Estado_continua_em_preparo_durante_o_reagendamento_e_sai_quando_desiste()
+    {
+        gerador.Falha = new GeracaoIndisponivel("Cota esgotada.");
+        var reserva = await Iniciar("cafe");
+
+        await Esperar(() => relogio.TimersCriados == 1);
+        Assert.True(reserva.EstaPreparando(1, "cafe"));
+
+        foreach (var (espera, timers) in new[] { (1, 2), (5, 3) })
+        {
+            relogio.Advance(TimeSpan.FromMinutes(espera));
+            await Esperar(() => relogio.TimersCriados == timers);
+            Assert.True(reserva.EstaPreparando(1, "cafe"));
+        }
+
+        relogio.Advance(TimeSpan.FromMinutes(15));
+        await Esperar(() => gerador.Temas.Count == 4);
+        await Esperar(() => !reserva.EstaPreparando(1, "cafe"));
+    }
+
+    [Fact]
+    public async Task Desabilitada_nunca_esta_preparando()
+    {
+        var opcoes = new OpcoesDaReserva { Habilitada = false, AtrasoAoIniciar = TimeSpan.Zero, Temas = ["cafe"] };
+        servico = new ServicoDeReserva(provedor.GetRequiredService<IServiceScopeFactory>(), Options.Create(opcoes), relogio, NullLogger<ServicoDeReserva>.Instance);
+        await servico.StartAsync(CancellationToken.None);
+
+        servico.Enfileirar(1, "cafe");
+
+        Assert.False(servico.EstaPreparando(1, "cafe"));
     }
 
     [Fact]
@@ -271,6 +374,18 @@ public sealed class ServicoDeReservaTestes : IAsyncDisposable
         public Task<IReadOnlyList<Historia>> ListarBasesProntas(CancellationToken cancelamento) => throw new NotSupportedException();
 
         public Task<IReadOnlyList<Historia>> ListarGeradasProntas(int usuarioId, CancellationToken cancelamento) => throw new NotSupportedException();
+    }
+
+    /// Os usuários com conta, lidos pela reserva ao subir.
+    private sealed class UsuariosComConta : IRepositorioDeUsuarios
+    {
+        public IReadOnlyList<int> Ids { get; set; } = [];
+        public Exception? Falha { get; set; }
+
+        public Task<IReadOnlyList<int>> ListarIdsComConta(CancellationToken cancelamento)
+            => Falha is null ? Task.FromResult(Ids) : Task.FromException<IReadOnlyList<int>>(Falha);
+
+        public Task<Usuario?> ObterComNivelETemas(int usuarioId, CancellationToken cancelamento) => throw new NotSupportedException();
     }
 
     private sealed class VozNaoPronta : IGeradorDeVoz

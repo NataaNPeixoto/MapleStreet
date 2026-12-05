@@ -26,6 +26,14 @@ public sealed partial class ArmazenamentoDeAudiosEmDisco(IOptions<OpcoesDaVoz> o
             return null;
         }
 
+        // WAV mudo gravado antes da correção do ADR 010 ("Áudio mudo"): descarta para gerar de novo.
+        // Ler o WAV (~100 kB) custa pouco perto da síntese que ele evita.
+        if (!VerificacaoDeAudio.WavAudivel(await File.ReadAllBytesAsync(wav, cancelamento)))
+        {
+            Descartar(json, wav);
+            return null;
+        }
+
         await using var arquivo = File.OpenRead(json);
         var dados = await JsonSerializer.DeserializeAsync<DadosDoAudio>(arquivo, Json, cancelamento);
         return dados is null ? null : new AudioPreparadoDto(hash, dados.Duracao, dados.Fonemas);
@@ -56,6 +64,23 @@ public sealed partial class ArmazenamentoDeAudiosEmDisco(IOptions<OpcoesDaVoz> o
 
         var (wav, _) = Caminhos(hash);
         return File.Exists(wav) ? wav : null;
+    }
+
+    /// Apaga o JSON antes do WAV (sem o JSON o áudio deixa de contar como pronto). Se o WAV estiver
+    /// aberto (sendo servido), o Windows recusa: ele fica, e o próximo Guardar o substitui.
+    private static void Descartar(string json, string wav)
+    {
+        foreach (var caminho in new[] { json, wav })
+        {
+            try
+            {
+                File.Delete(caminho);
+            }
+            catch (Exception erro) when (erro is IOException or UnauthorizedAccessException)
+            {
+                // Mantém; ObterDados já devolve nulo e o áudio é gerado de novo.
+            }
+        }
     }
 
     /// Defesa em profundidade: o hash já é validado antes (ex.: ObterArquivoDeAudio), mas este

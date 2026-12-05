@@ -17,7 +17,7 @@ public class ProgressoApiTestes(FabricaDaApi fabrica)
     [Fact]
     public async Task Jogar_a_historia_atualiza_o_inicio_e_o_historico()
     {
-        var cliente = fabrica.CreateClient();
+        var cliente = await fabrica.CriarClienteDoNatan();
         var antes = await cliente.GetFromJsonAsync<InicioDto>("/api/inicio");
 
         var resposta = await cliente.PostAsJsonAsync("/api/historias/1/tentativas", RespostasDoCafe);
@@ -41,7 +41,7 @@ public class ProgressoApiTestes(FabricaDaApi fabrica)
     public async Task Jogar_a_historia_pede_a_reposicao_da_reserva_do_tema()
     {
         fabrica.FilaDeReserva.Limpar();
-        var cliente = fabrica.CreateClient();
+        var cliente = await fabrica.CriarClienteDoNatan();
 
         var resposta = await cliente.PostAsJsonAsync("/api/historias/1/tentativas", RespostasDoCafe);
 
@@ -52,7 +52,7 @@ public class ProgressoApiTestes(FabricaDaApi fabrica)
     [Fact]
     public async Task Respostas_incompletas_respondem_400_e_historia_inexistente_404()
     {
-        var cliente = fabrica.CreateClient();
+        var cliente = await fabrica.CriarClienteDoNatan();
 
         var incompleta = await cliente.PostAsJsonAsync("/api/historias/1/tentativas", RespostasDoCafe with { Respostas = [new(4, 0, null)] });
         var inexistente = await cliente.PostAsJsonAsync("/api/historias/999/tentativas", RespostasDoCafe);
@@ -64,7 +64,7 @@ public class ProgressoApiTestes(FabricaDaApi fabrica)
     [Fact]
     public async Task Historia_por_id_devolve_o_conteudo_e_404_quando_nao_existe()
     {
-        var cliente = fabrica.CreateClient();
+        var cliente = await fabrica.CriarClienteDoNatan();
 
         var historia = await cliente.GetFromJsonAsync<HistoriaDto>("/api/historias/1");
         var inexistente = await cliente.GetAsync("/api/historias/999");

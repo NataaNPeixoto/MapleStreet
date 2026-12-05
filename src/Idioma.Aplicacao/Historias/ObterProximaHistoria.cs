@@ -1,12 +1,35 @@
+using Idioma.Aplicacao.Reserva;
+using Idioma.Aplicacao.Tentativas;
+
 namespace Idioma.Aplicacao.Historias;
 
 /// A próxima história do tema: a gerada para o usuário que ainda não foi jogada ou, se não houver, a história-base.
-public sealed class ObterProximaHistoria(IRepositorioDeHistorias repositorio)
+/// Diz também se o usuário já a jogou (`JaJogada`) e se a reserva está preparando uma nova (`NovaEmPreparo`).
+/// Já jogada e sem nada em preparo (ex. a reserva desistiu depois de reagendar), pede a reposição do tema.
+public sealed class ObterProximaHistoria(
+    IRepositorioDeHistorias repositorio,
+    IRepositorioDeTentativas tentativas,
+    IEstadoDaReserva estadoDaReserva,
+    IFilaDeReserva filaDeReserva)
 {
     public async Task<HistoriaDto?> Executar(int usuarioId, string codigoDoTema, CancellationToken cancelamento = default)
     {
         var historia = await repositorio.ObterGeradaPronta(usuarioId, codigoDoTema, cancelamento)
                        ?? await repositorio.ObterBaseDoTema(codigoDoTema, cancelamento);
-        return historia?.Tema is null ? null : MapeamentoDeHistoria.ParaDto(historia);
+        if (historia?.Tema is null)
+        {
+            return null;
+        }
+
+        var jaJogada = await tentativas.UsuarioJaJogou(usuarioId, historia.Id, cancelamento);
+        var novaEmPreparo = estadoDaReserva.EstaPreparando(usuarioId, historia.Tema.Codigo);
+        if (jaJogada && !novaEmPreparo)
+        {
+            filaDeReserva.Enfileirar(usuarioId, historia.Tema.Codigo);
+            // Com a reserva desligada, o pedido é ignorado e continua sem nada em preparo.
+            novaEmPreparo = estadoDaReserva.EstaPreparando(usuarioId, historia.Tema.Codigo);
+        }
+
+        return MapeamentoDeHistoria.ParaDto(historia) with { JaJogada = jaJogada, NovaEmPreparo = novaEmPreparo };
     }
 }

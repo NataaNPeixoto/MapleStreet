@@ -48,6 +48,12 @@ function montarChips(dados: Inicio): string {
       </div>`;
 }
 
+/** Aviso discreto de que a reserva está preparando a próxima história do tema (pontos animados). */
+export function montarPreparando(preparando: boolean): string {
+  if (!preparando) return '';
+  return '<span class="preparando"><span class="preparando-pontos" aria-hidden="true"><i></i><i></i><i></i></span>Preparando uma história nova…</span>';
+}
+
 function montarContinuar(continuar: NonNullable<Inicio['continuar']>, temas: TemaResumo[]): string {
   const href = `/historia.html?tema=${encodeURIComponent(continuar.codigoDoTema)}`;
   const descricao = temas.find(tema => tema.codigo === continuar.codigoDoTema)?.descricao;
@@ -57,6 +63,7 @@ function montarContinuar(continuar: NonNullable<Inicio['continuar']>, temas: Tem
       <span class="continuar-texto">
         <small>Continuar · ${escaparHtml(continuar.nomeDoTema)}</small>
         <b>${escaparHtml(continuar.tituloDaHistoria)}</b>
+        ${montarPreparando(continuar.preparandoHistoria)}
         ${descricao ? `<span class="continuar-descricao">${escaparHtml(descricao)}</span>` : ''}
         <span class="continuar-acoes">
           <span class="quem"><span class="avatares">${continuar.personagens.map(montarAvatar).join('')}</span>${escaparHtml(juntarNomes(continuar.personagens.map(p => p.nome)))}</span>
@@ -81,6 +88,7 @@ function montarLoja(tema: TemaResumo): string {
           <b>${escaparHtml(tema.nome)}</b>
           ${montarBarra(fracaoDoTema(tema), `Progresso em ${tema.nome}`)}
           <small>${escaparHtml(descreverProgresso(tema))}</small>
+          ${montarPreparando(tema.temHistoria && tema.preparandoHistoria)}
         </span>`;
   return tema.temHistoria
     ? `<li class="${classes}" style="${coresDoTema(tema.codigo)}"><a class="loja-link" href="/historia.html?tema=${encodeURIComponent(tema.codigo)}" title="${escaparHtml(tema.descricao)}">${conteudo}</a></li>`
@@ -132,5 +140,5 @@ export function montarTelaInicial(dados: Inicio): string {
         <ul class="lojas">${dados.temas.map(montarLoja).join('')}</ul>
       </section>
     </main>
-    ${montarNavegacao('inicio')}`;
+    ${montarNavegacao('inicio', dados.usuario.nome)}`;
 }

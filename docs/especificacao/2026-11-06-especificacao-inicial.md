@@ -30,7 +30,7 @@ O diferencial em relação ao conteúdo estático é que **as histórias são ge
 |---|---|
 | Nível A2 com 4 temas: Café, Restaurante, Saúde e farmácia, Trabalho | Outros níveis e temas (Mercado é o próximo) |
 | Modo Stories com 4 tipos de interação | Aba "Revisar" como modo separado |
-| Geração com Gemini + validação + revisor + histórias-base | Login (o usuário único já existe no banco) |
+| Geração com Gemini + validação + revisor + histórias-base | Recuperação de senha, e-mail e exclusão de conta (o login com conta chegou na entrega 13, ver §13) |
 | Reserva de 1 história pronta por tema, gerada em segundo plano | Publicação na nuvem |
 | Voz neural local (Kokoro) com cache, visemas e "devagar" sob demanda — ver [ADR 010](../decisoes/010-voz-local-com-kokoro.md), em vigor desde 2026-11-20 (a decisão original era Azure AI Speech, [ADR 003](../decisoes/003-voz-azure-com-cache.md)) | Mapa ilustrado da rua na tela inicial |
 | Progresso por tema, acerto, XP e palavras para reforçar | Reconhecimento de fala do aluno |
@@ -199,6 +199,7 @@ Em desenvolvimento, o Vite faz proxy de `/api` para a API. Para testes no celula
 | Entidade | Campos principais |
 |---|---|
 | `Usuario` | Id, Nome, NivelAtualId, CriadoEm |
+| `ContaDeUsuario` (Infraestrutura, ASP.NET Identity — desde a entrega 13) | Id, UsuarioId (único), UserName, NormalizedUserName, PasswordHash, LockoutEnd, AccessFailedCount... (tabela `Contas`, ver [ADR 015](../decisoes/015-contas-com-identity-e-cookie.md)) |
 | `Nivel` | Id, Codigo (`A2`), Nome, Ordem, Regras (texto para o prompt) |
 | `Tema` | Id, NivelId, Codigo, Nome, Descricao, Cenario, Situacoes, VocabularioAlvo, MinimoDeHistorias, AcertoMinimo, Ordem |
 | `Personagem` | Id, Codigo, Nome, Personalidade, JeitoDeFalar, Voz (nome da voz Kokoro, ex. `af_heart`), Figurante |
@@ -211,12 +212,20 @@ Em desenvolvimento, o Vite faz proxy de `/api` para a API. Para testes no celula
 
 O progresso de tema (histórias concluídas e acerto médio) é **calculado a partir das tentativas**, sem tabela própria. Níveis, temas e personagens entram por *seed*.
 
+**Contas (entrega 13):** cada conta aponta para um `Usuario` (dono do progresso). A primeira conta criada herda o usuário 1 da *seed* (o progresso de antes das contas) e o renomeia para o nome de usuário; as seguintes criam um `Usuario` novo no A2.
+
 **Áudio sem tabela própria:** a decisão original previa uma tabela `AudioGerado` (Hash, Voz, Texto, Velocidade, Caminho, Visemas, CriadoEm). Na implementação da entrega 05 (ver [ADR 010](../decisoes/010-voz-local-com-kokoro.md)) isso virou **arquivos em disco**: `%LOCALAPPDATA%\Idioma\audios\<2 primeiros hex do hash>\<hash>.wav` + `.json` (duração e fonemas), sem linha nenhuma no banco — o hash (voz + velocidade + texto) já identifica o arquivo, e não há consulta que precise filtrar ou listar áudios.
 
 ### 6.4 API
 
+Desde a entrega 13, toda rota exige sessão (cookie `idioma.sessao`) e responde `401` sem ela, sem redirecionar — menos as três de contas e sessão abaixo (ver [ADR 015](../decisoes/015-contas-com-identity-e-cookie.md)).
+
 | Método e rota | Descrição |
 |---|---|
+| `POST /api/contas` | Cria a conta (`{ nomeDeUsuario, senha }`) e abre a sessão: `201 { nome }`; `400` com os erros por campo; `409` nome em uso |
+| `POST /api/sessao` | Entra (`{ nomeDeUsuario, senha, lembrar }`): `200 { nome }`; `401` usuário ou senha incorretos; `423` bloqueada (5 erros, 5 minutos) |
+| `GET /api/sessao` | A sessão aberta: `200 { nome }` ou `401` |
+| `DELETE /api/sessao` | Sai: `204` |
 | `GET /api/inicio` | Nível atual, XP, palavras para reforçar, temas com progresso, próxima história sugerida |
 | `GET /api/temas/{codigo}/proxima-historia` | História pronta da reserva (ou história-base se não houver) |
 | `GET /api/historias/{id}` | Conteúdo completo de uma história, com o hash de áudio de cada fala |
@@ -366,6 +375,7 @@ As decisões do brainstorm viram os primeiros ADRs (entre eles: geração por IA
 | 09 | `entrega/09-f5-unico` | Front na solução do Visual Studio (`Idioma.Web.esproj`) e F5 único no `Idioma.Api` com SpaProxy — ver [ADR 013](../decisoes/013-front-na-solucao-e-f5-unico.md) | F5 no `Idioma.Api` sobe o Vite e abre a tela inicial |
 | 10 | `entrega/10-ajustes-front` | Ajustes de responsividade da tela da história: rolagem dupla no celular, layout do celular deitado, opções no tablet, balcão do café no celular, "Continuar" da escuta, favicon | A página da história não rola em nenhum tamanho de referência e o celular deitado é jogável |
 | 11 | `entrega/11-visual-rua-ilustrada` | Identidade visual "Rua ilustrada" (direção escolhida entre três protótipos): paleta, Fraunces + Figtree, fachadas SVG por tema, tela inicial, história, histórico e vitrine — ver [ADR 014](../decisoes/014-identidade-visual-rua-ilustrada.md) | As telas seguem o protótipo escolhido em todos os tamanhos de referência, sem mudar o comportamento |
+| 13 | `entrega/13-contas` | Contas com nome de usuário e senha (ASP.NET Identity + cookie `idioma.sessao`), todas as rotas da API exigindo sessão, a primeira conta herdando o progresso existente, reserva por usuário com conta; página de apresentação e de entrar/criar conta no front — ver [ADR 015](../decisoes/015-contas-com-identity-e-cookie.md) | Sem sessão a API responde 401 e o front leva à página de entrar; a primeira conta criada vê o progresso de antes; uma segunda conta começa do zero |
 
 **Entregas 01 a 08 concluídas: o MVP (§2) está completo.** Os 4 temas do A2 são jogáveis do início ao fim, com cenário próprio, os 10 personagens do kit (6 fixos + 4 figurantes) e voz Kokoro em todas as falas; o nível B1 aparece na tela inicial como próximo nível, "em breve" (bloqueado ou liberado conforme os 4 temas do A2 estejam concluídos), sem conteúdo ainda.
 

@@ -57,7 +57,12 @@ public sealed class ClienteGemini(
         {
             await EsperarIntervalo(configuracao.IntervaloMinimoEntreChamadas, cancelamento);
             var modelo = configuracao.Modelo;
-            var resposta = await Enviar(configuracao, corpo, modelo, cancelamento);
+            var resposta = await EnviarAoPrincipal(configuracao, corpo, cancelamento);
+            if (resposta.Modelo != configuracao.Modelo)
+            {
+                return RespostaDaReservaAposTempoEsgotado(configuracao, resposta);
+            }
+
             if (resposta.Status == HttpStatusCode.TooManyRequests)
             {
                 var espera = resposta.EsperaPedida ?? EsperaPadraoApos429;
@@ -71,7 +76,12 @@ public sealed class ClienteGemini(
                     registro.LogWarning("Gemini respondeu 429; nova tentativa em {Segundos:0} s.", espera.TotalSeconds);
                     await Task.Delay(espera, relogio, cancelamento);
                     await EsperarIntervalo(configuracao.IntervaloMinimoEntreChamadas, cancelamento);
-                    resposta = await Enviar(configuracao, corpo, modelo, cancelamento);
+                    resposta = await EnviarAoPrincipal(configuracao, corpo, cancelamento);
+                    if (resposta.Modelo != configuracao.Modelo)
+                    {
+                        return RespostaDaReservaAposTempoEsgotado(configuracao, resposta);
+                    }
+
                     if (resposta.Status == HttpStatusCode.TooManyRequests)
                     {
                         var esperaDaSegunda = resposta.EsperaPedida ?? EsperaPadraoApos429;
@@ -94,7 +104,7 @@ public sealed class ClienteGemini(
                     modelo, (int)resposta.Status, configuracao.ModeloReserva);
                 await EsperarIntervalo(configuracao.IntervaloMinimoEntreChamadas, cancelamento);
                 modelo = configuracao.ModeloReserva;
-                resposta = await Enviar(configuracao, corpo, modelo, cancelamento);
+                resposta = await Enviar(configuracao, corpo, modelo, configuracao.TempoLimite, cancelamento);
             }
 
             if (resposta.Status != HttpStatusCode.OK)
@@ -124,7 +134,7 @@ public sealed class ClienteGemini(
         registro.LogWarning("Gemini respondeu 429 pedindo {Segundos:0} s (cota diária); tentando o modelo reserva {ModeloReserva}.",
             espera.TotalSeconds, configuracao.ModeloReserva);
         await EsperarIntervalo(configuracao.IntervaloMinimoEntreChamadas, cancelamento);
-        var resposta = await Enviar(configuracao, corpo, configuracao.ModeloReserva, cancelamento);
+        var resposta = await Enviar(configuracao, corpo, configuracao.ModeloReserva, configuracao.TempoLimite, cancelamento);
         if (resposta.Status != HttpStatusCode.OK)
         {
             throw new GeracaoIndisponivel($"A cota do Gemini acabou (pede para esperar {espera.TotalSeconds:0} s) e o modelo reserva também falhou ({(int)resposta.Status}): {MensagemDeErro(resposta.Corpo)}");
@@ -133,12 +143,65 @@ public sealed class ClienteGemini(
         return resposta;
     }
 
-    private sealed record Resposta(HttpStatusCode Status, string Corpo, TimeSpan? EsperaPedida);
+    /// Chama o modelo principal. Com `ModeloReserva` configurado, o principal tem um tempo-limite próprio,
+    /// menor (`TempoLimiteDoPrincipal`): se estourar, a mesma chamada vai uma vez para a reserva, com o
+    /// `TempoLimite` normal — `Resposta.Modelo` diz quem respondeu. Sem reserva, vale o `TempoLimite`.
+    /// O cancelamento pedido por quem chama continua sendo cancelamento (não cai na reserva).
+    private async Task<Resposta> EnviarAoPrincipal(OpcoesDoGemini configuracao, string corpo, CancellationToken cancelamento)
+    {
+        if (string.IsNullOrWhiteSpace(configuracao.ModeloReserva))
+        {
+            return await Enviar(configuracao, corpo, configuracao.Modelo, configuracao.TempoLimite, cancelamento);
+        }
 
-    private async Task<Resposta> Enviar(OpcoesDoGemini configuracao, string corpo, string modelo, CancellationToken cancelamento)
+        try
+        {
+            return await EnviarOuEsgotar(configuracao, corpo, configuracao.Modelo, configuracao.TempoLimiteDoPrincipal, cancelamento);
+        }
+        catch (TempoEsgotado)
+        {
+            registro.LogWarning("Gemini {Modelo} não respondeu em {Segundos:0} s; tentando o modelo reserva {ModeloReserva}.",
+                configuracao.Modelo, configuracao.TempoLimiteDoPrincipal.TotalSeconds, configuracao.ModeloReserva);
+            await EsperarIntervalo(configuracao.IntervaloMinimoEntreChamadas, cancelamento);
+            return await Enviar(configuracao, corpo, configuracao.ModeloReserva, configuracao.TempoLimite, cancelamento);
+        }
+    }
+
+    /// A reserva já foi a segunda chance (o principal esgotou o tempo): qualquer status fora de 200 desiste.
+    private string RespostaDaReservaAposTempoEsgotado(OpcoesDoGemini configuracao, Resposta resposta)
+    {
+        if (resposta.Status != HttpStatusCode.OK)
+        {
+            throw new GeracaoIndisponivel(
+                $"O Gemini {configuracao.Modelo} não respondeu em {configuracao.TempoLimiteDoPrincipal.TotalSeconds:0} s e o modelo reserva respondeu {(int)resposta.Status}: {MensagemDeErro(resposta.Corpo)}");
+        }
+
+        registro.LogInformation("Gemini gerou a resposta com o modelo {Modelo}.", resposta.Modelo);
+        return ExtrairTexto(resposta.Corpo);
+    }
+
+    private sealed record Resposta(HttpStatusCode Status, string Corpo, TimeSpan? EsperaPedida, string Modelo);
+
+    /// O tempo-limite da chamada estourou (não o cancelamento de quem chamou).
+    private sealed class TempoEsgotado(TimeSpan limite) : Exception($"O Gemini não respondeu em {limite.TotalSeconds:0} s.");
+
+    /// Como `EnviarOuEsgotar`, mas o tempo esgotado já vira `GeracaoIndisponivel`.
+    private async Task<Resposta> Enviar(OpcoesDoGemini configuracao, string corpo, string modelo, TimeSpan tempoLimite, CancellationToken cancelamento)
+    {
+        try
+        {
+            return await EnviarOuEsgotar(configuracao, corpo, modelo, tempoLimite, cancelamento);
+        }
+        catch (TempoEsgotado erro)
+        {
+            throw new GeracaoIndisponivel(erro.Message);
+        }
+    }
+
+    private async Task<Resposta> EnviarOuEsgotar(OpcoesDoGemini configuracao, string corpo, string modelo, TimeSpan tempoLimite, CancellationToken cancelamento)
     {
         using var limite = CancellationTokenSource.CreateLinkedTokenSource(cancelamento);
-        limite.CancelAfter(configuracao.TempoLimite);
+        limite.CancelAfter(tempoLimite);
         inicioDaUltimaChamada = relogio.GetTimestamp();
 
         using var requisicao = new HttpRequestMessage(HttpMethod.Post, $"{configuracao.UrlBase.TrimEnd('/')}/models/{modelo}:generateContent");
@@ -150,11 +213,11 @@ public sealed class ClienteGemini(
             var texto = await resposta.Content.ReadAsStringAsync(limite.Token);
             registro.LogInformation("Gemini {Modelo} respondeu {Status} em {Segundos:0.0} s.",
                 modelo, (int)resposta.StatusCode, relogio.GetElapsedTime(inicioDaUltimaChamada.Value).TotalSeconds);
-            return new Resposta(resposta.StatusCode, texto, resposta.StatusCode == HttpStatusCode.TooManyRequests ? EsperaPedida(resposta.Headers.RetryAfter, texto) : null);
+            return new Resposta(resposta.StatusCode, texto, resposta.StatusCode == HttpStatusCode.TooManyRequests ? EsperaPedida(resposta.Headers.RetryAfter, texto) : null, modelo);
         }
         catch (OperationCanceledException) when (!cancelamento.IsCancellationRequested)
         {
-            throw new GeracaoIndisponivel($"O Gemini não respondeu em {configuracao.TempoLimite.TotalSeconds:0} s.");
+            throw new TempoEsgotado(tempoLimite);
         }
         catch (HttpRequestException erro)
         {

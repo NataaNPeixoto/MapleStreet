@@ -21,8 +21,12 @@ public sealed record PersonagemResumoDto(string Codigo, string Nome);
 
 /// A próxima história sugerida: do tema jogado por último, se ainda não concluído; senão, do primeiro tema não concluído.
 /// `TituloDaHistoria` é o da gerada pronta do usuário no tema (a reserva), se houver; senão, o da história-base.
-public sealed record ContinuarDto(string CodigoDoTema, string NomeDoTema, string TituloDaHistoria, IReadOnlyList<PersonagemResumoDto> Personagens);
+/// `PreparandoHistoria`: o mesmo do `TemaResumoDto` do tema sugerido.
+public sealed record ContinuarDto(
+    string CodigoDoTema, string NomeDoTema, string TituloDaHistoria, IReadOnlyList<PersonagemResumoDto> Personagens, bool PreparandoHistoria);
 
+/// `PreparandoHistoria`: ainda não há história gerada pronta no tema e a reserva está preparando uma
+/// (na fila, gerando ou esperando um reagendamento) — a tela mostra "Preparando uma história nova…".
 public sealed record TemaResumoDto(
     string Codigo,
     string Nome,
@@ -33,4 +37,5 @@ public sealed record TemaResumoDto(
     decimal? AcertoMedio,
     bool Concluido,
     bool TemHistoria,
-    IReadOnlyList<PersonagemResumoDto> Personagens);
+    IReadOnlyList<PersonagemResumoDto> Personagens,
+    bool PreparandoHistoria);

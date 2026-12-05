@@ -27,7 +27,7 @@ A regra central: **as dependências apontam para dentro**. O Domínio não sabe 
 ## O caminho de uma requisição: `GET /api/inicio`
 
 1. O navegador chama `/api/inicio`; em desenvolvimento, o Vite repassa para `http://localhost:5100`.
-2. `InicioController` recebe a chamada, pega o usuário atual (`IUsuarioAtual`, hoje sempre o usuário 1) e executa o caso de uso `ObterInicio`.
+2. A autenticação lê o cookie `idioma.sessao`; sem sessão, a API responde `401` e para aqui (desde a entrega 13, ver [ADR 015](decisoes/015-contas-com-identity-e-cookie.md)). Com sessão, `InicioController` recebe a chamada, pega o usuário atual (`IUsuarioAtual` → `UsuarioDaSessao`, que lê o id do usuário da claim `idioma.usuario` do cookie) e executa o caso de uso `ObterInicio`.
 3. `ObterInicio` pede ao `IRepositorioDeUsuarios` o usuário com o nível e os temas.
 4. `RepositorioDeUsuarios` (Infraestrutura) consulta o banco com EF Core, carregando nível → temas → participações → personagens.
 5. `ObterInicio` monta o `InicioDto`: temas na ordem do nível, protagonista primeiro na lista de personagens.

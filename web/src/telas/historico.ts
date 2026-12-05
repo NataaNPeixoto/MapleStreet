@@ -1,8 +1,10 @@
 import type { Historico, HistoriaJogada } from '../api/tipos';
+import { lojaDoTema } from '../rua/lojas';
+import { miniaturaDoTema, montarDefinicoesDaRua } from '../rua/predios';
 import { escaparHtml } from '../util/html';
 import { ICONES } from '../util/icones';
-import { aparenciaDoTema, montarFachada } from './fachadas';
-import { montarNavegacao } from './navegacao';
+import { montarControles } from '../visual/controles';
+import { montarMarca } from '../visual/marca';
 
 const FUSO = 'America/Sao_Paulo';
 /** "2026-11-07": chave do dia no fuso de Brasília, para agrupar as jogadas. */
@@ -10,6 +12,7 @@ const CHAVE_DO_DIA = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: 
 const DIA_DA_SEMANA = new Intl.DateTimeFormat('pt-BR', { weekday: 'short', timeZone: FUSO });
 const DIA_E_MES = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', timeZone: FUSO });
 const DATA_COMPLETA = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: FUSO });
+const HORA_E_MINUTO = new Intl.DateTimeFormat('pt-BR', { hour: 'numeric', minute: '2-digit', hourCycle: 'h23', timeZone: FUSO });
 
 interface JogadaDoTema extends HistoriaJogada {
   codigoDoTema: string;
@@ -27,33 +30,43 @@ export function rotuloDoDia(data: Date, agora: Date): string {
   return `${semPonto(DIA_DA_SEMANA.format(data))}, ${semPonto(DIA_E_MES.format(data).replace(' de ', ' '))}`;
 }
 
-function montarJogada(jogada: JogadaDoTema): string {
-  const acerto = jogada.totalDeInteracoes === 0 ? 0 : Math.round((jogada.acertos / jogada.totalDeInteracoes) * 100);
-  const { cor, ceu } = aparenciaDoTema(jogada.codigoDoTema);
-  return `
-      <li>
-        <a class="jogada" href="/historia.html?id=${jogada.historiaId}" style="--cor-do-tema:${cor};--ceu-do-tema:${ceu}">
-          <span class="jogada-ilus">${montarFachada(jogada.codigoDoTema)}</span>
-          <span class="jogada-texto">
-            <b>${escaparHtml(jogada.titulo)}</b>
-            <small>${escaparHtml(jogada.nomeDoTema)} · ${jogada.acertos}/${jogada.totalDeInteracoes} acertos</small>
-            <span class="rejogar">${ICONES.reforco}Jogar de novo</span>
-          </span>
-          <span class="jogada-nota"><b>${acerto}%</b><small>+${jogada.xpGanho} XP</small></span>
-        </a>
-      </li>`;
+/** "9h05", no horário de Brasília. */
+export function horaDaJogada(data: Date): string {
+  return HORA_E_MINUTO.format(data).replace(':', 'h');
 }
 
-function montarResumo(jogadas: JogadaDoTema[]): string {
+/** Até 10 bolinhas de acerto/erro; acima disso, a conta em texto basta (o rótulo diz "3 de 4 certas"). */
+function montarAcertos(jogada: JogadaDoTema): string {
+  const total = jogada.totalDeInteracoes;
+  const bolinhas = total <= 10 ? Array.from({ length: total }, (_, i) => `<i${i < jogada.acertos ? '' : ' class="x"'}></i>`).join('') : '';
+  return `<span class="acertos" role="img" aria-label="${jogada.acertos} de ${total} certas">${bolinhas}<b aria-hidden="true">${jogada.acertos}/${total}</b></span>`;
+}
+
+function montarJogada(jogada: JogadaDoTema): string {
+  const acerto = jogada.totalDeInteracoes === 0 ? 0 : Math.round((jogada.acertos / jogada.totalDeInteracoes) * 100);
+  return `
+          <li class="passeio" style="--cor-loja:${lojaDoTema(jogada.codigoDoTema).cor}">
+            <div class="mini" aria-hidden="true">${miniaturaDoTema(jogada.codigoDoTema)}</div>
+            <div class="info"><b>${escaparHtml(jogada.titulo)}</b><span>${escaparHtml(jogada.nomeDoTema)} · ${horaDaJogada(new Date(jogada.concluidaEm))}</span></div>
+            <div class="linha2">
+              ${montarAcertos(jogada)}
+              <span class="nota">${acerto}%</span>
+              <span class="xp-mini">+${jogada.xpGanho} XP</span>
+              <a class="botao-pequeno" href="/historia.html?id=${jogada.historiaId}" aria-label="Jogar de novo: ${escaparHtml(jogada.titulo)}">${ICONES.reforco}Jogar de novo</a>
+            </div>
+          </li>`;
+}
+
+function montarPlacar(jogadas: JogadaDoTema[]): string {
   const acertos = jogadas.reduce((soma, jogada) => soma + jogada.acertos, 0);
   const total = jogadas.reduce((soma, jogada) => soma + jogada.totalDeInteracoes, 0);
   const xp = jogadas.reduce((soma, jogada) => soma + jogada.xpGanho, 0);
   return `
-      <dl class="resumo-do-historico">
-        <div><dt>${jogadas.length === 1 ? 'história' : 'histórias'}</dt><dd>${jogadas.length}</dd></div>
-        <div><dt>acerto médio</dt><dd>${total === 0 ? 0 : Math.round((acertos / total) * 100)}%</dd></div>
-        <div><dt>XP</dt><dd>${xp}</dd></div>
-      </dl>`;
+        <dl class="placar">
+          <div><dt>${jogadas.length === 1 ? 'história' : 'histórias'}</dt><dd>${jogadas.length}</dd></div>
+          <div><dt>de acerto</dt><dd>${total === 0 ? 0 : Math.round((acertos / total) * 100)}%</dd></div>
+          <div><dt>XP ganho</dt><dd>${xp}</dd></div>
+        </dl>`;
 }
 
 /** As jogadas vêm agrupadas por tema; a tela mostra todas juntas, da mais recente para a mais antiga, agrupadas por dia. */
@@ -68,19 +81,28 @@ export function montarTelaDoHistorico(dados: Historico, agora = new Date(), nome
     dias.set(rotulo, [...(dias.get(rotulo) ?? []), jogada]);
   }
 
-  const conteudo = jogadas.length === 0
-    ? `<p class="vazio">Você ainda não jogou nenhuma história. <a href="/">Escolha um lugar da rua no início</a>.</p>`
-    : `${montarResumo(jogadas)}
-      ${[...dias].map(([rotulo, doDia]) => `
-      <section class="dia">
-        <h2>${rotulo}</h2>
-        <ul class="jogadas">${doDia.map(montarJogada).join('')}</ul>
-      </section>`).join('')}`;
+  const lista = jogadas.length === 0
+    ? `<div class="vazio cartao"><h2>Nenhum passeio ainda</h2><p>As histórias jogadas aparecem aqui, com os acertos e o XP de cada uma.</p><a class="botao" href="/">Escolher uma loja na rua<span class="seta-circ" aria-hidden="true">${ICONES.seta}</span></a></div>`
+    : [...dias].map(([rotulo, doDia]) => `
+        <section class="dia" aria-label="${rotulo}">
+          <h2>${rotulo}</h2>
+          <ol>${doDia.map(montarJogada).join('')}</ol>
+        </section>`).join('');
 
   return `
-    <main class="historico-pagina">
-      <header class="titulo-da-pagina"><h1>Histórico</h1><p>Seus passeios pela Maple Street</p></header>
-      ${conteudo}
-    </main>
-    ${montarNavegacao('historico', nome)}`;
+    ${montarDefinicoesDaRua()}
+    <header class="topo-pagina sobre-papel">
+      ${montarMarca('/', 'Maple Street, voltar para a rua')}
+      <span class="espaco"></span>
+      ${montarControles({ pagina: 'historico', nome })}
+    </header>
+    <main class="historico-envelope" aria-labelledby="titulo-historico">
+      <aside class="historico-cabeca">
+        <span class="olho olho-pagina">Caderninho da rua</span>
+        <h1 id="titulo-historico">Seus passeios</h1>
+        <p>Tudo o que já aconteceu na Maple Street — e cada história pode ser jogada de novo.</p>
+        ${jogadas.length ? montarPlacar(jogadas) : ''}
+      </aside>
+      <div class="dias">${lista}</div>
+    </main>`;
 }

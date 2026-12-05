@@ -1,0 +1,105 @@
+/* =====================================================================
+   Entrar / criar conta (entrar.html) — ADR 016.
+   A ficha é sempre papel claro com tinta escura (contraste fixo em todas as horas); o fundo segue a hora.
+   ===================================================================== */
+.tela-entrar { --calcada: 56px; position: relative; display: block; min-height: 100svh; overflow: hidden; }
+.entrar-fundo { position: absolute; inset: 0; z-index: 0; }
+.entrar-skyline { position: absolute; left: 0; right: 0; bottom: calc(var(--calcada) - 2px); height: 30%; min-height: 160px; overflow: hidden; }
+.entrar-skyline svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.entrar-skyline .f-predio { fill: var(--fundo); transition: fill 1.2s; }
+.entrar-skyline .f-janela { fill: var(--fundo-janela); transition: fill 1.2s; }
+.entrar-skyline .f-janela.apagada { fill: var(--janela-apagada); }
+.entrar-calcada {
+  position: absolute; left: 0; right: 0; bottom: 0; height: var(--calcada); filter: var(--filtro); transition: filter 1.2s;
+  background:
+    linear-gradient(180deg, #CDB9A0 0 14%, #B9A48A 14% 20%, transparent 20%),
+    repeating-linear-gradient(90deg, transparent 0 46px, rgba(0, 0, 0, .08) 46px 48px),
+    #DCCAB2;
+}
+.tela-entrar .topo-heroi {
+  position: relative; z-index: 2; display: flex; align-items: center; gap: 10px;
+  padding: calc(12px + env(safe-area-inset-top)) 16px 0; color: var(--ceu-texto);
+}
+.tela-entrar .espaco { flex: 1; }
+.entrar-envelope {
+  position: relative; z-index: 1; display: grid; justify-items: center; align-items: center; gap: 24px;
+  padding: 18px 16px calc(var(--calcada) + 24px); max-width: 1080px; margin: 0 auto; min-height: calc(100svh - 64px);
+}
+.entrar-lado { display: none; }
+
+/* ---------- a ficha ---------- */
+.ficha {
+  position: relative; width: 100%; max-width: 440px; padding: 26px 22px 20px; border-radius: 24px;
+  background: #FFFCF5; color: #26170E; border: 2px solid #26170E; box-shadow: 8px 8px 0 var(--acento), 0 30px 60px -30px rgba(0, 0, 0, .5);
+  --erro-ficha: #A8321F;
+}
+html[data-hora="noite"] .ficha { box-shadow: 8px 8px 0 var(--mostarda), 0 30px 60px -30px rgba(0, 0, 0, .7); }
+.ficha :focus-visible { outline-color: #B4461E; }
+.ficha-selo {
+  position: absolute; right: 16px; top: -18px; width: 74px; height: 58px; border: 2px dashed #B4461E; border-radius: 6px; background: #FFF1DC;
+  display: grid; place-content: center; text-align: center; rotate: 6deg; color: #A63F1A;
+}
+.ficha-selo span { font-size: 10px; font-weight: 900; letter-spacing: .12em; }
+.ficha-selo b { font-family: var(--f-placa); font-weight: 400; font-size: 15px; line-height: 1; }
+.abas-da-ficha { display: inline-flex; padding: 4px; border-radius: 999px; background: #F1E4D0; gap: 4px; margin-bottom: 16px; }
+.aba-da-ficha { border: 0; background: none; padding: 9px 16px; border-radius: 999px; font-weight: 800; font-size: 14.5px; color: #5E4232; }
+.aba-da-ficha[aria-selected="true"] { background: #26170E; color: #FFF6E6; }
+.formulario[hidden] { display: none; }
+.formulario h1 { margin: 0 0 6px; font-family: var(--f-titulo); font-size: clamp(25px, 6.5vw, 32px); line-height: 1.1; padding-right: 64px; text-wrap: balance; }
+.ficha-voz { margin: 0 0 18px; color: #5E4232; font-size: 15px; line-height: 1.45; }
+.erro-geral {
+  display: flex; gap: 10px; align-items: flex-start; margin: 0 0 16px; padding: 12px 14px; border-radius: 14px;
+  background: #FBE1D9; border: 2px solid #B23A26; color: #7A2414; font-size: 14.5px; line-height: 1.4;
+}
+.erro-geral[hidden] { display: none; }
+.erro-geral .icone { width: 20px; height: 20px; margin-top: 1px; }
+.campo { display: grid; gap: 6px; margin-bottom: 14px; }
+.campo label { font-weight: 800; font-size: 14px; }
+.campo input {
+  width: 100%; height: 50px; padding: 0 14px; border-radius: 14px; border: 2px solid #C7AE8E; background: #FFFFFF; color: #26170E; font-size: 16px;
+}
+.campo input:focus-visible { outline: 3px solid var(--mostarda); outline-offset: 1px; border-color: #26170E; }
+.campo input[aria-invalid="true"] { border-color: #B23A26; background: #FFF6F3; }
+.campo-senha { position: relative; }
+.campo-senha input { padding-right: 54px; }
+.mostrar-senha {
+  position: absolute; right: 5px; top: 5px; width: 40px; height: 40px; border-radius: 10px; border: 0; background: none; color: #5E4232; display: grid; place-items: center;
+}
+.mostrar-senha .icone { width: 22px; height: 22px; }
+.mostrar-senha[aria-pressed="true"] { background: #F1E4D0; color: #26170E; }
+.campo-dica { display: flex; align-items: flex-start; gap: 6px; margin: 0; font-size: 13px; line-height: 1.4; color: #5E4232; }
+.campo-dica .icone { width: 14px; height: 14px; margin-top: 2px; color: #A08467; }
+.medidor.ok, .medidor.ok .icone { color: #1F7A4D; font-weight: 700; }
+.campo-erro { display: flex; align-items: flex-start; gap: 6px; margin: 0; font-size: 13.5px; font-weight: 700; line-height: 1.4; color: var(--erro-ficha); }
+.campo-erro:empty { display: none; }
+.campo-erro .icone { width: 15px; height: 15px; margin-top: 2px; }
+.lembrar { position: relative; display: flex; align-items: center; gap: 10px; margin: 4px 0 18px; font-size: 14.5px; cursor: pointer; }
+.lembrar input { position: absolute; opacity: 0; width: 22px; height: 22px; margin: 0; }
+.lembrar .caixinha { width: 22px; height: 22px; border-radius: 7px; border: 2px solid #26170E; display: grid; place-items: center; flex: none; background: #FFFFFF; color: transparent; }
+.lembrar .caixinha .icone { width: 14px; height: 14px; }
+.lembrar input:checked + .caixinha { background: #26170E; color: #FFF6E6; }
+.lembrar input:focus-visible + .caixinha { outline: 3px solid var(--mostarda); outline-offset: 2px; }
+.ficha .botao { width: 100%; --b-bg: #B4461E; --b-txt: #FFFFFF; --b-sombra: #6F2A10; }
+.botao-enviar.carregando { cursor: progress; opacity: .85; }
+.botao-enviar.carregando .seta-circ { animation: girar 1s linear infinite; }
+@keyframes girar { to { rotate: 360deg; } }
+.trocar { margin: 16px 0 0; padding-top: 12px; border-top: 2px dashed #E7D3B8; font-size: 14px; color: #5E4232; text-align: center; }
+.link { border: 0; background: none; padding: 2px 4px; font-weight: 800; color: #A63F1A; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- desktop: a frase e a Lia de pé na calçada, à esquerda ---------- */
+@media (min-width: 900px) {
+  .tela-entrar .topo-heroi { padding: 22px 32px 0; }
+  .entrar-envelope { grid-template-columns: minmax(0, 1fr) 440px; justify-items: stretch; align-items: stretch; gap: 56px; padding: 10px 32px var(--calcada); min-height: calc(100svh - 86px); }
+  .ficha { align-self: center; margin-bottom: 24px; }
+  .entrar-lado { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; min-height: 0; color: var(--ceu-texto); }
+  .entrar-frase { margin: 6vh 0 0; font-family: var(--f-titulo); font-size: clamp(36px, 3.6vw, 48px); line-height: 1.08; max-width: 13ch; text-shadow: 0 1px 14px color-mix(in srgb, var(--pilula-base) 45%, transparent); }
+  .entrar-frase em { display: block; margin-top: 8px; font-style: normal; font-family: var(--f-placa); font-size: .62em; color: var(--acento-forte); }
+  html[data-hora="tarde"] .entrar-frase em { color: #7A1F18; }
+  html[data-hora="noite"] .entrar-frase em, html[data-hora="entardecer"] .entrar-frase em { color: var(--mostarda); }
+  /* Os pés da Lia (y ≈ 552 de 570 no desenho do kit) pousam na borda de cima da calçada. */
+  .entrar-lia { --altura-lia: clamp(220px, 36svh, 320px); display: block; flex: none; height: var(--altura-lia); width: auto; aspect-ratio: 360 / 570; margin: 0 0 calc(var(--altura-lia) * -0.03) 8%; overflow: visible; filter: var(--filtro-gente); }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .tela-entrar { --calcada: 32px; }
+  .entrar-envelope { min-height: 0; padding-top: 12px; }
+}

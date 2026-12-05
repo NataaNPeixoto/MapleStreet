@@ -182,8 +182,19 @@ internal sealed class RevisorFalso(params IReadOnlyList<ProblemaDeRevisao>[] res
 }
 
 /// Fila de reserva que só anota os pedidos (nunca gera nada). Usada também pela `FabricaDaApi`.
-public sealed class FilaDeReservaFalsa : IFilaDeReserva
+/// Também faz o papel do estado da reserva: um pedido enfileirado fica "em preparo" até `Concluir`
+/// (ou `Limpar`), como no serviço real; `Preparar` marca um tema sem passar pela fila.
+public sealed class FilaDeReservaFalsa : IFilaDeReserva, IEstadoDaReserva
 {
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<(int UsuarioId, string CodigoDoTema), bool> emPreparo = new();
+
+    public bool EstaPreparando(int usuarioId, string codigoDoTema) => emPreparo.ContainsKey((usuarioId, codigoDoTema));
+
+    public void Preparar(int usuarioId, string codigoDoTema) => emPreparo[(usuarioId, codigoDoTema)] = true;
+
+    /// A reposição terminou (ou desistiu): o tema deixa de estar em preparo.
+    public void Concluir(int usuarioId, string codigoDoTema) => emPreparo.TryRemove((usuarioId, codigoDoTema), out _);
+
     private readonly System.Collections.Concurrent.ConcurrentQueue<(int UsuarioId, string CodigoDoTema)> pedidos = new();
 
     public IReadOnlyList<(int UsuarioId, string CodigoDoTema)> Pedidos => pedidos.ToList();
@@ -195,6 +206,7 @@ public sealed class FilaDeReservaFalsa : IFilaDeReserva
     {
         AoEnfileirar?.Invoke();
         pedidos.Enqueue((usuarioId, codigoDoTema));
+        Preparar(usuarioId, codigoDoTema);
     }
 
     private readonly System.Collections.Concurrent.ConcurrentQueue<int> usuariosRepostos = new();
@@ -208,6 +220,7 @@ public sealed class FilaDeReservaFalsa : IFilaDeReserva
     {
         pedidos.Clear();
         usuariosRepostos.Clear();
+        emPreparo.Clear();
     }
 }
 

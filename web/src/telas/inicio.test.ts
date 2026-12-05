@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Inicio } from '../api/tipos';
+import css from '../estilos.css?raw';
 import { descreverProgresso, juntarNomes, montarTelaInicial } from './inicio';
 
 const lia = { codigo: 'lia', nome: 'Lia' };
@@ -7,7 +8,7 @@ const marcus = { codigo: 'marcus', nome: 'Marcus' };
 
 const tema = (codigo: string, extra: Partial<Inicio['temas'][number]> = {}): Inicio['temas'][number] => ({
   codigo, nome: codigo, descricao: `Descrição ${codigo}`, minimoDeHistorias: 3, acertoMinimo: 0.8,
-  historiasConcluidas: 0, acertoMedio: null, concluido: false, temHistoria: true, personagens: [lia], ...extra,
+  historiasConcluidas: 0, acertoMedio: null, concluido: false, temHistoria: true, personagens: [lia], preparandoHistoria: false, ...extra,
 });
 
 const exemplo: Inicio = {
@@ -15,7 +16,7 @@ const exemplo: Inicio = {
   nivel: { codigo: 'A2', nome: 'Básico', temasConcluidos: 1, totalDeTemas: 4 },
   xpTotal: 120,
   palavrasParaReforcar: 3,
-  continuar: { codigoDoTema: 'cafe', nomeDoTema: 'Café', tituloDaHistoria: 'O primeiro café', personagens: [lia, marcus] },
+  continuar: { codigoDoTema: 'cafe', nomeDoTema: 'Café', tituloDaHistoria: 'O primeiro café', personagens: [lia, marcus], preparandoHistoria: false },
   temas: [
     tema('cafe', { nome: 'Café', historiasConcluidas: 2, acertoMedio: 0.85, personagens: [lia, marcus] }),
     tema('restaurante', { temHistoria: false }),
@@ -169,5 +170,40 @@ describe('montarTelaInicial', () => {
     expect(html).not.toContain('<b>X</b>');
     expect(html).not.toContain('"><i>');
     expect(html).toContain('&lt;b&gt;X&lt;/b&gt;');
+  });
+});
+
+describe('aviso de história nova em preparo', () => {
+  const comPreparo: Inicio = {
+    ...exemplo,
+    continuar: { ...exemplo.continuar!, preparandoHistoria: true },
+    temas: exemplo.temas.map(t => (t.codigo === 'cafe' ? { ...t, preparandoHistoria: true } : t)),
+  };
+
+  it('mostra o selo animado só na loja do tema em preparo', () => {
+    const html = montarTelaInicial({ ...comPreparo, continuar: null });
+
+    expect(loja(html, 'cafe')).toContain('class="preparando"');
+    expect(loja(html, 'cafe')).toContain('Preparando uma história nova…');
+    expect(loja(html, 'cafe')).toMatch(/class="preparando-pontos" aria-hidden="true"/);
+    expect(loja(html, 'saude')).not.toContain('Preparando');
+    expect(loja(html, 'trabalho')).not.toContain('Preparando');
+  });
+
+  it('mostra o aviso também no cartão Continuar do tema sugerido', () => {
+    const continuar = trecho(montarTelaInicial(comPreparo), 'class="continuar"', '</a>');
+
+    expect(continuar).toContain('Preparando uma história nova…');
+  });
+
+  it('sem preparo, nenhum aviso aparece', () => {
+    expect(montarTelaInicial(exemplo)).not.toContain('Preparando uma história nova');
+  });
+
+  it('o selo para de pular com movimento reduzido', () => {
+    const reduzido = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+
+    expect(css).toMatch(/\.preparando-pontos i \{[^}]*animation: preparando/);
+    expect(reduzido).toMatch(/\.preparando-pontos i \{ animation: none/);
   });
 });

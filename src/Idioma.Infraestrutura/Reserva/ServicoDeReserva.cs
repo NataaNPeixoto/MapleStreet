@@ -18,11 +18,13 @@ public sealed record PedidoDeReserva(int UsuarioId, string CodigoDoTema);
 /// reinício; é reconstruída assim).
 /// `GeracaoIndisponivel` (cota, rede, sem chave) reagenda o pedido com espera crescente (1, 5 e 15 min) e depois
 /// desiste até o próximo gatilho; outras falhas são logadas e a fila segue.
+/// Também responde `IEstadoDaReserva`: um tema está "em preparo" enquanto o pedido está na fila, sendo
+/// atendido ou esperando um reagendamento.
 public sealed class ServicoDeReserva(
     IServiceScopeFactory escopos,
     IOptions<OpcoesDaReserva> opcoes,
     TimeProvider relogio,
-    ILogger<ServicoDeReserva> log) : BackgroundService, IFilaDeReserva
+    ILogger<ServicoDeReserva> log) : BackgroundService, IFilaDeReserva, IEstadoDaReserva
 {
     public static readonly IReadOnlyList<TimeSpan> EsperasAposIndisponivel =
         [TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(5), TimeSpan.FromMinutes(15)];
@@ -31,6 +33,22 @@ public sealed class ServicoDeReserva(
     private readonly Lock trava = new();
     private readonly HashSet<PedidoDeReserva> pendentes = [];
     private readonly Dictionary<PedidoDeReserva, int> indisponiveisSeguidas = [];
+    private readonly HashSet<PedidoDeReserva> aguardandoReagendamento = [];
+    private PedidoDeReserva? emAndamento;
+
+    public bool EstaPreparando(int usuarioId, string codigoDoTema)
+    {
+        if (!opcoes.Value.Habilitada)
+        {
+            return false;
+        }
+
+        var pedido = new PedidoDeReserva(usuarioId, codigoDoTema);
+        lock (trava)
+        {
+            return pendentes.Contains(pedido) || aguardandoReagendamento.Contains(pedido) || emAndamento == pedido;
+        }
+    }
 
     /// Gatilho externo (tentativa registrada, subida da API): zera a contagem de reagendamentos do pedido.
     public void Enfileirar(int usuarioId, string codigoDoTema)
@@ -83,9 +101,20 @@ public sealed class ServicoDeReserva(
                 {
                     // Sai dos pendentes ao começar: um gatilho durante a reposição volta a entrar na fila.
                     pendentes.Remove(pedido);
+                    emAndamento = pedido;
                 }
 
-                await Atender(pedido, cancelamento);
+                try
+                {
+                    await Atender(pedido, cancelamento);
+                }
+                finally
+                {
+                    lock (trava)
+                    {
+                        emAndamento = null;
+                    }
+                }
             }
         }
         catch (OperationCanceledException) when (cancelamento.IsCancellationRequested)
@@ -189,6 +218,11 @@ public sealed class ServicoDeReserva(
         var espera = EsperasAposIndisponivel[falhas - 1];
         log.LogWarning("Reserva de '{Tema}' (usuário {UsuarioId}): geração indisponível ({Erro}); nova tentativa em {Minutos:F0} min.",
             pedido.CodigoDoTema, pedido.UsuarioId, erro.Message, espera.TotalMinutes);
+        lock (trava)
+        {
+            aguardandoReagendamento.Add(pedido);
+        }
+
         _ = ColocarDepois(pedido, espera, cancelamento);
     }
 
@@ -203,6 +237,14 @@ public sealed class ServicoDeReserva(
         catch (OperationCanceledException)
         {
             // A API parou antes da hora: o pedido é refeito na próxima subida.
+        }
+        finally
+        {
+            // Já voltou para os pendentes (ou a API parou): não está mais só esperando.
+            lock (trava)
+            {
+                aguardandoReagendamento.Remove(pedido);
+            }
         }
     }
 }

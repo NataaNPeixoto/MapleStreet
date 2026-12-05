@@ -8,7 +8,14 @@ export interface Inicio {
   nivel: { codigo: string; nome: string; temasConcluidos: number; totalDeTemas: number };
   xpTotal: number;
   palavrasParaReforcar: number;
-  continuar: { codigoDoTema: string; nomeDoTema: string; tituloDaHistoria: string; personagens: PersonagemResumo[] } | null;
+  /** `preparandoHistoria`: o mesmo do tema sugerido (ver `TemaResumo`). */
+  continuar: {
+    codigoDoTema: string;
+    nomeDoTema: string;
+    tituloDaHistoria: string;
+    personagens: PersonagemResumo[];
+    preparandoHistoria: boolean;
+  } | null;
   temas: TemaResumo[];
   /** O nível seguinte; `liberado` quando todos os temas do atual foram concluídos. Nulo no último nível. */
   proximoNivel: ProximoNivel | null;
@@ -31,6 +38,8 @@ export interface TemaResumo {
   concluido: boolean;
   temHistoria: boolean;
   personagens: PersonagemResumo[];
+  /** Sem história gerada pronta e com a reserva preparando uma (na fila, gerando ou esperando nova tentativa). */
+  preparandoHistoria: boolean;
 }
 
 export type Emocao = 'neutra' | 'feliz' | 'triste' | 'confusa' | 'surpresa';

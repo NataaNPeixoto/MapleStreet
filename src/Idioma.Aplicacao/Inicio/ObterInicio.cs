@@ -1,5 +1,6 @@
 using Idioma.Aplicacao.Historias;
 using Idioma.Aplicacao.Niveis;
+using Idioma.Aplicacao.Reserva;
 using Idioma.Aplicacao.Tentativas;
 using Idioma.Aplicacao.Usuarios;
 using Idioma.Dominio.Entidades;
@@ -12,7 +13,8 @@ public sealed class ObterInicio(
     IRepositorioDeTentativas tentativas,
     IRepositorioDePalavras palavras,
     IRepositorioDeHistorias historias,
-    IRepositorioDeNiveis niveis)
+    IRepositorioDeNiveis niveis,
+    IEstadoDaReserva estadoDaReserva)
 {
     public async Task<InicioDto?> Executar(int usuarioId, CancellationToken cancelamento = default)
     {
@@ -38,7 +40,10 @@ public sealed class ObterInicio(
             {
                 var progresso = RegrasDeProgresso.CalcularProgressoDoTema(
                     tentativasDoUsuario.Where(t => t.Historia?.TemaId == tema.Id), tema.MinimoDeHistorias, tema.AcertoMinimo);
-                return (tema, progresso, historia: geradasProntas.GetValueOrDefault(tema.Id) ?? basesProntas.GetValueOrDefault(tema.Id));
+                var gerada = geradasProntas.GetValueOrDefault(tema.Id);
+                // Com uma gerada pronta, a próxima já é nova: não há o que avisar.
+                var preparando = gerada is null && estadoDaReserva.EstaPreparando(usuarioId, tema.Codigo);
+                return (tema, progresso, historia: gerada ?? basesProntas.GetValueOrDefault(tema.Id), preparando);
             })
             .ToList();
 
@@ -63,12 +68,13 @@ public sealed class ObterInicio(
                 t.progresso.AcertoMedio,
                 t.progresso.Concluido,
                 t.historia is not null,
-                Participantes(t.tema))).ToList(),
+                Participantes(t.tema),
+                t.preparando)).ToList(),
             proximoNivel);
     }
 
     private static ContinuarDto? EscolherContinuar(
-        List<(Tema tema, ProgressoDoTema progresso, Historia? historia)> temas, IReadOnlyList<Tentativa> tentativasDoUsuario)
+        List<(Tema tema, ProgressoDoTema progresso, Historia? historia, bool preparando)> temas, IReadOnlyList<Tentativa> tentativasDoUsuario)
     {
         var temaDaUltima = tentativasDoUsuario.FirstOrDefault()?.Historia?.TemaId;
         var escolhido = temas.FirstOrDefault(t => t.tema.Id == temaDaUltima && !t.progresso.Concluido && t.historia is not null);
@@ -79,7 +85,7 @@ public sealed class ObterInicio(
 
         return escolhido.tema is null
             ? null
-            : new ContinuarDto(escolhido.tema.Codigo, escolhido.tema.Nome, escolhido.historia!.Titulo, Participantes(escolhido.tema));
+            : new ContinuarDto(escolhido.tema.Codigo, escolhido.tema.Nome, escolhido.historia!.Titulo, Participantes(escolhido.tema), escolhido.preparando);
     }
 
     private static List<PersonagemResumoDto> Participantes(Tema tema)

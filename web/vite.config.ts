@@ -20,6 +20,6 @@ export default defineConfig({
       },
     },
   },
-  // css.include: o teste de historia.css lê o arquivo com ?raw; sem isso o Vitest entrega CSS vazio.
-  test: { environment: 'node', css: { include: [/historia\.css/] } },
+  // css.include: os testes de historia.css e estilos.css leem o arquivo com ?raw; sem isso o Vitest entrega CSS vazio.
+  test: { environment: 'node', css: { include: [/historia\.css/, /estilos\.css/] } },
 });

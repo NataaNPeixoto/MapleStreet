@@ -19,6 +19,7 @@ public class ObterInicioTestes
     private readonly Tema trabalho;
     private readonly Usuario usuario;
     private readonly NiveisFalsos niveis = new();
+    private readonly FilaDeReservaFalsa reserva = new();
 
     public ObterInicioTestes()
     {
@@ -49,7 +50,7 @@ public class ObterInicioTestes
     private ObterInicio CriarCaso(bool semNivel = false, params Historia[] outrasHistorias)
     {
         var usuarioFinal = semNivel ? new Usuario { Id = 1, Nome = "Natan" } : usuario;
-        return new ObterInicio(new UsuariosFalsos(usuarioFinal), tentativas, palavras, new HistoriasFalsas([historiaDoCafe, .. outrasHistorias]), niveis);
+        return new ObterInicio(new UsuariosFalsos(usuarioFinal), tentativas, palavras, new HistoriasFalsas([historiaDoCafe, .. outrasHistorias]), niveis, reserva);
     }
 
     private Historia HistoriaDoTrabalho() => new()
@@ -210,5 +211,38 @@ public class ObterInicioTestes
         var inicio = await CriarCaso().Executar(1);
 
         Assert.Null(inicio!.ProximoNivel);
+    }
+
+    [Fact]
+    public async Task Sem_reposicao_em_andamento_nenhum_tema_esta_preparando()
+    {
+        var inicio = await CriarCaso().Executar(1);
+
+        Assert.All(inicio!.Temas, tema => Assert.False(tema.PreparandoHistoria));
+        Assert.False(inicio.Continuar!.PreparandoHistoria);
+    }
+
+    [Fact]
+    public async Task Tema_com_reposicao_em_andamento_e_sem_gerada_pronta_esta_preparando_tambem_no_continuar()
+    {
+        reserva.Preparar(1, "cafe");
+        reserva.Preparar(2, "trabalho");
+
+        var inicio = await CriarCaso().Executar(1);
+
+        Assert.Equal([true, false], inicio!.Temas.Select(t => t.PreparandoHistoria));
+        Assert.Equal("cafe", inicio.Continuar!.CodigoDoTema);
+        Assert.True(inicio.Continuar.PreparandoHistoria);
+    }
+
+    [Fact]
+    public async Task Com_gerada_pronta_o_tema_nao_esta_preparando_mesmo_com_reposicao_na_fila()
+    {
+        reserva.Preparar(1, "cafe");
+
+        var inicio = await CriarCaso(outrasHistorias: Gerada(10, cafe, "Um muffin para viagem", new DateTime(2026, 11, 19))).Executar(1);
+
+        Assert.False(inicio!.Temas.Single(t => t.Codigo == "cafe").PreparandoHistoria);
+        Assert.False(inicio.Continuar!.PreparandoHistoria);
     }
 }

@@ -12,7 +12,7 @@ Desde a entrega 13 ([ADR 015](../decisoes/015-contas-com-identity-e-cookie.md)),
 | `POST /api/sessao` | `Entrar` | Corpo `{ "nomeDeUsuario", "senha", "lembrar" }`. `200` com `{ "nome" }` (o nome como foi cadastrado) e o cookie — persistente por 30 dias com `lembrar: true`, senão de sessão do navegador; `401` ProblemDetails `detail: "Usuário ou senha incorretos."` (também para nome inexistente ou campos vazios); `423` ProblemDetails `detail: "Muitas tentativas. Tente de novo em alguns minutos."` (5 senhas erradas seguidas bloqueiam por 5 minutos, mesmo com a senha certa depois) |
 | `GET /api/sessao` | — | `200` com `{ "nome" }` da sessão aberta; `401` sem sessão |
 | `DELETE /api/sessao` | — (`IServicoDeContas.Sair`) | `204`, apaga o cookie; também `204` sem sessão |
-| `GET /api/inicio` | `ObterInicio` | `200` com `InicioDto`; `404` se o usuário atual não existir ou não tiver nível atual |
+| `GET /api/inicio` | `ObterInicio` | `200` com `InicioDto`; `404` se o usuário atual não existir ou não tiver nível atual. Desde 2026-12-05, cada tema e o `continuar` trazem `preparandoHistoria`: sem história gerada pronta e com a reserva preparando uma (na fila, gerando ou esperando nova tentativa — ver [ADR 012](../decisoes/012-reserva-em-segundo-plano.md)) |
 | `GET /api/temas/{codigo}/proxima-historia` | `ObterProximaHistoria` | `200` com `HistoriaDto` (a gerada `Pronta` mais antiga do usuário, se houver — ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md) —, senão a história-base); `404` se o tema não existir ou não tiver nenhuma história pronta |
 | `GET /api/historias/{id}` | `ObterHistoria` | `200` com `HistoriaDto`; `404` se a história não existir ou pertencer a outro usuário |
 | `POST /api/historias/{id}/tentativas` | `RegistrarTentativa` | `200` com `ResultadoDaTentativaDto`; `400` se as respostas não cobrirem exatamente as interações da história ou alguma resposta for inválida para o seu passo; `404` se a história não existir ou pertencer a outro usuário. Desde a entrega 07, também enfileira a reposição da reserva do tema jogado (`IFilaDeReserva.Enfileirar`), em segundo plano — a resposta não espera por isso (ver [ADR 012](../decisoes/012-reserva-em-segundo-plano.md)) |
@@ -36,7 +36,8 @@ Exemplo de resposta de `/api/inicio`:
     "personagens": [
       { "codigo": "lia", "nome": "Lia" },
       { "codigo": "marcus", "nome": "Marcus" }
-    ]
+    ],
+    "preparandoHistoria": true
   },
   "temas": [
     {
@@ -46,13 +47,15 @@ Exemplo de resposta de `/api/inicio`:
       "personagens": [
         { "codigo": "lia", "nome": "Lia" },
         { "codigo": "marcus", "nome": "Marcus" }
-      ]
+      ],
+      "preparandoHistoria": true
     },
     {
       "codigo": "trabalho", "nome": "Trabalho", "descricao": "...",
       "minimoDeHistorias": 3, "acertoMinimo": 0.8,
       "historiasConcluidas": 0, "acertoMedio": null, "concluido": false, "temHistoria": false,
-      "personagens": [ { "codigo": "lia", "nome": "Lia" } ]
+      "personagens": [ { "codigo": "lia", "nome": "Lia" } ],
+      "preparandoHistoria": false
     }
   ],
   "proximoNivel": { "codigo": "B1", "nome": "Intermediário", "liberado": false }

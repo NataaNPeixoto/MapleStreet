@@ -56,6 +56,8 @@ public sealed class FabricaDaApi : WebApplicationFactory<Program>
             servicos.Replace(ServiceDescriptor.Singleton<IRevisorDeHistorias>(new RevisorDeHistoriasFalso()));
             servicos.RemoveAll<IFilaDeReserva>();
             servicos.AddSingleton<IFilaDeReserva>(FilaDeReserva);
+            servicos.RemoveAll<IEstadoDaReserva>();
+            servicos.AddSingleton<IEstadoDaReserva>(FilaDeReserva);
         });
     }
 

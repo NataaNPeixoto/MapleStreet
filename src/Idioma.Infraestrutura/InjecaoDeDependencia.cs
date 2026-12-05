@@ -51,10 +51,11 @@ public static class InjecaoDeDependencia
         servicos.AddScoped<IGeradorDeHistorias, GeradorDeHistoriasGemini>();
         servicos.AddScoped<IRevisorDeHistorias, RevisorDeHistoriasGemini>();
 
-        // Uma única instância: é a fila (IFilaDeReserva) e também quem a consome em segundo plano.
+        // Uma única instância: é a fila (IFilaDeReserva), o estado consultável (IEstadoDaReserva) e quem consome a fila em segundo plano.
         servicos.AddOptions<OpcoesDaReserva>().BindConfiguration(OpcoesDaReserva.Secao);
         servicos.AddSingleton<ServicoDeReserva>();
         servicos.AddSingleton<IFilaDeReserva>(provedor => provedor.GetRequiredService<ServicoDeReserva>());
+        servicos.AddSingleton<IEstadoDaReserva>(provedor => provedor.GetRequiredService<ServicoDeReserva>());
         servicos.AddHostedService(provedor => provedor.GetRequiredService<ServicoDeReserva>());
         return servicos;
     }

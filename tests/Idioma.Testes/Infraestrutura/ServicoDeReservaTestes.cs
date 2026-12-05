@@ -228,6 +228,58 @@ public sealed class ServicoDeReservaTestes : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Estado_mostra_o_tema_em_preparo_na_fila_e_em_andamento_e_some_ao_terminar()
+    {
+        gerador.Segurar();
+        var reserva = await Iniciar("cafe");
+        await Esperar(() => gerador.Temas.Count == 1);
+
+        reserva.Enfileirar(1, "trabalho");
+
+        Assert.True(reserva.EstaPreparando(1, "cafe"));
+        Assert.True(reserva.EstaPreparando(1, "trabalho"));
+        Assert.False(reserva.EstaPreparando(2, "cafe"));
+        Assert.False(reserva.EstaPreparando(1, "saude"));
+
+        gerador.Liberar();
+        await Esperar(() => geracao.Historias.Count == 2);
+        await Esperar(() => !reserva.EstaPreparando(1, "cafe") && !reserva.EstaPreparando(1, "trabalho"));
+    }
+
+    [Fact]
+    public async Task Estado_continua_em_preparo_durante_o_reagendamento_e_sai_quando_desiste()
+    {
+        gerador.Falha = new GeracaoIndisponivel("Cota esgotada.");
+        var reserva = await Iniciar("cafe");
+
+        await Esperar(() => relogio.TimersCriados == 1);
+        Assert.True(reserva.EstaPreparando(1, "cafe"));
+
+        foreach (var (espera, timers) in new[] { (1, 2), (5, 3) })
+        {
+            relogio.Advance(TimeSpan.FromMinutes(espera));
+            await Esperar(() => relogio.TimersCriados == timers);
+            Assert.True(reserva.EstaPreparando(1, "cafe"));
+        }
+
+        relogio.Advance(TimeSpan.FromMinutes(15));
+        await Esperar(() => gerador.Temas.Count == 4);
+        await Esperar(() => !reserva.EstaPreparando(1, "cafe"));
+    }
+
+    [Fact]
+    public async Task Desabilitada_nunca_esta_preparando()
+    {
+        var opcoes = new OpcoesDaReserva { Habilitada = false, AtrasoAoIniciar = TimeSpan.Zero, Temas = ["cafe"] };
+        servico = new ServicoDeReserva(provedor.GetRequiredService<IServiceScopeFactory>(), Options.Create(opcoes), relogio, NullLogger<ServicoDeReserva>.Instance);
+        await servico.StartAsync(CancellationToken.None);
+
+        servico.Enfileirar(1, "cafe");
+
+        Assert.False(servico.EstaPreparando(1, "cafe"));
+    }
+
+    [Fact]
     public void Sem_temas_configurados_repoe_os_quatro_temas_do_A2()
     {
         Assert.Equal(["cafe", "restaurante", "saude", "trabalho"], new OpcoesDaReserva().TemasParaRepor());

@@ -50,7 +50,7 @@ npm run dev --prefix web              # opcional: se rodar antes da API, o SpaPr
 
 Abrir `http://localhost:5173`. O Vite usa `strictPort`: se a 5173 estiver ocupada por outro programa, ele falha em vez de mudar de porta (o SpaProxy e o proxy `/api` contam com a 5173).
 
-Na primeira vez, a API baixa o modelo de voz Kokoro (~156 MB) em segundo plano para `%LOCALAPPDATA%\Idioma\modelos\` (ver [ADR 010](../decisoes/010-voz-local-com-kokoro.md) e [infraestrutura.md](../camadas/infraestrutura.md)); acompanhe o progresso no log do console (`Modelo de voz: N% baixado...`). Enquanto o modelo não termina de baixar/carregar, a história é jogável normalmente, com a voz do navegador. Para trocar a voz de um personagem depois: editar o `HasData` em `PersonagemConfiguracao` e gerar uma nova migration, ou rodar um `UPDATE` direto na tabela `Personagens` do banco local — como o hash do cache de áudio inclui a voz, o áudio antigo simplesmente deixa de ser usado, sem precisar apagar nada.
+Na primeira vez, a API baixa o modelo de voz Kokoro (~325 MB, versão fp32) em segundo plano para `%LOCALAPPDATA%\Idioma\modelos\` (ver [ADR 010](../decisoes/010-voz-local-com-kokoro.md) e [infraestrutura.md](../camadas/infraestrutura.md)); acompanhe o progresso no log do console (`Modelo de voz: N% baixado...`). Enquanto o modelo não termina de baixar/carregar, a história é jogável normalmente, com a voz do navegador. Para trocar a voz de um personagem depois: editar o `HasData` em `PersonagemConfiguracao` e gerar uma nova migration, ou rodar um `UPDATE` direto na tabela `Personagens` do banco local — como o hash do cache de áudio inclui a voz, o áudio antigo simplesmente deixa de ser usado, sem precisar apagar nada.
 
 ### Criar a primeira conta (desde a entrega 13)
 

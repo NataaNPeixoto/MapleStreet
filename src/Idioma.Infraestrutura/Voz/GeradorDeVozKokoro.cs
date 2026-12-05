@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using Idioma.Aplicacao.Audios;
+using Idioma.Infraestrutura.Audios;
 using KokoroSharp;
 using KokoroSharp.Core;
 using KokoroSharp.Processing;
@@ -156,6 +157,13 @@ public sealed class GeradorDeVozKokoro : IGeradorDeVoz, IDisposable
             {
                 throw new OperationCanceledException(cancelamento);
             }
+        }
+
+        // O modelo fp16 devolve, para algumas frases, um waveform todo NaN (virava um WAV de zeros,
+        // tocando mudo). Repetir não adianta (a saída é determinística): falha só esta fala.
+        if (!VerificacaoDeAudio.AmostrasAudiveis(amostras))
+        {
+            throw new VozFalhouNoTexto($"O modelo de voz devolveu um áudio mudo para \"{texto}\" (voz {voz.Name}, velocidade {velocidade:0.00}).");
         }
 
         var tempos = PhonemeTimestamp.FromModelOutput(tokens, duracoes, amostras.Length) ?? [];

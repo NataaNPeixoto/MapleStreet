@@ -133,6 +133,19 @@ public class PrepararAudioTestes
     }
 
     [Fact]
+    public async Task Voz_que_falha_no_texto_vira_erro_de_validacao_sem_gravar_nada()
+    {
+        // Ex.: o modelo devolveu áudio mudo (NaN) para esta frase. Não é 503 (VozIndisponivel), que
+        // pausaria a pré-carga do front e a pré-síntese da reserva: só esta fala cai na voz do navegador.
+        gerador.FalhaCom = new VozFalhouNoTexto("saiu mudo");
+
+        var erro = await Assert.ThrowsAsync<ErroDeValidacao>(() => prepararAudio.Executar(new PedidoDeAudioDto("That's four dollars.", "marcus", false)));
+
+        Assert.Contains("não conseguiu gerar", erro.Message);
+        Assert.Empty(armazenamento.Guardados);
+    }
+
+    [Fact]
     public async Task Audio_com_duracao_zero_vira_erro_de_validacao_sem_gravar_nada()
     {
         gerador.DuracaoAoGerar = 0;

@@ -43,6 +43,27 @@ public sealed class ArmazenamentoDeAudiosEmDiscoTestes : IDisposable
     }
 
     [Fact]
+    public async Task Wav_mudo_ja_guardado_e_descartado_ao_ler_para_ser_gerado_de_novo()
+    {
+        // Áudios mudos gravados antes da correção (modelo fp16 devolvendo NaN): não podem voltar do cache.
+        await armazenamento.Guardar(Hash, new VozGerada(VerificacaoDeAudioTestes.WavMudo(), 2.075, [new Fonema("ð", 0, 0.1)]), CancellationToken.None);
+
+        Assert.Null(await armazenamento.ObterDados(Hash, CancellationToken.None));
+        Assert.False(File.Exists(Path.Combine(pasta, "ab", Hash + ".wav")));
+        Assert.False(File.Exists(Path.Combine(pasta, "ab", Hash + ".json")));
+        Assert.Null(armazenamento.CaminhoDoArquivo(Hash));
+    }
+
+    [Fact]
+    public async Task Wav_com_som_continua_vindo_do_cache()
+    {
+        await armazenamento.Guardar(Hash, new VozGerada(VerificacaoDeAudioTestes.WavDeTeste(0.5f), 0.1, []), CancellationToken.None);
+
+        Assert.NotNull(await armazenamento.ObterDados(Hash, CancellationToken.None));
+        Assert.True(File.Exists(Path.Combine(pasta, "ab", Hash + ".wav")));
+    }
+
+    [Fact]
     public async Task Json_em_camel_case()
     {
         await armazenamento.Guardar(Hash, new VozGerada([1], 0.5, [new Fonema("m", 0, 0.2)]), CancellationToken.None);

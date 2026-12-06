@@ -7,7 +7,7 @@
 | **Nível** | Um degrau da escala CEFR. Define regras de gramática e vocabulário para a IA. |
 | **Tema** | Um cenário dentro de um nível (Café, Restaurante...). Os temas de um nível são de escolha livre. |
 | **Maple Street** | A rua onde as histórias acontecem. Na tela inicial, cada tema é um "lugar" da rua (a rua do A2 tem 4 lugares). |
-| **Fachada** | O desenho SVG da loja de um tema (Maple Café, Bistro, PHARMACY, STUDIO 5). Na rua, as fachadas grandes ficam em `web/src/rua/predios.ts` e a cor e a voz da loja em `web/src/rua/lojas.ts`; um tema sem fachada própria usa a loja genérica (ver [ADR 016](decisoes/016-identidade-visual-mundo-vivo-e-nome-maple-street.md)). As fachadas pequenas de `web/src/telas/fachadas.ts` seguem só na tela da história. |
+| **Fachada** | O desenho SVG da loja de um tema (Maple Café, Bistro, PHARMACY, STUDIO 5). Na rua, as fachadas grandes ficam em `web/src/rua/predios.ts` e a cor e a voz da loja em `web/src/rua/lojas.ts`; um tema sem fachada própria usa a loja genérica (ver [ADR 016](decisoes/016-identidade-visual-mundo-vivo-e-nome-maple-street.md)). A tela da história usa a mesma fachada no aviso de rejogar e, no palco, o **interior** da loja (`web/src/historia/cenarios.ts`). |
 | **Hora do dia** | Manhã, tarde, fim de tarde ou noite: pelo relógio do aparelho, por `?hora=` ou pelo seletor do topo; troca as cores, o céu e as luzes de todas as telas (`web/src/visual/hora.ts`, ADR 016). |
 | **Maple Street** | O nome do produto na interface e a rua onde ficam as lojas (temas); o código continua `Idioma.*`. |
 | **História** | Um diálogo interativo entre personagens, com narração, falas e interações. |

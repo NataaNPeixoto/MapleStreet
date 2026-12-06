@@ -12,7 +12,7 @@ Dependência de execução: GSAP 3, sob a licença "Standard no charge" (gratuit
 |---|---|
 | `src/main.ts` | Ponto de entrada da rua (tela inicial): confere a sessão, busca os dados, monta e liga a tela |
 | `src/visual/` | **Base visual "Mundo vivo"** ([ADR 016](../decisoes/016-identidade-visual-mundo-vivo-e-nome-maple-street.md)), compartilhada pelas telas: `base.css` (tokens por hora do dia, fontes, botões, pílulas, cartões, menus, céu, aviso, movimento reduzido), `hora.ts` (`RelogioDaRua`, `horaDoRelogio`, `lerModoDaHora`, `HORAS`), `marca.ts` (a placa "Maple Street"), `controles.ts` (pílulas do topo: seletor de hora, atalhos, conta com "Sair" — `montarControles`, `ligarControles`) |
-| `src/rua/` | A cena da Maple Street: `predios.ts` (fachadas grandes, loja genérica, obra, casas, miniaturas), `composicao.ts` (ordem e posição dos lugares, primeiro plano), `rolagem.ts` (contas puras da escala e da rolagem), `cena.ts` (`montarCena`, `CenaDaRua`: parallax, setas, arrastar, roda), `moradores.ts` (moradores do kit e os cumprimentos), `lojas.ts` (cor, botão e voz de cada loja), `rua.css` |
+| `src/rua/` | A cena da Maple Street: `predios.ts` (fachadas grandes, loja genérica, obra, casas, miniaturas; `fachadaDoTema` e `fachadaDaObra` para a história), `composicao.ts` (ordem e posição dos lugares, primeiro plano), `rolagem.ts` (contas puras da escala e da rolagem), `cena.ts` (`montarCena`, `CenaDaRua`: parallax, setas, arrastar, roda), `moradores.ts` (moradores do kit e os cumprimentos), `lojas.ts` (cor, botão e voz de cada loja), `rua.css` |
 | `src/api/tipos.ts` | Tipos das respostas da API (espelham os DTOs da Aplicação) |
 | `src/api/cliente.ts` | Chamadas HTTP à API; sessão (`exigirSessao`, `consultarSessao`, `criarConta`, `entrar`, `sair`) e o redirecionamento central no 401 (`SemSessaoErro`) |
 | `src/telas/inicio.ts`, `inicio.css` | A rua: topo com saudação, cena e balcão (`montarTelaInicial`, `ligarTelaInicial`, `montarCartaoDaLoja`, `descreverProgresso`, `juntarNomes`, `montarPreparando`) |
@@ -22,14 +22,12 @@ Dependência de execução: GSAP 3, sob a licença "Standard no charge" (gratuit
 | `src/telas/erro.ts` | Página de erro das telas do app (API fora do ar) |
 | `src/telas/avatares.ts` | Monta o rosto dos personagens do kit nos `<svg data-avatar>`, com o recorte na escala de cada ficha (`montarAvatares`, `recorteDoRosto`) |
 | `src/telas/elenco-animado.ts` | Personagens decorativos do kit (`svg[data-personagem]`) que respiram, piscam e acenam, respeitando `prefers-reduced-motion` (`montarElencoAnimado`) |
-| `src/telas/fachadas.ts` | Fachadas pequenas (160×130) da identidade anterior, usadas só pela tela da história até a etapa 2 ([ADR 014](../decisoes/014-identidade-visual-rua-ilustrada.md)) |
 | `src/util/icones.ts` | Ícones de interface em SVG (`ICONES`) |
 | `src/util/navegar.ts` | `irPara` (troca de página com `location.replace`) e os endereços em `PAGINAS` |
 | `src/util/html.ts` | `escaparHtml`: todo texto vindo da API passa por aqui antes de virar HTML |
-| `src/estilos.css` | Tokens da identidade anterior, carregados só pela história e pela vitrine (até a etapa 2) |
 | `src/personagens/` | Kit de personagens SVG + GSAP (ver [personagens.md](personagens.md)) |
-| `vitrine.html`, `src/vitrine.ts` | Vitrine do elenco, segunda entrada do Vite |
-| `src/historia/` | Tela da história: motor, palco, voz, interações, registro da tentativa (ver [historia.md](historia.md)) |
+| `vitrine.html`, `src/vitrine.ts`, `src/vitrine.css` | Vitrine do elenco, segunda entrada do Vite (na base `visual/`, com a hora do dia) |
+| `src/historia/` | Tela da história: motor, palco com o interior das lojas, voz, interações, resumo e registro da tentativa (ver [historia.md](historia.md)) |
 | `historia.html`, `src/historia.ts` | Página da história, terceira entrada do Vite. Abre a próxima história de um tema (`?tema=<codigo>`) ou uma história específica para rejogar (`?id=<id>`) |
 | `historico.html`, `src/historico.ts` | Página do histórico, quarta entrada do Vite |
 | `bem-vindo.html`, `src/bem-vindo.ts` | Página pública de apresentação (entrada `bemVindo` do Vite) |
@@ -68,10 +66,11 @@ Quem sobe o Vite no F5 é o `Idioma.Api` (SpaProxy, ver [api.md](api.md#f5-unico
 
 Tamanhos de referência conferidos a cada mudança de layout (Edge headless com viewport exato): desktop 1920×1080, tablet 768×1024, celular 360×740 e 390×844, celular deitado 844×390, 740×360 e 932×430.
 
-- **Tela da história:** ocupa `100dvh` e só o histórico rola — a página nunca rola (`documentElement.scrollHeight == innerHeight`). Em pé é uma coluna (barra, palco, histórico, rodapé); com pouca altura em paisagem (`(orientation: landscape) and (max-height: 520px)`) vira duas colunas, palco à esquerda e histórico + rodapé à direita. As regras de "tela larga" usam `(min-width: 720px) and (min-height: 521px)`, para não valerem no celular deitado. Detalhes em [historia.md](historia.md#responsividade-historiacss).
+- **Tela da história:** ocupa `100dvh` e só a conversa (e o resumo, por cima dela) rola — a página nunca rola (`documentElement.scrollHeight == innerHeight`). Em pé é uma coluna (barra, palco, conversa, rodapé); no desktop (`(min-width: 900px) and (min-height: 521px)`) e com pouca altura em paisagem (`(orientation: landscape) and (max-height: 520px)`) vira duas colunas, palco à esquerda e conversa + rodapé à direita. Detalhes em [historia.md](historia.md#responsividade-historiacss).
 - Conteúdo `position: absolute` dentro de uma área de rolagem precisa de um ancestral posicionado dentro dela (ex.: os `.sr-only` das traduções no `.historico`), senão estica o documento.
 - **Rua, histórico, apresentação, entrar e vitrine:** páginas de rolagem normal; a rua rola de lado só dentro da cena (a página nunca rola de lado).
 - A entrega 11 (identidade visual) foi conferida em 390×844, 360×740, 844×390, 768×1024 e 1366×800.
+- A entrega 14, etapa 2 (história e resumo no "Mundo vivo"), jogou as 4 histórias-base inteiras em 390×844, 844×390 e 1366×800, de manhã e à noite (abertura, fala, cada tipo de interação, acerto, erro, aviso de já jogada e resumo), com uma API e um banco próprios de verificação: `scrollHeight == innerHeight` e sem rolagem horizontal em todos os momentos.
 - A entrega 14 ("Mundo vivo", etapa 1) conferiu a rua (inclusive nas duas pontas), o histórico, a apresentação, o entrar e os menus em 360×740, 390×844, 844×390, 768×1024 e 1366×800, nas quatro horas, com uma API e um banco próprios de verificação; sem rolagem horizontal em nenhum. A rua no celular deitado vira duas colunas (cena à esquerda, balcão rolável à direita); no tablet o balcão tem duas colunas e no desktop, três.
 - A entrega 13 (contas) conferiu a apresentação, o entrar/criar conta (vazio, com erros, carregando) e o menu da conta em 390×844, 360×740, 844×390 e 1366×800, com uma API falsa que simulava o contrato de contas.
 
@@ -81,9 +80,9 @@ Todo texto vindo da API é escapado com `escaparHtml` antes de entrar no HTML, p
 
 ## Identidade visual "Mundo vivo"
 
-Desde a entrega 14 ([ADR 016](../decisoes/016-identidade-visual-mundo-vivo-e-nome-maple-street.md)) o produto se chama **Maple Street** na interface, e a rua, o histórico, a apresentação e o entrar seguem a direção "Mundo vivo" (protótipo aprovado em `prototipos/mundo-vivo.html`, fora do build). A tela da história e o resumo passam para ela na etapa 2; até lá usam `estilos.css` e as fachadas pequenas (ADR 014).
+Desde a entrega 14 ([ADR 016](../decisoes/016-identidade-visual-mundo-vivo-e-nome-maple-street.md)) o produto se chama **Maple Street** na interface, e todas as páginas — rua, histórico, apresentação, entrar, a tela da história com o resumo (etapa 2) e a vitrine — seguem a direção "Mundo vivo" (protótipo aprovado em `prototipos/mundo-vivo.html`, fora do build). O visual anterior (`estilos.css`, as fachadas pequenas de `telas/fachadas.ts`, Fraunces e Figtree) foi aposentado.
 
-### Base visual (`src/visual/`) — o que a etapa 2 usa
+### Base visual (`src/visual/`)
 
 - **Importar** `./visual/base.css` no ponto de entrada da página; no `<head>` do HTML, o mesmo `<link>` de fontes de `index.html` (Young Serif, Shrikhand, Schibsted Grotesk) e `data-hora="manha"` no `<html>`.
 - **Hora:** `const relogio = new RelogioDaRua().iniciar()` aplica `html[data-hora]` (por `?hora=`, escolha guardada em `localStorage` — chave `maple-street.hora` — ou relógio: manhã 5h–11h29, tarde até 16h59, fim de tarde até 18h59, noite) e reavalia a cada minuto; `relogio.aoMudar((hora, modo) => …)` para o que muda com a hora; `relogio.escolher(modo)` guarda a escolha e tira o `?hora=` da URL.
@@ -128,6 +127,10 @@ O céu e os prédios da hora, a calçada e, no desktop, a frase ("A porta tá en
 
 No menu da conta (rua e histórico): abre no botão da inicial (`aria-expanded`/`aria-controls`), fecha com Esc (devolvendo o foco) ou clique fora; **Sair** chama `DELETE /api/sessao` uma vez só ("Saindo…") e vai para `/bem-vindo.html` (mesmo se a chamada falhar).
 
+### História e resumo (`historia.html`)
+
+O palco é o interior da loja do tema (café, bistrô, farmácia, estúdio; loja genérica para um tema futuro), com a janela mostrando o céu da hora e as luminárias acesas no fim de tarde e à noite; falas em balões com karaokê, interações como balões de fala com carimbo "certo!"/"quase!", bandeja verde/vermelha e "Devagar". O resumo "Conta fechada!" é um cupom da loja com as interações certas e a revisar, o XP do servidor, o cartão fidelidade de grãos (XP total da conta) e "Pra levar no bolso". Detalhes em [historia.md](historia.md).
+
 ## Páginas de erro
 
-Se a API falhar, a rua e o histórico mostram a página `.erro-pagina` (`telas/erro.ts`: marca, título, mensagem escapada e "Tentar de novo"); a história mostra `.erro-da-pagina`, com o prédio em obra, "Esta loja não abriu", a mensagem e o botão "Voltar ao início".
+Se a API falhar, a rua e o histórico mostram a página `.erro-pagina` (`telas/erro.ts`: marca, título, mensagem escapada e "Tentar de novo"); a história mostra a mesma `.erro-pagina` com o lote em obra, "Esta loja não abriu", a mensagem e "Voltar pra rua".

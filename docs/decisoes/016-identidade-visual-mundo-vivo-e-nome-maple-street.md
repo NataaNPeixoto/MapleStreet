@@ -18,7 +18,7 @@ A página inteira muda com a hora: **manhã** (5h–11h29), **tarde** (11h30–1
 
 ### Fontes
 
-**Young Serif** (títulos e falas em inglês), **Shrikhand** (placas, marca, números de destaque) e **Schibsted Grotesk** (interface), do Google Fonts. Fraunces e Figtree ficam só na tela da história e na vitrine até a etapa 2.
+**Young Serif** (títulos e falas em inglês), **Shrikhand** (placas, marca, números de destaque) e **Schibsted Grotesk** (interface), do Google Fonts, em todas as páginas (Fraunces e Figtree saíram na etapa 2).
 
 ### Peças
 
@@ -31,6 +31,14 @@ Botões em pílula com a "costura de toldo" tracejada e sombra sólida (`.botao`
 - Camadas com parallax só por `transform`: serra distante (0,8), prédios do fundo (0,5), calçada e fachadas, moradores, primeiro plano (−0,12). A escala (`--e`, px por unidade do desenho) sempre deixa a rua um pouco mais larga que a janela, então nunca sobra fundo vazio; setas, arrastar e roda ficam presos às pontas (a seta some na ponta; numa ponta a roda volta a rolar a página) — contas puras em `rolagem.ts`.
 - Moradores do **kit real** (`Personagem`), parados diante das lojas (o figurante de cada tema, nunca a protagonista Lia) e das casas (Oliver, Grace, Theo): respiram e piscam; de tempos em tempos um deles, visível, acena, sorri e solta um cumprimento em inglês da hora do dia.
 - Tocar numa loja abre o toldo e a porta e troca o cartão do balcão; tocar na obra mostra o próximo nível e um aviso.
+
+### A história e o resumo (etapa 2)
+
+- **Palco = interior da loja**, no estilo do protótipo (que só tinha o café): café, bistrô, farmácia e estúdio desenhados em peças SVG soltas, posicionadas em unidades do palco (`cqw`/`cqh`), e uma loja genérica para temas futuros (`historia/cenarios.ts`). A janela mostra o céu da hora (tokens `--ceu-1…4`, sol/lua, estrelas, a silhueta da rua com janelas acesas); o interior ganha o filtro da hora (`--interior`) e as luminárias acendem (`--lampadas`). Os atores continuam sendo o kit real (`Palco`, `Personagem`), com o móvel da frente só na frente de quem ele serve.
+- **Conversa:** balões com contorno de tinta (protagonista amarelo à esquerda, os demais verdes à direita), karaokê amarelo no trecho dito, narração entre "~"; interações em cartão, opções como balões de fala, carimbo "certo!"/"quase!"; bandeja verde ("Muito bem!") ou vermelha ("Quase!" e a resposta certa) com o `.botao` da base.
+- **Desktop:** palco à esquerda e conversa + bandeja à direita (como no protótipo), a partir de 900 px de largura e mais de 520 px de altura; o celular deitado mantém as duas colunas da entrega 10.
+- **Resumo "Conta fechada!"** por cima da tela, com o céu da hora: título e loja por tema (Maple Café, Bistro, Pharmacy, Studio 5), a dupla do kit acenando, o cupom (falas ouvidas, cada interação "✓ certo"/"✕ revisar", acertos, total de XP, carimbo), o **cartão fidelidade** (um grão a cada 10 XP, dez por cartão, pelo XP total da conta lido de `GET /api/inicio`; sem ele, só o XP da história), "Pra levar no bolso" (o vocabulário da história, com os termos errados marcados), "Voltar pra rua" e "Pedir de novo" (a mesma história por `?id=`). Só dados reais: nada de "gorjeta" ou itens inventados do protótipo.
+- O comportamento é o mesmo das entregas anteriores (motor, voz Kokoro com boca e fallback, pré-carga, janela de 350 ms, tradução por trecho, Devagar, aviso de já jogada, registro com "Tentar de novo", página sem rolagem).
 
 ### Textos
 
@@ -55,11 +63,12 @@ Conferido por cálculo (luminância relativa WCAG 2.x), não a olho, para as qua
 
 ## Consequências
 
-- Etapa 2 da entrega 14: a tela da história e o resumo passam para a base `visual/` (tokens, fontes, botões); até lá, `historia.html` e a vitrine continuam com `estilos.css` (tokens do ADR 014, reduzido a eles).
-- Cada tema novo pede uma fachada grande em `rua/predios.ts` e um registro em `rua/lojas.ts`; até lá, a loja genérica cobre. As fachadas pequenas de `telas/fachadas.ts` (viewBox 160×130) seguem só para a tela da história.
+- Etapa 2 da entrega 14 (feita): a tela da história, o resumo e a vitrine passaram para a base `visual/`; `estilos.css` e as fachadas pequenas de `telas/fachadas.ts` foram removidos.
+- Cada tema novo pede uma fachada grande em `rua/predios.ts`, um registro em `rua/lojas.ts`, um interior em `historia/cenarios.ts` e um cupom em `historia/resumo.ts` (`CUPONS`); até lá, a loja genérica cobre os três.
 
 ## Como criar a loja de um tema novo
 
 1. Desenhe a fachada em `web/src/rua/predios.ts` num viewBox `w × 560` (chão em y = 560), usando os padrões `ms-*` de `montarDefinicoesDaRua()`; marque `class="vidro"` nos vidros (mudam com a hora), `toldo`, `porta` ou `porta-desliza e|d`, `vao` e `claridade` para a loja abrir, e devolva as luzes da noite em `luz`. Texto com no mínimo 20 unidades.
 2. Registre a fachada em `PREDIOS_DOS_TEMAS` (código do tema no banco) e a loja em `LOJAS` (`rua/lojas.ts`): cor, cor do texto da faixa (≥ 4,5:1 sobre `#FFF8F2`), "Entrar no/na …" e a voz das quatro horas.
-3. `npm test --prefix web` e confira a rua nas quatro horas (`?hora=`).
+3. Desenhe o interior em `web/src/historia/cenarios.ts` (peças `peca-*` dentro de `.interior`, janela com `ceuDaJanela`, móvel da frente `cenario-movel`) e posicione as peças em `historia.css` com `cqw`/`cqh`; registre o cupom em `CUPONS` (`historia/resumo.ts`).
+4. `npm test --prefix web` e confira a rua e a história nas quatro horas (`?hora=`).

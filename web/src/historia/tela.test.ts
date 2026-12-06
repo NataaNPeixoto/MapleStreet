@@ -192,7 +192,7 @@ describe('TelaDaHistoria: rodapé depois de verificar', () => {
 
     expect(document.querySelector('.rodape')!.classList.contains('rodape-errou')).toBe(true);
     expect(mensagem().querySelector('strong')?.textContent).toBe('Quase!');
-    expect(mensagem().textContent).toContain('Resposta certa: “Café”.');
+    expect(mensagem().textContent).toContain('Resposta certa: “Café” — essa volta nas próximas histórias.');
     expect(document.querySelector('.interacao .carimbo')?.textContent).toBe('quase!');
   });
 

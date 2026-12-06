@@ -186,7 +186,7 @@ export function montarResumo(dados: DadosDoResumo, aoTentarDeNovo?: () => void):
       <section class="levar" aria-labelledby="resumo-levar">
         <h2 id="resumo-levar">Pra levar no bolso</h2>
         ${palavras.length > 0
-          ? `<ul class="palavras">${palavras.map(palavra => `<li class="palavra${palavra.revisar ? ' revisar' : ''}"><b lang="en">${escaparHtml(palavra.en)}</b><span>${palavra.revisar ? '<em>volta nas próximas · </em>' : ''}${escaparHtml(palavra.pt ?? '')}</span></li>`).join('')}</ul>`
+          ? `<ul class="palavras">${palavras.map(palavra => `<li class="palavra${palavra.revisar ? ' revisar' : ''}"><b lang="en">${escaparHtml(palavra.en)}</b><span>${palavra.revisar ? '<em>volta nas próximas</em>' : ''}${escaparHtml(palavra.pt ?? '')}</span></li>`).join('')}</ul>`
           : '<p class="resumo-nada">Nenhuma palavra nova desta vez.</p>'}
         ${salvo ? '' : `<div class="resumo-falha" role="alert">${ICONES.alerta}<span>Não foi possível salvar o resultado. Os pontos desta visita ainda não entraram na conta.</span></div>`}
         <div class="acoes-resumo">

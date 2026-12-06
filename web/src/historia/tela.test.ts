@@ -13,13 +13,15 @@ vi.mock('./fala', () => ({
 }));
 vi.mock('./precarga', () => ({ PrecargaDeAudios: class { enfileirar() {} } }));
 vi.mock('./sons', () => ({ tocarSomDeAcerto: () => {}, tocarSomDeErro: () => {} }));
-vi.mock('../api/cliente', () => ({ registrarTentativa: vi.fn() }));
+vi.mock('../api/cliente', () => ({ registrarTentativa: vi.fn(), obterInicio: vi.fn() }));
+vi.mock('../telas/elenco-animado', () => ({ montarElencoAnimado: () => [] }));
 vi.mock('./palco', () => {
   const personagem = { definirExpressao() {}, comemorar() {}, lamentar() {} };
   return { Palco: class { protagonista = personagem; personagem() { return personagem; } marcarFalante() {} } };
 });
 
-const { TelaDaHistoria } = await import('./tela');
+const { TelaDaHistoria, descreverCena } = await import('./tela');
+const cliente = await import('../api/cliente');
 
 const escuta: Passo = { tipo: 'escuta', termo: 'latte', pergunta: 'O que ela pediu?', opcoes: ['Latte', 'Chá', 'Água'], correta: 0, falante: 'marcus', audio: 'One latte, please.' };
 const compreensao: Passo = { tipo: 'compreensao', termo: 'cafe', pergunta: 'Onde estão?', opcoes: ['Café', 'Escola', 'Casa'], correta: 0 };
@@ -157,5 +159,122 @@ describe('doTema', () => {
     const { doTema } = await import('./aviso');
     expect(doTema({ codigo: 'cafe', nome: 'Café' })).toBe('do Café');
     expect(doTema({ codigo: 'saude', nome: 'Saúde e farmácia' })).toBe('da Saúde e farmácia');
+  });
+});
+
+describe('TelaDaHistoria: rodapé depois de verificar', () => {
+  beforeEach(() => {
+    agora = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => agora);
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  const mensagem = () => document.querySelector<HTMLElement>('.rodape-mensagem')!;
+
+  it('no acerto, fica verde com "Muito bem!" e carimba "certo!"', () => {
+    abrir(historiaCom());
+    clicarNoPrincipal(); // Começar -> compreensão
+    document.querySelectorAll<HTMLButtonElement>('.opcao')[0].click();
+    clicarNoPrincipal(); // Verificar
+
+    expect(document.querySelector('.rodape')!.classList.contains('rodape-acertou')).toBe(true);
+    expect(mensagem().getAttribute('role')).toBe('status');
+    expect(mensagem().querySelector('strong')?.textContent).toBe('Muito bem!');
+    expect(document.querySelector('.interacao .carimbo')?.textContent).toBe('certo!');
+    expect(botao().textContent).toBe('Continuar');
+  });
+
+  it('no erro, fica vermelho com "Quase!" e a resposta certa', () => {
+    abrir(historiaCom());
+    clicarNoPrincipal();
+    document.querySelectorAll<HTMLButtonElement>('.opcao')[1].click();
+    clicarNoPrincipal();
+
+    expect(document.querySelector('.rodape')!.classList.contains('rodape-errou')).toBe(true);
+    expect(mensagem().querySelector('strong')?.textContent).toBe('Quase!');
+    expect(mensagem().textContent).toContain('Resposta certa: “Café”.');
+    expect(document.querySelector('.interacao .carimbo')?.textContent).toBe('quase!');
+  });
+
+  it('o palco diz o lugar e quem está nele', () => {
+    expect(descreverCena(historiaCom())).toBe('Café, com Lia e Marcus');
+  });
+});
+
+describe('TelaDaHistoria: resumo', () => {
+  beforeEach(() => {
+    agora = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => agora);
+    vi.mocked(cliente.registrarTentativa).mockReset();
+    vi.mocked(cliente.obterInicio).mockReset();
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  /** Responde a única interação (certa) e chega ao fim da história. */
+  async function terminar() {
+    abrir(historiaCom());
+    clicarNoPrincipal(); // Começar -> compreensão
+    document.querySelectorAll<HTMLButtonElement>('.opcao')[0].click();
+    clicarNoPrincipal(); // Verificar
+    await esvaziarPromessas(); // o Continuar libera quando nada está tocando
+    clicarNoPrincipal(); // Continuar -> fim
+    await esvaziarPromessas();
+    await esvaziarPromessas();
+  }
+
+  it('mostra os números do servidor e o cartão com o XP total, por cima da tela inerte', async () => {
+    vi.mocked(cliente.registrarTentativa).mockResolvedValue({ acertos: 1, totalDeInteracoes: 1, xpGanho: 30, termosErrados: [] });
+    vi.mocked(cliente.obterInicio).mockResolvedValue({ xpTotal: 230 } as Awaited<ReturnType<typeof cliente.obterInicio>>);
+
+    await terminar();
+
+    const resumo = document.querySelector<HTMLElement>('.resumo')!;
+    expect(resumo.querySelector('.resumo-xp')?.textContent).toBe('+30 XP');
+    expect(resumo.querySelector('.resumo-acertos')?.textContent).toBe('1 de 1');
+    expect(resumo.querySelector('.cartao-fidelidade b')?.textContent).toBe('3 de 10');
+    expect(document.activeElement).toBe(resumo.querySelector('#resumo-titulo'));
+    expect(document.querySelector<HTMLElement>('.rodape')!.inert).toBe(true);
+    expect(resumo.inert).toBe(false);
+  });
+
+  it('sem a tela inicial, o cartão usa só o XP da história', async () => {
+    vi.mocked(cliente.registrarTentativa).mockResolvedValue({ acertos: 1, totalDeInteracoes: 1, xpGanho: 30, termosErrados: [] });
+    vi.mocked(cliente.obterInicio).mockRejectedValue(new Error('fora do ar'));
+
+    await terminar();
+
+    expect(document.querySelector('.cartao-fidelidade p')?.textContent).toBe('1 grão a cada 10 XP desta visita');
+  });
+
+  it('se o registro falha, mostra o placar do motor e "Tentar de novo" troca o resumo sem duplicar', async () => {
+    vi.mocked(cliente.registrarTentativa)
+      .mockRejectedValueOnce(new Error('rede'))
+      .mockResolvedValueOnce({ acertos: 1, totalDeInteracoes: 1, xpGanho: 30, termosErrados: [] });
+    vi.mocked(cliente.obterInicio).mockResolvedValue({ xpTotal: 30 } as Awaited<ReturnType<typeof cliente.obterInicio>>);
+
+    await terminar();
+    expect(document.querySelector('.resumo [role="alert"]')).not.toBeNull();
+    expect(document.querySelector('.resumo-xp')?.textContent).toBe('—');
+
+    document.querySelector<HTMLButtonElement>('.resumo-tentar')!.click();
+    await esvaziarPromessas();
+    await esvaziarPromessas();
+
+    expect(cliente.registrarTentativa).toHaveBeenCalledTimes(2);
+    expect(document.querySelectorAll('.resumo')).toHaveLength(1);
+    expect(document.querySelector('.resumo-xp')?.textContent).toBe('+30 XP');
+    expect(document.querySelector('.resumo [role="alert"]')).toBeNull();
+  });
+
+  it('com o resumo aberto, o Enter não aciona o botão escondido atrás dele', async () => {
+    vi.mocked(cliente.registrarTentativa).mockResolvedValue({ acertos: 1, totalDeInteracoes: 1, xpGanho: 30, termosErrados: [] });
+    vi.mocked(cliente.obterInicio).mockResolvedValue({ xpTotal: 30 } as Awaited<ReturnType<typeof cliente.obterInicio>>);
+    await terminar();
+
+    const clique = vi.fn();
+    botao().addEventListener('click', clique);
+    agora += 400;
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(clique).not.toHaveBeenCalled();
   });
 });

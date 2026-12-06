@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import css from './historia.css?raw';
+import base from '../visual/base.css?raw';
 
 // O happy-dom não calcula layout: estes testes conferem no texto do CSS as regras que mantêm a página sem rolagem
 // (a conferência visual, com scrollHeight == innerHeight em 360x740, 390x844 e 844x390, é feita no navegador).
@@ -29,7 +30,7 @@ describe('historia.css', () => {
   });
 
   it('o histórico contém os .sr-only das traduções, que são absolutos e esticavam o documento', () => {
-    expect(regra('.sr-only')).toMatch(/position:\s*absolute/);
+    expect(regra('.sr-only', base)).toMatch(/position:\s*absolute/);
     expect(regra('.historico')).toMatch(/position:\s*relative/);
   });
 
@@ -47,8 +48,33 @@ describe('historia.css', () => {
     expect(regra('.aviso-rejogar-cartao', paisagem)).toMatch(/grid-template-columns/);
   });
 
-  it('as regras de tela larga não valem no celular deitado (o palco dele é estreito)', () => {
-    expect(css).not.toMatch(/@media \(min-width: 720px\) \{/);
-    expect(css).toMatch(/@media \(min-width: 720px\) and \(min-height: 521px\)/);
+  it('as regras de tela larga não valem no celular deitado (ele tem o próprio layout)', () => {
+    expect(css).not.toMatch(/@media \(min-width: \d+px\) \{/);
+    const larga = blocoDaMidia('(min-width: 900px) and (min-height: 521px)');
+    expect(regra('.tela-historia', larga)).toMatch(/grid-template-areas:\s*"barra barra"\s*"palco historico"\s*"palco rodape"/);
+    expect(regra('.palco', larga)).toMatch(/height:\s*auto/);
+  });
+
+  it('o resumo cobre a tela por dentro e rola sozinho, sem esticar a página', () => {
+    expect(regra('.resumo')).toMatch(/position:\s*absolute/);
+    expect(regra('.resumo')).toMatch(/inset:\s*0/);
+    expect(regra('.resumo')).toMatch(/overflow-y:\s*auto/);
+  });
+
+  it('o palco é um container de tamanho: atores e peças do interior medem pelo palco (cqw/cqh)', () => {
+    expect(regra('.palco')).toMatch(/container-type:\s*size/);
+    expect(regra('.ator')).toMatch(/height:\s*min\(\d+cqh,\s*\d+cqw\)/);
+  });
+
+  it('a hora do dia acende as luzes do interior e pinta o céu da janela', () => {
+    for (const hora of ['tarde', 'entardecer', 'noite']) expect(css).toMatch(new RegExp(`html\\[data-hora="${hora}"\\] \\{[^}]*--lampadas`));
+    expect(regra('.lampada-luz')).toMatch(/opacity:\s*var\(--lampadas\)/);
+    expect(css).toMatch(/\.ceu-p1 \{ stop-color: var\(--ceu-1\); \}/);
+  });
+
+  it('com movimento reduzido, as entradas e os carimbos não animam', () => {
+    const reduzido = blocoDaMidia('(prefers-reduced-motion: reduce)');
+    expect(reduzido).toMatch(/\.carimbo/);
+    expect(reduzido).toMatch(/animation:\s*none/);
   });
 });

@@ -1,5 +1,4 @@
 import type { Fala } from '../api/tipos';
-import { montarFachada } from '../telas/fachadas';
 import { ICONES } from '../util/icones';
 import type { Interacao, RespostaDoAluno, ResultadoDaResposta } from './motor';
 
@@ -33,6 +32,13 @@ export function montarAbertura(tituloPt: string, nomeDoTema: string): HTMLElemen
   return abertura;
 }
 
+/** O carimbo da interação respondida: "certo!" ou "quase!" (decorativo; o resultado é anunciado pelo rodapé). */
+export function montarCarimbo(correta: boolean): HTMLElement {
+  const carimbo = criar('span', `carimbo ${correta ? 'carimbo-ok' : 'carimbo-erro'}`, correta ? 'certo!' : 'quase!');
+  carimbo.setAttribute('aria-hidden', 'true');
+  return carimbo;
+}
+
 export function montarNarracao(texto: string): HTMLElement {
   return criar('p', 'narracao', texto);
 }
@@ -47,7 +53,8 @@ export interface FalaMontada {
 export function montarFala(fala: Fala, nomeDoFalante: string, lado: LadoDaFala): FalaMontada {
   const elemento = criar('div', `fala fala-${lado}`);
   const balao = criar('div', 'fala-balao');
-  const texto = criar('p', '');
+  const texto = criar('p', 'fala-texto');
+  texto.lang = 'en';
   const intervalos: { trecho: HTMLElement; inicio: number; fim: number }[] = [];
   let posicao = 0;
   fala.trechos.forEach((trecho, indice) => {
@@ -70,10 +77,8 @@ export function montarFala(fala: Fala, nomeDoFalante: string, lado: LadoDaFala):
   botaoOuvir.type = 'button';
   botaoOuvir.setAttribute('aria-label', 'Ouvir de novo');
   botaoOuvir.innerHTML = ICONE_DE_SOM;
-  const corpo = criar('div', 'fala-corpo');
-  corpo.append(criar('span', 'fala-nome', nomeDoFalante), texto);
-  balao.append(corpo, botaoOuvir);
-  elemento.append(balao);
+  balao.append(criar('span', 'fala-nome', nomeDoFalante), texto);
+  elemento.append(balao, botaoOuvir);
   return {
     elemento,
     botaoOuvir,
@@ -97,7 +102,7 @@ export interface InteracaoMontada {
 }
 
 export function montarInteracao(interacao: Interacao, aoMudarResposta: () => void, aoPedirAudio?: () => void): InteracaoMontada {
-  const elemento = criar('section', 'interacao');
+  const elemento = criar('section', `interacao interacao-${interacao.tipo}`);
   const tipo = criar('span', 'interacao-tipo');
   tipo.innerHTML = ICONES.brilho;
   tipo.append(ROTULOS_DAS_INTERACOES[interacao.tipo]);
@@ -123,12 +128,14 @@ export function montarInteracao(interacao: Interacao, aoMudarResposta: () => voi
     campo.setAttribute('enterkeyhint', 'done');
     campo.setAttribute('aria-label', 'Palavra que falta');
     campo.addEventListener('input', aoMudarResposta);
+    lacuna.lang = 'en';
     lacuna.append(`${interacao.textoAntes} `, campo, interacao.textoDepois);
     elemento.append(lacuna, criar('span', 'dica', interacao.dica));
     return {
       elemento,
       obterResposta: () => (campo.value.trim() ? { tipo: 'texto', valor: campo.value.trim() } : null),
       mostrarResultado: resultado => {
+        elemento.append(montarCarimbo(resultado.correta));
         campo.disabled = true;
         campo.classList.add(resultado.correta ? 'certa' : 'errada');
         if (!resultado.correta) campo.value = interacao.respostas[0];
@@ -144,7 +151,10 @@ export function montarInteracao(interacao: Interacao, aoMudarResposta: () => voi
     const botao = criar('button', 'opcao');
     const letra = criar('span', 'opcao-letra', String.fromCharCode(65 + indice));
     letra.setAttribute('aria-hidden', 'true');
-    botao.append(letra, criar('span', 'opcao-texto', texto));
+    const textoDaOpcao = criar('span', 'opcao-texto', texto);
+    // Em "Sua vez" e "Escuta" as opções são frases em inglês (leitor de tela com a pronúncia certa).
+    if (interacao.tipo !== 'compreensao') textoDaOpcao.lang = 'en';
+    botao.append(letra, textoDaOpcao);
     botao.type = 'button';
     botao.setAttribute('aria-pressed', 'false');
     botao.addEventListener('click', () => {
@@ -164,6 +174,7 @@ export function montarInteracao(interacao: Interacao, aoMudarResposta: () => voi
     elemento,
     obterResposta: () => (escolhida >= 0 ? { tipo: 'opcao', indice: escolhida } : null),
     mostrarResultado: resultado => {
+      elemento.append(montarCarimbo(resultado.correta));
       botoes.forEach((botao, indice) => {
         botao.disabled = true;
         botao.classList.remove('selecionada');
@@ -174,31 +185,4 @@ export function montarInteracao(interacao: Interacao, aoMudarResposta: () => voi
     },
     focar: () => botoes[0]?.focus({ preventScroll: true }),
   };
-}
-
-export function montarResumo(acertos: number, total: number, termosErrados: string[], xpGanho?: number, codigoDoTema?: string): HTMLElement {
-  const resumo = criar('section', 'resumo');
-  if (codigoDoTema !== undefined) {
-    const ilustracao = criar('div', 'resumo-ilus');
-    ilustracao.innerHTML = montarFachada(codigoDoTema);
-    resumo.append(ilustracao);
-  }
-  const numero = criar('div', 'numero');
-  numero.append(criar('b', '', `${acertos}/${total}`), criar('span', '', 'Acertos'));
-  const numeros = criar('div', 'numeros');
-  numeros.append(numero);
-  if (xpGanho !== undefined) {
-    const numeroDeXp = criar('div', 'numero');
-    numeroDeXp.append(criar('b', '', `+${xpGanho}`), criar('span', '', 'XP'));
-    numeros.append(numeroDeXp);
-  }
-  resumo.append(criar('h2', '', 'História concluída!'), numeros);
-  if (termosErrados.length > 0) {
-    const termos = criar('ul', 'resumo-termos');
-    termos.append(...termosErrados.map(termo => criar('li', '', termo)));
-    resumo.append(criar('p', 'resumo-texto', 'Vão voltar nas próximas histórias:'), termos);
-  } else {
-    resumo.append(criar('p', 'resumo-texto', 'Nenhum erro: nada para revisar desta vez.'));
-  }
-  return resumo;
 }

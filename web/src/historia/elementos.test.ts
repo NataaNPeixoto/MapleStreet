@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
 import type { Fala } from '../api/tipos';
-import { cabemEmTresColunas, montarFala, montarInteracao, montarNarracao, montarResumo } from './elementos';
+import { cabemEmTresColunas, montarCarimbo, montarFala, montarInteracao, montarNarracao } from './elementos';
 import { textoDaFala, type Interacao } from './motor';
 import { planejarPalavras } from './voz';
 
@@ -169,35 +169,42 @@ describe('montarInteracao', () => {
   });
 });
 
-describe('montarResumo', () => {
-  it('mostra os acertos e os termos que vão voltar', () => {
-    const resumo = montarResumo(3, 4, ['recommend']);
-
-    expect(resumo.textContent).toContain('3/4');
-    expect(resumo.textContent).toContain('recommend');
+describe('carimbo da interação', () => {
+  it('"certo!" no acerto e "quase!" no erro, decorativo (o resultado é anunciado pelo rodapé)', () => {
+    expect(montarCarimbo(true).textContent).toBe('certo!');
+    expect(montarCarimbo(true).classList.contains('carimbo-ok')).toBe(true);
+    expect(montarCarimbo(false).textContent).toBe('quase!');
+    expect(montarCarimbo(false).getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('sem erros, diz que não há nada para revisar', () => {
-    expect(montarResumo(4, 4, []).textContent).toContain('nada para revisar');
+  it('aparece na interação depois de verificar, uma vez', () => {
+    const montada = montarInteracao(compreensao, () => {});
+    expect(montada.elemento.querySelector('.carimbo')).toBeNull();
+
+    montada.mostrarResultado({ correta: true, respostaCerta: 'B' }, { tipo: 'opcao', indice: 1 });
+
+    expect(montada.elemento.querySelectorAll('.carimbo')).toHaveLength(1);
+    expect(montada.elemento.querySelector('.carimbo')?.textContent).toBe('certo!');
   });
 
-  it('lista cada termo errado como uma etiqueta, sem interpretar HTML', () => {
-    const resumo = montarResumo(2, 4, ['to book', '<i>receipt</i>']);
+  it('no completar também carimba, e o erro diz "quase!"', () => {
+    const montada = montarInteracao(completar, () => {});
+    montada.mostrarResultado({ correta: false, respostaCerta: 'Here you are.' }, { tipo: 'texto', valor: 'is' });
+    expect(montada.elemento.querySelector('.carimbo-erro')?.textContent).toBe('quase!');
+  });
+});
 
-    expect([...resumo.querySelectorAll('.resumo-termos li')].map(li => li.textContent)).toEqual(['to book', '<i>receipt</i>']);
-    expect(resumo.querySelector('i')).toBeNull();
+describe('idioma das falas e opções', () => {
+  it('o texto da fala é marcado como inglês e o botão de ouvir fica fora do balão', () => {
+    const { elemento } = montarFala(fala, 'Marcus', 'direita');
+    expect(elemento.querySelector('.fala-texto')?.getAttribute('lang')).toBe('en');
+    expect(elemento.querySelector('.fala-balao .botao-ouvir')).toBeNull();
+    expect(elemento.querySelector(':scope > .botao-ouvir')).not.toBeNull();
   });
 
-  it('mostra a fachada do tema quando informado, inclusive de um tema sem fachada própria', () => {
-    expect(montarResumo(4, 4, [], 30, 'cafe').querySelector('.resumo-ilus')?.innerHTML).toContain('MAPLE CAFÉ');
-    expect(montarResumo(4, 4, [], 30, 'aeroporto').querySelector('.resumo-ilus svg')).not.toBeNull();
-    expect(montarResumo(4, 4, []).querySelector('.resumo-ilus')).toBeNull();
-  });
-
-  it('mostra o XP ganho quando informado', () => {
-    const resumo = montarResumo(3, 4, [], 25);
-
-    expect(resumo.querySelectorAll('.numero')).toHaveLength(2);
-    expect(resumo.textContent).toContain('+25');
+  it('as opções de "Sua vez" são inglês; as de compreensão, não', () => {
+    const suaVez: Interacao = { tipo: 'suaVez', termo: 't', pergunta: 'O que a Lia diz?', opcoes: ['Hi!', 'Bye!'], correta: 0, falaSeguinte: fala };
+    expect(montarInteracao(suaVez, () => {}).elemento.querySelector('.opcao-texto')?.getAttribute('lang')).toBe('en');
+    expect(montarInteracao(compreensao, () => {}).elemento.querySelector('.opcao-texto')?.hasAttribute('lang')).toBe(false);
   });
 });

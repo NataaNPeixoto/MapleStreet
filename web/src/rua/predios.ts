@@ -275,3 +275,15 @@ export function miniaturaDoTema(codigo: string): string {
   const { w, base } = predioDoTema(codigo);
   return `<svg viewBox="0 290 ${w} 270" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">${base}</svg>`;
 }
+
+/** A fachada inteira do tema (do topo ao chão), como imagem decorativa — o aviso de rejogar da história usa. */
+export function fachadaDoTema(codigo: string): string {
+  const { w, topo, base } = predioDoTema(codigo);
+  return `<svg class="fachada" viewBox="0 ${topo - 10} ${w} ${570 - topo}" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">${base}</svg>`;
+}
+
+/** O lote em obra (página de erro da história: "Esta loja não abriu"). */
+export function fachadaDaObra(): string {
+  const { w, topo, base } = predioObra('');
+  return `<svg class="fachada" viewBox="-10 ${topo - 10} ${w + 20} ${570 - topo}" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">${base}</svg>`;
+}

@@ -24,7 +24,7 @@ public static partial class ValidadorDeHistoria
     public const int MinimoDeOpcoes = 2;
     public const int MaximoDeOpcoes = 4;
 
-    /// Calibragem do nível A2 (spec §7.3 item 3): folga sobre as "~12 palavras" da spec.
+    /// Usado quando o contexto não diz o limite: o maior do A2 (degrau 3). Cada degrau tem o seu (`Degrau.MaximoDePalavrasPorFrase`).
     public const int MaximoDePalavrasPorFrasePadrao = 14;
 
     private static readonly (Type Tipo, string Nome)[] TiposDeInteracao =
@@ -238,7 +238,7 @@ public static partial class ValidadorDeHistoria
             var palavras = ContarPalavras(frase);
             if (palavras > contexto.MaximoDePalavrasPorFrase)
             {
-                erros.Add($"{prefixo} a frase \"{frase.Trim()}\" tem {palavras} palavras; o nível permite no máximo {contexto.MaximoDePalavrasPorFrase} por frase.");
+                erros.Add($"{prefixo} a frase \"{frase.Trim()}\" tem {palavras} palavras; o degrau permite no máximo {contexto.MaximoDePalavrasPorFrase} por frase.");
             }
         }
     }

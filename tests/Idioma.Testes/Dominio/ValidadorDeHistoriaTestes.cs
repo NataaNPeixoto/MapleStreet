@@ -311,6 +311,24 @@ public class ValidadorDeHistoriaTestes
     }
 
     [Theory]
+    [InlineData(10, false)]
+    [InlineData(12, true)]
+    public void Regra_12_usa_o_limite_do_degrau(int limite, bool valida)
+    {
+        // 11 palavras: passa no degrau 2 (12) e não no degrau 1 (10).
+        var onze = new PassoDeFala("marcus", Emocao.Neutra,
+            [new Trecho("We have coffee, tea, juice, muffins", "x"), new Trecho("and cookies for you today.", "y")]);
+
+        var erros = Validar(Trocar(10, onze), Contexto with { MaximoDePalavrasPorFrase = limite });
+
+        Assert.Equal(valida, erros.Count == 0);
+        if (!valida)
+        {
+            Assert.Contains("o degrau permite no máximo 10 por frase", Assert.Single(erros));
+        }
+    }
+
+    [Theory]
     [InlineData(new string[0], true)]
     [InlineData(new[] { "latte", "bagel" }, true)] // 1 de 2
     [InlineData(new[] { "bagel", "scone" }, false)] // 0 de 2

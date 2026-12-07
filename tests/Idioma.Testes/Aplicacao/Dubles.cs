@@ -4,6 +4,7 @@ using Idioma.Aplicacao.Geracao;
 using Idioma.Aplicacao.Historias;
 using Idioma.Aplicacao.Niveis;
 using Idioma.Aplicacao.Reserva;
+using Idioma.Aplicacao.Temas;
 using Idioma.Aplicacao.Tentativas;
 using Idioma.Aplicacao.Usuarios;
 using Idioma.Dominio.Entidades;
@@ -31,11 +32,12 @@ internal sealed class NiveisFalsos : IRepositorioDeNiveis
 /// Histórias em memória. `ObterPorId` não filtra pela situação (os testes montam histórias sem situação).
 internal sealed class HistoriasFalsas(params Historia[] historias) : IRepositorioDeHistorias
 {
+    public IReadOnlyList<Historia> Todas => historias;
     public List<int> MarcadasComoJogadas { get; } = [];
     public int ChamadasDeMarcar { get; private set; }
 
-    public Task<Historia?> ObterBaseDoTema(string codigoDoTema, CancellationToken cancelamento)
-        => Task.FromResult(historias.FirstOrDefault(h => h.Tema?.Codigo == codigoDoTema && h.Origem == OrigemDaHistoria.Base));
+    public Task<Historia?> ObterBaseDoDegrau(int degrauId, CancellationToken cancelamento)
+        => Task.FromResult(historias.Where(h => h.DegrauId == degrauId && h.Origem == OrigemDaHistoria.Base).OrderBy(h => h.Id).FirstOrDefault());
 
     public Task<Historia?> ObterPorId(int id, CancellationToken cancelamento)
         => Task.FromResult(historias.FirstOrDefault(h => h.Id == id));
@@ -47,16 +49,24 @@ internal sealed class HistoriasFalsas(params Historia[] historias) : IRepositori
         => Task.FromResult<IReadOnlyList<Historia>>(historias
             .Where(h => h.UsuarioId == usuarioId && h.Origem == OrigemDaHistoria.Gerada && h.Situacao == SituacaoDaHistoria.Pronta)
             .OrderBy(h => h.CriadaEm)
-            .GroupBy(h => h.TemaId)
-            .Select(grupo => grupo.First())
             .ToList());
 
-    public Task<Historia?> ObterGeradaPronta(int usuarioId, string codigoDoTema, CancellationToken cancelamento)
+    public Task<Historia?> ObterGeradaPronta(int usuarioId, int degrauId, CancellationToken cancelamento)
         => Task.FromResult(historias
-            .Where(h => h.Tema?.Codigo == codigoDoTema && h.UsuarioId == usuarioId
+            .Where(h => h.DegrauId == degrauId && h.UsuarioId == usuarioId
                         && h.Origem == OrigemDaHistoria.Gerada && h.Situacao == SituacaoDaHistoria.Pronta)
             .OrderBy(h => h.CriadaEm)
             .FirstOrDefault());
+
+    public Task<int> DescartarGeradasProntasForaDoDegrau(int usuarioId, int temaId, int degrauId, CancellationToken cancelamento)
+    {
+        var descartar = historias
+            .Where(h => h.UsuarioId == usuarioId && h.TemaId == temaId && h.DegrauId != degrauId
+                        && h is { Origem: OrigemDaHistoria.Gerada, Situacao: SituacaoDaHistoria.Pronta })
+            .ToList();
+        descartar.ForEach(h => h.Situacao = SituacaoDaHistoria.Descartada);
+        return Task.FromResult(descartar.Count);
+    }
 
     public Task MarcarComoJogada(int historiaId, CancellationToken cancelamento)
     {
@@ -69,6 +79,31 @@ internal sealed class HistoriasFalsas(params Historia[] historias) : IRepositori
         }
 
         return Task.CompletedTask;
+    }
+}
+
+/// Temas em memória (devem vir com os degraus e as participações montados pelo teste).
+internal sealed class TemasFalsos(params Tema[] temas) : IRepositorioDeTemas
+{
+    public Task<Tema?> ObterComDegraus(string codigo, CancellationToken cancelamento)
+        => Task.FromResult(temas.FirstOrDefault(t => t.Codigo == codigo));
+}
+
+/// Três degraus (ordem 1 a 3) para um tema de teste, com ids `primeiroId`, `primeiroId + 1` e `primeiroId + 2`,
+/// mínimo de 2 histórias, 80% e limites 10/12/14. Já ficam ligados ao tema (`Tema.Degraus` e `Degrau.Tema`).
+internal static class DegrausDeTeste
+{
+    public static readonly string[] Nomes = ["Pedir", "Escolher", "Resolver"];
+
+    public static List<Degrau> Para(Tema tema, int primeiroId)
+    {
+        tema.Degraus = Enumerable.Range(0, 3).Select(i => new Degrau
+        {
+            Id = primeiroId + i, TemaId = tema.Id, Tema = tema, Ordem = i + 1, Nome = Nomes[i],
+            MetaDeLinguagem = $"meta do degrau {i + 1}", Situacoes = $"situação {i + 1}a\nsituação {i + 1}b",
+            VocabularioAlvo = $"palavra {i + 1}", MaximoDePalavrasPorFrase = 10 + 2 * i,
+        }).ToList();
+        return tema.Degraus;
     }
 }
 
@@ -129,11 +164,13 @@ internal sealed class RelogioManual(DateTime agora) : TimeProvider
     public void Avancar(TimeSpan tempo) => agora += tempo;
 }
 
-internal sealed class GeracaoFalsa(params Tema[] temas) : IRepositorioDeGeracao
+/// Também responde `IRepositorioDeTemas` com os mesmos temas.
+internal sealed class GeracaoFalsa(params Tema[] temas) : IRepositorioDeGeracao, IRepositorioDeTemas
 {
     public List<RegistroDeGeracao> Registros { get; } = [];
     public List<Historia> Historias { get; } = [];
     public List<string> Situacoes { get; } = [];
+    public IReadOnlyList<Tema> Temas => temas;
 
     public void Adicionar(RegistroDeGeracao registro) => Registros.Add(registro);
 
@@ -146,6 +183,8 @@ internal sealed class GeracaoFalsa(params Tema[] temas) : IRepositorioDeGeracao
 
     public Task<IReadOnlyList<string>> SituacoesRecentes(int usuarioId, int temaId, int quantidade, CancellationToken cancelamento)
         => Task.FromResult<IReadOnlyList<string>>(Situacoes.Take(quantidade).ToList());
+
+    public Task<Tema?> ObterComDegraus(string codigo, CancellationToken cancelamento) => ObterTemaParaGeracao(codigo, cancelamento);
 
     public Task<Tema?> ObterTemaParaGeracao(string codigo, CancellationToken cancelamento)
         => Task.FromResult(temas.FirstOrDefault(t => t.Codigo == codigo));

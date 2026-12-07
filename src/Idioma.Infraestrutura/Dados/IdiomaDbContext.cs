@@ -12,6 +12,7 @@ public sealed class IdiomaDbContext(DbContextOptions<IdiomaDbContext> opcoes) : 
     public DbSet<Usuario> Usuarios => Set<Usuario>();
     public DbSet<Nivel> Niveis => Set<Nivel>();
     public DbSet<Tema> Temas => Set<Tema>();
+    public DbSet<Degrau> Degraus => Set<Degrau>();
     public DbSet<Personagem> Personagens => Set<Personagem>();
     public DbSet<TemaPersonagem> TemasPersonagens => Set<TemaPersonagem>();
     public DbSet<Historia> Historias => Set<Historia>();

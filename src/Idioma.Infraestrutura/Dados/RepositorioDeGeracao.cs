@@ -33,6 +33,7 @@ public sealed class RepositorioDeGeracao(IdiomaDbContext banco) : IRepositorioDe
         => banco.Temas
             .AsNoTracking()
             .Include(t => t.Nivel)
+            .Include(t => t.Degraus)
             .Include(t => t.Personagens)
                 .ThenInclude(p => p.Personagem)
             .AsSplitQuery()

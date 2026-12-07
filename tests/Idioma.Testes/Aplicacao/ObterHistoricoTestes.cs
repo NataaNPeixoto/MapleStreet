@@ -1,4 +1,5 @@
 using Idioma.Aplicacao.Historico;
+using Idioma.Aplicacao.Progresso;
 using Idioma.Dominio.Entidades;
 
 namespace Idioma.Testes.Aplicacao;
@@ -10,7 +11,11 @@ public class ObterHistoricoTestes
         {
             UsuarioId = 1,
             HistoriaId = historiaId,
-            Historia = new Historia { Id = historiaId, TemaId = temaId, Titulo = $"História {historiaId}", Tema = new Tema { Id = temaId, Codigo = codigo, Nome = codigo, Ordem = ordem } },
+            Historia = new Historia
+            {
+                Id = historiaId, TemaId = temaId, Titulo = $"História {historiaId}", Tema = new Tema { Id = temaId, Codigo = codigo, Nome = codigo, Ordem = ordem },
+                DegrauId = 10 * temaId + historiaId % 3, Degrau = new Degrau { Ordem = 1 + historiaId % 3, Nome = $"Degrau {1 + historiaId % 3}" },
+            },
             ConcluidaEm = new DateTime(2026, 11, dia),
             Acertos = acertos,
             TotalDeInteracoes = 4,
@@ -48,5 +53,16 @@ public class ObterHistoricoTestes
     public async Task Sem_tentativas_o_historico_e_vazio()
     {
         Assert.Empty((await new ObterHistorico(new TentativasFalsas()).Executar(1)).Temas);
+    }
+
+    [Fact]
+    public async Task Cada_jogada_traz_o_degrau_da_historia()
+    {
+        var tentativas = new TentativasFalsas();
+        tentativas.Todas.AddRange([Jogada(1, "cafe", 1, 1, 1, 3), Jogada(1, "cafe", 1, 2, 2, 4)]);
+
+        var historico = await new ObterHistorico(tentativas).Executar(1);
+
+        Assert.Equal([new DegrauResumoDto(3, "Degrau 3"), new DegrauResumoDto(2, "Degrau 2")], historico.Temas[0].Historias.Select(h => h.Degrau));
     }
 }

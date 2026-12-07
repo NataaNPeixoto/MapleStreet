@@ -5,6 +5,7 @@ using Idioma.Aplicacao.Comum;
 using Idioma.Aplicacao.Geracao;
 using Idioma.Aplicacao.Historias;
 using Idioma.Aplicacao.Personagens;
+using Idioma.Aplicacao.Temas;
 using Idioma.Aplicacao.Tentativas;
 using Idioma.Aplicacao.Usuarios;
 using Idioma.Dominio.Entidades;
@@ -37,6 +38,7 @@ public sealed class ServicoDeReservaTestes : IAsyncDisposable
         trabalho.Id = 2;
         trabalho.Codigo = "trabalho";
         trabalho.Nome = "Trabalho";
+        DegrausDeTeste.Para(trabalho, primeiroId: 4);
         geracao = new GeracaoFalsa(GerarHistoriaTestes.CriarCafe(), trabalho);
 
         var servicos = new ServiceCollection();
@@ -44,6 +46,8 @@ public sealed class ServicoDeReservaTestes : IAsyncDisposable
         servicos.AdicionarAplicacao();
         servicos.AddLogging();
         servicos.AddSingleton<IRepositorioDeGeracao>(geracao);
+        servicos.AddSingleton<IRepositorioDeTemas>(geracao);
+        servicos.AddSingleton<IRepositorioDeTentativas>(new TentativasFalsas());
         servicos.AddSingleton<IRepositorioDeHistorias>(new HistoriasDaGeracao(geracao));
         servicos.AddSingleton<IRepositorioDePalavras>(new PalavrasFalsas());
         servicos.AddSingleton<IUnidadeDeTrabalho>(new UnidadeDeTrabalhoFalsa());
@@ -361,13 +365,16 @@ public sealed class ServicoDeReservaTestes : IAsyncDisposable
     /// Nunca há gerada pronta (cada pedido gera); `ObterPorId` acha as que a geração salvou.
     private sealed class HistoriasDaGeracao(GeracaoFalsa geracao) : IRepositorioDeHistorias
     {
-        public Task<Historia?> ObterGeradaPronta(int usuarioId, string codigoDoTema, CancellationToken cancelamento)
+        public Task<Historia?> ObterGeradaPronta(int usuarioId, int degrauId, CancellationToken cancelamento)
             => Task.FromResult<Historia?>(null);
 
         public Task<Historia?> ObterPorId(int id, CancellationToken cancelamento)
             => Task.FromResult(geracao.Historias.FirstOrDefault(h => h.Id == id));
 
-        public Task<Historia?> ObterBaseDoTema(string codigoDoTema, CancellationToken cancelamento) => throw new NotSupportedException();
+        public Task<Historia?> ObterBaseDoDegrau(int degrauId, CancellationToken cancelamento) => throw new NotSupportedException();
+
+        public Task<int> DescartarGeradasProntasForaDoDegrau(int usuarioId, int temaId, int degrauId, CancellationToken cancelamento)
+            => Task.FromResult(0);
 
         public Task MarcarComoJogada(int historiaId, CancellationToken cancelamento) => throw new NotSupportedException();
 

@@ -6,6 +6,7 @@ using Idioma.Aplicacao.Historias;
 using Idioma.Aplicacao.Niveis;
 using Idioma.Aplicacao.Personagens;
 using Idioma.Aplicacao.Reserva;
+using Idioma.Aplicacao.Temas;
 using Idioma.Aplicacao.Tentativas;
 using Idioma.Aplicacao.Usuarios;
 using Idioma.Infraestrutura.Audios;
@@ -31,6 +32,7 @@ public static class InjecaoDeDependencia
         servicos.AddScoped<IRepositorioDeUsuarios, RepositorioDeUsuarios>();
         servicos.AddScoped<IRepositorioDeNiveis, RepositorioDeNiveis>();
         servicos.AddScoped<IRepositorioDeHistorias, RepositorioDeHistorias>();
+        servicos.AddScoped<IRepositorioDeTemas, RepositorioDeTemas>();
         servicos.AddScoped<IUnidadeDeTrabalho>(provedor => provedor.GetRequiredService<IdiomaDbContext>());
         servicos.AddScoped<IRepositorioDeTentativas, RepositorioDeTentativas>();
         servicos.AddScoped<IRepositorioDePalavras, RepositorioDePalavras>();

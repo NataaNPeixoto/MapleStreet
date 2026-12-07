@@ -19,28 +19,35 @@ public class GerarHistoriaTestes
     private readonly GeracaoFalsa repositorio = new(CriarCafe());
     private readonly UnidadeDeTrabalhoFalsa unidade = new();
     private readonly PalavrasFalsas palavras = new();
+    private readonly TentativasFalsas tentativas = new();
     private readonly RelogioManual relogio = new(Agora);
 
-    internal static Tema CriarCafe() => new()
+    /// O café com 3 degraus (ids 1 a 3); o degrau 1 com as situações e o vocabulário que os testes conferem.
+    internal static Tema CriarCafe()
     {
-        Id = 1,
-        Codigo = "cafe",
-        Nome = "Café",
-        Cenario = "Maple Café, o café da esquina.",
-        Situacoes = "pedir no balcão\nperguntar uma recomendação\n\n pagar e receber o troco \n",
-        VocabularioAlvo = "coffee\nlatte\nhere you are",
-        Nivel = new Nivel { Codigo = "A2", Nome = "Básico", Regras = "Presente simples e passado simples." },
-        Personagens =
-        [
-            new TemaPersonagem { Personagem = new Personagem { Codigo = "marcus", Nome = "Marcus", Personalidade = "Simpático", JeitoDeFalar = "Frases curtas" } },
-            new TemaPersonagem { Protagonista = true, Personagem = new Personagem { Codigo = "lia", Nome = "Lia", Personalidade = "Curiosa", JeitoDeFalar = "Educada" } },
-        ],
-    };
+        var cafe = new Tema
+        {
+            Id = 1,
+            Codigo = "cafe",
+            Nome = "Café",
+            Cenario = "Maple Café, o café da esquina.",
+            Nivel = new Nivel { Codigo = "A2", Nome = "Básico", Regras = "Presente simples e passado simples." },
+            Personagens =
+            [
+                new TemaPersonagem { Personagem = new Personagem { Codigo = "marcus", Nome = "Marcus", Personalidade = "Simpático", JeitoDeFalar = "Frases curtas" } },
+                new TemaPersonagem { Protagonista = true, Personagem = new Personagem { Codigo = "lia", Nome = "Lia", Personalidade = "Curiosa", JeitoDeFalar = "Educada" } },
+            ],
+        };
+        var degraus = DegrausDeTeste.Para(cafe, primeiroId: 1);
+        degraus[0].Situacoes = "pedir no balcão\nperguntar uma recomendação\n\n pagar e receber o troco \n";
+        degraus[0].VocabularioAlvo = "coffee\nlatte\nhere you are";
+        return cafe;
+    }
 
     private (GerarHistoria Caso, GeradorFalso Gerador) Criar(RevisorFalso revisor, params object[] respostas)
     {
         var gerador = new GeradorFalso(() => relogio.Avancar(TempoDaIa), respostas);
-        return (new GerarHistoria(repositorio, palavras, gerador, revisor, unidade, relogio, NullLogger<GerarHistoria>.Instance), gerador);
+        return (new GerarHistoria(repositorio, palavras, tentativas, gerador, revisor, unidade, relogio, NullLogger<GerarHistoria>.Instance), gerador);
     }
 
     [Fact]
@@ -249,7 +256,7 @@ public class GerarHistoriaTestes
     {
         var revisor = new RevisorQueFalha(new TimeoutException("Demorou demais."));
         var gerador = new GeradorFalso(null, Valido);
-        var caso = new GerarHistoria(repositorio, palavras, gerador, revisor, unidade, relogio, NullLogger<GerarHistoria>.Instance);
+        var caso = new GerarHistoria(repositorio, palavras, tentativas, gerador, revisor, unidade, relogio, NullLogger<GerarHistoria>.Instance);
 
         await Assert.ThrowsAsync<TimeoutException>(() => caso.Executar(1, "cafe"));
 
@@ -267,7 +274,7 @@ public class GerarHistoriaTestes
             () => { relogio.Avancar(TempoDaIa); if (++chamadas == 2) { cancelador.Cancel(); } },
             NaoEJson,
             new OperationCanceledException(cancelador.Token));
-        var caso = new GerarHistoria(repositorio, palavras, gerador, new RevisorFalso(), unidade, relogio, NullLogger<GerarHistoria>.Instance);
+        var caso = new GerarHistoria(repositorio, palavras, tentativas, gerador, new RevisorFalso(), unidade, relogio, NullLogger<GerarHistoria>.Instance);
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => caso.Executar(1, "cafe", cancelador.Token));
 
@@ -285,6 +292,115 @@ public class GerarHistoriaTestes
         await Assert.ThrowsAsync<TaskCanceledException>(() => caso.Executar(1, "cafe"));
 
         Assert.Equal("Erro inesperado (TaskCanceledException): Tempo esgotado.", Assert.Single(repositorio.Registros).Erros);
+    }
+
+    private void ConcluiuODegrau1()
+    {
+        foreach (var id in new[] { 50, 51 })
+        {
+            tentativas.Todas.Add(new Tentativa
+            {
+                UsuarioId = 1, HistoriaId = id, Historia = new Historia { Id = id, TemaId = 1, DegrauId = 1 },
+                Acertos = 4, TotalDeInteracoes = 4, ConcluidaEm = Agora.AddDays(-1).AddMinutes(id),
+            });
+        }
+    }
+
+    /// A história válida com uma fala de 11 palavras (passa no degrau 2, limite 12; reprova no degrau 1, limite 10).
+    private static string ComFalaDeOnzePalavras()
+    {
+        var conteudo = SerializacaoDaHistoria.Ler(Valido);
+        var passos = conteudo.Passos.ToList();
+        passos[10] = new PassoDeFala("marcus", Emocao.Neutra,
+            [new Trecho("That's four dollars", "São quatro dólares"), new Trecho("for the latte and the small muffin today.", "pelo latte e o muffin pequeno hoje.")]);
+        return SerializacaoDaHistoria.Escrever(conteudo with { Passos = passos });
+    }
+
+    [Fact]
+    public async Task Pedido_traz_a_meta_as_situacoes_o_vocabulario_e_o_limite_do_degrau_em_jogo()
+    {
+        ConcluiuODegrau1();
+        var (caso, gerador) = Criar(new RevisorFalso(), Valido);
+
+        var resultado = await caso.Executar(1, "cafe");
+
+        var pedido = Assert.Single(gerador.Pedidos);
+        Assert.Equal(new DegrauDoPedido(2, 3, "Escolher", "meta do degrau 2", 12), pedido.Degrau);
+        Assert.Equal(["situação 2a", "situação 2b"], pedido.Situacoes);
+        Assert.Equal(["palavra 2"], pedido.VocabularioAlvo);
+        Assert.True(resultado.Sucesso);
+        Assert.Equal(2, Assert.Single(repositorio.Historias).DegrauId);
+    }
+
+    [Fact]
+    public async Task Sem_progresso_gera_para_o_degrau_1()
+    {
+        var (caso, gerador) = Criar(new RevisorFalso(), Valido);
+
+        await caso.Executar(1, "cafe");
+
+        Assert.Equal((1, "Pedir", 10), (gerador.Pedidos[0].Degrau.Ordem, gerador.Pedidos[0].Degrau.Nome, gerador.Pedidos[0].Degrau.MaximoDePalavrasPorFrase));
+        Assert.Equal(1, Assert.Single(repositorio.Historias).DegrauId);
+    }
+
+    [Fact]
+    public async Task Tentativas_de_outro_usuario_ou_de_outro_tema_nao_mudam_o_degrau()
+    {
+        ConcluiuODegrau1();
+        tentativas.Todas.ForEach(t => t.UsuarioId = 2);
+        var (caso, gerador) = Criar(new RevisorFalso(), Valido);
+
+        await caso.Executar(1, "cafe");
+
+        Assert.Equal(1, gerador.Pedidos[0].Degrau.Ordem);
+    }
+
+    [Fact]
+    public async Task O_validador_usa_o_limite_de_palavras_do_degrau()
+    {
+        var onze = ComFalaDeOnzePalavras();
+        var (noDegrau1, _) = Criar(new RevisorFalso(), onze, onze, onze);
+
+        var reprovada = await noDegrau1.Executar(1, "cafe");
+
+        Assert.False(reprovada.Sucesso);
+        Assert.Contains(reprovada.Erros, erro => erro.Contains("o degrau permite no máximo 10 por frase"));
+
+        ConcluiuODegrau1();
+        var (noDegrau2, _) = Criar(new RevisorFalso(), onze);
+        Assert.True((await noDegrau2.Executar(1, "cafe")).Sucesso);
+    }
+
+    [Fact]
+    public async Task Com_o_lugar_concluido_gera_para_o_ultimo_degrau()
+    {
+        var id = 60;
+        foreach (var degrau in new[] { 1, 2, 3 })
+        {
+            for (var i = 0; i < 2; i++, id++)
+            {
+                tentativas.Todas.Add(new Tentativa
+                {
+                    UsuarioId = 1, HistoriaId = id, Historia = new Historia { Id = id, TemaId = 1, DegrauId = degrau },
+                    Acertos = 4, TotalDeInteracoes = 4, ConcluidaEm = Agora.AddMinutes(-100 + id),
+                });
+            }
+        }
+
+        var (caso, gerador) = Criar(new RevisorFalso(), Valido);
+        await caso.Executar(1, "cafe");
+
+        Assert.Equal(3, gerador.Pedidos[0].Degrau.Ordem);
+    }
+
+    [Fact]
+    public async Task Tema_sem_degraus_nao_gera()
+    {
+        repositorio.Temas[0].Degraus.Clear();
+        var (caso, gerador) = Criar(new RevisorFalso(), Valido);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => caso.Executar(1, "cafe"));
+        Assert.Empty(gerador.Pedidos);
     }
 
     private sealed class RevisorQueFalha(Exception erro) : IRevisorDeHistorias

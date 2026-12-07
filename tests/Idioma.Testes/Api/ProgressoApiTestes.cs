@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using Idioma.Aplicacao.Historico;
 using Idioma.Aplicacao.Historias;
 using Idioma.Aplicacao.Inicio;
+using Idioma.Aplicacao.Progresso;
 using Idioma.Aplicacao.Tentativas;
 
 namespace Idioma.Testes.Api;
@@ -30,11 +31,11 @@ public class ProgressoApiTestes(FabricaDaApi fabrica)
         var depois = await cliente.GetFromJsonAsync<InicioDto>("/api/inicio");
         Assert.Equal(antes!.XpTotal + 20, depois!.XpTotal);
         Assert.True(depois.PalavrasParaReforcar >= 2);
-        Assert.True(depois.Temas[0].HistoriasConcluidas >= 1);
+        Assert.True(depois.Temas[0].Degraus[0].HistoriasConcluidas >= 1);
 
         var historico = await cliente.GetFromJsonAsync<HistoricoDto>("/api/historico");
         var cafe = historico!.Temas.Single(t => t.Codigo == "cafe");
-        Assert.Contains(cafe.Historias, h => h.HistoriaId == 1 && h.Acertos == 2);
+        Assert.Contains(cafe.Historias, h => h.HistoriaId == 1 && h.Acertos == 2 && h.Degrau == new DegrauResumoDto(1, "Pedir"));
     }
 
     [Fact]

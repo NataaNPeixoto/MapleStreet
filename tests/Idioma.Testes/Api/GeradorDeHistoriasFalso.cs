@@ -19,6 +19,11 @@ public sealed class GeradorDeHistoriasFalso : IGeradorDeHistorias
 
     public static string JsonPadrao { get; } = CriarJsonPadrao();
 
+    private readonly ConcurrentQueue<PedidoDeGeracao> pedidos = new();
+
+    /// Os pedidos recebidos, na ordem (a coleção "Api" roda um teste por vez).
+    public IReadOnlyList<PedidoDeGeracao> Pedidos => pedidos.ToList();
+
     public void Enfileirar(params string[] jsons)
     {
         foreach (var json in jsons)
@@ -36,6 +41,7 @@ public sealed class GeradorDeHistoriasFalso : IGeradorDeHistorias
 
     public Task<string> Gerar(PedidoDeGeracao pedido, CancellationToken cancelamento)
     {
+        pedidos.Enqueue(pedido);
         if (Falha is not null)
         {
             throw Falha;

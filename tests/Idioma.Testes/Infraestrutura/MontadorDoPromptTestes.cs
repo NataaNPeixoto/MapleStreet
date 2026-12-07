@@ -12,6 +12,7 @@ public class MontadorDoPromptTestes
         "Tempos verbais: presente simples.",
         "Café",
         "Maple Café, o café da esquina.",
+        new DegrauDoPedido(2, 3, "Escolher", "Pedir recomendação; comparativos.", 12),
         ["pedir no balcão", "pagar e receber o troco"],
         ["coffee", "muffin"],
         [
@@ -29,7 +30,7 @@ public class MontadorDoPromptTestes
 
         Assert.Contains("level A2", instrucao);
         Assert.Contains("Tempos verbais: presente simples.", instrucao);
-        Assert.Contains("at most 14 words", instrucao);
+        Assert.Contains("at most 12 words (aim for 4 to 10)", instrucao);
         Assert.Contains("Exactly 4 interactions", instrucao);
         Assert.Contains("NEVER next to each other", instrucao);
         Assert.Contains("Between 8 and 14 spoken lines", instrucao);
@@ -53,6 +54,9 @@ public class MontadorDoPromptTestes
 
         Assert.Contains("Theme: Café", texto);
         Assert.Contains("Setting: Maple Café, o café da esquina.", texto);
+        Assert.Contains("Step 2 of 3: Escolher\n", texto);
+        Assert.Contains("Language goal for this step (build the story around it): Pedir recomendação; comparativos.", texto);
+        Assert.Contains("Maximum words per English sentence in this step: 12", texto);
         Assert.Contains("\"lia\": Lia — PROTAGONIST", texto);
         Assert.Contains("Personality: Caloroso e fofoqueiro.", texto);
         Assert.Contains("Way of speaking: Chama os clientes pelo nome.", texto);
@@ -98,7 +102,7 @@ public class MontadorDoPromptTestes
 
         Assert.Contains("\"gravidade\": \"erro\" ONLY", instrucao);
         Assert.Contains("\"sugestao\"", instrucao);
-        Assert.Contains("Level: A2", pedido);
+        Assert.Contains("Level: A2 (step 2 of 3: Escolher; language goal: Pedir recomendação; comparativos.)", pedido);
         Assert.Contains("\"lia\" = Lia (protagonist)", pedido);
         Assert.Contains(HistoriaBaseDoCafe.Titulo, pedido);
     }

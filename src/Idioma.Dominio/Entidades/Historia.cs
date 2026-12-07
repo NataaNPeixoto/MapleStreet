@@ -7,6 +7,9 @@ public class Historia
     public int Id { get; set; }
     public int TemaId { get; set; }
     public Tema? Tema { get; set; }
+    /// Sempre um degrau do mesmo tema (`Degrau.TemaId == TemaId`).
+    public int DegrauId { get; set; }
+    public Degrau? Degrau { get; set; }
     /// Nulo nas histórias-base, que servem a qualquer usuário.
     public int? UsuarioId { get; set; }
     public OrigemDaHistoria Origem { get; set; }

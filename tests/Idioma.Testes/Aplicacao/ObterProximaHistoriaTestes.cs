@@ -1,4 +1,6 @@
 using Idioma.Aplicacao.Historias;
+using Idioma.Aplicacao.Progresso;
+using Idioma.Aplicacao.Reserva;
 using Idioma.Aplicacao.Tentativas;
 using Idioma.Dominio.Entidades;
 using Idioma.Dominio.Historias;
@@ -13,13 +15,12 @@ public class ObterProximaHistoriaTestes
           "vocabulario": [] }
         """;
 
-    private static Historia CriarHistoriaDoCafe() => new()
+    /// A base do degrau 1 do café (id 7); o tema tem 3 degraus (ids 1 a 3).
+    private static Historia CriarHistoriaDoCafe()
     {
-        Id = 7,
-        Titulo = "O primeiro café",
-        Conteudo = ConteudoMinimo,
-        Tema = new Tema
+        var tema = new Tema
         {
+            Id = 1,
             Codigo = "cafe",
             Nome = "Café",
             Personagens =
@@ -27,16 +28,89 @@ public class ObterProximaHistoriaTestes
                 new TemaPersonagem { Personagem = new Personagem { Codigo = "marcus", Nome = "Marcus" } },
                 new TemaPersonagem { Personagem = new Personagem { Codigo = "lia", Nome = "Lia" }, Protagonista = true },
             ],
-        },
-    };
+        };
+        var degraus = DegrausDeTeste.Para(tema, primeiroId: 1);
+        return new Historia { Id = 7, Titulo = "O primeiro café", Conteudo = ConteudoMinimo, Tema = tema, TemaId = 1, Degrau = degraus[0], DegrauId = 1 };
+    }
+
+    /// Uma base de outro degrau no mesmo tema da história dada.
+    private static Historia BaseDoDegrau(Historia doCafe, int ordem, int id)
+    {
+        var degrau = doCafe.Tema!.Degraus[ordem - 1];
+        return new Historia { Id = id, Titulo = $"Base do degrau {ordem}", Conteudo = ConteudoMinimo, Tema = doCafe.Tema, TemaId = 1, Degrau = degrau, DegrauId = degrau.Id };
+    }
 
     private readonly TentativasFalsas tentativas = new();
     private readonly FilaDeReservaFalsa reserva = new();
 
-    private ObterProximaHistoria Criar(HistoriasFalsas historias) => new(historias, tentativas, reserva, reserva);
+    private ObterProximaHistoria Criar(HistoriasFalsas historias, IFilaDeReserva? fila = null, IEstadoDaReserva? estado = null)
+    {
+        var temas = new TemasFalsos(historias.Todas.Select(h => h.Tema!).DistinctBy(t => t.Codigo).ToArray());
+        return new(new ObterProgressoDoTema(temas, tentativas), historias, tentativas, estado ?? reserva, fila ?? reserva);
+    }
 
     private void Jogou(int usuarioId, int historiaId)
         => tentativas.Todas.Add(new Tentativa { UsuarioId = usuarioId, HistoriaId = historiaId, ConcluidaEm = DateTime.UtcNow });
+
+    /// Tentativas com acerto total em duas histórias (ids `primeiraHistoria` e seguinte) do degrau.
+    private void ConcluiuODegrau(Historia doCafe, int ordem, int primeiraHistoria)
+    {
+        var degrau = doCafe.Tema!.Degraus[ordem - 1];
+        for (var id = primeiraHistoria; id < primeiraHistoria + 2; id++)
+        {
+            tentativas.Todas.Add(new Tentativa
+            {
+                UsuarioId = 1, HistoriaId = id, Historia = new Historia { Id = id, TemaId = 1, DegrauId = degrau.Id },
+                Acertos = 4, TotalDeInteracoes = 4, ConcluidaEm = new DateTime(2026, 12, ordem, 10, id % 60, 0),
+            });
+        }
+    }
+
+    [Fact]
+    public async Task Com_o_degrau_1_concluido_devolve_a_base_do_degrau_2()
+    {
+        var doCafe = CriarHistoriaDoCafe();
+        ConcluiuODegrau(doCafe, 1, primeiraHistoria: 40);
+
+        var historia = await Criar(new HistoriasFalsas(doCafe, BaseDoDegrau(doCafe, 2, 8), BaseDoDegrau(doCafe, 3, 9))).Executar(1, "cafe");
+
+        Assert.Equal(8, historia!.Id);
+        Assert.Equal(new DegrauResumoDto(2, "Escolher"), historia.Degrau);
+    }
+
+    [Fact]
+    public async Task Gerada_pronta_de_um_degrau_ja_concluido_nao_e_oferecida()
+    {
+        var doCafe = CriarHistoriaDoCafe();
+        ConcluiuODegrau(doCafe, 1, primeiraHistoria: 40);
+        var geradaDoDegrau1 = CriarGerada(20, 1, DateTime.UtcNow);
+
+        var historia = await Criar(new HistoriasFalsas(doCafe, geradaDoDegrau1, BaseDoDegrau(doCafe, 2, 8))).Executar(1, "cafe");
+
+        Assert.Equal(8, historia!.Id);
+    }
+
+    [Fact]
+    public async Task Com_o_lugar_concluido_devolve_a_do_ultimo_degrau()
+    {
+        var doCafe = CriarHistoriaDoCafe();
+        ConcluiuODegrau(doCafe, 1, primeiraHistoria: 40);
+        ConcluiuODegrau(doCafe, 2, primeiraHistoria: 42);
+        ConcluiuODegrau(doCafe, 3, primeiraHistoria: 44);
+
+        var historia = await Criar(new HistoriasFalsas(doCafe, BaseDoDegrau(doCafe, 2, 8), BaseDoDegrau(doCafe, 3, 9))).Executar(1, "cafe");
+
+        Assert.Equal((9, 3), (historia!.Id, historia.Degrau.Ordem));
+    }
+
+    [Fact]
+    public async Task Degrau_em_jogo_sem_historia_devolve_nulo()
+    {
+        var doCafe = CriarHistoriaDoCafe();
+        ConcluiuODegrau(doCafe, 1, primeiraHistoria: 40);
+
+        Assert.Null(await Criar(new HistoriasFalsas(doCafe)).Executar(1, "cafe"));
+    }
 
     [Fact]
     public async Task Devolve_a_historia_com_o_tema_e_o_conteudo_lido()
@@ -45,7 +119,8 @@ public class ObterProximaHistoriaTestes
 
         Assert.NotNull(historia);
         Assert.Equal(7, historia.Id);
-        Assert.Equal(new TemaDaHistoriaDto("cafe", "Café"), historia.Tema);
+        Assert.Equal(new TemaDaHistoriaDto("cafe", "Café", 3), historia.Tema);
+        Assert.Equal(new DegrauResumoDto(1, "Pedir"), historia.Degrau);
         Assert.Equal(2, historia.Conteudo.Passos.Count);
         Assert.IsType<PassoDeFala>(historia.Conteudo.Passos[1]);
     }
@@ -185,7 +260,7 @@ public class ObterProximaHistoriaTestes
         Jogou(1, 7);
         var semReserva = new ReservaDesligada();
 
-        var historia = await new ObterProximaHistoria(new HistoriasFalsas(CriarHistoriaDoCafe()), tentativas, semReserva, semReserva).Executar(1, "cafe");
+        var historia = await Criar(new HistoriasFalsas(CriarHistoriaDoCafe()), semReserva, semReserva).Executar(1, "cafe");
 
         Assert.True(historia!.JaJogada);
         Assert.False(historia.NovaEmPreparo);

@@ -3,6 +3,7 @@ using Idioma.Aplicacao.Comum;
 using Idioma.Aplicacao.Tentativas;
 using Idioma.Dominio.Entidades;
 using Idioma.Dominio.Historias;
+using Idioma.Dominio.Progresso;
 using Microsoft.Extensions.Logging;
 
 namespace Idioma.Aplicacao.Geracao;
@@ -10,10 +11,12 @@ namespace Idioma.Aplicacao.Geracao;
 /// Gera uma história nova com a IA (spec §7): até 3 tentativas de gerar, ler, validar e revisar.
 /// Cada tentativa vira um `RegistroDeGeracao`; a aprovada é salva `Pronta` para o usuário.
 /// Se todas falharem, nada muda para o usuário: a história-base continua valendo.
-/// O pedido leva as palavras que o usuário mais erra (`SelecionarPalavrasDeReforco`).
+/// O pedido leva as palavras que o usuário mais erra (`SelecionarPalavrasDeReforco`) e é escrito para o degrau em jogo
+/// do usuário no lugar (meta, situações, vocabulário e limite de palavras do degrau; ver `ProgressoDoTema.EmJogo`).
 public sealed class GerarHistoria(
     IRepositorioDeGeracao repositorio,
     IRepositorioDePalavras palavras,
+    IRepositorioDeTentativas tentativas,
     IGeradorDeHistorias gerador,
     IRevisorDeHistorias revisor,
     IUnidadeDeTrabalho unidadeDeTrabalho,
@@ -33,13 +36,15 @@ public sealed class GerarHistoria(
                    ?? throw new ErroDeValidacao($"O tema '{codigoDoTema}' não existe.");
         var situacoesRecentes = await repositorio.SituacoesRecentes(usuarioId, tema.Id, QuantidadeDeSituacoesRecentes, cancelamento);
         var palavrasDeReforco = SelecionarPalavrasDeReforco.Selecionar(await palavras.ListarDoUsuario(usuarioId, cancelamento));
-        var pedido = MontarPedido(tema, situacoesRecentes, palavrasDeReforco);
-        log.LogInformation("Gerando uma história de '{Tema}' para o usuário {UsuarioId}; palavras de reforço: {Palavras}.",
-            codigoDoTema, usuarioId, palavrasDeReforco.Count == 0 ? "nenhuma" : string.Join(", ", palavrasDeReforco));
+        var degrau = await DegrauEmJogo(usuarioId, tema, cancelamento);
+        var pedido = MontarPedido(tema, degrau, situacoesRecentes, palavrasDeReforco);
+        log.LogInformation("Gerando uma história de '{Tema}' (degrau {Degrau}) para o usuário {UsuarioId}; palavras de reforço: {Palavras}.",
+            codigoDoTema, degrau.Ordem, usuarioId, palavrasDeReforco.Count == 0 ? "nenhuma" : string.Join(", ", palavrasDeReforco));
         var contexto = new ContextoDaValidacao(
             pedido.Participantes.Select(p => p.Codigo).ToList(),
             pedido.Participantes.Single(p => p.Protagonista).Codigo,
-            pedido.PalavrasDeReforco);
+            pedido.PalavrasDeReforco,
+            degrau.MaximoDePalavrasPorFrase);
 
         var errosDoResultado = new List<string>();
         for (var numero = 1; numero <= MaximoDeTentativas; numero++)
@@ -78,6 +83,7 @@ public sealed class GerarHistoria(
                 var historia = new Historia
                 {
                     TemaId = tema.Id,
+                    DegrauId = degrau.Id,
                     UsuarioId = usuarioId,
                     Origem = OrigemDaHistoria.Gerada,
                     Situacao = SituacaoDaHistoria.Pronta,
@@ -164,7 +170,15 @@ public sealed class GerarHistoria(
         };
     }
 
-    private static PedidoDeGeracao MontarPedido(Tema tema, IReadOnlyList<string> situacoesRecentes, IReadOnlyList<string> palavrasDeReforco)
+    /// O degrau atual do usuário no lugar ou, com o lugar concluído, o último.
+    private async Task<Degrau> DegrauEmJogo(int usuarioId, Tema tema, CancellationToken cancelamento)
+    {
+        var doTema = (await tentativas.ListarDoUsuario(usuarioId, cancelamento)).Where(t => t.Historia?.TemaId == tema.Id);
+        return RegrasDeProgresso.CalcularProgressoDoTema(tema.Degraus, doTema).EmJogo?.Degrau
+               ?? throw new InvalidOperationException($"O tema '{tema.Codigo}' não tem degraus.");
+    }
+
+    private static PedidoDeGeracao MontarPedido(Tema tema, Degrau degrau, IReadOnlyList<string> situacoesRecentes, IReadOnlyList<string> palavrasDeReforco)
     {
         var nivel = tema.Nivel ?? throw new InvalidOperationException("O tema precisa vir com o nível carregado.");
         var participantes = tema.Personagens
@@ -182,8 +196,9 @@ public sealed class GerarHistoria(
             nivel.Regras,
             tema.Nome,
             tema.Cenario,
-            Linhas(tema.Situacoes),
-            Linhas(tema.VocabularioAlvo),
+            new DegrauDoPedido(degrau.Ordem, tema.Degraus.Count, degrau.Nome, degrau.MetaDeLinguagem, degrau.MaximoDePalavrasPorFrase),
+            Linhas(degrau.Situacoes),
+            Linhas(degrau.VocabularioAlvo),
             participantes,
             situacoesRecentes,
             palavrasDeReforco,

@@ -1,8 +1,10 @@
 using System.Text.Json.Nodes;
 using Idioma.Aplicacao.Audios;
+using Idioma.Aplicacao.Comum;
 using Idioma.Aplicacao.Geracao;
 using Idioma.Aplicacao.Historias;
 using Idioma.Aplicacao.Personagens;
+using Idioma.Aplicacao.Progresso;
 using Idioma.Aplicacao.Reserva;
 using Idioma.Dominio.Entidades;
 using Idioma.Dominio.Historias;
@@ -34,20 +36,21 @@ public class ReporReservaTestes
     private readonly GeracaoFalsa geracao = new(GerarHistoriaTestes.CriarCafe());
     private readonly VozFalsa voz = new();
     private readonly AudiosFalsos audios = new();
+    private readonly TentativasFalsas tentativas = new();
 
     private (ReporReserva Caso, GeradorFalso Gerador) Criar(Historia[] existentes, params object[] respostas)
     {
         var gerador = new GeradorFalso(null, respostas);
-        var gerarHistoria = new GerarHistoria(geracao, new PalavrasFalsas(), gerador, new RevisorFalso(), new UnidadeDeTrabalhoFalsa(), new RelogioFixo(Agora), NullLogger<GerarHistoria>.Instance);
+        var gerarHistoria = new GerarHistoria(geracao, new PalavrasFalsas(), tentativas, gerador, new RevisorFalso(), new UnidadeDeTrabalhoFalsa(), new RelogioFixo(Agora), NullLogger<GerarHistoria>.Instance);
         var personagens = new PersonagensFalsos(new Dictionary<string, string?> { ["lia"] = "af_heart", ["marcus"] = "am_michael" });
         var prepararAudio = new PrepararAudio(voz, audios, personagens);
-        var caso = new ReporReserva(new HistoriasDaGeracao(geracao, existentes), gerarHistoria, prepararAudio, NullLogger<ReporReserva>.Instance);
+        var caso = new ReporReserva(new ObterProgressoDoTema(geracao, tentativas), new HistoriasDaGeracao(geracao, existentes), gerarHistoria, prepararAudio, NullLogger<ReporReserva>.Instance);
         return (caso, gerador);
     }
 
-    private static Historia GeradaPronta() => new()
+    private static Historia GeradaPronta(int degrauId = 1) => new()
     {
-        Id = 7, TemaId = 1, UsuarioId = 1, Tema = new Tema { Id = 1, Codigo = "cafe" },
+        Id = 7, TemaId = 1, DegrauId = degrauId, UsuarioId = 1, Tema = new Tema { Id = 1, Codigo = "cafe" },
         Origem = OrigemDaHistoria.Gerada, Situacao = SituacaoDaHistoria.Pronta, Titulo = "Já pronta",
         Conteudo = HistoriaBaseDoCafe.Json, CriadaEm = Agora.AddDays(-1),
     };
@@ -161,6 +164,55 @@ public class ReporReservaTestes
         Assert.Empty(voz.Pedidos);
     }
 
+    private void ConcluiuODegrau1()
+    {
+        foreach (var id in new[] { 50, 51 })
+        {
+            tentativas.Todas.Add(new Tentativa
+            {
+                UsuarioId = 1, HistoriaId = id, Historia = new Historia { Id = id, TemaId = 1, DegrauId = 1 },
+                Acertos = 4, TotalDeInteracoes = 4, ConcluidaEm = Agora.AddMinutes(id),
+            });
+        }
+    }
+
+    [Fact]
+    public async Task Descarta_a_reserva_do_degrau_concluido_e_gera_para_o_seguinte()
+    {
+        ConcluiuODegrau1();
+        var doDegrau1 = GeradaPronta(degrauId: 1);
+        var (caso, gerador) = Criar([doDegrau1], HistoriaBaseDoCafe.Json);
+
+        var resultado = await caso.Executar(1, "cafe");
+
+        Assert.Equal(SituacaoDaHistoria.Descartada, doDegrau1.Situacao);
+        Assert.Equal(SituacaoDaReposicao.Gerada, resultado.Situacao);
+        Assert.Equal(2, Assert.Single(gerador.Pedidos).Degrau.Ordem);
+        Assert.Equal(2, Assert.Single(geracao.Historias).DegrauId);
+    }
+
+    [Fact]
+    public async Task Mantem_a_reserva_do_degrau_em_jogo()
+    {
+        ConcluiuODegrau1();
+        var doDegrau2 = GeradaPronta(degrauId: 2);
+        var (caso, gerador) = Criar([doDegrau2]);
+
+        var resultado = await caso.Executar(1, "cafe");
+
+        Assert.Equal((SituacaoDaReposicao.JaHavia, (int?)7), (resultado.Situacao, resultado.HistoriaId));
+        Assert.Equal(SituacaoDaHistoria.Pronta, doDegrau2.Situacao);
+        Assert.Empty(gerador.Pedidos);
+    }
+
+    [Fact]
+    public async Task Tema_inexistente_e_erro_de_validacao()
+    {
+        var (caso, _) = Criar([]);
+
+        await Assert.ThrowsAsync<ErroDeValidacao>(() => caso.Executar(1, "padaria"));
+    }
+
     /// Histórias já existentes mais as que a geração (falsa) salvar.
     private sealed class HistoriasDaGeracao(GeracaoFalsa geracao, Historia[] existentes) : IRepositorioDeHistorias
     {
@@ -169,11 +221,21 @@ public class ReporReservaTestes
         public Task<Historia?> ObterPorId(int id, CancellationToken cancelamento)
             => Task.FromResult(Todas.FirstOrDefault(h => h.Id == id));
 
-        public Task<Historia?> ObterGeradaPronta(int usuarioId, string codigoDoTema, CancellationToken cancelamento)
-            => Task.FromResult(existentes.FirstOrDefault(h => h.UsuarioId == usuarioId && h.Tema?.Codigo == codigoDoTema
+        public Task<Historia?> ObterGeradaPronta(int usuarioId, int degrauId, CancellationToken cancelamento)
+            => Task.FromResult(existentes.FirstOrDefault(h => h.UsuarioId == usuarioId && h.DegrauId == degrauId
                                                               && h is { Origem: OrigemDaHistoria.Gerada, Situacao: SituacaoDaHistoria.Pronta }));
 
-        public Task<Historia?> ObterBaseDoTema(string codigoDoTema, CancellationToken cancelamento) => throw new NotSupportedException();
+        public Task<int> DescartarGeradasProntasForaDoDegrau(int usuarioId, int temaId, int degrauId, CancellationToken cancelamento)
+        {
+            var descartar = existentes
+                .Where(h => h.UsuarioId == usuarioId && h.TemaId == temaId && h.DegrauId != degrauId
+                            && h is { Origem: OrigemDaHistoria.Gerada, Situacao: SituacaoDaHistoria.Pronta })
+                .ToList();
+            descartar.ForEach(h => h.Situacao = SituacaoDaHistoria.Descartada);
+            return Task.FromResult(descartar.Count);
+        }
+
+        public Task<Historia?> ObterBaseDoDegrau(int degrauId, CancellationToken cancelamento) => throw new NotSupportedException();
 
         public Task MarcarComoJogada(int historiaId, CancellationToken cancelamento) => throw new NotSupportedException();
 

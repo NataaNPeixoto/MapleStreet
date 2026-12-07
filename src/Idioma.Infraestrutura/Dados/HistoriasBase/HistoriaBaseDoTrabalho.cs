@@ -29,7 +29,7 @@ public static class HistoriaBaseDoTrabalho
             { "tipo": "fala", "falante": "chefe", "emocao": "feliz", "trechos": [
               { "en": "Good morning, Lia.", "pt": "Bom dia, Lia." }, { "en": "Welcome to the studio.", "pt": "Bem-vinda ao estúdio." } ] },
             { "tipo": "fala", "falante": "chefe", "emocao": "neutra", "trechos": [
-              { "en": "We have a short meeting", "pt": "Nós temos uma reunião rápida" }, { "en": "at ten o'clock", "pt": "às dez horas" }, { "en": "in my office.", "pt": "na minha sala." } ] },
+              { "en": "We have a meeting", "pt": "Nós temos uma reunião" }, { "en": "at ten o'clock", "pt": "às dez horas" }, { "en": "in my office.", "pt": "na minha sala." } ] },
             { "tipo": "escuta", "termo": "at ten o'clock", "falante": "chefe", "audio": "at ten o'clock",
               "pergunta": "Ouça e escolha o horário da reunião", "opcoes": ["at two o'clock", "at ten o'clock", "at eleven o'clock"], "correta": 1 },
             { "tipo": "fala", "falante": "chefe", "emocao": "neutra", "trechos": [

@@ -1,6 +1,6 @@
 # Idioma
 
-App pessoal de prática de inglês no modo *Stories*, com histórias geradas por IA. Especificação: `docs/especificacao/2026-11-06-especificacao-inicial.md`. Documentação: `docs/README.md`.
+App pessoal de prática de inglês no modo *Stories*, com histórias geradas por IA. Na interface o produto se chama **Maple Street** (identidade "Mundo vivo", [ADR 016](docs/decisoes/016-identidade-visual-mundo-vivo-e-nome-maple-street.md)); o código continua `Idioma.*`. Especificação: `docs/especificacao/2026-11-06-especificacao-inicial.md`. Documentação: `docs/README.md`.
 
 ## Comandos
 

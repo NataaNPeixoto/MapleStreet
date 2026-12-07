@@ -1,6 +1,6 @@
 # 014 — Identidade visual "Rua ilustrada"
 
-**Situação:** aceita (2026-11-22)
+**Situação:** substituída pelo [ADR 016](016-identidade-visual-mundo-vivo-e-nome-maple-street.md) (2026-12-05); aceita em 2026-11-22. Até a etapa 2 da entrega 14, os tokens deste ADR (`estilos.css`) e as fachadas pequenas (`telas/fachadas.ts`) seguem só na tela da história e na vitrine.
 
 ## Contexto
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { montarTelaDoHistorico, rotuloDoDia } from './historico';
+import { horaDaJogada, montarTelaDoHistorico, rotuloDoDia } from './historico';
 
 /** 08/11/2026, 12h em Brasília. */
 const agora = new Date('2026-11-08T15:00:00Z');
@@ -13,13 +13,14 @@ describe('montarTelaDoHistorico', () => {
     }, agora);
 
     expect(html).toContain('O primeiro café');
-    expect(html).toContain('Café · 3/4 acertos');
-    expect(html).toContain('MAPLE CAFÉ');
+    expect(html).toContain('Café · 12h00');
+    expect(html).toContain('Maple Café');
+    expect(html).toContain('aria-label="3 de 4 certas"');
     expect(html).toContain('75%');
     expect(html).toContain('+25 XP');
     expect(html).toContain('Jogar de novo');
     expect(html).toContain('href="/historia.html?id=1"');
-    expect(html).toContain('aria-current="page"');
+    expect(html).toContain('Seus passeios');
   });
 
   it('junta os temas, ordena da mais recente para a mais antiga e agrupa por dia', () => {
@@ -45,8 +46,8 @@ describe('montarTelaDoHistorico', () => {
     ] }] }, agora);
 
     expect(html).toContain('<dt>histórias</dt><dd>2</dd>');
-    expect(html).toContain('<dt>acerto médio</dt><dd>88%</dd>');
-    expect(html).toContain('<dt>XP</dt><dd>55</dd>');
+    expect(html).toContain('<dt>de acerto</dt><dd>88%</dd>');
+    expect(html).toContain('<dt>XP ganho</dt><dd>55</dd>');
   });
 
   it('mostra o dia no horário de Brasília (jogada às 22h30 de 07/11 chega como 01:30Z de 08/11)', () => {
@@ -60,16 +61,29 @@ describe('montarTelaDoHistorico', () => {
       { historiaId: 9, titulo: 'Embarque', concluidaEm: '2026-11-07T15:00:00Z', acertos: 1, totalDeInteracoes: 2, xpGanho: 5 },
     ] }] }, agora);
 
-    expect(html).toContain('Aeroporto · 1/2 acertos');
-    expect(html).toContain('class="fachada"');
+    expect(html).toContain('Aeroporto · 12h00');
+    expect(html).toContain('class="mini"');
+    expect(html).not.toContain('Maple Café');
   });
 
   it('sem histórias, convida a jogar a primeira', () => {
     const html = montarTelaDoHistorico({ temas: [] }, agora);
 
-    expect(html).toContain('Você ainda não jogou nenhuma história');
+    expect(html).toContain('Nenhum passeio ainda');
     expect(html).toContain('href="/"');
-    expect(html).not.toContain('resumo-do-historico');
+    expect(html).not.toContain('class="placar"');
+  });
+
+  it('mostra a hora da jogada no horário de Brasília', () => {
+    expect(horaDaJogada(new Date('2026-11-08T12:05:00Z'))).toBe('9h05');
+    expect(horaDaJogada(new Date('2026-11-08T01:30:00Z'))).toBe('22h30');
+  });
+
+  it('o topo tem a marca, o atalho da rua e a conta com "Seus passeios" como página atual', () => {
+    const html = montarTelaDoHistorico({ temas: [] }, agora, 'natan');
+    expect(html).toContain('aria-label="Voltar para a rua"');
+    expect(html).toContain('aria-label="Conta de natan"');
+    expect(html).toMatch(/href="\/historico.html" aria-current="page"/);
   });
 
   it('escapa o título e o nome do tema', () => {

@@ -1,0 +1,143 @@
+// @vitest-environment happy-dom
+import { describe, expect, it, vi } from 'vitest';
+import type { Fala, Historia, Passo } from '../api/tipos';
+import { contarFalas, cupomDaLoja, graosDoCartao, itensDoCupom, montarResumo, palavrasParaLevar, textoDoResumo, type DadosDoResumo } from './resumo';
+
+const fala: Fala = { falante: 'marcus', emocao: 'feliz', trechos: [{ en: 'Hi!', pt: 'Oi!' }] };
+const passos: Passo[] = [
+  { tipo: 'narracao', texto: 'A Lia entra no café.' },
+  { tipo: 'fala', ...fala },
+  { tipo: 'compreensao', termo: 'latte', pergunta: 'O que ela pede?', opcoes: ['Latte', 'Chá'], correta: 0 },
+  { tipo: 'suaVez', termo: 'how much', pergunta: 'Pergunte o preço', opcoes: ['How much is it?', 'Bye'], correta: 0, falaSeguinte: fala },
+  { tipo: 'completar', termo: 'here you are', pergunta: 'Complete', textoAntes: 'Here you', textoDepois: '.', respostas: ['are'], dica: '', falaSeguinte: fala },
+];
+
+function historia(codigo = 'cafe', nome = 'Café'): Historia {
+  return {
+    id: 42, titulo: 'The first coffee', tema: { codigo, nome },
+    personagens: [{ codigo: 'lia', nome: 'Lia', protagonista: true }, { codigo: 'marcus', nome: 'Marcus', protagonista: false }],
+    conteudo: {
+      titulo: 'The first coffee', tituloPt: 'O primeiro café', situacao: '', passos,
+      vocabulario: [{ en: 'latte', pt: 'café com leite', reforco: false }, { en: 'how much', pt: 'quanto custa', reforco: false }],
+    },
+    jaJogada: false, novaEmPreparo: false,
+  };
+}
+
+const dados = (extra: Partial<DadosDoResumo> = {}): DadosDoResumo => ({
+  historia: historia(), acertos: 2, total: 3, termosErrados: ['how much'], xpGanho: 40, xpTotal: 140, hora: '9h05', ...extra,
+});
+
+describe('cupom da loja', () => {
+  it('cada loja do A2 tem nome, título e carimbo; um tema futuro usa o nome do tema', () => {
+    expect(cupomDaLoja('cafe', 'Café')).toEqual({ loja: 'Maple Café', titulo: ['Conta', 'fechada!'], carimbo: 'PAGO' });
+    expect(cupomDaLoja('restaurante', 'Restaurante').loja).toBe('Bistro');
+    expect(cupomDaLoja('saude', 'Saúde').loja).toBe('Pharmacy');
+    expect(cupomDaLoja('trabalho', 'Trabalho').loja).toBe('Studio 5');
+    expect(cupomDaLoja('aeroporto', 'Aeroporto')).toEqual({ loja: 'Aeroporto', titulo: ['História', 'concluída!'], carimbo: 'FEITO' });
+  });
+
+  it('uma linha por interação, com o termo errado (pelo servidor) marcado para revisar', () => {
+    expect(itensDoCupom(passos, ['How Much '])).toEqual([
+      { termo: 'latte', certo: true }, { termo: 'how much', certo: false }, { termo: 'here you are', certo: true },
+    ]);
+  });
+
+  it('conta as falas encenadas, inclusive as falas seguintes', () => {
+    expect(contarFalas(passos)).toBe(3);
+  });
+});
+
+describe('cartão fidelidade', () => {
+  it('com o XP total, mostra o cartão atual e os grãos ganhos nesta história', () => {
+    expect(graosDoCartao(40, 140)).toEqual({ cheios: 4, novos: 4, legenda: '1 grão a cada 10 XP · 140 XP na rua' });
+    expect(graosDoCartao(30, 175)).toMatchObject({ cheios: 7, novos: 3 });
+    expect(graosDoCartao(30, 200)).toMatchObject({ cheios: 10, novos: 3 });
+  });
+
+  it('virando o cartão, só conta os grãos do cartão novo', () => {
+    expect(graosDoCartao(40, 120)).toMatchObject({ cheios: 2, novos: 2 });
+  });
+
+  it('sem o XP total (ou inconsistente), usa só o XP desta história, até um cartão cheio', () => {
+    expect(graosDoCartao(40, null)).toEqual({ cheios: 4, novos: 4, legenda: '1 grão a cada 10 XP desta visita' });
+    expect(graosDoCartao(150, null)).toMatchObject({ cheios: 10 });
+    expect(graosDoCartao(40, 10)).toMatchObject({ cheios: 4, novos: 4 });
+  });
+});
+
+describe('pra levar no bolso', () => {
+  it('o vocabulário com os termos errados marcados; termo errado fora do vocabulário entra no fim', () => {
+    const vocabulario = historia().conteudo.vocabulario;
+    expect(palavrasParaLevar(vocabulario, ['how much', 'receipt', 'Receipt'])).toEqual([
+      { en: 'latte', pt: 'café com leite', revisar: false },
+      { en: 'how much', pt: 'quanto custa', revisar: true },
+      { en: 'receipt', pt: null, revisar: true },
+    ]);
+  });
+});
+
+describe('texto do resumo', () => {
+  it('fala dos personagens na terceira pessoa, sem "você"', () => {
+    const textos = [textoDoResumo(3, 3, 'Marcus'), textoDoResumo(2, 3, 'Marcus'), textoDoResumo(1, 3, 'Marcus'), textoDoResumo(0, 3, 'Marcus'), textoDoResumo(0, 0, null)];
+    expect(textos[0]).toBe('Zero tropeço. Marcus entendeu tudo de primeira.');
+    expect(textos[1]).toContain('Um tropeço no caminho.');
+    expect(textos[2]).toContain('2 tropeços no caminho.');
+    expect(textos[3]).toContain('Visita difícil.');
+    textos.forEach(texto => expect(texto).not.toMatch(/\bvocê\b/i));
+  });
+});
+
+describe('montarResumo', () => {
+  it('mostra os números do servidor: acertos, total, XP e o cartão com o XP total', () => {
+    const resumo = montarResumo(dados());
+
+    expect(resumo.querySelector('h1')?.textContent).toBe('Conta fechada!');
+    expect(resumo.querySelector('.cupom-loja')?.textContent).toBe('Maple Café');
+    expect(resumo.querySelector('.cupom-sub')?.textContent).toBe('O primeiro café · 9h05');
+    expect(resumo.querySelector('.resumo-acertos')?.textContent).toBe('2 de 3');
+    expect(resumo.querySelector('.resumo-xp')?.textContent).toBe('+40 XP');
+    expect(resumo.querySelectorAll('.graos i.cheio')).toHaveLength(4);
+    expect(resumo.querySelector('.graos')?.getAttribute('aria-label')).toBe('Cartão fidelidade: 4 de 10 grãos, 4 nesta visita');
+    expect([...resumo.querySelectorAll('.cupom-itens .erro')].map(b => b.closest('li')?.querySelector('span')?.textContent)).toEqual(['how much']);
+  });
+
+  it('marca os termos errados em "Pra levar no bolso"', () => {
+    const revisar = [...montarResumo(dados()).querySelectorAll('.palavra.revisar b')].map(b => b.textContent);
+    expect(revisar).toEqual(['how much']);
+  });
+
+  it('"Voltar pra rua" vai para a rua e "Pedir de novo" joga a mesma história pelo id', () => {
+    const resumo = montarResumo(dados());
+    expect(resumo.querySelector('.resumo-voltar')?.getAttribute('href')).toBe('/');
+    expect(resumo.querySelector('.resumo-repetir')?.getAttribute('href')).toBe('/historia.html?id=42');
+    expect(resumo.querySelector('.marca')?.getAttribute('aria-label')).toBe('Maple Street, voltar pra rua');
+  });
+
+  it('sem salvar (registro falhou): sem XP, sem cartão e sem carimbo, com o aviso e "Tentar de novo"', () => {
+    const tentar = vi.fn();
+    const resumo = montarResumo(dados({ xpGanho: undefined, xpTotal: undefined }), tentar);
+
+    expect(resumo.querySelector('.resumo-xp')?.textContent).toBe('—');
+    expect(resumo.querySelector('.cartao-fidelidade')).toBeNull();
+    expect(resumo.querySelector('.pago')).toBeNull();
+    expect(resumo.querySelector('[role="alert"]')?.textContent).toContain('Não foi possível salvar o resultado.');
+    expect(resumo.querySelector('.resumo-repetir')).toBeNull();
+    resumo.querySelector<HTMLButtonElement>('.resumo-tentar')!.click();
+    expect(tentar).toHaveBeenCalledOnce();
+  });
+
+  it('não interpreta HTML vindo da API', () => {
+    const comHtml = historia();
+    comHtml.conteudo.tituloPt = '<b>x</b>';
+    comHtml.conteudo.vocabulario = [{ en: '<i>y</i>', pt: 'z', reforco: false }];
+    const resumo = montarResumo(dados({ historia: comHtml, termosErrados: ['<i>y</i>'] }));
+    expect(resumo.querySelector('.cupom-sub b, .palavra i')).toBeNull();
+    expect(resumo.querySelector('.palavra b')?.textContent).toBe('<i>y</i>');
+  });
+
+  it('põe a dupla da história (protagonista e quem atende) para acenar', () => {
+    const codigos = [...montarResumo(dados()).querySelectorAll<SVGElement>('.resumo-dupla svg[data-personagem]')].map(svg => svg.dataset.personagem);
+    expect(codigos).toEqual(['lia', 'marcus']);
+  });
+});

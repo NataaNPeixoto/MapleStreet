@@ -1,12 +1,17 @@
-import { registrarTentativa } from '../api/cliente';
+import { obterInicio, registrarTentativa } from '../api/cliente';
 import type { Emocao, Fala, Historia, RespostaEnviada } from '../api/tipos';
+import { escaparHtml } from '../util/html';
 import { ICONES } from '../util/icones';
 import { montarAvisoDeRejogar } from './aviso';
-import { montarAbertura, montarFala, montarInteracao, montarNarracao, montarResumo, type InteracaoMontada, type LadoDaFala } from './elementos';
+import { montarDefinicoesDaRua } from '../rua/predios';
+import { montarElencoAnimado } from '../telas/elenco-animado';
+import { formatarRelogio } from '../visual/hora';
+import { montarAbertura, montarFala, montarInteracao, montarNarracao, type InteracaoMontada, type LadoDaFala } from './elementos';
 import { Narrador } from './fala';
 import { ehInteracao, MotorDaHistoria, textoDaFala, type Interacao } from './motor';
 import { Palco } from './palco';
 import { PrecargaDeAudios } from './precarga';
+import { montarResumo, type DadosDoResumo } from './resumo';
 import { tocarSomDeAcerto, tocarSomDeErro } from './sons';
 
 type EstadoDoRodape = 'neutro' | 'acertou' | 'errou';
@@ -30,6 +35,7 @@ export class TelaDaHistoria {
   private readonly rodape: HTMLElement;
   private readonly mensagem: HTMLElement;
   private readonly botaoPrincipal: HTMLButtonElement;
+  private readonly rotuloDoPrincipal: HTMLElement;
   private readonly barraDeProgresso: HTMLElement;
   private readonly progresso: HTMLElement;
   private readonly traducao: HTMLElement;
@@ -44,6 +50,7 @@ export class TelaDaHistoria {
   private readonly raiz: HTMLElement;
   private readonly opcoes: OpcoesDaTela;
   private avisoAberto = false;
+  private resumoAberto = false;
 
   constructor(raiz: HTMLElement, historia: Historia, opcoes: OpcoesDaTela = {}) {
     // O Palco mede os pontos de giro dos personagens a partir do SVG já renderizado:
@@ -58,22 +65,24 @@ export class TelaDaHistoria {
     raiz.classList.add('tela-historia');
     raiz.innerHTML = `
       <header class="barra-superior">
-        <a class="botao-sair" href="/" aria-label="Sair da história">${ICONES.x}</a>
+        <a class="botao-sair" href="/" aria-label="Sair da história e voltar pra rua">${ICONES.x}</a>
         <div class="progresso" role="progressbar" aria-label="Progresso da história" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
         <button type="button" class="botao-devagar" aria-pressed="false">${ICONES.devagar}Devagar</button>
       </header>
-      <section class="palco" aria-label="Cena"></section>
+      <section class="palco" aria-label="Cena: ${escaparHtml(descreverCena(historia))}"></section>
       <main class="historico" aria-live="polite"></main>
       <footer class="rodape">
         <div class="rodape-mensagem" role="status"></div>
-        <button type="button" class="botao-principal">Começar</button>
+        <button type="button" class="botao botao-principal"><span class="rotulo-principal">Começar</span><span class="seta-circ" aria-hidden="true">${ICONES.seta}</span></button>
       </footer>
-      <div class="traducao" role="tooltip"></div>`;
+      <div class="traducao" role="tooltip"></div>
+      ${montarDefinicoesDaRua()}`;
 
     this.historico = raiz.querySelector('.historico')!;
     this.rodape = raiz.querySelector('.rodape')!;
     this.mensagem = raiz.querySelector('.rodape-mensagem')!;
     this.botaoPrincipal = raiz.querySelector('.botao-principal')!;
+    this.rotuloDoPrincipal = raiz.querySelector('.rotulo-principal')!;
     this.progresso = raiz.querySelector('.progresso')!;
     this.barraDeProgresso = this.progresso.querySelector('i')!;
     this.traducao = raiz.querySelector('.traducao')!;
@@ -92,7 +101,7 @@ export class TelaDaHistoria {
     // Página de uma tela só: os ouvintes em `document` vivem tanto quanto a página.
     document.addEventListener('keydown', evento => {
       const alvo = document.activeElement?.tagName;
-      if (this.avisoAberto || evento.key !== 'Enter' || evento.repeat || alvo === 'BUTTON' || alvo === 'A' || this.botaoPrincipal.disabled) return;
+      if (this.avisoAberto || this.resumoAberto || evento.key !== 'Enter' || evento.repeat || alvo === 'BUTTON' || alvo === 'A' || this.botaoPrincipal.disabled) return;
       evento.preventDefault();
       this.botaoPrincipal.click();
     });
@@ -243,7 +252,8 @@ export class TelaDaHistoria {
       resultado.correta ? 'acertou' : 'errou',
       'Continuar',
       false,
-      resultado.correta ? 'Muito bem!' : `Resposta certa: ${resultado.respostaCerta}`,
+      resultado.correta ? 'Muito bem!' : 'Quase!',
+      resultado.correta ? 'Essa ficou certinha.' : `Resposta certa: “${resultado.respostaCerta}” — essa volta nas próximas histórias.`,
     );
     this.aoClicarNoPrincipal = () => this.proximo();
     const liberarContinuar = () => {
@@ -265,7 +275,7 @@ export class TelaDaHistoria {
     void this.salvarTentativa();
   }
 
-  /** Confere de novo no servidor o que vale para o progresso; o "Tentar de novo" chama este mesmo método. */
+  /** Confere de novo no servidor o que vale para o progresso; o "Tentar de novo" do resumo chama este mesmo método. */
   private async salvarTentativa(): Promise<void> {
     this.definirRodape('neutro', 'Salvando…', false);
     const respostas: RespostaEnviada[] = this.motor.respostas.map(resposta => ({
@@ -273,34 +283,70 @@ export class TelaDaHistoria {
       opcao: resposta.resposta.tipo === 'opcao' ? resposta.resposta.indice : null,
       texto: resposta.resposta.tipo === 'texto' ? resposta.resposta.valor : null,
     }));
+    const hora = formatarRelogio(new Date());
 
     try {
       const resultado = await registrarTentativa(this.historia.id, {
         iniciadaEm: (this.iniciadaEm ?? new Date()).toISOString(),
         respostas,
       });
-      this.mostrarResumo(montarResumo(resultado.acertos, resultado.totalDeInteracoes, resultado.termosErrados, resultado.xpGanho, this.historia.tema.codigo));
+      // O cartão fidelidade usa o XP total da conta, se a tela inicial responder; senão, só o XP desta história.
+      const xpTotal = await Promise.resolve().then(obterInicio).then(inicio => inicio.xpTotal, () => null);
       this.definirRodape('acertou', 'Voltar ao início', true, 'História concluída!');
       this.aoClicarNoPrincipal = () => { window.location.href = '/'; };
+      this.mostrarResumo({
+        historia: this.historia, acertos: resultado.acertos, total: resultado.totalDeInteracoes,
+        termosErrados: resultado.termosErrados, xpGanho: resultado.xpGanho, xpTotal, hora,
+      });
     } catch {
-      this.mostrarResumo(montarResumo(this.motor.acertos, this.motor.totalDeInteracoes, this.motor.termosErrados, undefined, this.historia.tema.codigo));
       this.definirRodape('errou', 'Tentar de novo', true, 'Não foi possível salvar o resultado.');
       this.aoClicarNoPrincipal = () => void this.salvarTentativa();
+      this.mostrarResumo(
+        { historia: this.historia, acertos: this.motor.acertos, total: this.motor.totalDeInteracoes, termosErrados: this.motor.termosErrados, hora },
+        () => void this.salvarTentativa(),
+      );
     }
   }
 
-  /** Troca o resumo mostrado sem duplicar (a tentativa pode ser salva mais de uma vez em "Tentar de novo"). */
-  private mostrarResumo(resumo: HTMLElement): void {
+  /**
+   * Mostra o resumo por cima da tela (a página continua sem rolar; o resumo rola por dentro), deixando o resto
+   * `inert`. Troca um resumo anterior sem duplicar (a tentativa pode ser salva mais de uma vez em "Tentar de novo").
+   */
+  private mostrarResumo(dados: DadosDoResumo, aoTentarDeNovo?: () => void): void {
     this.resumoAtual?.remove();
+    const resumo = montarResumo(dados, aoTentarDeNovo && (() => {
+      const botao = resumo.querySelector<HTMLButtonElement>('.resumo-tentar');
+      if (botao?.getAttribute('aria-disabled') === 'true') return;
+      botao?.setAttribute('aria-disabled', 'true');
+      botao?.replaceChildren('Salvando…');
+      aoTentarDeNovo();
+    }));
     this.resumoAtual = resumo;
-    this.adicionar(resumo);
+    [...this.raiz.children].forEach(elemento => { (elemento as HTMLElement).inert = true; });
+    this.resumoAberto = true;
+    this.raiz.append(resumo);
+    resumo.querySelector<HTMLElement>('#resumo-titulo')?.focus({ preventScroll: true });
+    const dupla = montarElencoAnimado(resumo);
+    dupla.forEach(({ personagem }) => personagem.definirExpressao('feliz'));
+    dupla.at(-1)?.acenarDepoisDe(900);
   }
 
-  private definirRodape(estado: EstadoDoRodape, rotulo: string, habilitado: boolean, mensagem = ''): void {
+  /** O rodapé (a "bandeja"): estado de cor, rótulo do botão principal e a mensagem — título e, opcional, um detalhe. */
+  private definirRodape(estado: EstadoDoRodape, rotulo: string, habilitado: boolean, titulo = '', texto = ''): void {
     this.rodape.className = estado === 'neutro' ? 'rodape' : `rodape rodape-${estado}`;
-    this.botaoPrincipal.textContent = rotulo;
+    this.rotuloDoPrincipal.textContent = rotulo;
     this.botaoPrincipal.disabled = !habilitado;
-    this.mensagem.textContent = mensagem;
+    this.mensagem.replaceChildren();
+    if (titulo) {
+      const forte = document.createElement('strong');
+      forte.textContent = titulo;
+      this.mensagem.append(forte);
+      if (texto) {
+        const detalhe = document.createElement('span');
+        detalhe.textContent = texto;
+        this.mensagem.append(detalhe);
+      }
+    }
     this.momentoDaUltimaTroca = performance.now();
     // A mensagem pode mudar a altura do rodapé (no celular ela ocupa uma linha própria) e encolher o histórico.
     this.rolarParaOFim();
@@ -342,4 +388,11 @@ export class TelaDaHistoria {
     this.historico.addEventListener('scroll', esconder, { passive: true });
     document.addEventListener('pointerdown', evento => { if (!trechoDoEvento(evento)) esconder(); });
   }
+}
+
+/** "Café, com Lia e Marcus": o nome acessível do palco. */
+export function descreverCena(historia: Historia): string {
+  const nomes = historia.personagens.map(personagem => personagem.nome);
+  const juntos = nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}` : (nomes[0] ?? '');
+  return `${historia.tema.nome}, com ${juntos}`;
 }

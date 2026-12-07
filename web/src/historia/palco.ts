@@ -1,7 +1,7 @@
 import type { PersonagemDaHistoria } from '../api/tipos';
 import { obterFicha } from '../personagens/fichas';
 import { Personagem } from '../personagens/personagem';
-import { CENARIOS } from './cenarios';
+import { cenarioDoTema } from './cenarios';
 
 const ESPACO_SVG = 'http://www.w3.org/2000/svg';
 /** Recorte do personagem no palco: da cabeça à cintura. */
@@ -12,7 +12,7 @@ interface Ator {
   elemento: HTMLElement;
 }
 
-/** Os personagens de uma história lado a lado sobre o cenário do tema. */
+/** Os personagens de uma história lado a lado no interior da loja do tema (`cenarios.ts`). */
 export class Palco {
   private readonly raiz: HTMLElement;
   private readonly atores = new Map<string, Ator>();
@@ -32,10 +32,11 @@ export class Palco {
       return ficha;
     });
 
-    raiz.classList.add('palco', `palco-${codigoDoTema}`);
+    const cenario = cenarioDoTema(codigoDoTema);
+    raiz.classList.add('palco', cenario.classe);
     // O CSS aperta os atores quando há mais de um personagem à direita.
     raiz.dataset.atores = String(ordenados.length);
-    raiz.innerHTML = CENARIOS[codigoDoTema] ?? '';
+    raiz.innerHTML = cenario.marcacao;
 
     ordenados.forEach((participante, indice) => {
       const ficha = fichas[indice];

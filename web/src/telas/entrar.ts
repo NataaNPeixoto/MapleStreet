@@ -1,7 +1,10 @@
 import type { DadosDeCadastro, DadosDeEntrada, ErrosDeAcesso, ResultadoDoAcesso } from '../api/tipos';
 import { escaparHtml } from '../util/html';
 import { ICONES } from '../util/icones';
-import { montarFachada } from './fachadas';
+import { montarFundos } from '../rua/cena';
+import { PAGINAS } from '../util/navegar';
+import { montarControles } from '../visual/controles';
+import { montarMarca } from '../visual/marca';
 
 /** As duas abas do cartão: criar conta ou entrar numa conta existente (`?modo=cadastro|entrar`). */
 export type Modo = 'cadastro' | 'entrar';
@@ -60,33 +63,32 @@ export function modoDaUrl(busca: string): Modo {
 
 const TEXTOS: Record<Modo, {
   aba: string; titulo: string; subtitulo: string; botao: string; carregando: string;
-  balao: string; traducao: string; trocar: string; trocarPara: string;
+  frase: string; trocar: string; trocarPara: string;
 }> = {
   cadastro: {
     aba: 'Criar conta',
-    titulo: 'Abra sua porta na Maple Street',
-    subtitulo: 'Só um nome de usuário e uma senha. Seu progresso fica guardado nela.',
-    botao: 'Criar conta',
-    carregando: 'Criando conta…',
-    balao: 'Nice to meet you!',
-    traducao: 'Prazer em te conhecer!',
-    trocar: 'Já tem conta?',
+    titulo: 'Tem uma casa vaga com o seu nome.',
+    subtitulo: 'Escolha um nome para a caixa de correio e uma senha. Seu progresso fica guardado nela.',
+    botao: 'Criar minha conta',
+    carregando: 'Pintando seu nome na caixa…',
+    frase: 'Bem-vindo à vizinhança. <em>A chave é sua.</em>',
+    trocar: 'Já mora aqui?',
     trocarPara: 'Entrar',
   },
   entrar: {
     aba: 'Entrar',
-    titulo: 'Que bom te ver de novo',
-    subtitulo: 'Entre para continuar de onde parou.',
-    botao: 'Entrar',
-    carregando: 'Entrando…',
-    balao: 'Welcome back!',
-    traducao: 'Bem-vindo de volta!',
-    trocar: 'Ainda não tem conta?',
+    titulo: 'Que bom te ver de novo.',
+    subtitulo: 'O Marcus perguntou de você hoje cedo. Entre para continuar de onde parou.',
+    botao: 'Entrar na Maple Street',
+    carregando: 'Abrindo a porta…',
+    frase: 'A porta tá encostada. <em>É só dizer quem é.</em>',
+    trocar: 'Ainda não mora aqui?',
     trocarPara: 'Criar conta',
   },
 };
 
 const outro = (modo: Modo): Modo => (modo === 'cadastro' ? 'entrar' : 'cadastro');
+const SETA = `<span class="seta-circ" aria-hidden="true">${ICONES.seta}</span>`;
 
 function montarCampoDoNome(modo: Modo): string {
   const id = `${modo}-usuario`;
@@ -96,11 +98,8 @@ function montarCampoDoNome(modo: Modo): string {
   return `
           <div class="campo">
             <label for="${id}">Nome de usuário</label>
-            <div class="caixa">
-              ${ICONES.usuario}
-              <input id="${id}" name="nomeDeUsuario" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"
-                maxlength="${REGRAS.nomeMaximo}" required aria-describedby="${modo === 'cadastro' ? `${id}-dica ` : ''}${id}-erro" />
-            </div>
+            <input id="${id}" name="nomeDeUsuario" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"
+              maxlength="${REGRAS.nomeMaximo}" required aria-describedby="${modo === 'cadastro' ? `${id}-dica ` : ''}${id}-erro" />
             ${dica}
             <p class="campo-erro" id="${id}-erro" data-erro="nomeDeUsuario"></p>
           </div>`;
@@ -114,13 +113,10 @@ function montarCampoDaSenha(modo: Modo): string {
   return `
           <div class="campo">
             <label for="${id}">Senha</label>
-            <div class="caixa">
-              ${ICONES.cadeado}
+            <div class="campo-senha">
               <input id="${id}" name="senha" type="password" autocomplete="${modo === 'cadastro' ? 'new-password' : 'current-password'}"
                 maxlength="${REGRAS.senhaMaxima}" required aria-describedby="${modo === 'cadastro' ? `${id}-dica ` : ''}${id}-erro" />
-              <button type="button" class="mostrar-senha" data-acao="mostrar-senha" aria-controls="${id}" aria-pressed="false" aria-label="Mostrar senha">
-                ${ICONES.olho}<span>Mostrar</span>
-              </button>
+              <button type="button" class="mostrar-senha" data-acao="mostrar-senha" aria-controls="${id}" aria-pressed="false" aria-label="Mostrar senha">${ICONES.olho}</button>
             </div>
             ${dica}
             <p class="campo-erro" id="${id}-erro" data-erro="senha"></p>
@@ -131,56 +127,57 @@ function montarFormulario(modo: Modo, ativo: boolean): string {
   const textos = TEXTOS[modo];
   return `
         <form class="formulario" id="painel-${modo}" role="tabpanel" aria-labelledby="aba-${modo}" data-modo="${modo}" novalidate${ativo ? '' : ' hidden'}>
-          <header class="formulario-topo">
-            <h1>${textos.titulo}</h1>
-            <p>${textos.subtitulo}</p>
-          </header>
-          <div class="aviso" role="alert" data-aviso hidden></div>
+          <h1>${textos.titulo}</h1>
+          <p class="ficha-voz">${textos.subtitulo}</p>
+          <div class="erro-geral" role="alert" data-aviso hidden></div>
           ${montarCampoDoNome(modo)}
           ${montarCampoDaSenha(modo)}
           ${modo === 'entrar' ? `
-          <label class="lembrar"><input type="checkbox" name="lembrar" /><span class="marcador" aria-hidden="true">${ICONES.check}</span>Manter conectado</label>` : ''}
+          <label class="lembrar"><input type="checkbox" name="lembrar" /><span class="caixinha" aria-hidden="true">${ICONES.check}</span>Manter conectado neste aparelho</label>` : ''}
           <button type="submit" class="botao botao-enviar" data-rotulo="${textos.botao}" data-carregando="${textos.carregando}">
-            <span class="rotulo">${textos.botao}</span>${ICONES.seta}
+            <span class="rotulo">${textos.botao}</span>${SETA}
           </button>
           <p class="trocar">${textos.trocar} <button type="button" class="link" data-ir-para="${outro(modo)}">${textos.trocarPara}</button></p>
         </form>`;
 }
 
-/** O quadro ilustrado do cartão: o céu, a fachada do café e a Lia, que fala uma frase conforme a aba. */
-function montarQuadro(modo: Modo): string {
+/** O céu da hora, os prédios do fundo e a calçada (só decoração). */
+function montarFundo(): string {
   return `
-      <div class="quadro" aria-hidden="true">
-        <span class="placa">MAPLE ST.</span>
-        <div class="quadro-sol"></div>
-        <div class="quadro-fachada">${montarFachada('cafe')}</div>
-        <div class="quadro-calcada"></div>
-        <div class="balao quadro-balao"><span lang="en" data-balao>${TEXTOS[modo].balao}</span><small data-traducao>${TEXTOS[modo].traducao}</small></div>
-        <svg class="quadro-lia" data-personagem="lia"></svg>
-      </div>`;
+    <div class="entrar-fundo" aria-hidden="true">
+      <div class="ceu-camada ceu-manha"></div><div class="ceu-camada ceu-tarde"></div>
+      <div class="ceu-camada ceu-entardecer"></div><div class="ceu-camada ceu-noite"></div>
+      <div class="entrar-skyline">${montarFundos(1600).fundo.replace('xMinYMax slice', 'xMidYMax slice')}</div>
+      <div class="entrar-calcada"></div>
+    </div>`;
 }
 
 /** A página inteira de "Entrar / Criar conta", com a aba `modo` aberta. */
 export function montarTelaDeEntrada(modo: Modo): string {
-  const aba = (codigo: Modo) => `<button type="button" role="tab" class="aba-do-cartao" id="aba-${codigo}" aria-controls="painel-${codigo}"
+  const aba = (codigo: Modo) => `<button type="button" role="tab" class="aba-da-ficha" id="aba-${codigo}" aria-controls="painel-${codigo}"
             aria-selected="${codigo === modo}" tabindex="${codigo === modo ? 0 : -1}" data-modo="${codigo}">${TEXTOS[codigo].aba}</button>`;
   return `
-    <header class="topo-publico">
-      <a class="marca" href="/bem-vindo.html">${ICONES.balao}Idioma</a>
-    </header>
-    <main class="entrada" data-modo-atual="${modo}">
-      <div class="cartao-de-entrada">
-        ${montarQuadro(modo)}
-        <div class="lado-do-formulario">
-          <div class="abas-do-cartao" role="tablist" aria-label="Acesso">
-            ${aba('cadastro')}${aba('entrar')}
-            <span class="indicador" aria-hidden="true"></span>
-          </div>
-          ${montarFormulario('cadastro', modo === 'cadastro')}
-          ${montarFormulario('entrar', modo === 'entrar')}
+    <main class="tela-entrar entrada" data-modo-atual="${modo}">
+      ${montarFundo()}
+      <header class="topo-heroi">
+        ${montarMarca(PAGINAS.boasVindas, 'Maple Street, voltar para a apresentação')}
+        <span class="espaco"></span>
+        ${montarControles({ pagina: 'entrar' })}
+      </header>
+      <div class="entrar-envelope">
+        <div class="entrar-lado" aria-hidden="true">
+          <p class="entrar-frase" data-frase>${TEXTOS[modo].frase}</p>
+          <svg class="entrar-lia" data-personagem="lia" focusable="false"></svg>
         </div>
+        <article class="ficha">
+          <div class="ficha-selo" aria-hidden="true"><span>MAPLE ST.</span><b>correio</b></div>
+          <div class="abas-da-ficha" role="tablist" aria-label="Entrar ou criar conta">
+            ${aba('entrar')}${aba('cadastro')}
+          </div>
+          ${montarFormulario('entrar', modo === 'entrar')}
+          ${montarFormulario('cadastro', modo === 'cadastro')}
+        </article>
       </div>
-      <p class="rodape-publico"><a href="/bem-vindo.html">Conheça o Idioma</a></p>
     </main>`;
 }
 
@@ -219,10 +216,8 @@ export function ligarTelaDeEntrada(raiz: HTMLElement, dependencias: Dependencias
     }
     formulario(anterior).hidden = true;
     formulario(modo).hidden = false;
-    const balao = raiz.querySelector('[data-balao]');
-    const traducao = raiz.querySelector('[data-traducao]');
-    if (balao) balao.textContent = TEXTOS[modo].balao;
-    if (traducao) traducao.textContent = TEXTOS[modo].traducao;
+    const frase = raiz.querySelector('[data-frase]');
+    if (frase) frase.innerHTML = TEXTOS[modo].frase;
     dependencias.aoTrocarDeModo?.(modo);
   };
 
@@ -253,7 +248,7 @@ export function ligarTelaDeEntrada(raiz: HTMLElement, dependencias: Dependencias
       campo.type = mostrar ? 'text' : 'password';
       botao.setAttribute('aria-pressed', String(mostrar));
       botao.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
-      botao.innerHTML = `${mostrar ? ICONES.olhoFechado : ICONES.olho}<span>${mostrar ? 'Ocultar' : 'Mostrar'}</span>`;
+      botao.innerHTML = mostrar ? ICONES.olhoFechado : ICONES.olho;
     });
   });
 

@@ -1,6 +1,7 @@
-/** Endereços das páginas usados nos redirecionamentos da sessão. */
+/** Endereços das páginas usados nos links e nos redirecionamentos da sessão. */
 export const PAGINAS = {
   inicio: '/',
+  historico: '/historico.html',
   boasVindas: '/bem-vindo.html',
   entrar: '/entrar.html',
 } as const;

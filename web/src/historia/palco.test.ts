@@ -64,8 +64,8 @@ describe('Palco', () => {
 
   it.each([
     ['restaurante', 'garcom', '.cenario-mesa'],
-    ['saude', 'farmaceutico', '.cenario-cruz'],
-    ['trabalho', 'chefe', '.cenario-postits'],
+    ['saude', 'farmaceutico', '.cenario-balcao-farmacia'],
+    ['trabalho', 'chefe', '.cenario-mesa-trabalho'],
   ])('monta o cenário de %s com protagonista e dois figurantes', (tema, figurante, elementoCaracteristico) => {
     const raiz = criarRaiz();
 
@@ -76,6 +76,37 @@ describe('Palco', () => {
     expect(raiz.dataset.atores).toBe('3');
     const direita = [...raiz.querySelectorAll<HTMLElement>('.ator-direita')];
     expect(direita.map(ator => ator.style.getPropertyValue('--posicao'))).toEqual(['0', '1']);
+  });
+
+  it.each([
+    ['cafe', '.peca-quadro'],
+    ['restaurante', '.peca-quadros'],
+    ['saude', '.peca-cruz'],
+    ['trabalho', '.peca-postits'],
+  ])('o interior de %s tem janela com o céu da hora, luminária e peças próprias', (tema, peca) => {
+    const raiz = criarRaiz();
+
+    new Palco(raiz, participantes, tema);
+
+    expect(raiz.querySelector('.interior .peca-janela .janela-ceu rect[fill="url(#pi-ceu)"]')).not.toBeNull();
+    expect(raiz.querySelector('#pi-ceu .ceu-p1')).not.toBeNull();
+    expect(raiz.querySelector('.interior .lampada-luz')).not.toBeNull();
+    expect(raiz.querySelector(`.interior ${peca}`)).not.toBeNull();
+    // O móvel da frente fica fora do interior, por cima dos atores.
+    expect(raiz.querySelector('.interior .cenario-movel')).toBeNull();
+    expect(raiz.querySelector(':scope > .cenario-movel')).not.toBeNull();
+    // Cenário decorativo: nada dele vira texto para o leitor de tela.
+    expect([...raiz.querySelectorAll('.interior svg, .cenario-movel svg')].every(svg => svg.getAttribute('aria-hidden') === 'true')).toBe(true);
+  });
+
+  it('um tema sem interior próprio usa a loja genérica', () => {
+    const raiz = criarRaiz();
+
+    new Palco(raiz, participantes, 'aeroporto');
+
+    expect(raiz.classList.contains('palco-generico')).toBe(true);
+    expect(raiz.querySelector('.interior .peca-janela')).not.toBeNull();
+    expect(raiz.querySelectorAll('.ator')).toHaveLength(2);
   });
 
   it('marca o lugar de cada ator mantendo a ordem da API: o figurante, por último, fica na ponta', () => {

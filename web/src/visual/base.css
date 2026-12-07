@@ -1,0 +1,237 @@
+/* =====================================================================
+   Maple Street · base visual "Mundo vivo" (ADR 016)
+   Fontes: Young Serif (títulos e falas em inglês), Shrikhand (placas, marca, números de destaque),
+           Schibsted Grotesk (interface).
+   A hora do dia vive em html[data-hora] (visual/hora.ts) e troca os tokens abaixo.
+   Contraste AA de cada par texto/fundo conferido por cálculo (ver o ADR 016).
+   ===================================================================== */
+:root {
+  --f-titulo: "Young Serif", Georgia, serif;
+  --f-placa: "Shrikhand", "Young Serif", cursive;
+  --f-ui: "Schibsted Grotesk", "Segoe UI", system-ui, sans-serif;
+  --tinta: #26170E;
+  --papel-claro: #FFF8EC;
+  --placa-verde: #1F5A47;
+  --mostarda: #F2B33D;
+  --raio: 18px;
+  --ease-cine: cubic-bezier(.65, 0, .35, 1);
+  --ease-mola: cubic-bezier(.3, 1.5, .5, 1);
+  color-scheme: light;
+}
+
+/* ---------- paleta por hora ---------- */
+html[data-hora="manha"], html:not([data-hora]) {
+  --pagina: #FFF2E2; --cartao: #FFFBF4; --texto: #2B1A10; --suave: #6E4F3A; --linha: #EBCFB0;
+  --acento: #B4461E; --acento-txt: #FFFFFF; --acento-sombra: #6F2A10; --acento-forte: #A63F1A;
+  --ok: #1F7A4D; --ok-claro: #DDF2E3; --erro: #B23A26; --erro-claro: #FBE1D9;
+  --ceu-texto: #2B1A10; --ceu-texto-suave: #4F3627; --pilula-base: #FFF2E2;
+  --ceu-1: #86C1E6; --ceu-2: #C9E3EE; --ceu-3: #FFE2C2; --ceu-4: #FFC9A0;
+  --vidro: #CFE3EA; --luzes: 0; --postes: 0; --filtro: saturate(1.05) brightness(1.02);
+  --filtro-gente: none; --sombra-skew: -38deg; --sombra-op: .16;
+  --distante: #AFC2D3; --fundo: #E7C4A6; --fundo-janela: #F8E6D2; --janela-apagada: #F8E6D2;
+  --astro-x: 14%; --astro-y: 62%; --astro-cor: #FFD9A0; --astro-tam: 70px;
+}
+html[data-hora="tarde"] {
+  --pagina: #FBF0DD; --cartao: #FFFCF5; --texto: #241710; --suave: #6A4F3D; --linha: #E7D0B2;
+  --acento: #A8322A; --acento-txt: #FFFFFF; --acento-sombra: #5F1610; --acento-forte: #A8322A;
+  --ok: #1F7A4D; --ok-claro: #DDF2E3; --erro: #B23A26; --erro-claro: #FBE1D9;
+  --ceu-texto: #0B1C2B; --ceu-texto-suave: #14324A; --pilula-base: #FBF0DD;
+  --ceu-1: #4FA3DD; --ceu-2: #86C6EB; --ceu-3: #CDEAF4; --ceu-4: #E4F3F8;
+  --vidro: #BFDDEB; --luzes: 0; --postes: 0; --filtro: none;
+  --filtro-gente: none; --sombra-skew: 8deg; --sombra-op: .2;
+  --distante: #9EB8CE; --fundo: #D9B394; --fundo-janela: #EFD9C2; --janela-apagada: #EFD9C2;
+  --astro-x: 72%; --astro-y: 12%; --astro-cor: #FFF3C4; --astro-tam: 62px;
+}
+html[data-hora="entardecer"] {
+  --pagina: #FBE6D8; --cartao: #FFF8F2; --texto: #2A1418; --suave: #6E434A; --linha: #EDC6B8;
+  --acento: #9C2552; --acento-txt: #FFFFFF; --acento-sombra: #55102C; --acento-forte: #9C2552;
+  --ok: #1D7048; --ok-claro: #DDF2E3; --erro: #A8321F; --erro-claro: #FBE1D9;
+  --ceu-texto: #FFF6EA; --ceu-texto-suave: #FFE0D0; --pilula-base: #2A1E4E;
+  --ceu-1: #2E2F6E; --ceu-2: #64367A; --ceu-3: #C2555F; --ceu-4: #FFB65E;
+  --vidro: #F5C49B; --luzes: .55; --postes: .7; --filtro: sepia(.22) saturate(1.25) brightness(.9) hue-rotate(-8deg);
+  --filtro-gente: sepia(.15) saturate(1.1) brightness(.95); --sombra-skew: 52deg; --sombra-op: .28;
+  --distante: #7E4C78; --fundo: #B45F6B; --fundo-janela: #FFC28E; --janela-apagada: #8A4656;
+  --astro-x: 80%; --astro-y: 64%; --astro-cor: #FFB25E; --astro-tam: 96px;
+}
+html[data-hora="noite"] {
+  --pagina: #14112A; --cartao: #221D42; --texto: #F7EEDC; --suave: #C4B9DE; --linha: #3B3470;
+  --acento: #F2B33D; --acento-txt: #1E1406; --acento-sombra: #8A5A0E; --acento-forte: #FFD27A;
+  --ok: #57C98A; --ok-claro: #17362A; --erro: #FF8A70; --erro-claro: #3D1C1E;
+  --ceu-texto: #F7EEDC; --ceu-texto-suave: #C9C2E6; --pilula-base: #14112A;
+  --ceu-1: #080C26; --ceu-2: #141B48; --ceu-3: #27295F; --ceu-4: #27295F;
+  --vidro: #2A3463; --luzes: 1; --postes: 1; --filtro: brightness(.5) saturate(.8) hue-rotate(8deg);
+  --filtro-gente: brightness(.72) saturate(.85); --sombra-skew: 0deg; --sombra-op: .05;
+  --distante: #1E2550; --fundo: #2C2D5E; --fundo-janela: #FFD27A; --janela-apagada: #232452;
+  --astro-x: 76%; --astro-y: 13%; --astro-cor: #FFF4CF; --astro-tam: 54px;
+  color-scheme: dark;
+}
+
+/* ---------- base ---------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--f-ui); color: var(--texto); background: var(--pagina); font-size: 16px; line-height: 1.4;
+  transition: background-color .8s ease, color .8s ease; -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+h1, h2, h3 { font-weight: 400; }
+.icone { display: block; flex: none; width: 1em; height: 1em; }
+:focus-visible { outline: 3px solid var(--mostarda); outline-offset: 3px; border-radius: 8px; }
+html[data-hora="noite"] :focus-visible { outline-color: #FFFFFF; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---------- marca: a placa da rua é o logotipo ---------- */
+.marca { display: inline-flex; align-items: center; flex: none; text-decoration: none; color: inherit; border-radius: 10px; }
+.marca svg { height: 34px; width: auto; display: block; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .18)); }
+@media (min-width: 900px) { .marca svg { height: 42px; } }
+
+/* ---------- botões ---------- */
+.botao {
+  --b-bg: var(--acento); --b-txt: var(--acento-txt); --b-sombra: var(--acento-sombra);
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 52px; padding: 0 22px 0 24px; border: 0; border-radius: 999px;
+  background: var(--b-bg); color: var(--b-txt); text-decoration: none; text-align: center;
+  font-family: var(--f-ui); font-weight: 800; font-size: 16px; line-height: 1.15; letter-spacing: .01em;
+  box-shadow: 0 4px 0 var(--b-sombra), 0 10px 22px -10px var(--b-sombra);
+  transition: transform .12s ease, box-shadow .12s ease, background-color .8s;
+  position: relative; isolation: isolate;
+}
+.botao::before { /* costura do toldo: listra fina tracejada por dentro */
+  content: ""; position: absolute; inset: 5px; border-radius: inherit; pointer-events: none;
+  border: 1.5px dashed color-mix(in srgb, var(--b-txt) 38%, transparent);
+}
+.botao:hover { transform: translateY(-1px); box-shadow: 0 5px 0 var(--b-sombra), 0 14px 24px -10px var(--b-sombra); }
+.botao:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--b-sombra); }
+.botao .seta-circ { width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--b-txt) 18%, transparent); }
+.botao .seta-circ .icone { width: 16px; height: 16px; }
+.botao:disabled, .botao[aria-disabled="true"] { opacity: .5; cursor: not-allowed; transform: none; box-shadow: 0 2px 0 var(--b-sombra); }
+.botao-ghost { --b-bg: transparent; --b-txt: var(--texto); --b-sombra: transparent; border: 2px solid var(--linha); box-shadow: none; }
+.botao-ghost::before { display: none; }
+.botao-ghost:hover { box-shadow: none; background: color-mix(in srgb, var(--texto) 6%, transparent); }
+.botao-papel { --b-bg: var(--papel-claro); --b-txt: var(--tinta); --b-sombra: var(--tinta); }
+.botao-pequeno {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px;
+  border: 2px solid var(--texto); background: transparent; color: var(--texto); text-decoration: none;
+  font-size: 13px; font-weight: 800; white-space: nowrap;
+}
+.botao-pequeno:hover { background: var(--texto); color: var(--pagina); }
+.botao-pequeno .icone { width: 14px; height: 14px; }
+
+/* ---------- pílulas do topo (sobre o céu por padrão) ---------- */
+.controles { display: flex; align-items: center; gap: 8px; }
+.pilula {
+  display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--ceu-texto) 28%, transparent);
+  background: color-mix(in srgb, var(--pilula-base) 70%, transparent); color: var(--ceu-texto);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap;
+}
+.pilula:hover { background: color-mix(in srgb, var(--pilula-base) 88%, transparent); }
+.pilula .icone { width: 18px; height: 18px; }
+.pilula .icone-hora { display: grid; }
+.pilula-forte { background: var(--papel-claro); color: var(--tinta); border-color: var(--tinta); box-shadow: 0 3px 0 var(--tinta); }
+.pilula-forte:hover { background: #FFFFFF; }
+.botao-conta { padding: 0 4px; }
+.botao-conta .inicial {
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--placa-verde);
+  color: #FFFFFF; font-family: var(--f-titulo); font-size: 16px; line-height: 1; border: 2px solid #F4EAD2;
+}
+/* Pílulas sobre o papel (topo do histórico), não sobre o céu. */
+.sobre-papel .pilula { color: var(--texto); border-color: var(--linha); background: var(--cartao); -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* Celular: a hora só com o ícone e os atalhos só com ícone, para caber histórico e conta. */
+@media (max-width: 420px), (orientation: landscape) and (max-height: 520px) {
+  .pilula .rotulo-longo, .pilula .rotulo-auto { display: none; }
+}
+@media (max-width: 420px) {
+  .botao-hora .rotulo-hora { display: none; }
+  .botao-hora { padding-inline: 10px; }
+}
+
+/* ---------- menus (hora e conta) ---------- */
+.caixa-menu { position: relative; }
+.menu {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; min-width: 230px; max-width: calc(100vw - 32px); padding: 8px;
+  border-radius: 16px; background: var(--cartao); color: var(--texto); border: 1.5px solid var(--linha);
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .45);
+}
+.menu[hidden] { display: none; }
+.menu p { margin: 4px 8px 8px; font-size: 13px; line-height: 1.4; color: var(--suave); overflow-wrap: anywhere; }
+.menu p b { color: var(--texto); }
+.menu button, .menu .item-menu {
+  display: flex; width: 100%; align-items: center; gap: 10px; padding: 10px; border: 0; border-radius: 10px;
+  background: none; color: var(--texto); text-align: left; text-decoration: none; font-size: 15px; font-weight: 600;
+}
+.menu button:hover, .menu .item-menu:hover { background: color-mix(in srgb, var(--texto) 7%, transparent); }
+.menu [role="radio"][aria-checked="true"] { background: color-mix(in srgb, var(--acento) 16%, transparent); font-weight: 800; }
+.menu .item-menu[aria-current="page"] { font-weight: 800; background: color-mix(in srgb, var(--texto) 7%, transparent); }
+.menu .item-menu .icone { width: 18px; height: 18px; }
+.menu .sair { color: var(--erro); font-weight: 700; }
+.menu .sair:disabled { opacity: .7; cursor: progress; }
+.bolinha { width: 18px; height: 18px; border-radius: 50%; flex: none; border: 1.5px solid rgba(0, 0, 0, .15); }
+
+/* ---------- cartões, olhos, selos ---------- */
+.cartao { background: var(--cartao); border: 2px solid var(--linha); border-radius: var(--raio); padding: 18px; transition: background-color .8s, border-color .8s; }
+.olho { display: block; font-family: var(--f-ui); font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.olho-pagina { color: var(--acento-forte); }
+.selo {
+  display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px; border-radius: 6px;
+  font-size: 11px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; background: var(--mostarda); color: #2A1A06; transform: rotate(-3deg);
+}
+.selo .icone { width: 11px; height: 11px; }
+.selo-concluido { background: var(--ok); color: #FFFFFF; }
+html[data-hora="noite"] .selo-concluido { color: #0C2116; }
+
+/* ---------- céu (rua, apresentação, entrar) ---------- */
+.ceu, .ceu-camada { position: absolute; inset: 0; }
+.ceu { overflow: hidden; }
+.ceu-camada { opacity: 0; transition: opacity 1.2s ease; }
+html[data-hora="manha"] .ceu-manha, html:not([data-hora]) .ceu-manha, html[data-hora="tarde"] .ceu-tarde,
+html[data-hora="entardecer"] .ceu-entardecer, html[data-hora="noite"] .ceu-noite { opacity: 1; }
+.ceu-manha { background: linear-gradient(180deg, #86C1E6 0%, #C9E3EE 42%, #FFE2C2 74%, #FFC9A0 100%); }
+.ceu-tarde { background: linear-gradient(180deg, #4FA3DD 0%, #86C6EB 48%, #CDEAF4 100%); }
+.ceu-entardecer { background: linear-gradient(180deg, #2E2F6E 0%, #64367A 40%, #C2555F 66%, #FFB65E 88%, #FFD48A 100%); }
+.ceu-noite { background: radial-gradient(120% 60% at 76% 10%, #2A3374 0%, transparent 60%), linear-gradient(180deg, #080C26 0%, #141B48 55%, #27295F 100%); }
+.astro {
+  position: absolute; left: var(--astro-x); top: var(--astro-y); width: var(--astro-tam); aspect-ratio: 1; border-radius: 50%;
+  background: var(--astro-cor); translate: -50% -50%; overflow: hidden;
+  box-shadow: 0 0 0 14px color-mix(in srgb, var(--astro-cor) 30%, transparent), 0 0 80px 30px color-mix(in srgb, var(--astro-cor) 55%, transparent);
+  transition: left 1.4s var(--ease-cine), top 1.4s var(--ease-cine), width 1.4s, background-color 1.4s, box-shadow 1.4s;
+}
+html[data-hora="noite"] .astro { background: radial-gradient(circle at 36% 38%, #FFF8DE 0 52%, #EDE0B0 53% 100%); }
+html[data-hora="noite"] .astro::after { /* lua crescente: a sombra do céu morde o disco */
+  content: ""; position: absolute; inset: -4% -4% 4% 30%; border-radius: 50%; background: #1A2155; transform: translate(22%, -14%);
+}
+.estrelas { position: absolute; inset: 0 0 40% 0; opacity: 0; transition: opacity 1.2s; }
+html[data-hora="noite"] .estrelas { opacity: 1; }
+html[data-hora="entardecer"] .estrelas { opacity: .25; }
+.estrelas i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #FFF6DC; box-shadow: 0 0 6px #FFF6DC; animation: cintilar 3.2s ease-in-out infinite; }
+.estrelas i.pequena { width: 2px; height: 2px; }
+@keyframes cintilar { 50% { opacity: .25; } }
+.nuvem { position: absolute; left: 0; height: 28px; border-radius: 999px; background: #FFFFFF; opacity: .9; animation: derivar linear infinite; will-change: transform; }
+.nuvem::before, .nuvem::after { content: ""; position: absolute; background: inherit; border-radius: 50%; }
+.nuvem::before { width: 46%; aspect-ratio: 1; left: 16%; bottom: 40%; }
+.nuvem::after { width: 34%; aspect-ratio: 1; left: 50%; bottom: 30%; }
+html[data-hora="entardecer"] .nuvem { background: #FFB7A0; opacity: .75; }
+html[data-hora="noite"] .nuvem { background: #39407A; opacity: .55; }
+@keyframes derivar { from { transform: translateX(-30vw); } to { transform: translateX(130vw); } }
+
+/* ---------- avisinho (toast) ---------- */
+.aviso-flutuante {
+  position: fixed; z-index: 90; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); translate: -50% 20px; opacity: 0; pointer-events: none;
+  width: max-content; max-width: min(92vw, 460px); padding: 12px 16px; border-radius: 14px; background: #26170E; color: #FFF6E6;
+  font-size: 14.5px; line-height: 1.4; box-shadow: 0 16px 40px -12px rgba(0, 0, 0, .5); transition: opacity .25s, translate .3s;
+}
+.aviso-flutuante.visivel { opacity: 1; translate: -50% 0; }
+
+/* ---------- página de erro (API fora do ar) ---------- */
+.erro-pagina { max-width: 520px; margin: 0 auto; padding: 72px 20px; text-align: center; }
+.erro-pagina h1 { margin: 0 0 10px; font-family: var(--f-titulo); font-size: 30px; line-height: 1.1; }
+.erro-pagina p { margin: 0 0 22px; color: var(--suave); line-height: 1.5; overflow-wrap: anywhere; }
+
+/* ---------- movimento reduzido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .2s !important; }
+  .nuvem { animation: none !important; display: none; }
+}

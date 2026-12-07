@@ -10,32 +10,31 @@ Dependência de execução: GSAP 3, sob a licença "Standard no charge" (gratuit
 
 | Pasta/arquivo | Responsabilidade |
 |---|---|
-| `src/main.ts` | Ponto de entrada da tela inicial: confere a sessão, busca os dados e monta a tela |
+| `src/main.ts` | Ponto de entrada da rua (tela inicial): confere a sessão, busca os dados, monta e liga a tela |
+| `src/visual/` | **Base visual "Mundo vivo"** ([ADR 016](../decisoes/016-identidade-visual-mundo-vivo-e-nome-maple-street.md)), compartilhada pelas telas: `base.css` (tokens por hora do dia, fontes, botões, pílulas, cartões, menus, céu, aviso, movimento reduzido), `hora.ts` (`RelogioDaRua`, `horaDoRelogio`, `lerModoDaHora`, `HORAS`), `marca.ts` (a placa "Maple Street"), `controles.ts` (pílulas do topo: seletor de hora, atalhos, conta com "Sair" — `montarControles`, `ligarControles`) |
+| `src/rua/` | A cena da Maple Street: `predios.ts` (fachadas grandes, loja genérica, obra, casas, miniaturas; `fachadaDoTema` e `fachadaDaObra` para a história), `composicao.ts` (ordem e posição dos lugares, primeiro plano), `rolagem.ts` (contas puras da escala e da rolagem), `cena.ts` (`montarCena`, `CenaDaRua`: parallax, setas, arrastar, roda), `moradores.ts` (moradores do kit e os cumprimentos), `lojas.ts` (cor, botão e voz de cada loja), `rua.css` |
 | `src/api/tipos.ts` | Tipos das respostas da API (espelham os DTOs da Aplicação) |
 | `src/api/cliente.ts` | Chamadas HTTP à API; sessão (`exigirSessao`, `consultarSessao`, `criarConta`, `entrar`, `sair`) e o redirecionamento central no 401 (`SemSessaoErro`) |
-| `src/telas/inicio.ts` | Monta a tela inicial em cards (`montarTelaInicial`, `descreverProgresso`) |
-| `src/telas/historico.ts` | Monta a tela de Histórico (`montarTelaDoHistorico`) |
-| `src/telas/fachadas.ts` | Registro visual dos temas: fachada SVG, cor e céu de cada tema (`aparenciaDoTema`, `montarFachada`), a loja genérica para tema desconhecido e o prédio em obra do próximo nível (`montarObra`) — ver [ADR 014](../decisoes/014-identidade-visual-rua-ilustrada.md) |
-| `src/util/icones.ts` | Ícones de interface em SVG (`ICONES`: casa, relógio, brilho, reforço, play, certo, x, som, devagar, balão, sair, usuário, cadeado, olho, olho fechado, seta, abaixo, alerta) |
-| `src/telas/avatares.ts` | Monta o rosto dos personagens do kit nos `<svg data-avatar>` da tela inicial (`montarAvatares`) |
-| `src/telas/navegacao.ts` | Barra de navegação (`montarNavegacao`), comum à tela inicial e ao Histórico, com o botão da conta e o menu "Sair" (`ligarMenuDaConta`) |
-| `src/telas/bem-vindo.ts` | Monta a página pública de apresentação (`montarApresentacao`) |
-| `src/telas/entrar.ts` | Entrar / criar conta: validação (`validarNomeDeUsuario`, `validarSenha`, `MENSAGENS`), marcação (`montarTelaDeEntrada`) e comportamento (`ligarTelaDeEntrada`, com as chamadas à API injetadas) |
+| `src/telas/inicio.ts`, `inicio.css` | A rua: topo com saudação, cena e balcão (`montarTelaInicial`, `ligarTelaInicial`, `montarCartaoDaLoja`, `descreverProgresso`, `juntarNomes`, `montarPreparando`) |
+| `src/telas/historico.ts`, `historico.css` | "Seus passeios" (`montarTelaDoHistorico`, `rotuloDoDia`, `horaDaJogada`) |
+| `src/telas/bem-vindo.ts`, `bem-vindo.css` | Apresentação pública (`montarApresentacao`, `VIZINHOS`) |
+| `src/telas/entrar.ts`, `entrar.css` | Entrar / criar conta: validação (`validarNomeDeUsuario`, `validarSenha`, `MENSAGENS`), marcação (`montarTelaDeEntrada`) e comportamento (`ligarTelaDeEntrada`, com as chamadas à API injetadas) |
+| `src/telas/erro.ts` | Página de erro das telas do app (API fora do ar) |
+| `src/telas/avatares.ts` | Monta o rosto dos personagens do kit nos `<svg data-avatar>`, com o recorte na escala de cada ficha (`montarAvatares`, `recorteDoRosto`) |
 | `src/telas/elenco-animado.ts` | Personagens decorativos do kit (`svg[data-personagem]`) que respiram, piscam e acenam, respeitando `prefers-reduced-motion` (`montarElencoAnimado`) |
+| `src/util/icones.ts` | Ícones de interface em SVG (`ICONES`) |
 | `src/util/navegar.ts` | `irPara` (troca de página com `location.replace`) e os endereços em `PAGINAS` |
-| `src/publico.css` | Estilos das duas páginas públicas (apresentação e entrar) |
 | `src/util/html.ts` | `escaparHtml`: todo texto vindo da API passa por aqui antes de virar HTML |
-| `src/estilos.css` | Tokens da identidade "Rua ilustrada" (paleta e fontes, comuns a todas as páginas), tela inicial, Histórico, navegação e páginas de erro |
 | `src/personagens/` | Kit de personagens SVG + GSAP (ver [personagens.md](personagens.md)) |
-| `vitrine.html`, `src/vitrine.ts` | Vitrine do elenco, segunda entrada do Vite |
-| `src/historia/` | Tela da história: motor, palco, voz, interações, registro da tentativa (ver [historia.md](historia.md)) |
-| `historia.html`, `src/historia.ts` | Página da história, terceira entrada do Vite (pelo tema, avisa antes de rejogar uma história já jogada — ver [historia.md](historia.md)). Abre a próxima história de um tema (`?tema=<codigo>`) ou uma história específica para rejogar (`?id=<id>`) |
-| `historico.html`, `src/historico.ts` | Página do Histórico, quarta entrada do Vite |
+| `vitrine.html`, `src/vitrine.ts`, `src/vitrine.css` | Vitrine do elenco, segunda entrada do Vite (na base `visual/`, com a hora do dia) |
+| `src/historia/` | Tela da história: motor, palco com o interior das lojas, voz, interações, resumo e registro da tentativa (ver [historia.md](historia.md)) |
+| `historia.html`, `src/historia.ts` | Página da história, terceira entrada do Vite. Abre a próxima história de um tema (`?tema=<codigo>`) ou uma história específica para rejogar (`?id=<id>`) |
+| `historico.html`, `src/historico.ts` | Página do histórico, quarta entrada do Vite |
 | `bem-vindo.html`, `src/bem-vindo.ts` | Página pública de apresentação (entrada `bemVindo` do Vite) |
 | `entrar.html`, `src/entrar.ts` | Página pública de entrar / criar conta (`?modo=cadastro` ou `?modo=entrar`), entrada `entrar` do Vite |
-| `public/favicon.svg` | Ícone de todas as páginas (balão de fala tijolo `#B5402A`), copiado como está para a raiz do build |
+| `public/favicon.svg` | Ícone de todas as páginas: a folha de bordo mostarda sobre o verde da placa |
 
-O cartão "Continuar" e as lojas (temas) com história levam a `historia.html?tema=<codigo>`; o botão "Jogar de novo" do Histórico leva a `historia.html?id=<id>`.
+O botão do cartão da loja (no balcão da rua) leva a `historia.html?tema=<codigo>`; o "Jogar de novo" do histórico leva a `historia.html?id=<id>`. Todas as páginas aceitam `?hora=manha|tarde|entardecer|noite|auto` para conferir uma hora sem esperar por ela.
 
 ## Desenvolvimento
 
@@ -67,79 +66,71 @@ Quem sobe o Vite no F5 é o `Idioma.Api` (SpaProxy, ver [api.md](api.md#f5-unico
 
 Tamanhos de referência conferidos a cada mudança de layout (Edge headless com viewport exato): desktop 1920×1080, tablet 768×1024, celular 360×740 e 390×844, celular deitado 844×390, 740×360 e 932×430.
 
-- **Tela da história:** ocupa `100dvh` e só o histórico rola — a página nunca rola (`documentElement.scrollHeight == innerHeight`). Em pé é uma coluna (barra, palco, histórico, rodapé); com pouca altura em paisagem (`(orientation: landscape) and (max-height: 520px)`) vira duas colunas, palco à esquerda e histórico + rodapé à direita. As regras de "tela larga" usam `(min-width: 720px) and (min-height: 521px)`, para não valerem no celular deitado. Detalhes em [historia.md](historia.md#responsividade-historiacss).
+- **Tela da história:** ocupa `100dvh` e só a conversa (e o resumo, por cima dela) rola — a página nunca rola (`documentElement.scrollHeight == innerHeight`). Em pé é uma coluna (barra, palco, conversa, rodapé); no desktop (`(min-width: 900px) and (min-height: 521px)`) e com pouca altura em paisagem (`(orientation: landscape) and (max-height: 520px)`) vira duas colunas, palco à esquerda e conversa + rodapé à direita. Detalhes em [historia.md](historia.md#responsividade-historiacss).
 - Conteúdo `position: absolute` dentro de uma área de rolagem precisa de um ancestral posicionado dentro dela (ex.: os `.sr-only` das traduções no `.historico`), senão estica o documento.
-- **Tela inicial, Histórico e vitrine:** páginas de rolagem normal; sem rolagem horizontal em nenhum dos tamanhos. A tela inicial tem três faixas: celular (< 600 px, 2 lojas por linha), tablet (4 lojas por linha) e desktop (≥ 1024 px, duas colunas); a navegação vai do rodapé para o topo a partir de 900 px.
+- **Rua, histórico, apresentação, entrar e vitrine:** páginas de rolagem normal; a rua rola de lado só dentro da cena (a página nunca rola de lado).
 - A entrega 11 (identidade visual) foi conferida em 390×844, 360×740, 844×390, 768×1024 e 1366×800.
+- A entrega 14, etapa 2 (história e resumo no "Mundo vivo"), jogou as 4 histórias-base inteiras em 390×844, 844×390 e 1366×800, de manhã e à noite (abertura, fala, cada tipo de interação, acerto, erro, aviso de já jogada e resumo), com uma API e um banco próprios de verificação: `scrollHeight == innerHeight` e sem rolagem horizontal em todos os momentos.
+- A entrega 14 ("Mundo vivo", etapa 1) conferiu a rua (inclusive nas duas pontas), o histórico, a apresentação, o entrar e os menus em 360×740, 390×844, 844×390, 768×1024 e 1366×800, nas quatro horas, com uma API e um banco próprios de verificação; sem rolagem horizontal em nenhum. A rua no celular deitado vira duas colunas (cena à esquerda, balcão rolável à direita); no tablet o balcão tem duas colunas e no desktop, três.
 - A entrega 13 (contas) conferiu a apresentação, o entrar/criar conta (vazio, com erros, carregando) e o menu da conta em 390×844, 360×740, 844×390 e 1366×800, com uma API falsa que simulava o contrato de contas.
 
 ## Segurança
 
 Todo texto vindo da API é escapado com `escaparHtml` antes de entrar no HTML, para que um nome ou descrição nunca vire código na página.
 
-## Identidade visual
+## Identidade visual "Mundo vivo"
 
-Desde a entrega 11 o front segue a identidade **"Rua ilustrada"** ([ADR 014](../decisoes/014-identidade-visual-rua-ilustrada.md)): cada tema é uma loja da Maple Street, com fachada em SVG; papel quente `#FBF3E6`, tinta `#2A1F17`, tijolo `#B5402A` (ações), mostarda `#E8A93B` (progresso e destaques) e uma cor por tema; **Fraunces** nos títulos, números e falas em inglês, **Figtree** na interface (Google Fonts, carregadas em todas as páginas). Os tokens ficam no `:root` de `estilos.css` e valem para a história e a vitrine.
+Desde a entrega 14 ([ADR 016](../decisoes/016-identidade-visual-mundo-vivo-e-nome-maple-street.md)) o produto se chama **Maple Street** na interface, e todas as páginas — rua, histórico, apresentação, entrar, a tela da história com o resumo (etapa 2) e a vitrine — seguem a direção "Mundo vivo" (protótipo aprovado em `prototipos/mundo-vivo.html`, fora do build). O visual anterior (`estilos.css`, as fachadas pequenas de `telas/fachadas.ts`, Fraunces e Figtree) foi aposentado.
 
-As fachadas, a cor e o céu de cada tema vêm de `aparenciaDoTema(codigo)` (`src/telas/fachadas.ts`); um tema sem fachada registrada cai na loja genérica. O passo a passo para desenhar a fachada de um tema novo está no ADR 014. O protótipo das três direções avaliadas fica em `prototipos/design-direcoes-visuais.html` (fora do build).
+### Base visual (`src/visual/`)
 
-## Tela inicial
+- **Importar** `./visual/base.css` no ponto de entrada da página; no `<head>` do HTML, o mesmo `<link>` de fontes de `index.html` (Young Serif, Shrikhand, Schibsted Grotesk) e `data-hora="manha"` no `<html>`.
+- **Hora:** `const relogio = new RelogioDaRua().iniciar()` aplica `html[data-hora]` (por `?hora=`, escolha guardada em `localStorage` — chave `maple-street.hora` — ou relógio: manhã 5h–11h29, tarde até 16h59, fim de tarde até 18h59, noite) e reavalia a cada minuto; `relogio.aoMudar((hora, modo) => …)` para o que muda com a hora; `relogio.escolher(modo)` guarda a escolha e tira o `?hora=` da URL.
+- **Tokens** (redefinidos por hora): `--pagina`, `--cartao`, `--texto`, `--suave`, `--linha`, `--acento`, `--acento-txt`, `--acento-sombra`, `--acento-forte` (acento usado como texto), `--ok`, `--ok-claro`, `--erro`, `--erro-claro`, `--ceu-texto`, `--ceu-texto-suave`, `--pilula-base`, `--ceu-1`…`--ceu-4`, `--vidro`, `--luzes`, `--postes`, `--filtro`, `--filtro-gente`, `--sombra-skew`, `--sombra-op`, `--distante`, `--fundo`, `--fundo-janela`, `--janela-apagada`, `--astro-*`. Fixos: `--f-titulo`, `--f-placa`, `--f-ui`, `--tinta`, `--papel-claro`, `--placa-verde`, `--mostarda`, `--raio`, `--ease-cine`, `--ease-mola`.
+- **Peças:** `.botao` (+ `.seta-circ`, `.botao-ghost`, `.botao-papel`), `.botao-pequeno`, `.pilula` (`.sobre-papel .pilula` fora do céu), `.cartao`, `.olho`/`.olho-pagina`, `.selo`/`.selo-concluido`, `.menu`, `.aviso-flutuante`, `.erro-pagina`, céu (`.ceu-camada.ceu-manha|ceu-tarde|ceu-entardecer|ceu-noite`, `.astro`, `.estrelas`, `.nuvem`), `.sr-only`, e o `prefers-reduced-motion` global.
+- **Topo:** `montarMarca(href, rotulo)` e `montarControles({ pagina, nome })` + `ligarControles(raiz, { relogio, aoSair })`.
+- **Contraste:** os pares texto/fundo foram conferidos por cálculo nas quatro horas (ADR 016); uma cor nova sobre `--cartao`/`--pagina` precisa de ≥ 4,5:1 nas quatro.
 
-Implementa a direção 1 do protótipo. Ordem no celular: saudação, Continuar, nível, a rua, próximo nível. No desktop (≥ 1024 px) vira duas colunas — à esquerda a saudação, o Continuar em destaque e a rua em 4 lojas; à direita o nível e o próximo nível (`.lado`, que no celular é `display: contents`). De 600 px em diante a rua tem 4 lojas por linha; abaixo, 2.
+### A rua (tela inicial, `index.html`)
 
-- **Saudação:** placa "MAPLE ST.", "Olá, {nome}! *Bora passear?*" e os chips do nível ("A2 · Básico"), do XP total e de quantas palavras precisam de reforço.
-- **Cartão "Continuar":** a próxima história sugerida (`continuar` do `InicioDto`) com a fachada do tema sobre o céu do tema, o rótulo "Continuar · {tema}" na cor do tema, o título, os avatares dos personagens montados pelo kit e o botão "Jogar"; no desktop mostra também a `descricao` do tema. Só aparece quando a API devolve um tema sugerido. A legenda junta os nomes dos personagens com `juntarNomes` (`inicio.ts`) — "Lia", "Lia e Marcus" ou, com três ou mais, "Lia, Maya e Mrs. Carter" (vírgulas e "e" antes do último).
-- **Progresso do nível:** "N de M lugares concluídos" e uma barra em segmentos, um por tema, cada um na cor do tema e preenchido conforme o progresso nele (`role="progressbar"` com a porcentagem de temas concluídos).
-- **A rua ("A rua do A2"):** uma loja por tema do nível, na ordem de `Tema.Ordem`, com a fachada, o nome, uma barra na cor do tema e o texto de `descreverProgresso` — "Em breve" (sem história-base ainda), "Nenhuma ainda" (tem história, zero tentativas), "X/N · Y% de acerto" (em andamento) ou "Concluído · Y%". Selos: **NOVA** (tem história e nenhuma jogada) e **CONCLUÍDO**. Só os temas com história (`temHistoria`) são links; os demais ficam com `aria-disabled` e a fachada esmaecida. Desde 2026-12-05, quando o tema vem com `preparandoHistoria` (a reserva está preparando a próxima história — ver [ADR 012](../decisoes/012-reserva-em-segundo-plano.md)), o corpo da loja ganha o aviso **"Preparando uma história nova…"** (`montarPreparando`, `.preparando`): uma pílula mostarda-clara com três pontos tijolo que pulam em sequência (`@keyframes preparando`; parados com `prefers-reduced-motion`), os pontos com `aria-hidden` e o texto dentro do link (lido junto com o nome do tema). O cartão "Continuar" mostra o mesmo aviso abaixo do título quando `continuar.preparandoHistoria`.
-- **Próximo nível** (`proximoNivel` do `InicioDto`, `montarProximoNivel`): o prédio em obra com a faixa EM BREVE, sempre sem link (`aria-disabled`), em dois estados — bloqueado ("Em breve · conclua os 4 lugares do A2") ou liberado ("Liberado — em breve"). O B1 ainda não tem conteúdo nenhum nos dois casos. Não aparece quando o nível atual já é o último (`proximoNivel` nulo).
-- **Barra de navegação** (`montarNavegacao`, comum ao Histórico): abas Início (casa) e Histórico (relógio), a ativa em tijolo com `aria-current="page"`. Fixa no rodapé no celular (baixa, com ícone ao lado do rótulo, no celular deitado); a partir de 900 px vira a barra do topo, com a marca "Idioma".
+- **Topo sobre o céu:** a marca, o seletor de hora (no celular, só o ícone), o atalho "Passeios" e a conta (inicial; menu com "Conectado como …", "A rua" com `aria-current="page"`, "Seus passeios" e **Sair**). Saudação pela hora com o nome da API ("Bom dia, Natan! *O Marcus já passou o café.*") e o relógio ("Maple Street · 7h40"; "Maple Street · noite" quando a hora foi escolhida).
+- **Cena:** casas, as lojas dos temas (fachadas grandes; tema sem fachada própria → loja genérica) e a obra do próximo nível, com parallax, luzes acesas no fim de tarde e à noite e moradores do kit parados na calçada (piscam, respiram; de vez em quando um acena e cumprimenta em inglês). Setas e arrastar/roda presos às pontas; a seta some na ponta. Cada loja é um botão com o progresso no nome acessível ("Café: 2/3 · 85% de acerto. Mostrar no balcão", com ", preparando uma história nova" quando a reserva prepara uma); no foco pelo teclado aparece a plaquinha.
+- **Balcão:** o cartão da loja escolhida (abre no tema sugerido pela API, senão no primeiro com história) — nome e selo (**Nova**/**Concluído**), título da história sugerida (ou a descrição do tema), a voz da loja na hora do dia, "Preparando uma história nova…" (pontos animados, parados com movimento reduzido), o trilho de progresso (`role="progressbar"`), `descreverProgresso` ("Em breve", "Nenhuma ainda", "X/N · Y% de acerto", "Concluído · Y%"), o botão para `historia.html?tema=<codigo>` (sem link quando o tema ainda não tem história) e os rostos do elenco; o cartão do nível (lugares concluídos, segmentos por tema, XP, palavras para reforçar); a obra do próximo nível (bloqueado: "Em breve · conclua os N lugares do A2 e a obra abre."; liberado: "Liberado — em breve…"; sempre sem link). Tocar na obra mostra o próximo nível no cartão e um aviso.
 
-A barra de progresso de uma loja é `historiasConcluidas / minimoDeHistorias` (ou 1 quando `concluido`), sem considerar o acerto médio — ver a limitação conhecida no [ADR 009](../decisoes/009-progresso-calculado-das-tentativas.md): com o mínimo de histórias atingido e acerto abaixo do mínimo, a barra aparece cheia sem o tema estar de fato concluído.
+A barra de progresso de uma loja é `historiasConcluidas / minimoDeHistorias` (ou cheia quando `concluido`), sem considerar o acerto médio — ver a limitação conhecida no [ADR 009](../decisoes/009-progresso-calculado-das-tentativas.md).
 
-Os avatares (`montarAvatares`, `src/telas/avatares.ts`) recortam o rosto do kit de personagens no viewBox do SVG (`RECORTE_DO_ROSTO`, hoje `'95 40 170 170'`) e são montados depois que a tela inicial já está no DOM — o kit mede o SVG renderizado (ver [personagens.md](personagens.md)).
+### Histórico (`historico.html`)
 
-## Histórico
-
-`historico.html` (`montarTelaDoHistorico(dados, agora)`) mostra "Seus passeios pela Maple Street": um resumo (quantas histórias, acerto médio somando acertos e interações de todas, XP) e as jogadas de todos os temas juntas, da mais recente para a mais antiga, agrupadas por dia — "Hoje", "Ontem", "sáb, 7 nov" ou, em outro ano, "07/11/2025" (`rotuloDoDia`, no fuso `America/Sao_Paulo`). Cada jogada é um link para `historia.html?id=<id>` com a fachada do tema, o título, "{tema} · X/N acertos", "Jogar de novo", a nota em % e o XP ganho. Sem nenhuma tentativa, convida a escolher um lugar da rua no início.
-
-## Contas e sessão
-
-Desde a entrega 13 o app tem contas (nome de usuário e senha); a sessão é um cookie da API. O front ganhou duas páginas públicas e protege as demais.
+"Seus passeios": topo sobre o papel (marca, hora, atalho "Rua", conta com "Seus passeios" em `aria-current`), o "caderninho" com o placar (histórias, % de acerto somando acertos e interações, XP ganho) e as jogadas de todos os temas, da mais recente para a mais antiga, agrupadas por dia (`rotuloDoDia`: "Hoje", "Ontem", "sáb, 7 nov" ou "07/11/2025", no fuso `America/Sao_Paulo`). Cada jogada: miniatura da fachada, título, "{tema} · 9h05", bolinhas de acerto/erro (`role="img"`, "3 de 4 certas"), nota, XP e **Jogar de novo** (`historia.html?id=<id>`). Sem jogadas, um convite para escolher uma loja na rua.
 
 ### Apresentação (`bem-vindo.html`)
 
-Página pública na identidade Rua ilustrada (`montarApresentacao`, estilos em `publico.css`):
-
-- **Topo:** a marca "Idioma" e o botão "Entrar".
-- **Herói:** "Inglês se aprende *conversando.*", o texto sobre o app (histórias curtas com personagens, voz e correção na hora), os botões **Criar conta** (`/entrar.html?modo=cadastro`) e **Já tenho conta** (`?modo=entrar`) e três pontos (voz, correção, revisão). Ao lado (abaixo, no celular), a **cena da Maple Street**: céu, as quatro fachadas dos temas (`montarFachada`), o poste com a placa MAPLE ST., a calçada e a **Lia e o Marcus** do kit, olhando um para o outro, com dois balões ("Hi, Marcus! Coffee?" / "Sure! My treat.", com a tradução). A cena é um `role="img"` com descrição. A Lia acena ao abrir a página, o Marcus responde depois, e cada um acena de novo quando o ponteiro passa por cima.
-- **Como funciona:** três cartões ilustrados em HTML/CSS — *Escolha um lugar* (três lojas, o café com o selo NOVA), *Ouça e responda* (uma fala com o botão de ouvir e duas opções, a certa marcada) e *O que você erra, volta* (fichas de palavras e o chip "3 para reforçar").
-- **Convite:** faixa escura com o toldo listrado do café e "Criar minha conta".
-
-Responsiva de 360 px ao desktop: duas colunas a partir de 1024 px; no celular deitado o herói vira duas colunas e a cena fica da altura da tela. No celular a rua é mais larga que a cena e é cortada nas pontas (`overflow: hidden`, sem rolagem horizontal).
-
-**Movimento:** as entradas (texto subindo, balões "estourando", nuvens) são CSS e só rodam com `prefers-reduced-motion: no-preference`. Os personagens são montados por `montarElencoAnimado` (`telas/elenco-animado.ts`), que, com movimento reduzido, leva as animações iniciais ao fim e pausa a linha do tempo do GSAP — eles ficam parados e não acenam. O aceno é o método `acenar(lado)` do `Personagem` (mão erguida ao lado da cabeça, antebraço balançando, volta à pose da expressão; não acena enquanto fala).
+A rua viva (decorativa, com as quatro lojas do A2, a obra e os vizinhos) ocupa a primeira tela, com "Inglês se aprende *de conversa em conversa.*", **Criar conta** (`/entrar.html?modo=cadastro`) e **Já moro aqui · Entrar** (`?modo=entrar`); "Como a rua funciona" em três passos ilustrados; "Quem você vai encontrar" (rostos do kit); o convite "Tem uma casa vaga *com o seu nome.*". Quem já tem sessão vai direto para a rua.
 
 ### Entrar / criar conta (`entrar.html`)
 
-Um cartão com duas abas (`role="tablist"`; setas, Home e End trocam a aba), aberto em `?modo=cadastro` ou `?modo=entrar` (o padrão). Trocar de aba atualiza o `?modo=` (`history.replaceState`), o título da página e o balão da Lia ("Nice to meet you!" / "Welcome back!"), e leva o nome já digitado para a outra aba. No desktop (≥ 860 px) o cartão tem o quadro ilustrado à esquerda (café, Lia acenando, placa) e o formulário à direita; no celular o quadro vira uma faixa no topo do cartão; no celular deitado ele some.
+O céu e os prédios da hora, a calçada e, no desktop, a frase ("A porta tá encostada. *É só dizer quem é.*" / "Bem-vindo à vizinhança. *A chave é sua.*") e a Lia de pé na calçada, acenando. A ficha (sempre papel claro, contraste fixo) tem as abas Entrar/Criar conta (`role="tablist"`; setas, Home e End trocam a aba e o `?modo=`), um formulário por aba e o selo "MAPLE ST. correio". O comportamento é o da entrega 13:
 
-- Cada aba é um `<form novalidate>` próprio (os gerenciadores de senha reconhecem melhor): **Nome de usuário** (`autocomplete="username"`, sem capitalização nem correção) e **Senha** (`new-password` no cadastro, `current-password` no entrar), com o botão **Mostrar/Ocultar** (`aria-pressed`). No entrar, a caixa **Manter conectado** vai como `lembrar`.
-- **Regras** (as mesmas da API): nome de 3 a 20 caracteres, só letras sem acento, números, `.`, `_` e `-`; senha de 8 a 100, sem exigir símbolos. As mensagens ficam em `MENSAGENS` (`telas/entrar.ts`): "Informe o nome de usuário.", "O nome de usuário deve ter de 3 a 20 caracteres.", "Use só letras sem acento, números, ponto (.), hífen (-) ou sublinhado (_).", "Informe a senha." e "A senha deve ter de 8 a 100 caracteres.". No **entrar** só se exige o campo preenchido — quem decide é a API, e uma regra nova não tranca contas antigas.
+- Cada aba é um `<form novalidate>`: **Nome de usuário** (`autocomplete="username"`) e **Senha** (`new-password`/`current-password`) com o botão de mostrar/ocultar (`aria-pressed`); no entrar, **Manter conectado neste aparelho** (vai como `lembrar`).
+- **Regras** (as mesmas da API), em `MENSAGENS`: nome de 3 a 20 caracteres (letras sem acento, números, `.`, `_`, `-`), senha de 8 a 100. No entrar só se exige o campo preenchido.
 - **Quando valida:** ao sair do campo (se algo foi digitado) e ao enviar; enquanto digita, só atualiza um erro já exibido. No cadastro, a dica da senha ganha um ✓ verde ao chegar a 8 caracteres.
-- **Erros:** o do campo fica abaixo dele (`aria-invalid` + `aria-describedby`, que também aponta a dica); os gerais ficam no aviso `role="alert"` do topo do formulário. Da API: 400 (ValidationProblem) → cada mensagem no seu campo (as chaves são comparadas sem caixa, então `NomeDeUsuario` também serve); 401, 409 e 423 → o `detail` no aviso geral (com mensagem padrão se vier sem corpo); falha de rede → "Não foi possível falar com o servidor…".
-- **Foco:** ao enviar com erro, vai para o primeiro campo errado; no 409 volta ao nome (selecionado); no 401 e no 423 a senha é limpa e recebe o foco.
-- **Carregando:** o botão mostra um indicador girando e "Criando conta…" / "Entrando…" (`aria-busy` e `aria-disabled` — não `disabled`, para não perder o foco); um segundo envio é ignorado. Com sucesso, vai para `/`.
+- **Erros:** o do campo abaixo dele (`aria-invalid` + `aria-describedby`); os gerais no aviso `role="alert"` do formulário. 400 → cada mensagem no seu campo (chaves comparadas sem caixa); 401, 409 e 423 → o `detail` no aviso; falha de rede → mensagem padrão. Foco no primeiro campo errado; no 409 volta ao nome (selecionado); no 401/423 a senha é limpa e recebe o foco.
+- **Carregando:** "Abrindo a porta…" / "Pintando seu nome na caixa…" (`aria-busy`, `aria-disabled` — não `disabled`, para não perder o foco); um segundo envio é ignorado. Com sucesso, vai para `/`.
 
 `ligarTelaDeEntrada` recebe `criarConta`, `entrar` e `aoConcluir` por parâmetro, o que permite testá-la com dublês.
 
 ### Proteção das páginas do app
 
-`index.html`, `historia.html` e `historico.html` chamam `exigirSessao()` (`GET /api/sessao`) junto com a busca dos dados. Todas as chamadas às rotas protegidas passam por `chamar()` no `cliente.ts`: um **401** em qualquer uma delas manda para `/bem-vindo.html` (`irPara`, com `location.replace`) e rejeita com `SemSessaoErro`, que as páginas ignoram (para não piscar uma mensagem de erro antes de sair). As páginas públicas usam `consultarSessao()`, que não redireciona: quem já tem sessão e abre `bem-vindo.html` ou `entrar.html` vai direto para `/`. O 401 de `POST /api/sessao` (senha errada) é erro do formulário, não redirecionamento.
+`index.html`, `historia.html` e `historico.html` chamam `exigirSessao()` (`GET /api/sessao`) junto com a busca dos dados. Um **401** em qualquer rota protegida (`chamar()` no `cliente.ts`) manda para `/bem-vindo.html` (`irPara`, com `location.replace`) e rejeita com `SemSessaoErro`, que as páginas ignoram. As páginas públicas usam `consultarSessao()`, que não redireciona: quem já tem sessão vai direto para `/`. O 401 de `POST /api/sessao` (senha errada) é erro do formulário.
 
 ### Sair
 
-Na tela inicial e no Histórico, a navegação ganha uma terceira "aba" com a **inicial** (círculo verde da placa) e o **nome** do usuário — o de `GET /api/inicio` na tela inicial e o da sessão no Histórico. Ela abre um pequeno menu (`aria-expanded`/`aria-controls`; fecha com Esc, devolvendo o foco, ou com clique fora) com "Conectado como …" e **Sair**, que chama `DELETE /api/sessao` e vai para `/bem-vindo.html` (mesmo se a chamada falhar). No celular o menu abre acima do rodapé; a partir de 900 px o botão fica à direita da barra do topo, com uma seta, e o menu abre abaixo.
+No menu da conta (rua e histórico): abre no botão da inicial (`aria-expanded`/`aria-controls`), fecha com Esc (devolvendo o foco) ou clique fora; **Sair** chama `DELETE /api/sessao` uma vez só ("Saindo…") e vai para `/bem-vindo.html` (mesmo se a chamada falhar).
+
+### História e resumo (`historia.html`)
+
+O palco é o interior da loja do tema (café, bistrô, farmácia, estúdio; loja genérica para um tema futuro), com a janela mostrando o céu da hora e as luminárias acesas no fim de tarde e à noite; falas em balões com karaokê, interações como balões de fala com carimbo "certo!"/"quase!", bandeja verde/vermelha e "Devagar". O resumo "Conta fechada!" é um cupom da loja com as interações certas e a revisar, o XP do servidor, o cartão fidelidade de grãos (XP total da conta) e "Pra levar no bolso". Detalhes em [historia.md](historia.md).
 
 ## Páginas de erro
 
-Se a API falhar, a tela inicial e o Histórico mostram uma faixa `.erro`; a história mostra `.erro-da-pagina`, com o prédio em obra, "Esta loja não abriu", a mensagem e o botão "Voltar ao início".
+Se a API falhar, a rua e o histórico mostram a página `.erro-pagina` (`telas/erro.ts`: marca, título, mensagem escapada e "Tentar de novo"); a história mostra a mesma `.erro-pagina` com o lote em obra, "Esta loja não abriu", a mensagem e "Voltar pra rua".

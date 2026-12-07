@@ -1,15 +1,18 @@
-import './estilos.css';
+import './visual/base.css';
 import './vitrine.css';
 import { NOMES_DAS_EXPRESSOES } from './personagens/expressoes';
 import { ELENCO } from './personagens/fichas';
 import { Personagem } from './personagens/personagem';
 import type { NomeDaExpressao } from './personagens/tipos';
+import { RelogioDaRua } from './visual/hora';
 
 const ROTULOS: Record<NomeDaExpressao, string> = {
   neutra: 'Neutra', feliz: 'Feliz', triste: 'Triste', confusa: 'Confusa', surpresa: 'Surpresa',
 };
 const FRASE_DE_DEMONSTRACAO = 'Hello! Nice to meet you.';
 const SEGUNDOS_POR_LETRA = 0.07;
+
+new RelogioDaRua();
 
 const palco = document.querySelector<SVGSVGElement>('#palco')!;
 const elenco = document.querySelector<HTMLElement>('#elenco')!;

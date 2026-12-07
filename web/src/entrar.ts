@@ -1,19 +1,24 @@
-import './estilos.css';
-import './publico.css';
+import './visual/base.css';
+import './telas/entrar.css';
 import { consultarSessao, criarConta, entrar } from './api/cliente';
 import { montarElencoAnimado } from './telas/elenco-animado';
 import { ligarTelaDeEntrada, modoDaUrl, montarTelaDeEntrada, type Modo } from './telas/entrar';
 import { irPara, PAGINAS } from './util/navegar';
+import { ligarControles } from './visual/controles';
+import { RelogioDaRua } from './visual/hora';
 
-const TITULOS: Record<Modo, string> = { cadastro: 'Idioma · Criar conta', entrar: 'Idioma · Entrar' };
+const TITULOS: Record<Modo, string> = { cadastro: 'Maple Street · Criar conta', entrar: 'Maple Street · Entrar' };
 
 const raiz = document.querySelector<HTMLDivElement>('#app')!;
+const relogio = new RelogioDaRua().iniciar();
 const modo = modoDaUrl(window.location.search);
 document.title = TITULOS[modo];
 raiz.innerHTML = montarTelaDeEntrada(modo);
+ligarControles(raiz, { relogio });
 
-const [lia] = montarElencoAnimado(raiz, { olhar: { lia: [-3, 0] } });
-lia?.acenarDepoisDe(700);
+// A Lia, de pé na calçada (só no desktop), olha para o formulário e acena.
+const [lia] = montarElencoAnimado(raiz, { olhar: { lia: [3, 0] } });
+lia?.acenarDepoisDe(700, 'direito');
 
 ligarTelaDeEntrada(raiz, {
   criarConta,
@@ -24,7 +29,7 @@ ligarTelaDeEntrada(raiz, {
     const url = new URL(window.location.href);
     url.searchParams.set('modo', novo);
     history.replaceState(null, '', url);
-    lia?.acenarDepoisDe(150);
+    lia?.acenarDepoisDe(150, 'direito');
   },
 });
 

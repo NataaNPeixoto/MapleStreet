@@ -1,0 +1,277 @@
+import { PLACA_DA_RUA } from '../visual/marca';
+import { objetosDaFrente, type LugarNaRua, type Rua, type TipoDeObjeto } from './composicao';
+import { montarMoradores, type MoradorNaRua } from './moradores';
+import {
+  alvoParaCentralizar, deveConsumirRoda, escalaDaCena, limitarRolagem, maximoDaRolagem, passoDaSeta, setasVisiveis,
+} from './rolagem';
+
+/**
+ * A cena da Maple Street (ADR 016): céu da hora do dia, camadas de parallax (silhueta distante, prédios do fundo,
+ * calçada, fachadas, moradores e primeiro plano), setas e arrastar limitados às pontas da rua.
+ * Usada na rua (interativa: as lojas são botões) e na apresentação (decorativa).
+ */
+export interface RotuloDoLugar {
+  /** Nome acessível do botão da loja. */
+  rotulo: string;
+  /** Plaquinha que aparece no foco/hover ("Café · 2/3"). Texto já escapado. */
+  tabuleta: string;
+}
+
+export interface OpcoesDaCena {
+  /** Lojas viram botões (rua); sem isso, a cena é só ilustração (apresentação). */
+  interativa: boolean;
+  /** Rótulo de cada loja/obra clicável; `null` deixa o lugar sem botão. */
+  rotular?: (lugar: LugarNaRua) => RotuloDoLugar | null;
+  /** HTML posto sobre o céu (topo e saudação da rua). */
+  sobreOCeu?: string;
+  /** Descrição da cena decorativa (apresentação), lida no lugar das lojas. */
+  descricao?: string;
+}
+
+const ICONE_SETA = (d: string) => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="${d}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+function montarCeu(): string {
+  const estrelas = Array.from({ length: 38 }, (_, i) =>
+    `<i${i % 3 === 0 ? ' class="pequena"' : ''} style="left:${((i * 37.3) % 100).toFixed(1)}%;top:${((i * 53.7) % 100).toFixed(1)}%;animation-delay:${-(i % 7) * 0.5}s"></i>`).join('');
+  return `
+      <div class="ceu" aria-hidden="true">
+        <div class="ceu-camada ceu-manha"></div><div class="ceu-camada ceu-tarde"></div>
+        <div class="ceu-camada ceu-entardecer"></div><div class="ceu-camada ceu-noite"></div>
+        <div class="estrelas">${estrelas}</div>
+        <div class="astro"></div>
+        <div class="nuvem" style="top:16%;width:120px;animation-duration:95s;animation-delay:-30s"></div>
+        <div class="nuvem" style="top:30%;width:80px;animation-duration:70s;animation-delay:-52s;opacity:.7"></div>
+        <div class="nuvem" style="top:9%;width:150px;animation-duration:130s;animation-delay:-90s;opacity:.8"></div>
+        <div class="passaros"><svg viewBox="0 0 64 24"><path d="M2 10q6-7 12 0q6-7 12 0" fill="none" stroke="#3B3A4A" stroke-width="2.4" stroke-linecap="round"/><path d="M36 18q5-6 10 0q5-6 10 0" fill="none" stroke="#3B3A4A" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+      </div>`;
+}
+
+/** Gerador pseudoaleatório com semente: o fundo sai igual a cada carregamento. */
+function sorteio(semente: number): () => number {
+  let s = semente;
+  return () => (s = (s * 16807) % 2147483647) / 2147483647;
+}
+
+/** Prédios do fundo (silhuetas com janelas) e a serra distante com torres. */
+export function montarFundos(largura: number): { distante: string; fundo: string } {
+  const aleatorio = sorteio(7);
+  let fundo = '';
+  let x0 = -40;
+  while (x0 < largura + 200) {
+    const w = 110 + aleatorio() * 120;
+    const h = 300 + aleatorio() * 220;
+    fundo += `<rect class="f-predio" x="${x0.toFixed(0)}" y="${(560 - h).toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}"/>`;
+    if (aleatorio() > 0.6) fundo += `<rect class="f-predio" x="${(x0 + w * 0.3).toFixed(0)}" y="${(560 - h - 40).toFixed(0)}" width="${(w * 0.2).toFixed(0)}" height="40"/>`;
+    for (let yy = 560 - h + 26; yy < 520; yy += 44) {
+      for (let xx = x0 + 16; xx < x0 + w - 24; xx += 30) {
+        fundo += `<rect class="f-janela${aleatorio() > 0.45 ? ' apagada' : ''}" x="${xx.toFixed(0)}" y="${yy.toFixed(0)}" width="14" height="20"/>`;
+      }
+    }
+    x0 += w + 6 + aleatorio() * 30;
+  }
+  let d = 'M0 400';
+  for (let i = 0; i <= largura; i += 60) d += `L${i} ${(300 + Math.sin(i / 260) * 60 + Math.sin(i / 90) * 20 - (i % 420 < 60 ? 90 : 0)).toFixed(0)}`;
+  d += `L${largura} 400z`;
+  const torres = [0.12, 0.43, 0.71].map(f => {
+    const tx = Math.round(largura * f);
+    return `<path d="M${tx} 400V150l18-60 18 60v250z"/><path d="M${tx + 300} 400V230h40v-30h30v200z"/>`;
+  }).join('');
+  return {
+    distante: `<svg viewBox="0 0 ${largura} 400" preserveAspectRatio="xMinYMax slice" aria-hidden="true"><path d="${d}"/>${torres}<path d="M0 400h${largura}v-40H0z"/></svg>`,
+    fundo: `<svg viewBox="0 0 ${largura} 560" preserveAspectRatio="xMinYMax slice" aria-hidden="true">${fundo}</svg>`,
+  };
+}
+
+const OBJETOS: Readonly<Record<TipoDeObjeto, string>> = {
+  poste: '<svg viewBox="0 0 60 400"><rect x="26" y="40" width="8" height="350" fill="#22303A"/><rect x="18" y="380" width="24" height="20" rx="3" fill="#22303A"/><path d="M14 40h32l-6-22H20z" fill="#22303A"/><rect x="18" y="40" width="24" height="16" fill="#FFE7A6"/><circle cx="30" cy="10" r="6" fill="#22303A"/></svg>',
+  placa: `<svg viewBox="0 0 160 420"><rect x="76" y="20" width="8" height="380" fill="#22303A"/><g transform="translate(0 40) scale(.75)">${PLACA_DA_RUA}</g><rect x="68" y="392" width="24" height="8" fill="#22303A"/></svg>`,
+  arvore: `<svg viewBox="0 0 240 460"><path d="M112 460V300q-4-30-30-50M120 300q10-30 40-44" stroke="#6B4126" stroke-width="18" fill="none" stroke-linecap="round"/><rect x="104" y="300" width="22" height="160" fill="#6B4126"/>
+    <g class="folhas"><circle cx="120" cy="150" r="96" fill="#C8432E"/><circle cx="58" cy="210" r="62" fill="#D9572B"/><circle cx="186" cy="200" r="66" fill="#B23A26"/><circle cx="96" cy="96" r="54" fill="#E06A2C"/><circle cx="160" cy="110" r="50" fill="#D24B2A"/><circle cx="132" cy="236" r="52" fill="#E58A2E"/></g>
+    <rect x="80" y="446" width="72" height="14" rx="3" fill="#8B7A66"/></svg>`,
+  banco: '<svg viewBox="0 0 200 110"><rect x="10" y="20" width="180" height="14" rx="4" fill="#C9803F"/><rect x="10" y="40" width="180" height="14" rx="4" fill="#B5702F"/><rect x="6" y="62" width="188" height="14" rx="4" fill="#C9803F"/><path d="M24 20v90M176 20v90" stroke="#22303A" stroke-width="8"/></svg>',
+  cavalete: '<svg viewBox="0 0 90 140"><path d="M10 140L30 4h30l20 136" fill="#8B4A2B"/><rect x="18" y="14" width="54" height="80" rx="4" fill="#2A1F17"/><path d="M28 32h34M28 48h26M28 64h30M28 80h20" stroke="#F4EBD6" stroke-width="4" stroke-linecap="round" opacity=".85"/><circle cx="60" cy="48" r="5" fill="#F2B33D"/></svg>',
+};
+
+function montarFrente(rua: Rua): string {
+  return objetosDaFrente(rua).map(objeto => {
+    const peca = `<div class="objeto objeto-${objeto.tipo}" style="--x:${objeto.x.toFixed(0)};--h:${objeto.h}">${OBJETOS[objeto.tipo]}</div>`;
+    if (objeto.tipo !== 'poste') return peca;
+    return `${peca}<div class="halo" style="--x:${(objeto.x + 30 - 90).toFixed(0)};--y:${400 - 140}"></div><div class="poca-luz" style="--x:${(objeto.x + 30 - 130).toFixed(0)}"></div>`;
+  }).join('');
+}
+
+function montarLugar(lugar: LugarNaRua, opcoes: OpcoesDaCena): string {
+  const { desenho } = lugar;
+  const vb = `0 0 ${desenho.w} 560`;
+  const estilo = `--x:${lugar.x};--w:${desenho.w};--topo:${desenho.topo}`;
+  const arte = `<span class="sombra-predio" aria-hidden="true"></span><svg class="base" viewBox="${vb}" aria-hidden="true" focusable="false">${desenho.base}</svg><svg class="luzes" viewBox="${vb}" aria-hidden="true" focusable="false">${desenho.luz}</svg>`;
+  const rotulo = opcoes.interativa && lugar.tipo !== 'casa' ? opcoes.rotular?.(lugar) ?? null : null;
+  const classe = `predio predio-${lugar.tipo}`;
+  if (!rotulo) return `<div class="${classe}" style="${estilo}" data-lugar="${lugar.id}">${arte}</div>`;
+  return `<button type="button" class="${classe}" style="${estilo}" data-lugar="${lugar.id}" aria-label="${rotulo.rotulo}">${arte}<span class="tabuleta" aria-hidden="true">${rotulo.tabuleta}</span></button>`;
+}
+
+/** O HTML da cena inteira. `moradores` vêm de `moradoresDaRua`. */
+export function montarCena(rua: Rua, moradores: MoradorNaRua[], opcoes: OpcoesDaCena): string {
+  const { distante, fundo } = montarFundos(rua.largura);
+  const rolagem = opcoes.interativa
+    ? `<div class="rolagem" tabindex="0" role="region" aria-label="A Maple Street. Role para os lados para ver todos os lugares.">`
+    : `<div class="rolagem" role="img" aria-label="${opcoes.descricao ?? 'A Maple Street'}">`;
+  return `
+    <div class="cena${opcoes.interativa ? '' : ' cena-decorativa'}" style="--larg-mundo:${rua.largura}">
+      ${montarCeu()}
+      ${opcoes.sobreOCeu ?? ''}
+      ${rolagem}
+        <div class="mundo">
+          <div class="camada camada-distante" aria-hidden="true">${distante}</div>
+          <div class="camada camada-fundo" aria-hidden="true">${fundo}</div>
+          <div class="calcada" aria-hidden="true"></div>
+          <div class="camada camada-fachadas">${rua.lugares.map(lugar => montarLugar(lugar, opcoes)).join('')}</div>
+          <div class="camada camada-moradores" aria-hidden="true">${montarMoradores(moradores)}</div>
+          <div class="camada camada-frente" aria-hidden="true">${montarFrente(rua)}</div>
+        </div>
+      </div>
+      ${opcoes.interativa ? `
+      <button type="button" class="seta-rua esquerda" data-seta="-1" aria-label="Andar para a esquerda na rua" hidden>${ICONE_SETA('M15 5l-7 7 7 7')}</button>
+      <button type="button" class="seta-rua direita" data-seta="1" aria-label="Andar para a direita na rua" hidden>${ICONE_SETA('M9 5l7 7-7 7')}</button>
+      <div class="dica-arraste" aria-hidden="true">arraste a rua · toque numa loja</div>` : ''}
+    </div>`;
+}
+
+export interface OpcoesDoComportamento {
+  movimentoReduzido: boolean;
+  /** Clique numa loja (já descontado o arrastar). */
+  aoEscolher?: (id: string) => void;
+}
+
+/**
+ * Comportamento da cena já no DOM: mede a escala (`--e`), aplica o parallax (só `transform`), mostra/esconde as
+ * setas nas pontas, arrastar com o mouse e roda do mouse presos às pontas, e centraliza um lugar.
+ */
+export class CenaDaRua {
+  readonly elemento: HTMLElement;
+  private readonly rolagem: HTMLElement;
+  private readonly camadas: [HTMLElement, number][];
+  private readonly setas: { esquerda: HTMLButtonElement | null; direita: HTMLButtonElement | null };
+  private escala = 0;
+  private quadroPendente = false;
+  private arrastou = false;
+  private readonly observador?: ResizeObserver;
+
+  constructor(elemento: HTMLElement, private readonly rua: Rua, private readonly opcoes: OpcoesDoComportamento) {
+    this.elemento = elemento;
+    this.rolagem = elemento.querySelector<HTMLElement>('.rolagem')!;
+    this.camadas = [
+      [elemento.querySelector<HTMLElement>('.camada-distante')!, 0.8],
+      [elemento.querySelector<HTMLElement>('.camada-fundo')!, 0.5],
+      [elemento.querySelector<HTMLElement>('.camada-frente')!, -0.12],
+    ];
+    this.setas = {
+      esquerda: elemento.querySelector<HTMLButtonElement>('[data-seta="-1"]'),
+      direita: elemento.querySelector<HTMLButtonElement>('[data-seta="1"]'),
+    };
+
+    this.rolagem.addEventListener('scroll', () => {
+      this.agendar();
+      elemento.querySelector<HTMLElement>('.dica-arraste')?.classList.add('escondida');
+    }, { passive: true });
+    for (const seta of [this.setas.esquerda, this.setas.direita]) {
+      seta?.addEventListener('click', () => this.andar(Number(seta.dataset.seta)));
+    }
+    this.ligarArraste();
+    this.rolagem.addEventListener('wheel', evento => {
+      if (Math.abs(evento.deltaY) <= Math.abs(evento.deltaX)) return;
+      if (!deveConsumirRoda(this.rolagem.scrollLeft, this.maximo, evento.deltaY)) return;
+      this.rolagem.scrollLeft = limitarRolagem(this.rolagem.scrollLeft + evento.deltaY, this.maximo);
+      evento.preventDefault();
+    }, { passive: false });
+    elemento.querySelectorAll<HTMLButtonElement>('button.predio').forEach(botao => {
+      botao.addEventListener('click', () => { if (!this.arrastou) opcoes.aoEscolher?.(botao.dataset.lugar!); });
+    });
+
+    if (typeof ResizeObserver === 'function') {
+      this.observador = new ResizeObserver(() => this.medir());
+      this.observador.observe(elemento);
+    }
+    this.medir();
+  }
+
+  private get maximo(): number {
+    return maximoDaRolagem(this.rolagem.scrollWidth, this.rolagem.clientWidth);
+  }
+
+  /** Recalcula `--e` (px por unidade) a partir do tamanho da cena e da fração `--hp-frac` do CSS. */
+  medir(): void {
+    const caixa = this.elemento.getBoundingClientRect();
+    if (!caixa.width || !caixa.height) return;
+    const fracao = parseFloat(getComputedStyle(this.elemento).getPropertyValue('--hp-frac')) || 0.54;
+    this.escala = escalaDaCena(caixa.width, caixa.height, fracao, this.rua.largura);
+    this.elemento.style.setProperty('--e', `${this.escala.toFixed(4)}px`);
+    this.aplicar();
+  }
+
+  /** Põe o lugar `id` no meio da janela (preso às pontas). */
+  centralizar(id: string, suave = false): void {
+    const lugar = this.rua.lugares.find(l => l.id === id);
+    if (!lugar || !this.escala) return;
+    const alvo = alvoParaCentralizar(lugar.x + lugar.w / 2, this.escala, this.rolagem.clientWidth, this.maximo);
+    this.rolagem.scrollTo({ left: alvo, behavior: suave && !this.opcoes.movimentoReduzido ? 'smooth' : 'auto' });
+    this.aplicar();
+  }
+
+  /** Marca a loja aberta (toldo estendido, porta aberta). */
+  abrir(id: string | null): void {
+    this.elemento.querySelectorAll<HTMLElement>('.predio').forEach(predio => {
+      predio.classList.toggle('aberta', predio.dataset.lugar === id && predio.classList.contains('predio-tema'));
+    });
+  }
+
+  destruir(): void {
+    this.observador?.disconnect();
+  }
+
+  private andar(sentido: number): void {
+    const alvo = limitarRolagem(this.rolagem.scrollLeft + sentido * passoDaSeta(this.rolagem.clientWidth), this.maximo);
+    this.rolagem.scrollTo({ left: alvo, behavior: this.opcoes.movimentoReduzido ? 'auto' : 'smooth' });
+  }
+
+  private agendar(): void {
+    if (this.quadroPendente) return;
+    this.quadroPendente = true;
+    requestAnimationFrame(() => this.aplicar());
+  }
+
+  private aplicar(): void {
+    this.quadroPendente = false;
+    const posicao = this.rolagem.scrollLeft;
+    const fator = this.opcoes.movimentoReduzido ? 0 : 1;
+    for (const [camada, f] of this.camadas) camada.style.transform = `translate3d(${(posicao * f * fator).toFixed(1)}px,0,0)`;
+    const setas = setasVisiveis(posicao, this.maximo);
+    if (this.setas.esquerda) this.setas.esquerda.hidden = !setas.esquerda;
+    if (this.setas.direita) this.setas.direita.hidden = !setas.direita;
+  }
+
+  /** Arrastar com o mouse (no toque, a rolagem nativa já faz). */
+  private ligarArraste(): void {
+    let inicio: { x: number; posicao: number } | null = null;
+    this.rolagem.addEventListener('pointerdown', evento => {
+      if (evento.pointerType !== 'mouse' || evento.button !== 0) return;
+      inicio = { x: evento.clientX, posicao: this.rolagem.scrollLeft };
+      this.arrastou = false;
+    });
+    window.addEventListener('pointermove', evento => {
+      if (!inicio) return;
+      const dx = evento.clientX - inicio.x;
+      if (Math.abs(dx) > 5) {
+        this.arrastou = true;
+        this.rolagem.classList.add('arrastando');
+      }
+      if (this.arrastou) this.rolagem.scrollLeft = limitarRolagem(inicio.posicao - dx, this.maximo);
+    });
+    window.addEventListener('pointerup', () => {
+      inicio = null;
+      this.rolagem.classList.remove('arrastando');
+      setTimeout(() => { this.arrastou = false; }, 0);
+    });
+  }
+}

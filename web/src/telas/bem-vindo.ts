@@ -1,124 +1,113 @@
+import { montarCena } from '../rua/cena';
+import { comporRua } from '../rua/composicao';
+import { moradoresDaRua } from '../rua/moradores';
+import { montarDefinicoesDaRua, predioBistro, predioCafe, predioFarmacia } from '../rua/predios';
 import { ICONES } from '../util/icones';
-import { aparenciaDoTema, montarFachada } from './fachadas';
+import { PAGINAS } from '../util/navegar';
+import { montarControles } from '../visual/controles';
+import { montarMarca, NOME_DO_PRODUTO } from '../visual/marca';
 
-/** Os quatro lugares do A2, na ordem da rua (as fachadas vêm do registro da identidade "Rua ilustrada"). */
-const LOJAS_DA_RUA = ['cafe', 'restaurante', 'saude', 'trabalho'] as const;
+export const CADASTRO = `${PAGINAS.entrar}?modo=cadastro`;
+export const ENTRAR = `${PAGINAS.entrar}?modo=entrar`;
 
-export const CADASTRO = '/entrar.html?modo=cadastro';
-export const ENTRAR = '/entrar.html?modo=entrar';
+/** Os quatro lugares do A2, na ordem da rua, e quem fica diante de cada um (a página é pública: sem API). */
+const TEMAS_DA_VITRINE = ['cafe', 'restaurante', 'saude', 'trabalho'];
+const FIGURANTES: Record<string, string[]> = { cafe: ['marcus'], restaurante: ['garcom'], saude: ['farmaceutico'], trabalho: ['chefe'] };
 
-/** A Maple Street do herói: céu, as quatro fachadas, o poste com a placa, a calçada e a Lia e o Marcus conversando. */
-function montarCena(): string {
-  return `
-      <div class="cena" role="img" aria-label="A Maple Street: um café, um bistrô, uma farmácia e um escritório. Na calçada, a Lia pergunta ao Marcus em inglês se ele quer um café, e ele aceita.">
-        <span class="cena-sol"></span>
-        <span class="cena-nuvem cena-nuvem-1"></span>
-        <span class="cena-nuvem cena-nuvem-2"></span>
-        <div class="cena-rua">${LOJAS_DA_RUA.map(codigo => `<span class="cena-predio">${montarFachada(codigo)}</span>`).join('')}</div>
-        <div class="cena-calcada"></div>
-        <div class="cena-poste"><span class="cena-lampiao"></span><span class="placa">MAPLE ST.</span></div>
-        <svg class="cena-personagem cena-lia" data-personagem="lia"></svg>
-        <svg class="cena-personagem cena-marcus" data-personagem="marcus"></svg>
-        <p class="balao balao-lia"><span lang="en">Hi, Marcus! Coffee?</span><small>Oi, Marcus! Um café?</small></p>
-        <p class="balao balao-marcus"><span lang="en">Sure! My treat.</span><small>Claro! Eu pago.</small></p>
-      </div>`;
+export const VIZINHOS: readonly { codigo: string; nome: string; frase: string }[] = [
+  { codigo: 'lia', nome: 'Lia', frase: 'curiosa, pede sempre o mesmo café' },
+  { codigo: 'marcus', nome: 'Marcus', frase: 'barista, lembra de todo pedido' },
+  { codigo: 'oliver', nome: 'Oliver', frase: 'o vizinho que fala do tempo' },
+  { codigo: 'grace', nome: 'Grace', frase: 'conhece a rua desde 1970' },
+  { codigo: 'theo', nome: 'Theo', frase: 'estagiário, sempre atrasado' },
+  { codigo: 'priya', nome: 'Priya', frase: 'colega de estúdio, adora uma reunião' },
+];
+
+const SETA = `<span class="seta-circ" aria-hidden="true">${ICONES.seta}</span>`;
+
+function montarHeroi(): string {
+  const rua = comporRua(TEMAS_DA_VITRINE, 'B1');
+  const sobreOCeu = `
+        <header class="topo-heroi">
+          ${montarMarca(PAGINAS.boasVindas, NOME_DO_PRODUTO)}
+          <span class="espaco"></span>
+          ${montarControles({ pagina: 'apresentacao' })}
+        </header>
+        <div class="heroi-texto">
+          <span class="olho">Uma rua inteira que fala inglês</span>
+          <h1 id="titulo-heroi">Inglês se aprende <em>de conversa em conversa.</em></h1>
+          <p>Histórias de poucos minutos com os vizinhos da Maple Street. Eles falam em voz alta, você responde e a correção vem na hora — com carinho.</p>
+        </div>
+        <div class="heroi-acoes">
+          <a class="botao" href="${CADASTRO}">Criar conta${SETA}</a>
+          <a class="botao botao-papel" href="${ENTRAR}">Já moro aqui · Entrar</a>
+        </div>`;
+  return montarCena(rua, moradoresDaRua(rua, FIGURANTES), {
+    interativa: false,
+    sobreOCeu,
+    descricao: 'A Maple Street: um café, um bistrô, uma farmácia, um estúdio e um prédio em obra, com os vizinhos na calçada.',
+  });
 }
 
-/** Passo 1: três lojas da rua, com o café em destaque e o selo NOVA. */
-function ilustrarLugares(): string {
-  const loja = (codigo: string, classe: string) =>
-    `<span class="mini-loja ${classe}" style="--ceu-do-tema:${aparenciaDoTema(codigo).ceu}">${montarFachada(codigo)}</span>`;
-  return `${loja('restaurante', 'mini-loja-esquerda')}${loja('saude', 'mini-loja-direita')}${loja('cafe', 'mini-loja-centro')}
-      <span class="selo selo-nova">Nova</span>`;
-}
-
-/** Passo 2: uma fala com o botão de ouvir e duas opções, a certa marcada. */
-function ilustrarConversa(): string {
-  return `
-      <span class="mini-fala"><span class="mini-som">${ICONES.som}</span><span lang="en">Would you like some sugar?</span></span>
-      <span class="mini-opcao mini-opcao-certa"><span class="mini-letra">${ICONES.check}</span><span lang="en">Yes, please.</span></span>
-      <span class="mini-opcao"><span class="mini-letra">B</span><span lang="en">Yes, I like.</span></span>`;
-}
-
-/** Passo 3: as palavras erradas, em fichas empilhadas, e o chip de reforço da tela inicial. */
-function ilustrarReforco(): string {
-  const ficha = (en: string, pt: string) => `<span class="mini-ficha"><b lang="en">${en}</b><small>${pt}</small></span>`;
-  return `
-      <span class="mini-fichas">${ficha('receipt', 'recibo')}${ficha('refill', 'refil')}${ficha('change', 'troco')}</span>
-      <span class="chip chip-reforco">${ICONES.reforco}3 para reforçar</span>`;
-}
+const miniPredio = (desenho: { w: number; base: string }) =>
+  `<svg viewBox="0 0 ${desenho.w} 560" aria-hidden="true" focusable="false">${desenho.base}</svg>`;
 
 const PASSOS = [
   {
-    classe: 'passo-lugar',
-    titulo: 'Escolha um lugar',
-    texto: 'Cada loja da rua é um tema do dia a dia: pedir um café, jantar fora, ir à farmácia, falar com o chefe.',
-    ilustracao: ilustrarLugares,
+    titulo: 'Escolha uma porta',
+    texto: 'Cada lugar da rua é um tema do dia a dia: pedir um café, jantar fora, ir à farmácia, encarar a reunião de segunda.',
+    arte: () => `<div class="passo-arte arte-porta">${miniPredio(predioBistro())}${miniPredio(predioCafe())}${miniPredio(predioFarmacia())}</div>`,
   },
   {
-    classe: 'passo-conversa',
     titulo: 'Ouça e responda',
-    texto: 'Os personagens falam em voz alta, em inglês. Você escolhe a resposta, completa a frase ou fala por eles — e sabe na hora se acertou.',
-    ilustracao: ilustrarConversa,
+    texto: 'Os vizinhos falam em inglês, em voz alta. Você escolhe a resposta ou completa a frase e descobre na hora se acertou.',
+    arte: () => `<div class="passo-arte arte-balao">
+              <div class="mini-balao" lang="en"><b>MARCUS</b>Would you like some sugar?</div>
+              <div class="mini-opcao certa" lang="en">${ICONES.check}Yes, please.</div>
+              <div class="mini-opcao" lang="en">Yes, I like.</div>
+            </div>`,
   },
   {
-    classe: 'passo-reforco',
-    titulo: 'O que você erra, volta',
-    texto: 'As palavras que escaparam reaparecem nas próximas histórias, até ficarem suas.',
-    ilustracao: ilustrarReforco,
+    titulo: 'O que escapa, volta',
+    texto: 'A palavra que escorregou reaparece nas próximas histórias, até virar sua. Sem planilha, sem decoreba.',
+    arte: () => '<div class="passo-arte arte-volta"><span lang="en">receipt</span><span lang="en">refill</span><span lang="en">change</span></div>',
   },
 ];
 
-/** A página pública de apresentação: herói com a rua, "Como funciona" em 3 passos e o convite para criar conta. */
+/** A página pública de apresentação: a rua viva no herói, "Como a rua funciona", os vizinhos e o convite. */
 export function montarApresentacao(): string {
   return `
-    <header class="topo-publico">
-      <a class="marca" href="/bem-vindo.html">${ICONES.balao}Idioma</a>
-      <a class="botao-contorno botao-pequeno" href="${ENTRAR}">Entrar</a>
-    </header>
-    <main class="apresentacao">
-      <section class="heroi" aria-labelledby="titulo-heroi">
-        <div class="heroi-texto">
-          <p class="sobretitulo">Inglês em histórias curtas</p>
-          <h1 id="titulo-heroi">Inglês se aprende <em>conversando.</em></h1>
-          <p class="heroi-sub">Passeie pela Maple Street em histórias de poucos minutos: os personagens falam com você em voz alta, você responde e a correção vem na hora.</p>
-          <div class="heroi-acoes">
-            <a class="botao botao-grande" href="${CADASTRO}">Criar conta${ICONES.seta}</a>
-            <a class="botao-contorno botao-grande" href="${ENTRAR}">Já tenho conta</a>
-          </div>
-          <ul class="heroi-pontos">
-            <li>${ICONES.som}Voz em inglês</li>
-            <li>${ICONES.check}Correção na hora</li>
-            <li>${ICONES.reforco}Revisão do que errou</li>
+    ${montarDefinicoesDaRua()}
+    <main class="tela-apresentacao" aria-labelledby="titulo-heroi">
+      <section class="heroi">${montarHeroi()}</section>
+
+      <section class="como" aria-labelledby="titulo-como">
+        <div class="envelope">
+          <span class="olho olho-pagina">Três passos, poucos minutos</span>
+          <h2 id="titulo-como">Como a rua funciona</h2>
+          <ol class="passos">
+            ${PASSOS.map((passo, indice) => `
+            <li class="passo-card">
+              ${passo.arte()}
+              <span class="num" aria-hidden="true">${indice + 1}</span>
+              <h3>${passo.titulo}</h3>
+              <p>${passo.texto}</p>
+            </li>`).join('')}
+          </ol>
+          <h2 class="titulo-vizinhos" id="titulo-vizinhos">Quem você vai encontrar</h2>
+          <ul class="vizinhos" aria-labelledby="titulo-vizinhos">
+            ${VIZINHOS.map(v => `<li><svg class="rosto" data-avatar="${v.codigo}" aria-hidden="true" focusable="false"></svg><div><b>${v.nome}</b><span>${v.frase}</span></div></li>`).join('')}
           </ul>
         </div>
-        ${montarCena()}
       </section>
 
-      <section class="como-funciona" aria-labelledby="titulo-como-funciona">
-        <header class="secao-publica">
-          <p class="sobretitulo">Três passos, poucos minutos</p>
-          <h2 id="titulo-como-funciona">Como funciona</h2>
-        </header>
-        <ol class="passos">
-          ${PASSOS.map((passo, indice) => `
-          <li class="passo ${passo.classe}">
-            <div class="passo-ilus" aria-hidden="true">${passo.ilustracao()}</div>
-            <span class="passo-numero" aria-hidden="true">${indice + 1}</span>
-            <h3>${passo.titulo}</h3>
-            <p>${passo.texto}</p>
-          </li>`).join('')}
-        </ol>
-      </section>
-
-      <section class="convite" aria-labelledby="titulo-convite">
-        <div class="convite-toldo" aria-hidden="true"></div>
-        <div class="convite-corpo">
-          <h2 id="titulo-convite">Sua primeira história <em>já está servida.</em></h2>
-          <p>Sem e-mail e sem formulário comprido: só um nome de usuário e uma senha.</p>
-          <a class="botao botao-grande botao-mostarda" href="${CADASTRO}">Criar minha conta${ICONES.seta}</a>
+      <section class="cta-final" aria-labelledby="titulo-cta">
+        <div class="cta-envelope">
+          <h2 id="titulo-cta">Tem uma casa vaga <em>com o seu nome.</em></h2>
+          <p>Só um nome de usuário e uma senha. Sem e-mail, sem formulário comprido.</p>
+          <a class="botao" href="${CADASTRO}">Quero morar aqui${SETA}</a>
         </div>
       </section>
     </main>
-    <footer class="rodape-publico">Idioma · prática de inglês na Maple Street</footer>`;
+    <footer class="rodape">${NOME_DO_PRODUTO} · prática de inglês em histórias curtas</footer>`;
 }

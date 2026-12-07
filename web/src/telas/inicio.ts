@@ -1,8 +1,17 @@
-import type { Inicio, PersonagemResumo, ProximoNivel, TemaResumo } from '../api/tipos';
+import type { Inicio, ProximoNivel, TemaResumo } from '../api/tipos';
+import { CenaDaRua, montarCena, type RotuloDoLugar } from '../rua/cena';
+import { comporRua, type LugarNaRua, type Rua } from '../rua/composicao';
+import { lojaDoTema } from '../rua/lojas';
+import { moradoresDaRua, VidaDosMoradores } from '../rua/moradores';
+import { montarDefinicoesDaRua } from '../rua/predios';
 import { escaparHtml } from '../util/html';
 import { ICONES } from '../util/icones';
-import { aparenciaDoTema, montarFachada, montarObra } from './fachadas';
-import { montarNavegacao } from './navegacao';
+import { ligarControles, montarControles } from '../visual/controles';
+import { formatarRelogio, HORAS, type Hora, type ModoDaHora, type RelogioDaRua } from '../visual/hora';
+import { montarMarca } from '../visual/marca';
+import { prefereMovimentoReduzido } from './elenco-animado';
+import { montarAvatares } from './avatares';
+import type { Personagem } from '../personagens/personagem';
 
 const porcentagem = (valor: number) => `${Math.round(valor * 100)}%`;
 
@@ -20,32 +29,8 @@ export function juntarNomes(nomes: string[]): string {
 }
 
 /** Quanto do tema já foi feito (0 a 1): histórias concluídas sobre o mínimo, ou 1 quando concluído. */
-function fracaoDoTema(tema: TemaResumo): number {
+export function fracaoDoTema(tema: TemaResumo): number {
   return tema.concluido ? 1 : Math.min(1, tema.historiasConcluidas / Math.max(1, tema.minimoDeHistorias));
-}
-
-/** Variáveis CSS com a cor e o "céu" do tema (valores do registro de fachadas, nunca da API). */
-function coresDoTema(codigo: string): string {
-  const { cor, ceu } = aparenciaDoTema(codigo);
-  return `--cor-do-tema:${cor};--ceu-do-tema:${ceu}`;
-}
-
-function montarAvatar(personagem: PersonagemResumo): string {
-  return `<svg class="avatar" data-avatar="${escaparHtml(personagem.codigo)}" role="img" aria-label="${escaparHtml(personagem.nome)}"></svg>`;
-}
-
-function montarBarra(fracao: number, rotulo: string): string {
-  const valor = Math.round(Math.min(1, Math.max(0, fracao)) * 100);
-  return `<div class="barra" role="progressbar" aria-label="${escaparHtml(rotulo)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${valor}"><i style="width:${valor}%"></i></div>`;
-}
-
-function montarChips(dados: Inicio): string {
-  return `
-      <div class="chips">
-        <span class="chip chip-nivel">${escaparHtml(dados.nivel.codigo)} · ${escaparHtml(dados.nivel.nome)}</span>
-        <span class="chip">${ICONES.brilho}${dados.xpTotal} XP</span>
-        <span class="chip chip-reforco">${ICONES.reforco}${dados.palavrasParaReforcar} para reforçar</span>
-      </div>`;
 }
 
 /** Aviso discreto de que a reserva está preparando a próxima história do tema (pontos animados). */
@@ -54,24 +39,33 @@ export function montarPreparando(preparando: boolean): string {
   return '<span class="preparando"><span class="preparando-pontos" aria-hidden="true"><i></i><i></i><i></i></span>Preparando uma história nova…</span>';
 }
 
-function montarContinuar(continuar: NonNullable<Inicio['continuar']>, temas: TemaResumo[]): string {
-  const href = `/historia.html?tema=${encodeURIComponent(continuar.codigoDoTema)}`;
-  const descricao = temas.find(tema => tema.codigo === continuar.codigoDoTema)?.descricao;
-  return `
-    <a class="continuar" href="${href}" style="${coresDoTema(continuar.codigoDoTema)}">
-      <span class="continuar-ilus">${montarFachada(continuar.codigoDoTema)}</span>
-      <span class="continuar-texto">
-        <small>Continuar · ${escaparHtml(continuar.nomeDoTema)}</small>
-        <b>${escaparHtml(continuar.tituloDaHistoria)}</b>
-        ${montarPreparando(continuar.preparandoHistoria)}
-        ${descricao ? `<span class="continuar-descricao">${escaparHtml(descricao)}</span>` : ''}
-        <span class="continuar-acoes">
-          <span class="quem"><span class="avatares">${continuar.personagens.map(montarAvatar).join('')}</span>${escaparHtml(juntarNomes(continuar.personagens.map(p => p.nome)))}</span>
-          <span class="botao botao-jogar">${ICONES.play}Jogar</span>
-        </span>
-      </span>
-    </a>`;
+const SETA = `<span class="seta-circ" aria-hidden="true">${ICONES.seta}</span>`;
+
+// ---------------------------------------------------------------- saudação
+
+const SAUDACOES: Record<Hora, (nome: string) => string> = {
+  manha: nome => `Bom dia, ${nome}! <em>O Marcus já passou o café.</em>`,
+  tarde: nome => `Boa tarde, ${nome}. <em>A rua tá cheia de conversa.</em>`,
+  entardecer: nome => `O sol tá indo embora, ${nome}. <em>Cabe mais uma história?</em>`,
+  noite: nome => `Boa noite, ${nome}. <em>O Bistro acendeu as velas.</em>`,
+};
+
+/** A saudação do topo da rua, pela hora (o nome vem da API e é escapado). */
+/** O nome de usuário costuma vir em minúsculas ("natan"); na saudação ele aparece com a inicial maiúscula. */
+export function nomeParaSaudacao(nome: string): string {
+  return nome.charAt(0).toLocaleUpperCase('pt-BR') + nome.slice(1);
 }
+
+export function montarSaudacao(nome: string, hora: Hora): string {
+  return SAUDACOES[hora](escaparHtml(nomeParaSaudacao(nome)));
+}
+
+/** "Maple Street · 7h40" no automático; "Maple Street · noite" quando a hora foi escolhida no seletor. */
+export function textoDoRelogio(modo: ModoDaHora, hora: Hora, agora: Date): string {
+  return `Maple Street · ${modo === 'auto' ? formatarRelogio(agora) : HORAS[hora].rotulo.toLowerCase()}`;
+}
+
+// ---------------------------------------------------------------- cartões do balcão
 
 function montarSelo(tema: TemaResumo): string {
   if (tema.concluido) return `<span class="selo selo-concluido">${ICONES.check}Concluído</span>`;
@@ -79,66 +73,219 @@ function montarSelo(tema: TemaResumo): string {
   return '';
 }
 
-function montarLoja(tema: TemaResumo): string {
-  const classes = ['loja', tema.concluido ? 'concluido' : '', tema.temHistoria ? '' : 'em-breve'].filter(Boolean).join(' ');
-  const conteudo = `
-        <span class="loja-ilus">${montarFachada(tema.codigo)}</span>
-        ${montarSelo(tema)}
-        <span class="loja-corpo">
-          <b>${escaparHtml(tema.nome)}</b>
-          ${montarBarra(fracaoDoTema(tema), `Progresso em ${tema.nome}`)}
-          <small>${escaparHtml(descreverProgresso(tema))}</small>
-          ${montarPreparando(tema.temHistoria && tema.preparandoHistoria)}
-        </span>`;
-  return tema.temHistoria
-    ? `<li class="${classes}" style="${coresDoTema(tema.codigo)}"><a class="loja-link" href="/historia.html?tema=${encodeURIComponent(tema.codigo)}" title="${escaparHtml(tema.descricao)}">${conteudo}</a></li>`
-    : `<li class="${classes}" style="${coresDoTema(tema.codigo)}" aria-disabled="true"><span class="loja-link">${conteudo}</span></li>`;
+function montarTrilho(tema: TemaResumo): string {
+  const total = Math.max(1, tema.minimoDeHistorias);
+  const feitas = tema.concluido ? total : Math.min(total, tema.historiasConcluidas);
+  return `<div class="trilho-progresso" role="progressbar" aria-label="Progresso em ${escaparHtml(tema.nome)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(fracaoDoTema(tema) * 100)}">${Array.from({ length: total }, (_, i) => `<i${i < feitas ? ' class="cheio"' : ''}></i>`).join('')}</div>`;
 }
 
-/** Barra do nível em segmentos, um por tema, cada um na cor do tema e preenchido conforme o progresso nele. */
+function textoDoBotao(tema: TemaResumo): string {
+  return tema.concluido ? 'Rever uma história' : lojaDoTema(tema.codigo).entrar;
+}
+
+/** O cartão do balcão com o tema escolhido: progresso real, voz da loja na hora do dia e o botão de entrar. */
+export function montarCartaoDaLoja(tema: TemaResumo, dados: Inicio, hora: Hora): string {
+  const loja = lojaDoTema(tema.codigo);
+  const sugerido = dados.continuar?.codigoDoTema === tema.codigo ? dados.continuar : null;
+  const titulo = sugerido?.tituloDaHistoria ?? tema.descricao;
+  const voz = loja.voz ? loja.voz[hora] : tema.descricao;
+  const elenco = tema.personagens;
+  const acao = tema.temHistoria
+    ? `<a class="botao" href="/historia.html?tema=${encodeURIComponent(tema.codigo)}">${textoDoBotao(tema)}${SETA}</a>`
+    : '<span class="botao" aria-disabled="true">Em breve</span>';
+  return `
+        <div class="faixa"><span>${escaparHtml(tema.nome)}</span>${montarSelo(tema)}</div>
+        <h2>${escaparHtml(titulo)}</h2>
+        <p class="voz">${escaparHtml(voz)}</p>
+        ${montarPreparando(tema.temHistoria && (sugerido?.preparandoHistoria || tema.preparandoHistoria))}
+        <div class="linha-progresso">${montarTrilho(tema)}<span class="progresso-texto">${escaparHtml(descreverProgresso(tema))}</span></div>
+        <div class="linha-acao">
+          ${acao}
+          ${elenco.length ? `<span class="elenco-mini"><span class="rostos">${elenco.map(p => `<svg class="avatar" data-avatar="${escaparHtml(p.codigo)}" role="img" aria-label="${escaparHtml(p.nome)}"></svg>`).join('')}</span>${escaparHtml(juntarNomes(elenco.map(p => p.nome)))}</span>` : ''}
+        </div>`;
+}
+
+/** Texto do próximo nível: bloqueado ("conclua os N lugares") ou liberado, sempre "em breve". */
+export function textoDoProximoNivel(proximo: ProximoNivel, nivel: Inicio['nivel']): string {
+  return proximo.liberado
+    ? 'Liberado — em breve. A obra ainda não terminou.'
+    : `Em breve · conclua os ${nivel.totalDeTemas} lugares do ${nivel.codigo} e a obra abre.`;
+}
+
+/** O cartão do balcão quando a obra do próximo nível é tocada na rua. */
+export function montarCartaoDaObra(proximo: ProximoNivel, nivel: Inicio['nivel']): string {
+  return `
+        <div class="faixa"><span>${escaparHtml(proximo.codigo)} · ${escaparHtml(proximo.nome)}</span></div>
+        <h2>Em obra, com capricho</h2>
+        <p class="voz">O lote ao lado vai ganhar lugares novos para passear. A placa diz “em breve”.</p>
+        <p class="progresso-texto">${escaparHtml(textoDoProximoNivel(proximo, nivel))}</p>
+        <div class="linha-acao"><span class="botao" aria-disabled="true">${proximo.liberado ? 'Em breve' : `Abre depois do ${escaparHtml(nivel.codigo)}`}</span></div>`;
+}
+
 function montarNivel(dados: Inicio): string {
   const { nivel } = dados;
   const valor = Math.round((nivel.totalDeTemas === 0 ? 0 : nivel.temasConcluidos / nivel.totalDeTemas) * 100);
   const segmentos = dados.temas
-    .map(tema => `<i style="--fracao:${Math.round(fracaoDoTema(tema) * 100)}%;--cor-do-tema:${aparenciaDoTema(tema.codigo).cor}"></i>`)
+    .map(tema => `<span style="--fracao:${Math.round(fracaoDoTema(tema) * 100)}%;--cor-loja:${lojaDoTema(tema.codigo).cor}"></span>`)
     .join('');
   return `
-      <section class="cartao-nivel">
-        <div class="linha"><h2>Nível ${escaparHtml(nivel.codigo)} · ${escaparHtml(nivel.nome)}</h2><small>${nivel.temasConcluidos} de ${nivel.totalDeTemas} lugares concluídos</small></div>
-        <div class="segmentos" role="progressbar" aria-label="Progresso no nível ${escaparHtml(nivel.codigo)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${valor}">${segmentos}</div>
-      </section>`;
+        <article class="cartao cartao-nivel">
+          <h2>${escaparHtml(nivel.codigo)} · ${escaparHtml(nivel.nome)}</h2>
+          <p>${nivel.temasConcluidos} de ${nivel.totalDeTemas} lugares concluídos.</p>
+          <div class="lugares-nivel" role="progressbar" aria-label="Progresso no nível ${escaparHtml(nivel.codigo)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${valor}">${segmentos}</div>
+          <div class="ficha-xp">
+            <span class="xp">${dados.xpTotal} XP</span>
+            <span class="reforco">${ICONES.reforco}${dados.palavrasParaReforcar} ${dados.palavrasParaReforcar === 1 ? 'palavra' : 'palavras'} para reforçar</span>
+          </div>
+        </article>`;
 }
 
-/** O próximo nível ainda não tem conteúdo: um prédio em obra, bloqueado ou liberado, sempre sem link. */
-function montarProximoNivel(proximo: ProximoNivel, nivel: Inicio['nivel']): string {
-  const texto = proximo.liberado
-    ? 'Liberado — em breve'
-    : `Em breve · conclua os ${nivel.totalDeTemas} lugares do ${escaparHtml(nivel.codigo)}`;
+function montarObraNoBalcao(proximo: ProximoNivel, nivel: Inicio['nivel']): string {
   return `
-      <section class="proximo-nivel ${proximo.liberado ? 'liberado' : 'bloqueado'}" aria-disabled="true">
-        ${montarObra()}
-        <div><small class="rotulo">Próximo nível</small><b>${escaparHtml(proximo.codigo)} · ${escaparHtml(proximo.nome)}</b><span>${texto}</span></div>
-      </section>`;
+        <article class="cartao cartao-obra ${proximo.liberado ? 'liberado' : 'bloqueado'}" aria-disabled="true">
+          <svg class="cone" viewBox="0 0 46 56" aria-hidden="true" focusable="false"><path d="M8 50L19 6h8l11 44z" fill="#F07A2C"/><path d="M13 32h20l2 8H11zM16.5 18h13l1.6 7H15z" fill="#FFF6E6"/><rect x="2" y="48" width="42" height="7" rx="2" fill="#C85A1E"/></svg>
+          <div><small class="olho">Próximo nível</small><h2>${escaparHtml(proximo.codigo)} · ${escaparHtml(proximo.nome)}</h2><p>${escaparHtml(textoDoProximoNivel(proximo, nivel))}</p></div>
+        </article>`;
 }
 
-export function montarTelaInicial(dados: Inicio): string {
-  const { nivel } = dados;
+// ---------------------------------------------------------------- a rua
+
+/** O tema que o balcão mostra ao abrir: o sugerido (Continuar), senão o primeiro com história, senão o primeiro. */
+export function temaInicial(dados: Inicio): TemaResumo | undefined {
+  return dados.temas.find(t => t.codigo === dados.continuar?.codigoDoTema)
+    ?? dados.temas.find(t => t.temHistoria)
+    ?? dados.temas[0];
+}
+
+function rotularLugar(dados: Inicio): (lugar: LugarNaRua) => RotuloDoLugar | null {
+  return lugar => {
+    if (lugar.tipo === 'obra' && dados.proximoNivel) {
+      const { codigo, nome } = dados.proximoNivel;
+      return { rotulo: `Obra do ${escaparHtml(codigo)} · ${escaparHtml(nome)}, em breve`, tabuleta: `${escaparHtml(codigo)} · <b>em obra</b>` };
+    }
+    const tema = dados.temas.find(t => t.codigo === lugar.id);
+    if (!tema) return null;
+    const preparo = tema.temHistoria && tema.preparandoHistoria ? ', preparando uma história nova' : '';
+    const placar = tema.temHistoria ? `${Math.min(tema.historiasConcluidas, tema.minimoDeHistorias)}/${tema.minimoDeHistorias}` : 'em breve';
+    return {
+      rotulo: `${escaparHtml(tema.nome)}: ${escaparHtml(descreverProgresso(tema))}${preparo}. Mostrar no balcão`,
+      tabuleta: `${escaparHtml(tema.nome)} · <b>${placar}</b>`,
+    };
+  };
+}
+
+export function comporRuaDoInicio(dados: Inicio): Rua {
+  return comporRua(dados.temas.map(t => t.codigo), dados.proximoNivel?.codigo ?? null);
+}
+
+/** A tela da rua inteira (cena + balcão), na hora `hora`. Pura: o comportamento vem em `ligarTelaInicial`. */
+export function montarTelaInicial(dados: Inicio, hora: Hora, modo: ModoDaHora = 'auto', agora = new Date()): string {
+  const rua = comporRuaDoInicio(dados);
+  const elenco = Object.fromEntries(dados.temas.map(t => [t.codigo, t.personagens.map(p => p.codigo)]));
+  const inicial = temaInicial(dados);
+  const hud = `
+      <header class="hud">
+        <div class="hud-topo">${montarMarca('/', 'Maple Street, início')}<span class="espaco"></span>${montarControles({ pagina: 'rua', nome: dados.usuario.nome })}</div>
+        <h1 class="saudacao" id="saudacao"><span class="olho" data-relogio>${textoDoRelogio(modo, hora, agora)}</span><span data-saudacao>${montarSaudacao(dados.usuario.nome, hora)}</span></h1>
+      </header>`;
   return `
-    <main class="inicio">
-      <header class="saudacao">
-        <span class="placa" aria-hidden="true">MAPLE ST.</span>
-        <h1>Olá, ${escaparHtml(dados.usuario.nome)}! <em>Bora passear?</em></h1>
-        ${montarChips(dados)}
-      </header>
-      ${dados.continuar ? montarContinuar(dados.continuar, dados.temas) : ''}
-      <div class="lado">
-        ${montarNivel(dados)}
-        ${dados.proximoNivel ? montarProximoNivel(dados.proximoNivel, nivel) : ''}
-      </div>
-      <section class="rua">
-        <div class="secao"><h2>A rua do ${escaparHtml(nivel.codigo)}</h2><span>${dados.temas.length} ${dados.temas.length === 1 ? 'lugar' : 'lugares'}</span></div>
-        <ul class="lojas">${dados.temas.map(montarLoja).join('')}</ul>
+    ${montarDefinicoesDaRua()}
+    <main class="tela-rua" aria-labelledby="saudacao">
+      ${montarCena(rua, moradoresDaRua(rua, elenco), { interativa: true, rotular: rotularLugar(dados), sobreOCeu: hud })}
+      <section class="balcao" aria-label="O lugar escolhido e o seu progresso">
+        <div class="balcao-grade">
+          <article class="cartao cartao-loja" aria-live="polite" data-cartao-loja${inicial ? ` data-tema="${escaparHtml(inicial.codigo)}" style="--cor-loja:${lojaDoTema(inicial.codigo).cor};--cor-loja-txt:${lojaDoTema(inicial.codigo).corDoTexto}"` : ''}>
+            ${inicial ? montarCartaoDaLoja(inicial, dados, hora) : '<p class="voz">A rua ainda não tem lugares abertos.</p>'}
+          </article>
+          ${montarNivel(dados)}
+          ${dados.proximoNivel ? montarObraNoBalcao(dados.proximoNivel, dados.nivel) : ''}
+        </div>
       </section>
     </main>
-    ${montarNavegacao('inicio', dados.usuario.nome)}`;
+    <div class="aviso-flutuante" role="status" data-aviso></div>`;
+}
+
+export interface DependenciasDaRua {
+  relogio: RelogioDaRua;
+  aoSair: () => Promise<void>;
+  movimentoReduzido?: boolean;
+}
+
+/**
+ * Liga a rua já montada: cena (parallax, setas, arrastar), moradores, escolha da loja (abre a fachada e troca o
+ * cartão do balcão), saudação e cartão que acompanham a hora, controles do topo e os avatares do cartão.
+ */
+export function ligarTelaInicial(raiz: HTMLElement, dados: Inicio, { relogio, aoSair, movimentoReduzido }: DependenciasDaRua): { escolher: (id: string) => void } {
+  const reduzido = movimentoReduzido ?? prefereMovimentoReduzido();
+  const rua = comporRuaDoInicio(dados);
+  const cartao = raiz.querySelector<HTMLElement>('[data-cartao-loja]')!;
+  const aviso = raiz.querySelector<HTMLElement>('[data-aviso]');
+  let avatares: Personagem[] = [];
+  let escolhido = cartao.dataset.tema ?? null;
+  let temporizadorDoAviso: ReturnType<typeof setTimeout> | undefined;
+
+  const avisar = (texto: string) => {
+    if (!aviso) return;
+    aviso.textContent = texto;
+    aviso.classList.add('visivel');
+    clearTimeout(temporizadorDoAviso);
+    temporizadorDoAviso = setTimeout(() => aviso.classList.remove('visivel'), 4200);
+  };
+
+  const desenharCartao = () => {
+    avatares.forEach(a => a.destruir());
+    avatares = [];
+    const hora = relogio.hora;
+    if (escolhido === 'obra' && dados.proximoNivel) {
+      cartao.style.setProperty('--cor-loja', '#E8A42A');
+      cartao.style.setProperty('--cor-loja-txt', '#7A4E08');
+      cartao.innerHTML = montarCartaoDaObra(dados.proximoNivel, dados.nivel);
+      return;
+    }
+    const tema = dados.temas.find(t => t.codigo === escolhido);
+    if (!tema) return;
+    const loja = lojaDoTema(tema.codigo);
+    cartao.style.setProperty('--cor-loja', loja.cor);
+    cartao.style.setProperty('--cor-loja-txt', loja.corDoTexto);
+    cartao.innerHTML = montarCartaoDaLoja(tema, dados, hora);
+    avatares = montarAvatares(cartao);
+  };
+
+  const cena = new CenaDaRua(raiz.querySelector<HTMLElement>('.cena')!, rua, {
+    movimentoReduzido: reduzido,
+    aoEscolher: id => {
+      escolhido = id;
+      cena.abrir(id === 'obra' ? null : id);
+      cartao.dataset.tema = id;
+      desenharCartao();
+      if (id === 'obra' && dados.proximoNivel) {
+        avisar(dados.proximoNivel.liberado
+          ? `O ${dados.proximoNivel.codigo} já foi liberado, mas a obra ainda não terminou. Em breve!`
+          : `A obra do ${dados.proximoNivel.codigo} ainda está de capacete. Conclua os ${dados.nivel.totalDeTemas} lugares do ${dados.nivel.codigo} e ela abre.`);
+      }
+    },
+  });
+  if (escolhido) {
+    cena.abrir(escolhido);
+    requestAnimationFrame(() => cena.centralizar(escolhido!));
+  }
+  avatares = montarAvatares(cartao);
+
+  const vida = new VidaDosMoradores(cena.elemento, relogio, reduzido);
+  vida.iniciar();
+
+  ligarControles(raiz, { relogio, aoSair });
+  const relogioDoTopo = raiz.querySelector<HTMLElement>('[data-relogio]');
+  const saudacao = raiz.querySelector<HTMLElement>('[data-saudacao]');
+  let ultimaHora = relogio.hora;
+  relogio.aoMudar((hora, modo) => {
+    if (relogioDoTopo) relogioDoTopo.textContent = textoDoRelogio(modo, hora, new Date());
+    if (saudacao) saudacao.innerHTML = montarSaudacao(dados.usuario.nome, hora);
+    if (hora !== ultimaHora) {
+      ultimaHora = hora;
+      desenharCartao();
+    }
+  });
+
+  return { escolher: id => cena.elemento.querySelector<HTMLButtonElement>(`button.predio[data-lugar="${CSS.escape(id)}"]`)?.click() };
 }

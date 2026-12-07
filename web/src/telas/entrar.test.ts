@@ -123,7 +123,7 @@ describe('ligarTelaDeEntrada', () => {
     expect(document.querySelector<HTMLElement>('#painel-entrar')!.hidden).toBe(true);
     expect(document.querySelector<HTMLElement>('#painel-cadastro')!.hidden).toBe(false);
     expect(campo('#cadastro-usuario').value).toBe('natan');
-    expect(document.querySelector('[data-balao]')!.textContent).toBe('Nice to meet you!');
+    expect(document.querySelector('[data-frase]')!.textContent).toBe('Bem-vindo à vizinhança. A chave é sua.');
     expect(dependencias.aoTrocarDeModo).toHaveBeenCalledWith('cadastro');
   });
 
@@ -246,7 +246,7 @@ describe('ligarTelaDeEntrada', () => {
     expect(botao.getAttribute('aria-busy')).toBe('true');
     expect(botao.getAttribute('aria-disabled')).toBe('true');
     expect(botao.classList.contains('carregando')).toBe(true);
-    expect(botao.textContent).toContain('Entrando…');
+    expect(botao.textContent).toContain('Abrindo a porta…');
 
     await enviar('entrar');
     expect(entrar).toHaveBeenCalledTimes(1);
@@ -254,7 +254,7 @@ describe('ligarTelaDeEntrada', () => {
     responder({ ok: false, erros: { geral: 'Usuário ou senha incorretos.' } });
     await new Promise(resolver => setTimeout(resolver, 0));
     expect(botao.getAttribute('aria-busy')).toBe('false');
-    expect(botao.textContent).toContain('Entrar');
+    expect(botao.textContent).toContain('Entrar na Maple Street');
   });
 
   it('no 401 mostra a mensagem geral, limpa a senha e põe o foco nela', async () => {
@@ -297,5 +297,16 @@ describe('ligarTelaDeEntrada', () => {
     expect(campo('#cadastro-usuario').getAttribute('aria-invalid')).toBe('true');
     expect(aviso('cadastro').hidden).toBe(true);
     expect(document.activeElement).toBe(campo('#cadastro-usuario'));
+  });
+});
+
+describe('identidade Maple Street na tela de entrada', () => {
+  it('tem a marca, o seletor de hora e a Lia decorativa', () => {
+    document.body.innerHTML = montarTelaDeEntrada('entrar');
+    expect(document.querySelector('.marca')!.getAttribute('aria-label')).toContain('Maple Street');
+    expect(document.querySelector('.botao-hora')).not.toBeNull();
+    expect(document.querySelector('.entrar-lado')!.getAttribute('aria-hidden')).toBe('true');
+    expect(document.querySelector('svg[data-personagem="lia"]')).not.toBeNull();
+    expect(document.querySelector('#painel-entrar .botao-enviar')!.textContent).toContain('Entrar na Maple Street');
   });
 });

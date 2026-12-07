@@ -1,0 +1,116 @@
+# Progressão dentro do nível, mais conteúdo e próximos níveis
+
+Data: 2026-12-07. Aprovado pelo usuário no levantamento da mesma data. Complementa a especificação inicial (`2026-11-06-especificacao-inicial.md`); onde houver conflito, vale este documento.
+
+## 1. Objetivo
+
+Hoje cada lugar da rua é uma lista de histórias equivalentes: conclui com 3 histórias e 80% de acerto. Não há sensação de subir de dificuldade, e o próximo nível (B1) só aparece como "em breve". Este documento define:
+
+1. **degraus** dentro de cada lugar, com metas de linguagem crescentes;
+2. **mais conteúdo no A2** (dois lugares novos);
+3. **os próximos níveis** (B1 detalhado, B2 esboçado), com a ajuda diminuindo conforme o nível sobe.
+
+## 2. Degraus
+
+### 2.1 Regras
+
+- Cada lugar (tema) tem **3 degraus em sequência**.
+- Um degrau é **concluído** com **2 histórias distintas** jogadas e **acerto médio ≥ 80%** (mesma regra de hoje: última tentativa de cada história).
+- Só o **degrau atual** (o primeiro não concluído) recebe histórias. Os degraus seguintes ficam bloqueados; os anteriores continuam rejogáveis pelo Histórico.
+- O **lugar é concluído** quando os 3 degraus estão concluídos (6 histórias).
+- O **nível é concluído** quando todos os lugares dele estão concluídos.
+
+### 2.2 O que cada degrau define
+
+| Campo | Uso |
+|---|---|
+| `Ordem` (1–3) e `Nome` curto | Exibição ("Degrau 2 de 3 · Escolher") |
+| `MetaDeLinguagem` | Texto enviado ao Gemini: funções comunicativas e estruturas gramaticais do degrau |
+| `Situacoes` | Situações possíveis do degrau (uma por linha) |
+| `VocabularioAlvo` | Vocabulário do degrau (um por linha) |
+| `MaximoDePalavrasPorFrase` | Limite do validador e do prompt para o degrau |
+| `MinimoDeHistorias` (2) e `AcertoMinimo` (0,80) | Regra de conclusão |
+
+O tamanho máximo das frases sobe dentro do nível. No A2: **10 / 12 / 14** palavras nos degraus 1 / 2 / 3.
+
+### 2.3 Degraus do A2
+
+| Lugar | 1 | 2 | 3 |
+|---|---|---|---|
+| **Café** | **Pedir** — pedir e pagar; presente simples, *I'd like*, números e preços | **Escolher** — pedir recomendação, comparar; *would you…?*, comparativos | **Resolver** — pedido trocado, troco errado; passado simples, *Could you…?* |
+| **Restaurante** | **Pedir a mesa** — reservar e pedir; *a table for…*, *I'll have…* | **Opinar** — comentar a comida, pedir mais; adjetivos, *too/enough*, *some/any* | **Reclamar e pagar** — prato errado, alergia, conta; passado simples, *Could we…?* |
+| **Saúde e farmácia** | **Sintomas** — dizer como se sente; *I have a…*, *It hurts* | **Posologia** — entender doses e horários; *every*, *before/after*, imperativo | **Remarcar e aconselhar** — mudar horário, seguir conselho; *should*, *have to*, passado simples |
+| **Trabalho** | **Apresentar-se** — primeiro dia; *to be*, rotina no presente | **Pedir ajuda** — explicar tarefas; presente contínuo, *Can you show me…?* | **Reuniões e prazos** — combinar e relatar; passado simples, *going to*, datas e horas |
+
+### 2.4 Histórias-base
+
+Cada degrau tem **uma história-base escrita à mão**, para nunca faltar história quando o Gemini falhar. As 4 atuais passam a ser do **degrau 1** do seu lugar; entram **8 novas** (degraus 2 e 3 dos 4 lugares). Todas passam no `ValidadorDeHistoria` com o limite do seu degrau.
+
+### 2.5 Dados existentes
+
+- Toda história existente (base e gerada) passa a pertencer ao **degrau 1** do seu tema. As tentativas continuam valendo: o progresso já feito no café conta para o degrau 1.
+- `Tema.Situacoes`, `Tema.VocabularioAlvo`, `Tema.MinimoDeHistorias` e `Tema.AcertoMinimo` passam para os degraus e saem do tema. O conteúdo atual do tema vira o do degrau 1.
+
+### 2.6 Geração, reserva e próxima história
+
+- O pedido ao Gemini leva a **meta de linguagem, as situações, o vocabulário e o limite de palavras do degrau atual**, além do que já leva hoje (nível, participantes, situações recentes, palavras de reforço).
+- O validador usa o `MaximoDePalavrasPorFrase` do degrau.
+- A reserva mantém **1 história pronta por lugar, para o degrau atual**. Quando um degrau é concluído, a reserva gerada para ele (se ainda não jogada) é descartada e a reposição gera para o novo degrau.
+- `proxima-historia` devolve: a gerada pronta do degrau atual; senão a base do degrau atual; e informa o degrau.
+
+### 2.7 Telas
+
+- **Rua / balcão da loja:** "Degrau 2 de 3 · Escolher", três marcadores (concluído ✓, atual, bloqueado) e o progresso do degrau atual (ex. 1/2 · 85%). O selo "Concluído" do lugar só quando os 3 degraus terminarem.
+- **História:** a barra superior mostra o lugar e o degrau.
+- **Resumo:** quando a tentativa conclui um degrau, um destaque "Degrau concluído! Próximo: Resolver"; quando conclui o lugar, "Lugar concluído!".
+- **Histórico:** cada jogada mostra o degrau.
+
+## 3. Mais conteúdo no A2
+
+Dois lugares novos, temas clássicos do A2, cada um com 3 degraus, fachada na rua, interior no palco, figurante e histórias-base:
+
+| Lugar | 1 | 2 | 3 |
+|---|---|---|---|
+| **Mercado** | **Encontrar** — onde fica cada coisa; *Where is…?*, *there is/are* | **Quantidades** — *how much/many*, *a kilo of*, preços | **No caixa** — trocar um produto, pagar; passado simples, *Can I…?* |
+| **Estação** | **Passagem** — comprar bilhete, horários; horas, *one-way/return* | **Direções** — *turn left*, preposições de lugar | **Atraso** — trem atrasado, mudar de plano; passado simples, *will* |
+
+Com isso o A2 fica com **6 lugares, 18 degraus e 36 histórias** para concluir.
+
+## 4. Próximos níveis
+
+### 4.1 Subida de nível
+
+Quando todos os lugares do nível estão concluídos, o cartão do próximo nível fica "liberado" e o usuário pode **entrar no próximo nível**: `Usuario.NivelAtual` passa a ser o novo. Os lugares de níveis anteriores continuam abertos para rever.
+
+### 4.2 B1 — Maple Avenue
+
+Uma nova parte do bairro, com 4 lugares e 3 degraus cada: **hotel/viagem**, **entrevista de emprego**, **consulta médica**, **alugar um apartamento**. Linguagem: *present perfect*, *past continuous*, *will/going to*, condicionais de 1º e 2º tipo, *should/must/have to*. Frases de até **18** palavras; histórias um pouco mais longas, com opinião e narração.
+
+### 4.3 A ajuda diminui com o nível
+
+| | A2 | B1 | B2 |
+|---|---|---|---|
+| Perguntas e opções de compreensão | em português | em inglês | em inglês |
+| Tradução dos trechos | ao tocar | escondida (botão "ver tradução") | só no resumo |
+| "Devagar" | sempre | sempre | só depois de ouvir uma vez |
+| Escuta | 2–5 palavras | frase inteira | fala inteira |
+
+### 4.4 B2
+
+Esboço: outra parte da cidade, temas de opinião, trabalho e notícias. Detalhado depois do B1.
+
+## 5. Entregas
+
+| # | Entrega | Pronto quando |
+|---|---|---|
+| 15 | **Degraus**: modelo, progresso e desbloqueio, meta no prompt e no validador, reserva por degrau, telas, 8 histórias-base | Concluir 2 histórias do degrau 1 do café abre o degrau 2, e a próxima história gerada segue a meta do degrau 2 |
+| 16 | **Mercado e Estação** no A2 | Os 6 lugares do A2 jogáveis, cada um com 3 degraus |
+| 17 | **B1**: subida de nível, Maple Avenue, regras do B1, recuo da ajuda | Concluir o A2 leva ao B1, com perguntas em inglês e tradução escondida |
+| 18 | **B2** | Depois do B1 |
+
+## 6. Testes
+
+- Domínio: regras de conclusão por degrau e por lugar; degrau atual; validador com o limite do degrau.
+- Aplicação: `ObterInicio` com degraus; `ObterProximaHistoria` por degrau; reserva descartando a história de degrau concluído; geração com a meta do degrau.
+- Infraestrutura: migration preservando as tentativas existentes no degrau 1; as 12 histórias-base passam no validador.
+- Front: marcadores de degrau no balcão, degrau na história, destaque de degrau concluído no resumo.

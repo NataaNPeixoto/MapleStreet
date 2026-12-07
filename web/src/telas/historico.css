@@ -29,7 +29,15 @@
 .passeio .mini .vidro { fill: var(--vidro); }
 .passeio .info { min-width: 0; }
 .passeio .info b { display: block; font-family: var(--f-titulo); font-weight: 400; font-size: 18px; line-height: 1.2; overflow-wrap: anywhere; }
-.passeio .info span { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.35; color: var(--suave); }
+.passeio .info > span { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.35; color: var(--suave); }
+/* o degrau da jogada: etiqueta na cor da loja, "DEGRAU 2 | Escolher" */
+.degrau-da-jogada {
+  display: inline-flex; align-items: stretch; max-width: 100%; margin-top: 6px; border-radius: 8px; overflow: hidden;
+  gap: 7px; padding-right: 8px; border: 1.5px solid var(--cor-loja); font-size: 12px; font-weight: 700; line-height: 1.3; color: var(--texto);
+}
+.degrau-da-jogada > span { flex: none; padding: 2px 7px; background: var(--cor-loja); color: #FFFFFF; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: 10.5px; display: flex; align-items: center; }
+html[data-hora="noite"] .degrau-da-jogada { border-color: #FFD27A; }
+html[data-hora="noite"] .degrau-da-jogada > span { background: #FFD27A; color: #1E1406; }
 .passeio .linha2 { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; min-width: 0; }
 .acertos { display: inline-flex; align-items: center; gap: 3px; }
 .acertos i { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); }

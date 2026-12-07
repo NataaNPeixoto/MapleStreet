@@ -15,6 +15,8 @@ export interface Inicio {
     tituloDaHistoria: string;
     personagens: PersonagemResumo[];
     preparandoHistoria: boolean;
+    /** O degrau em jogo do tema sugerido. */
+    degrau: DegrauResumo;
   } | null;
   temas: TemaResumo[];
   /** O nível seguinte; `liberado` quando todos os temas do atual foram concluídos. Nulo no último nível. */
@@ -27,19 +29,39 @@ export interface ProximoNivel {
   liberado: boolean;
 }
 
+/** Um degrau do lugar, resumido: "Degrau 2 · Escolher". */
+export interface DegrauResumo {
+  ordem: number;
+  nome: string;
+}
+
+/**
+ * Um degrau no balcão do lugar. `historiasConcluidas`/`acertoMedio` (0 a 1, nulo sem tentativas): histórias distintas
+ * jogadas no degrau e a média da última tentativa de cada uma. `atual`: o primeiro não concluído (no máximo um por
+ * lugar). `bloqueado`: depois do atual e ainda não concluído.
+ */
+export interface DegrauDoTema extends DegrauResumo {
+  historiasConcluidas: number;
+  minimoDeHistorias: number;
+  acertoMedio: number | null;
+  acertoMinimo: number;
+  concluido: boolean;
+  atual: boolean;
+  bloqueado: boolean;
+}
+
+/** `concluido`: o lugar, com todos os degraus concluídos. `degrauAtual`: a ordem do degrau atual; nulo com o lugar concluído. */
 export interface TemaResumo {
   codigo: string;
   nome: string;
   descricao: string;
-  minimoDeHistorias: number;
-  acertoMinimo: number;
-  historiasConcluidas: number;
-  acertoMedio: number | null;
   concluido: boolean;
   temHistoria: boolean;
   personagens: PersonagemResumo[];
   /** Sem história gerada pronta e com a reserva preparando uma (na fila, gerando ou esperando nova tentativa). */
   preparandoHistoria: boolean;
+  degraus: DegrauDoTema[];
+  degrauAtual: number | null;
 }
 
 export type Emocao = 'neutra' | 'feliz' | 'triste' | 'confusa' | 'surpresa';
@@ -102,7 +124,9 @@ export interface PersonagemDaHistoria {
 export interface Historia {
   id: number;
   titulo: string;
-  tema: { codigo: string; nome: string };
+  tema: { codigo: string; nome: string; totalDeDegraus: number };
+  /** O degrau da história (com `tema.totalDeDegraus`: "Degrau 2 de 3 · Escolher"). */
+  degrau: DegrauResumo;
   personagens: PersonagemDaHistoria[];
   conteudo: ConteudoDaHistoria;
   /** Só na próxima história do tema: o usuário já terminou esta (pelo id, sempre falso). */
@@ -127,6 +151,12 @@ export interface ResultadoDaTentativa {
   totalDeInteracoes: number;
   xpGanho: number;
   termosErrados: string[];
+  /** O degrau da história, se esta tentativa o concluiu. */
+  degrauConcluido: DegrauResumo | null;
+  /** O degrau seguinte, quando um degrau foi concluído e não era o último. */
+  proximoDegrau: DegrauResumo | null;
+  /** Esta tentativa concluiu o último degrau que faltava no lugar. */
+  lugarConcluido: boolean;
 }
 
 export interface HistoriaJogada {
@@ -136,6 +166,7 @@ export interface HistoriaJogada {
   acertos: number;
   totalDeInteracoes: number;
   xpGanho: number;
+  degrau: DegrauResumo;
 }
 
 export interface Historico {

@@ -11,7 +11,8 @@
  * - O móvel da frente (`.cenario-movel`) fica na frente de quem ele serve, pelo `data-lugar` do ator: no café, o
  *   balcão na frente do Marcus (ponta); no bistrô, a mesa na frente de quem janta (protagonista e meio), com o
  *   garçom em pé do lado; na farmácia, o balcão só na frente do farmacêutico (ponta); no estúdio, a mesa na frente
- *   dos dois da direita.
+ *   dos dois da direita; no mercado, o caixa (esteira e registradora) na frente da Rosa (ponta); na estação, o guichê
+ *   na frente do Frank (ponta).
  *
  * Nenhum texto do cenário é necessário para entender a cena: tudo é decorativo (`aria-hidden`).
  */
@@ -194,6 +195,85 @@ const TRABALHO = `
     <span class="cenario-caneca">${SVG('0 0 40 40', '<path d="M6 8h22v22a8 8 0 0 1-8 8h-6a8 8 0 0 1-8-8z" fill="#C8432E"/><path d="M28 14a7 7 0 0 1 0 14" fill="none" stroke="#C8432E" stroke-width="4"/>')}</span>
   </div>`;
 
+// ---------- mercado ----------
+
+/** Uma fileira de produtos numa prateleira: caixas, latas e frutas, nas cores do Fresh Market. */
+function fileira(y: number, itens: [string, number, number][]): string {
+  let x = 10;
+  return itens.map(([cor, w, h]) => {
+    const peca = w === h
+      ? `<circle cx="${x + w / 2}" cy="${y - h / 2}" r="${w / 2}" fill="${cor}"/><circle cx="${x + w / 2 - 3}" cy="${y - h / 2 - 3}" r="2.5" fill="#fff" opacity=".45"/>`
+      : `<rect x="${x}" y="${y - h}" width="${w}" height="${h}" rx="3" fill="${cor}"/><rect x="${x + 3}" y="${y - h + 6}" width="${w - 6}" height="5" rx="2" fill="#FFFFFF" opacity=".7"/>`;
+    x += w + 4;
+    return peca;
+  }).join('');
+}
+
+const MERCADO = `
+  <div class="interior">
+    ${DEFINICOES}
+    <span class="peca peca-janela">${SVG('0 0 220 170', `
+      <defs><clipPath id="pi-recorte-mercado"><rect x="12" y="12" width="196" height="140" rx="4"/></clipPath></defs>
+      ${MOLDURA(220, 164, '#4F6A19')}
+      ${ceuDaJanela(12, 12, 196, 140, 'pi-recorte-mercado')}
+      <path d="M110 12v140" stroke="#4F6A19" stroke-width="8"/>
+      <path d="M6 4h208l-10 22H16z" fill="#5C7F1E"/><path d="M26 4v22M58 4v22M90 4v22M122 4v22M154 4v22M186 4v22" stroke="#F7F1DC" stroke-width="12"/>
+      <rect x="-6" y="156" width="232" height="12" rx="4" fill="#C58A4E"/>`)}</span>
+    <span class="peca peca-placa-corredor">${SVG('0 0 130 90', `
+      <path d="M30 0v22M100 0v22" stroke="#3B2A20" stroke-width="3"/>
+      <rect x="4" y="20" width="122" height="54" rx="10" fill="#5C7F1E" stroke="#F7F1DC" stroke-width="4"/>
+      <text x="65" y="56" text-anchor="middle" font-family="Schibsted Grotesk, sans-serif" font-weight="900" font-size="24" letter-spacing="2" fill="#F7F1DC">AISLE 3</text>`)}</span>
+    <span class="peca peca-prateleiras-mercado">${SVG('0 0 300 220', `
+      <rect x="0" y="0" width="300" height="220" rx="6" fill="#E8DCC2" stroke="#B59A6E" stroke-width="6"/>
+      ${[70, 140, 210].map(y => `<rect x="6" y="${y - 6}" width="288" height="8" fill="#B59A6E"/><rect x="6" y="${y + 2}" width="288" height="4" fill="#9C8058"/>`).join('')}
+      ${fileira(64, [['#E5534B', 24, 24], ['#E5534B', 24, 24], ['#F2B33D', 24, 24], ['#F29B3B', 24, 24], ['#9BC24A', 24, 24], ['#9BC24A', 24, 24], ['#F2E05A', 30, 18], ['#F2E05A', 30, 18], ['#7FAE3A', 24, 24]])}
+      ${fileira(134, [['#C8432E', 22, 32], ['#C8432E', 22, 32], ['#5B8FD9', 22, 32], ['#5B8FD9', 22, 32], ['#F2B33D', 36, 44], ['#F7F1DC', 22, 30], ['#F7F1DC', 22, 30], ['#6B8E23', 26, 40], ['#E8A42A', 26, 36], ['#B79BDB', 22, 30]])}
+      ${fileira(204, [['#F7F1DC', 30, 50], ['#F7F1DC', 30, 50], ['#5B8FD9', 30, 50], ['#E8A42A', 36, 30], ['#C58A4E', 36, 30], ['#C58A4E', 36, 30], ['#F2B8C6', 30, 40], ['#9CD3C3', 26, 44]])}`)}</span>
+    <span class="peca peca-luminaria peca-luminaria-1">${luminaria('#4F6A19', 'cone')}</span>
+  </div>
+  <div class="cenario-movel cenario-caixa">
+    ${SVG('0 0 300 100', `<rect x="0" y="0" width="300" height="16" fill="#3A3F4A"/><path d="M0 8h300" stroke="#5A606C" stroke-width="2" stroke-dasharray="14 10"/><rect x="0" y="16" width="300" height="84" fill="#5C7F1E"/><rect x="0" y="16" width="300" height="84" fill="url(#pi-ripas)"/><path d="M0 17h300" stroke="#4F6A19" stroke-width="3"/>`, ' preserveAspectRatio="none"')}
+    <span class="cenario-caixa-itens">${SVG('0 0 150 70', `
+      <path d="M8 70V34h46v36z" fill="#F7F1DC"/><path d="M8 34l6-10h34l6 10" fill="#E8DCC2"/><circle cx="22" cy="22" r="8" fill="#E5534B"/><rect x="30" y="12" width="12" height="20" rx="3" fill="#F2B33D"/><path d="M14 48h34" stroke="#5C7F1E" stroke-width="4"/>
+      <rect x="80" y="34" width="62" height="36" rx="5" fill="#3A3F4A"/><rect x="86" y="40" width="50" height="10" rx="2" fill="#9BF0C2"/>
+      <path d="M92 58h8M106 58h8M120 58h8" stroke="#C9CED6" stroke-width="5" stroke-linecap="round"/><path d="M96 34V18h30v16" fill="#C9CED6"/><rect x="100" y="20" width="22" height="8" rx="2" fill="#FFFFFF"/>`)}</span>
+  </div>`;
+
+// ---------- estação ----------
+
+const ESTACAO = `
+  <div class="interior">
+    ${DEFINICOES}
+    <span class="peca peca-janela peca-janela-arco">${SVG('0 0 200 250', `
+      <defs><clipPath id="pi-recorte-estacao"><path d="M16 236V100a84 84 0 0 1 168 0v136z"/></clipPath></defs>
+      <path d="M0 250V100a100 100 0 0 1 200 0v150z" fill="#3E2A5A"/>
+      ${ceuDaJanela(16, 16, 168, 220, 'pi-recorte-estacao')}
+      <g clip-path="url(#pi-recorte-estacao)">
+        <rect x="16" y="196" width="168" height="40" fill="#8C7B63"/>
+        <rect x="10" y="160" width="150" height="40" rx="10" fill="#2F5DA8"/><rect x="10" y="186" width="150" height="6" fill="#F2B33D"/>
+        ${[22, 54, 86, 118].map(x => `<rect x="${x}" y="166" width="24" height="16" rx="3" fill="#CFE4F7"/>`).join('')}
+      </g>
+      <path d="M100 16v220M16 140h168" stroke="#3E2A5A" stroke-width="7"/>
+      <rect x="-8" y="236" width="216" height="14" rx="4" fill="#5A3F7E"/>`)}</span>
+    <span class="peca peca-quadro-horarios">${SVG('0 0 260 150', `
+      <rect x="4" y="4" width="252" height="142" rx="8" fill="#1F2430" stroke="#5A3F7E" stroke-width="8"/>
+      <text x="130" y="38" text-anchor="middle" font-family="Schibsted Grotesk, sans-serif" font-weight="900" font-size="22" letter-spacing="3" fill="#F2B33D">DEPARTURES</text>
+      ${[62, 88, 114].map((y, i) => `<rect x="20" y="${y - 12}" width="44" height="16" rx="2" fill="#F2B33D" opacity=".9"/><path d="M76 ${y - 4}h${[110, 92, 120][i]}" stroke="#F4EBD6" stroke-width="7" stroke-dasharray="${['12 5', '18 5', '10 6'][i]}" opacity=".85"/><rect x="214" y="${y - 12}" width="24" height="16" rx="2" fill="${i === 1 ? '#E5534B' : '#3FA06A'}"/>`).join('')}`)}</span>
+    <span class="peca peca-relogio">${SVG('0 0 100 120', `
+      <path d="M50 0v18" stroke="#3B2A20" stroke-width="4"/>
+      <circle cx="50" cy="66" r="46" fill="#3E2A5A"/><circle cx="50" cy="66" r="39" fill="#FFF8E7"/>
+      ${Array.from({ length: 12 }, (_, i) => `<path d="M50 ${i % 3 === 0 ? 31 : 33}v6" stroke="#3E2A5A" stroke-width="${i % 3 === 0 ? 4 : 2.5}" stroke-linecap="round" transform="rotate(${i * 30} 50 66)"/>`).join('')}
+      <path d="M50 66L38 52" stroke="#2A1F17" stroke-width="5" stroke-linecap="round"/><path d="M50 66L68 44" stroke="#2A1F17" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="66" r="4" fill="#C8432E"/>`)}</span>
+    <span class="peca peca-luminaria peca-luminaria-1">${luminaria('#3E2A5A', 'cone')}</span>
+  </div>
+  <div class="cenario-movel cenario-guiche">
+    ${SVG('0 0 300 100', `<rect x="0" y="0" width="300" height="14" fill="#C58A4E"/><rect x="0" y="14" width="300" height="86" fill="#5A3F7E"/><rect x="0" y="14" width="300" height="86" fill="url(#pi-ripas)"/><path d="M0 15h300" stroke="#3E2A5A" stroke-width="3"/><rect x="20" y="40" width="260" height="10" fill="#E2B64C" opacity=".85"/>`, ' preserveAspectRatio="none"')}
+    <span class="cenario-guiche-itens">${SVG('0 0 140 60', `
+      <rect x="6" y="24" width="56" height="36" rx="5" fill="#3A3F4A"/><rect x="14" y="16" width="40" height="10" rx="2" fill="#C9CED6"/>
+      <path d="M20 6h28v14H20z" fill="#FFF8E7"/><path d="M26 11h16" stroke="#2F5DA8" stroke-width="3"/>
+      <g transform="rotate(-8 100 50)"><rect x="76" y="40" width="50" height="22" rx="3" fill="#FFF8E7" stroke="#C9A043" stroke-width="2"/><path d="M84 48h26M84 55h18" stroke="#5A3F7E" stroke-width="3" stroke-linecap="round"/></g>`)}</span>
+  </div>`;
+
 // ---------- loja genérica (tema sem interior próprio) ----------
 
 const GENERICO = `
@@ -214,6 +294,8 @@ export const CENARIOS: Readonly<Record<string, string>> = {
   restaurante: RESTAURANTE,
   saude: SAUDE,
   trabalho: TRABALHO,
+  mercado: MERCADO,
+  estacao: ESTACAO,
 };
 
 /** O interior do tema, ou o de uma loja genérica quando o tema ainda não tem um (ex.: um tema futuro do B1). */

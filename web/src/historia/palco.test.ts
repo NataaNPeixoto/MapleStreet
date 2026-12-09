@@ -66,6 +66,8 @@ describe('Palco', () => {
     ['restaurante', 'garcom', '.cenario-mesa'],
     ['saude', 'farmaceutico', '.cenario-balcao-farmacia'],
     ['trabalho', 'chefe', '.cenario-mesa-trabalho'],
+    ['mercado', 'caixa', '.cenario-caixa'],
+    ['estacao', 'bilheteiro', '.cenario-guiche'],
   ])('monta o cenário de %s com protagonista e dois figurantes', (tema, figurante, elementoCaracteristico) => {
     const raiz = criarRaiz();
 
@@ -83,6 +85,8 @@ describe('Palco', () => {
     ['restaurante', '.peca-quadros'],
     ['saude', '.peca-cruz'],
     ['trabalho', '.peca-postits'],
+    ['mercado', '.peca-prateleiras-mercado'],
+    ['estacao', '.peca-quadro-horarios'],
   ])('o interior de %s tem janela com o céu da hora, luminária e peças próprias', (tema, peca) => {
     const raiz = criarRaiz();
 

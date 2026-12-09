@@ -4,7 +4,7 @@ import { fachadaDoTema } from '../rua/predios';
 import { escaparHtml } from '../util/html';
 
 /** "do Café", "da Saúde e farmácia", "da Estação" (ver `doLugar`). */
-export function doTema(tema: Pick<Historia['tema'], 'codigo' | 'nome'>): string {
+export function doTema(tema: Historia['tema']): string {
   return doLugar(tema);
 }
 

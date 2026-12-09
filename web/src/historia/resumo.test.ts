@@ -77,6 +77,8 @@ describe('cupom da loja', () => {
     expect(cupomDaLoja('restaurante', 'Restaurante').loja).toBe('Bistro');
     expect(cupomDaLoja('saude', 'Saúde').loja).toBe('Pharmacy');
     expect(cupomDaLoja('trabalho', 'Trabalho').loja).toBe('Studio 5');
+    expect(cupomDaLoja('mercado', 'Mercado')).toEqual({ loja: 'Fresh Market', titulo: ['Compra', 'feita!'], carimbo: 'PAGO' });
+    expect(cupomDaLoja('estacao', 'Estação')).toEqual({ loja: 'Maple St. Station', titulo: ['Bilhete', 'na mão!'], carimbo: 'VÁLIDO' });
     expect(cupomDaLoja('aeroporto', 'Aeroporto')).toEqual({ loja: 'Aeroporto', titulo: ['História', 'concluída!'], carimbo: 'FEITO' });
   });
 

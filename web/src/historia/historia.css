@@ -148,6 +148,42 @@ html[data-hora="entardecer"] .estrelas-janela { opacity: .3; }
 .cenario-monitor { left: 3%; width: min(13cqw, 22cqh); }
 .cenario-caneca { right: 5%; width: min(4cqw, 7cqh); }
 
+/* mercado: parede creme com faixa oliva e piso de ladrilho; janela com toldo, placa do corredor, prateleiras de
+   frutas, latas e caixas; o caixa (esteira e registradora) só na frente da Rosa */
+.palco-mercado { background: #F5ECD9; }
+.palco-mercado .interior {
+  background:
+    linear-gradient(#F5ECD9 0 60%, #5C7F1E 60% 64%, #4F6A19 64% 66%, transparent 66%),
+    repeating-linear-gradient(90deg, #E9E1CF 0 26px, #D9CFB9 26px 52px);
+}
+.palco-mercado .peca-janela { left: 3cqw; top: 8cqh; width: min(22cqw, 40cqh); }
+.palco-mercado .peca-placa-corredor { left: 32%; top: 0; width: min(12cqw, 21cqh); }
+.palco-mercado .peca-prateleiras-mercado { right: 3cqw; top: 5cqh; width: min(44cqw, 72cqh); }
+.palco-mercado .peca-luminaria-1 { left: 50%; }
+.cenario-caixa { right: 0; width: 34%; height: min(20cqh, 9cqw); z-index: 2; }
+.cenario-caixa-itens { left: 6%; width: min(13cqw, 22cqh); }
+.palco-mercado .ator[data-lugar="ponta"] { bottom: min(8cqh, 3.6cqw); }
+.palco-mercado .ator[data-lugar="meio"] { z-index: 3; }
+
+/* estação: azulejo creme sobre lambri ameixa e piso de pedra; janela em arco com o trem na plataforma, quadro de
+   partidas e relógio; o guichê só na frente do Frank */
+.palco-estacao { background: #EFE8D8; }
+.palco-estacao .interior {
+  background:
+    linear-gradient(transparent 0 46%, #5A3F7E 46% 64%, #3E2A5A 64% 66%, #B8A98F 66% 100%),
+    repeating-linear-gradient(90deg, transparent 0 31px, rgba(90, 63, 126, .1) 31px 32px),
+    repeating-linear-gradient(transparent 0 15px, rgba(90, 63, 126, .1) 15px 16px),
+    #EFE8D8;
+}
+.palco-estacao .peca-janela { left: 4cqw; top: 6cqh; width: min(19cqw, 42cqh); }
+.palco-estacao .peca-quadro-horarios { right: 4cqw; top: 7cqh; width: min(32cqw, 56cqh); }
+.palco-estacao .peca-relogio { left: 44%; top: 0; width: min(10cqw, 18cqh); }
+.palco-estacao .peca-luminaria-1 { left: 30%; }
+.cenario-guiche { right: 0; width: 34%; height: min(20cqh, 9cqw); z-index: 2; }
+.cenario-guiche-itens { left: 6%; width: min(12cqw, 20cqh); }
+.palco-estacao .ator[data-lugar="ponta"] { bottom: min(8cqh, 3.6cqw); }
+.palco-estacao .ator[data-lugar="meio"] { z-index: 3; }
+
 /* loja genérica (tema futuro sem interior próprio) */
 .palco-generico .interior { background: linear-gradient(#F1E4D0 0 64%, #8C6A4F 64% 66%, #C9AE8C 66% 100%); }
 .palco-generico .peca-janela { left: 4cqw; top: 9cqh; width: min(30cqw, 56cqh); }

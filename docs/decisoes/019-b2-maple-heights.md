@@ -1,6 +1,6 @@
 # 019 — B2: Maple Heights, narração em inglês e a ajuda do B2
 
-**Situação:** aceita (2026-12-09), entrega 18 — backend feito; front pelo contrato do [plano](../planos/2026-12-09-entrega-18-b2.md). Especificação: [2026-12-07-progressao-e-niveis.md](../especificacao/2026-12-07-progressao-e-niveis.md) §4.3 e §4.4. Segue o caminho do [ADR 018](018-niveis-e-recuo-da-ajuda.md).
+**Situação:** aceita (2026-12-09), entrega 18 — backend e front feitos pelo contrato do [plano](../planos/2026-12-09-entrega-18-b2.md). Especificação: [2026-12-07-progressao-e-niveis.md](../especificacao/2026-12-07-progressao-e-niveis.md) §4.3 e §4.4. Segue o caminho do [ADR 018](018-niveis-e-recuo-da-ajuda.md).
 
 ## Contexto
 
@@ -56,6 +56,12 @@ Temas 11–14 (`jornal`, `assembleia`, `escritorio`, `cineclube`; `Ordem` 11–1
 
 Entra no seed (Id 4, `Ordem` 5, "Avançado", sem lugares) para o `proximoNivel` do B2 vir `emBreve` em vez de `null` — o mesmo papel que o B2 teve na entrega 17. A ajuda dele repete a do B2 até o C1 ser detalhado; as regras dizem "A definir.". `POST /api/nivel/avancar` no B2 responde `409` "Não há próximo nível disponível ainda.".
 
+### Front (entrega 18, tarefas 9–12)
+
+- **Ajuda:** `Ajuda` ganhou `traducaoSoNoResumo`, `escutaFalaInteira` e `narracaoEmIngles` **opcionais** no tipo; a tela lê tudo por `ajudaCompleta` (`api/ajuda.ts`), que trata os ausentes como `false` (uma resposta antiga continua com a ajuda de sempre). Com a tradução só no resumo a fala fica só em inglês — sem tradução ao tocar e sem o "ver tradução" — e o **resumo ganha "A conversa traduzida"**: as falas ditas, na ordem, com o nome de quem fala, o inglês (`lang="en"`) e o `pt` que já vinha nos trechos (`lang="pt-BR"`), numa lista ordenada com título, numa coluna só. A escuta da fala inteira põe as opções uma por linha e quebrando linha (`.opcoes-falas`, cabe no celular) e o botão diz "Ouvir a fala"; a narração em inglês ganha `lang="en"`; o "Devagar" travado até ouvir (entrega 17) foi conferido numa história do B2. A dica da abertura do B2 diz que a tradução fica para o resumo.
+- **Bairro:** estilo de rua `heights` (`estiloDoNivel`, B2): torres de vidro no fundo com vãos que deixam ver a **baía** com a ponte e a cidade baixa (a "vista lá de cima"), casas modernas de concreto e madeira, árvores novas em canteiros e bicicletários. Fachadas da **redação da Heights Gazette** (letreiro no telhado, faixa de notícias), do **salão da associação** (frontão, "RESIDENTS' HALL", quadro de avisos), do **prédio de escritórios de vidro** ("HEIGHTS HUB") e do **cineclube** (placa "CINE", marquise de letras com lâmpadas que piscam). Os figurantes ficam **parados** diante das fachadas — ninguém anda; quem já é vizinho fixo (a Mrs. Carter) fica na casa, e a loja fica com o figurante. No fim da rua, a obra do C1 (Maple Park) "em breve". O convite do B1 concluído leva à Heights pelo mesmo mecanismo; o texto do que muda vem por código do nível; a mudança animada já servia (a placa verde mostra o bairro novo) e passou a trocar a rua antiga pela nova no estilo de cada bairro.
+- **Elenco, interiores e cupons:** fichas de Nora, Mr. Okafor, Kenji e Ruby no esqueleto de sempre; interiores da redação, do salão, da sala de reunião envidraçada e da sala do cineclube com a luz da hora; cupons "Matéria publicada!" (CAPA), "Assembleia encerrada!" (VOTO), "Reunião encerrada!" (FEITO) e "Sessão encerrada!" (FIM), com carimbos curtos que não encostam no nome da loja.
+
 ## Alternativas consideradas
 
 - **Narração em inglês derivada de `TraducaoSoNoResumo`:** uma coluna a menos, mas amarraria duas decisões de produto diferentes (um futuro nível pode querer narração em inglês com tradução escondida, ou o contrário) e espalharia a regra pelo código.
@@ -70,4 +76,4 @@ Entra no seed (Id 4, `Ordem` 5, "Avançado", sem lugares) para o `proximoNivel` 
 - `AjudaDto` (início e histórias) ganhou 3 campos; nada saiu. O `proximoNivel` do B1 deixou de ser "em breve": com o B1 concluído, o front mostra o convite da Maple Heights pelo mesmo mecanismo do B1 (`liberado && !emBreve`).
 - Verificado numa cópia do banco real (2026-12-09): o banco estava na migration `AdicionaContas`; as migrations das entregas 15 a 18 aplicam juntas sem perder tentativas (7), respostas (28), palavras (28), registros de geração (25), usuários nem contas; histórias 13 → 51; níveis A2, B1, B2 e C1 com as colunas novas. Uma conta com o A2 e o B1 concluídos avança duas vezes (A2 → B1 → B2), vê a Maple Heights com a ajuda do B2 e o C1 "em breve", recebe a base 1310 no cineclube, e a terceira tentativa de avançar dá `409`.
 - A heurística de língua pode reprovar uma narração boa com muitas palavras da outra língua fora de aspas (ex. nomes próprios em português numa narração em inglês); a mensagem volta ao Gemini, que corrige na tentativa seguinte.
-- O front (rua `heights`, fachadas, interiores, fichas dos 4 figurantes, cupons e a ajuda do B2 na história e no resumo) fica para as tarefas 9–12 do plano.
+- O front (rua `heights`, fachadas, interiores, fichas dos 4 figurantes, cupons e a ajuda do B2 na história e no resumo) foi feito nas tarefas 9–12 do plano e conferido no navegador (390×844 e 1366×800) com API e banco próprios.

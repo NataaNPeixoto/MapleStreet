@@ -139,7 +139,7 @@ Detalhado em 2026-12-09, depois do B1 (escolhas pelo recomendado, como no levant
 | 15 | **Degraus**: modelo, progresso e desbloqueio, meta no prompt e no validador, reserva por degrau, telas, 8 histórias-base | Concluir 2 histórias do degrau 1 do café abre o degrau 2, e a próxima história gerada segue a meta do degrau 2 |
 | 16 | **Mercado e Estação** no A2 — feita em 2026-12-08 (ver [ADR 017](../decisoes/017-degraus-dentro-dos-lugares.md), "Lugares do A2") | Os 6 lugares do A2 jogáveis, cada um com 3 degraus |
 | 17 | **B1**: subida de nível, Maple Avenue, regras do B1, recuo da ajuda — **backend feito em 2026-12-09** (ver [ADR 018](../decisoes/018-niveis-e-recuo-da-ajuda.md) e o [plano](../planos/2026-12-08-entrega-17-b1.md), com o contrato da API); front a fazer | Concluir o A2 leva ao B1, com perguntas em inglês e tradução escondida |
-| 18 | **B2** — Maple Heights (§4.4): 4 lugares, ajuda do B2 (tradução só no resumo, escuta da fala inteira, Devagar depois de ouvir), narração em inglês, C1 "em breve" — **backend feito em 2026-12-09** (ver [ADR 019](../decisoes/019-b2-maple-heights.md) e o [plano](../planos/2026-12-09-entrega-18-b2.md), com o contrato da API); front a fazer | Concluir o B1 leva ao B2, sem tradução na história e com a escuta de falas inteiras |
+| 18 | **B2** — Maple Heights (§4.4): 4 lugares, ajuda do B2 (tradução só no resumo, escuta da fala inteira, Devagar depois de ouvir), narração em inglês, C1 "em breve" — **feito em 2026-12-09** (backend e front; ver [ADR 019](../decisoes/019-b2-maple-heights.md) e o [plano](../planos/2026-12-09-entrega-18-b2.md), com o contrato da API) | Concluir o B1 leva ao B2, sem tradução na história e com a escuta de falas inteiras |
 
 ## 6. Testes
 

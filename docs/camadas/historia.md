@@ -132,7 +132,7 @@ A dica da abertura do B2 diz que "aqui é tudo em inglês: a tradução das fala
 
 Os cupons dos lugares do B2: **Heights Gazette** ("Matéria *publicada!*", carimbo CAPA), **Residents' Hall** ("Assembleia *encerrada!*", VOTO), **Heights Hub** ("Reunião *encerrada!*", FEITO) e **Heights Cine** ("Sessão *encerrada!*", FIM) — os carimbos "NA CAPA" e "VOTADO" encostavam no nome da loja no desktop e viraram palavras curtas.
 
-Os cupons do resumo dos lugares do B1: **Avenue Hotel** ("Check-in *feito!*", carimbo VIP), **Avenue Creative** ("Entrevista *encerrada!*", FEITO), **Avenue Clinic** ("Consulta *encerrada!*", ALTA) e **Apartamento 12** ("Contrato *assinado!*", FECHADO) — carimbos curtos para não encostar no nome da loja.
+Os cupons do resumo dos lugares do B1: **Avenue Hotel** ("Check-in *feito!*", carimbo VIP), **Avenue Creative** ("Entrevista *encerrada!*", FEITO), **Avenue Clinic** ("Consulta *encerrada!*", ALTA) e **Apartamento 12** ("Contrato *assinado!*", CHAVE; era FECHADO, que encostava no nome no desktop) — carimbos curtos para não encostar no nome da loja.
 
 ## Palco (`palco.ts`)
 

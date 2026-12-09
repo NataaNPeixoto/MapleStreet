@@ -48,6 +48,14 @@ Cada classe de `Dados/HistoriasBase/` ganha `JsonDoNoah` ao lado do `Json` da Li
 - O `GeradorDeVozKokoro.ObterVoz` entende `voz1+voz2` (pesos iguais) e `voz1*0.6+voz2*0.4`; cada mistura é montada uma vez e guardada em memória. Uma voz inexistente na mistura lança `TextoOuVozInvalidos` (400), como uma voz simples inexistente.
 - **Cache:** o hash do áudio já é `voz|velocidade|texto`, com o nome completo da mistura, então o Noah tem áudios próprios e mudar a mistura invalida os antigos sem apagar nada.
 
+### Front
+
+- **O gênero fica no front** (`web/src/util/protagonista.ts`): a API manda só `{ codigo, nome }`; `textosDoProtagonista` dá artigo e pronomes ("a Lia"/"o Noah", "ela"/"ele", "nova"/"novo"…) e `aplicarProtagonista` troca marcas nos textos fixos (`{o protagonista}`, `{do protagonista}`…), para nenhum texto existir em duas versões. Um protagonista novo precisa entrar ali (gênero e frase).
+- **Escolha** (`telas/escolha.ts`): um diálogo modal por cima da rua, e não uma página própria — a conta nova cai na rua depois do cadastro e a escolha aparece ali quando `escolheuProtagonista` é falso; a troca pelo menu reaproveita o mesmo diálogo, com o atual marcado. Fechar a escolha inicial manda `lia` (fica com a Lia e não pergunta de novo); fechar a troca não chama a API. Trocar recarrega a rua, porque o elenco das lojas, a próxima história e a calçada mudam.
+- **O protagonista na rua:** diante da primeira casa (a casa nova), em qualquer bairro; o outro protagonista nunca aparece. O palco e o resumo seguem o protagonista **da história**, não o da conta (rejogar mostra a versão jogada).
+- **Apresentação pública e entrar** mostram os dois (não há sessão para saber qual).
+- Detalhes em [front.md](../camadas/front.md#dois-protagonistas-entrega-20).
+
 ## Alternativas consideradas
 
 - **Uma variante dentro do mesmo registro** (`Historia.ConteudoDoNoah`): as duas versões ficariam com o mesmo id (progresso e "já jogada" de graça), mas a tentativa teria de guardar a versão jogada, toda leitura de conteúdo teria de escolher a coluna, e as histórias geradas (sempre de um protagonista só) teriam uma coluna vazia ou o conteúdo na coluna "errada". Uma história por protagonista mantém "uma linha = uma história jogável", e a única regra nova é a chave `HistoriaOriginalId ?? Id`.

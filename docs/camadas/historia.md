@@ -137,7 +137,7 @@ Os cupons do resumo dos lugares do B1: **Avenue Hotel** ("Check-in *feito!*", ca
 
 ## Protagonista da história (entrega 20)
 
-Desde a entrega 20 ([ADR 021](../decisoes/021-dois-protagonistas.md)), a `HistoriaDto` traz `protagonista` (`{ codigo, nome }`: a Lia ou o Noah) e `personagens` com só esse protagonista. As versões do Noah das histórias-base (ids 2001–2042) têm o falante `noah` e os textos no masculino; o áudio do `noah` sai da voz misturada `am_fenrir+am_puck`. O palco, o resumo e os textos da tela pelo protagonista da história são tarefas do front (plano da entrega 20, tarefa 13).
+Desde a entrega 20 ([ADR 021](../decisoes/021-dois-protagonistas.md)), a `HistoriaDto` traz `protagonista` (`{ codigo, nome }`: a Lia ou o Noah) e `personagens` com só esse protagonista. As versões do Noah das histórias-base (ids 2001–2042) têm o falante `noah` e os textos no masculino; o áudio do `noah` sai da voz misturada `am_fenrir+am_puck`. No front, o palco e o resumo seguem o protagonista **da história** (não o da conta: rejogar pelo Histórico uma história jogada com a Lia mostra a Lia): o kit tem a ficha `noah`, o `Palco` põe o protagonista à esquerda (o Noah gesticula e comemora como a Lia), o resumo mostra a dupla Noah e Marcus e o nome acessível do palco diz "Café, com Noah e Marcus". `elencoDaHistoria` também garante que `historia.protagonista` fique marcado e em primeiro no elenco (entra pela ficha do kit se faltar); com o elenco certo, a história volta igual. A voz de reserva do navegador (`PERFIS_DE_VOZ`) tem um perfil masculino para o `noah`. Os textos da história já vêm no gênero certo da API; os textos fixos da tela não citam o protagonista.
 
 ## Palco (`palco.ts`)
 

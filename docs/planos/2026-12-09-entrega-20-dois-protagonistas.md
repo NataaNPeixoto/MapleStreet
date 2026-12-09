@@ -128,31 +128,32 @@
 - [x] Integração: conta nova escolhe o Noah, recebe o café do Noah, joga, troca para a Lia sem perder progresso e recebe a versão da Lia (a mesma história conta como jogada).
 
 ## Tarefa 10 (front): tipos e cliente
-- [ ] `api/tipos.ts`: `Inicio.usuario.protagonista`, `Inicio.usuario.escolheuProtagonista`, `Inicio.protagonistas`, `Historia.protagonista` (opcional no tipo, com padrão Lia para respostas antigas).
-- [ ] `api/cliente.ts`: `escolherProtagonista(codigo)` → `PUT /api/conta/protagonista`.
+- [x] `api/tipos.ts`: `Inicio.usuario.protagonista`, `Inicio.usuario.escolheuProtagonista`, `Inicio.protagonistas`, `Historia.protagonista` (opcional no tipo, com padrão Lia para respostas antigas).
+- [x] `api/cliente.ts`: `escolherProtagonista(codigo)` → `PUT /api/conta/protagonista`.
 
 ## Tarefa 11 (front): ficha do Noah
-- [ ] Ficha `noah` no kit (visual distinto da Lia e dos 28; mesmo esqueleto, mesma idade), na vitrine e no teste das fichas.
+- [x] Ficha `noah` no kit (visual distinto da Lia e dos 28; mesmo esqueleto, mesma idade), na vitrine e no teste das fichas.
 
 ## Tarefa 12 (front): tela de escolha e menu da conta
-- [ ] Depois do cadastro (`escolheuProtagonista === false`): "Quem vai se mudar para a Maple Street?", os dois lado a lado (figura, nome, uma frase); escolher → `PUT` → rua. Fechar sem escolher → `PUT { codigo: "lia" }`.
-- [ ] Menu da conta (botão com a inicial): "Trocar de protagonista" abre a mesma escolha (o atual marcado); depois do `204`, recarrega o início.
-- [ ] Acessível (botões, foco, `aria-pressed`/`aria-current`), cabe em 390×844.
+- [x] Depois do cadastro (`escolheuProtagonista === false`): "Quem vai se mudar para a Maple Street?", os dois lado a lado (figura, nome, uma frase); escolher → `PUT` → rua. Fechar sem escolher → `PUT { codigo: "lia" }`.
+- [x] Menu da conta (botão com a inicial): "Trocar de protagonista" abre a mesma escolha (o atual marcado); depois do `204`, recarrega o início.
+- [x] Acessível (botões, foco, `aria-pressed`/`aria-current`), cabe em 390×844.
 
 ## Tarefa 13 (front): rua, palco e textos pelo protagonista
-- [ ] Rua, saudações, textos das lojas, palco, resumo e cupons: o protagonista da conta (`inicio.usuario.protagonista`) ou da história (`historia.protagonista`), sem "Lia" fixo fora das histórias da Lia.
-- [ ] `elencoDaHistoria` e o palco aceitam `noah` como protagonista.
+- [x] Rua, saudações, textos das lojas, palco, resumo e cupons: o protagonista da conta (`inicio.usuario.protagonista`) ou da história (`historia.protagonista`), sem "Lia" fixo fora das histórias da Lia.
+- [x] `elencoDaHistoria` e o palco aceitam `noah` como protagonista.
 
 ## Tarefa 14 (front): apresentação
-- [ ] `bem-vindo.html` mostra os dois protagonistas.
+- [x] `bem-vindo.html` mostra os dois protagonistas.
 
 ## Tarefa 15 (front): testes
-- [ ] Vitest das telas novas e do palco com o Noah; `npm test` e `npm run build`.
+- [x] Vitest das telas novas e do palco com o Noah; `npm test` e `npm run build`.
 
 ## Tarefa 16: documentação
 - [x] `docs/camadas/*.md` afetadas, `personagens.md`, ADR 010 (voz misturada), spec (nota "feito"), `docs/README.md` (backend; o front completa as seções dele).
+- [x] Front: `front.md`, `historia.md`, `personagens.md`, a seção "Front" do ADR 021, a nota da spec e o `README.md`.
 
 ## Tarefa 17: verificação
 - [x] `dotnet test -o "$TEMP/idioma-t20"`: 860 testes verdes (eram 597).
 - [x] Cópia do banco real (`IdiomaCopia20`, backup COPY_ONLY): API na porta 5198 com `--no-launch-profile`; migration aplicada sem perder dados; a conta existente com a Lia e `escolheuProtagonista: true`; apagar a cópia e o `.bak` (ver "Migrations" em [infraestrutura.md](../camadas/infraestrutura.md)).
-- [ ] Front: `npm test --prefix web`, `npm run build --prefix web` e teste no navegador (feito pelo agente do front).
+- [x] Front: `npm test --prefix web` (521 testes), `npm run build --prefix web` e teste no navegador com API (5194, `IdiomaVerificacao20f`) e Vite (5291) próprios: conta nova escolhe o Noah, rua e café do Noah até o resumo, troca para a Lia pelo menu sem perder o progresso (ver [front.md](../camadas/front.md#dois-protagonistas-entrega-20)).

@@ -48,7 +48,7 @@ const botao = () => document.querySelector<HTMLButtonElement>('.botao-principal'
 const clicarNoPrincipal = () => { agora += 400; botao().click(); };
 const esvaziarPromessas = () => new Promise<void>(resolver => setTimeout(resolver, 0));
 
-function abrir(historia: Historia, opcoes: { avisarSeJaJogada?: boolean } = {}) {
+function abrir(historia: Historia, opcoes: { avisarSeJaJogada?: boolean; sorteio?: () => number } = {}) {
   document.body.innerHTML = '<div id="historia"></div>';
   new TelaDaHistoria(document.querySelector<HTMLElement>('#historia')!, historia, opcoes).iniciar();
 }
@@ -262,6 +262,24 @@ describe('TelaDaHistoria: resumo', () => {
     expect(document.activeElement).toBe(resumo.querySelector('#resumo-titulo'));
     expect(document.querySelector<HTMLElement>('.rodape')!.inert).toBe(true);
     expect(resumo.inert).toBe(false);
+  });
+
+  it('com as opções embaralhadas, mostra a ordem sorteada e envia o índice do conteúdo original', async () => {
+    vi.mocked(cliente.registrarTentativa).mockResolvedValue(resultado());
+    vi.mocked(cliente.obterInicio).mockResolvedValue({ xpTotal: 230 } as Awaited<ReturnType<typeof cliente.obterInicio>>);
+    abrir(historiaCom(), { sorteio: () => 0 });
+    clicarNoPrincipal(); // Começar -> compreensão
+
+    const opcoes = [...document.querySelectorAll<HTMLButtonElement>('.opcao')];
+    expect(opcoes.map(opcao => opcao.textContent)).toEqual([expect.stringContaining('Escola'), expect.stringContaining('Casa'), expect.stringContaining('Café')]);
+    opcoes[2].click(); // "Café", a certa (índice 0 no conteúdo)
+    clicarNoPrincipal(); // Verificar
+    await esvaziarPromessas();
+    clicarNoPrincipal(); // Continuar -> fim
+    await esvaziarPromessas();
+    await esvaziarPromessas();
+
+    expect(vi.mocked(cliente.registrarTentativa).mock.calls[0][1].respostas).toEqual([{ indiceDoPasso: 0, opcao: 0, texto: null }]);
   });
 
   it('sem avanço no lugar, o resumo não tem destaque de degrau', async () => {

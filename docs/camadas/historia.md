@@ -36,6 +36,8 @@ A página `historia.html` busca a história na API — a próxima história de u
 
 `MotorDaHistoria` guarda só o índice do passo atual e as respostas já dadas; não toca em DOM. `avancar()` lança erro se a interação atual ainda não foi respondida; `responder()` lança erro se o passo não é uma interação ou já foi respondido.
 
+**Opções embaralhadas (entrega 18):** com `sorteio` (a página passa `Math.random` em `OpcoesDaTela.sorteio`), o motor embaralha as opções de cada interação (Fisher–Yates) e acompanha a `correta`: nas histórias-base a certa vinha quase sempre primeiro (112 de 126 perguntas) e dava para acertar sem ler. `motor.conteudo` já vem na ordem sorteada; a API continua recebendo o índice do conteúdo original (`indiceOriginal(indiceDoPasso, indice)`, usado ao montar a tentativa), então o backend confere como antes. Sem `sorteio` (os testes), a ordem é a do conteúdo.
+
 `verificarResposta` trata as quatro interações:
 
 - **Compreensão**, **Sua vez**, **Escuta**: a resposta certa é o índice `correta`; em "Sua vez" o resultado inclui a `falaSeguinte` a encenar.

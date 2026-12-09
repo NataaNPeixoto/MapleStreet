@@ -153,4 +153,28 @@ describe('MotorDaHistoria', () => {
       { indiceDoPasso: 3, termo: 'here you are', correta: true, resposta: { tipo: 'texto', valor: 'are' } },
     ]);
   });
+
+  it('sem sorteio, mantém as opções na ordem do conteúdo', () => {
+    const motor = new MotorDaHistoria(conteudo);
+
+    expect(motor.conteudo).toBe(conteudo);
+    expect(motor.indiceOriginal(2, 1)).toBe(1);
+  });
+
+  it('com sorteio, embaralha as opções, acompanha a certa e devolve o índice original', () => {
+    const tres: ConteudoDaHistoria = {
+      ...conteudo,
+      passos: [{ tipo: 'compreensao', termo: 'x', pergunta: 'P?', opcoes: ['A0', 'B1', 'C2'], correta: 0 }],
+    };
+    // Fisher–Yates de trás para frente: sorteio 0 troca o último com o primeiro, depois o do meio com o primeiro.
+    const motor = new MotorDaHistoria(tres, () => 0);
+    const passo = motor.avancar() as Extract<ConteudoDaHistoria['passos'][number], { tipo: 'compreensao' }>;
+
+    expect(passo.opcoes).toEqual(['B1', 'C2', 'A0']);
+    expect(passo.opcoes[passo.correta]).toBe('A0');
+    expect(tres.passos[0]).toMatchObject({ opcoes: ['A0', 'B1', 'C2'], correta: 0 });
+    expect(motor.responder({ tipo: 'opcao', indice: 2 }).correta).toBe(true);
+    expect([0, 1, 2].map(indice => motor.indiceOriginal(0, indice))).toEqual([1, 2, 0]);
+  });
 });
+

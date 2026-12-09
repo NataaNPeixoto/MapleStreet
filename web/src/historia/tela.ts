@@ -24,6 +24,8 @@ const MS_DE_PROTECAO_DO_BOTAO = 350;
 export interface OpcoesDaTela {
   /** Aberta pelo tema (não pelo Histórico): avisa antes de começar se a história já foi jogada. */
   avisarSeJaJogada?: boolean;
+  /** Embaralha as opções das interações (a página passa `Math.random`; sem ele, a ordem do conteúdo). */
+  sorteio?: () => number;
 }
 
 /** A tela de uma história: palco, histórico de falas e rodapé, conduzidos pelo motor. */
@@ -72,7 +74,7 @@ export class TelaDaHistoria {
     this.raiz = raiz;
     this.opcoes = opcoes;
     this.ajuda = ajudaCompleta(historia.ajuda);
-    this.motor = new MotorDaHistoria(historia.conteudo);
+    this.motor = new MotorDaHistoria(historia.conteudo, opcoes.sorteio);
     raiz.classList.add('tela-historia');
     raiz.innerHTML = `
       <header class="barra-superior">
@@ -323,7 +325,7 @@ export class TelaDaHistoria {
     this.definirRodape('neutro', 'Salvando…', false);
     const respostas: RespostaEnviada[] = this.motor.respostas.map(resposta => ({
       indiceDoPasso: resposta.indiceDoPasso,
-      opcao: resposta.resposta.tipo === 'opcao' ? resposta.resposta.indice : null,
+      opcao: resposta.resposta.tipo === 'opcao' ? this.motor.indiceOriginal(resposta.indiceDoPasso, resposta.resposta.indice) : null,
       texto: resposta.resposta.tipo === 'texto' ? resposta.resposta.valor : null,
     }));
     const hora = formatarRelogio(new Date());

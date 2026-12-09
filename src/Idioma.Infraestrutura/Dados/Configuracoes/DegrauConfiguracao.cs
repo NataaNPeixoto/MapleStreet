@@ -4,8 +4,8 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Idioma.Infraestrutura.Dados.Configuracoes;
 
-/// Os 3 degraus de cada lugar do A2 (spec 2026-12-07 §2.3). O degrau 1 de cada lugar herdou o conteúdo
-/// que o tema tinha até a entrega 14 (situações e vocabulário), enxugado para o foco do degrau.
+/// Os 3 degraus de cada lugar do A2 (spec 2026-12-07 §2.3 e, para mercado e estação, §3). O degrau 1 dos 4
+/// primeiros lugares herdou o conteúdo que o tema tinha até a entrega 14 (situações e vocabulário), enxugado para o foco do degrau.
 public sealed class DegrauConfiguracao : IEntityTypeConfiguration<Degrau>
 {
     public void Configure(EntityTypeBuilder<Degrau> degrau)

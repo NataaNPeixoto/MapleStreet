@@ -1,6 +1,6 @@
 # 017 — Degraus dentro dos lugares
 
-**Situação:** aceita (2026-12-07), entrega 15. Especificação: [2026-12-07-progressao-e-niveis.md](../especificacao/2026-12-07-progressao-e-niveis.md) (seções 2 e 5).
+**Situação:** aceita (2026-12-07), entrega 15; lugares do A2 completados na entrega 16 (2026-12-08). Especificação: [2026-12-07-progressao-e-niveis.md](../especificacao/2026-12-07-progressao-e-niveis.md) (seções 2 e 5).
 
 ## Contexto
 
@@ -36,3 +36,18 @@ O banco real do usuário já tinha progresso (tentativas no café, no restaurant
 - A identidade de `Historias` passa a continuar de 1009 depois da seed (inofensivo).
 - `RegistrarTentativa` lê as tentativas do usuário antes de gravar (uma consulta a mais por tentativa) para comparar o progresso antes e depois.
 - Os lugares novos do A2 (entrega 16) e o B1 (entrega 17) entram só com seed de degraus e histórias-base, sem mudar o modelo.
+
+## Lugares do A2 (entrega 16)
+
+Confirmado na entrega 16: **Mercado** (tema 5) e **Estação** (tema 6) entraram sem nenhuma mudança de modelo, numa migration só de inserções (`AdicionaMercadoEEstacao`), e o A2 ficou com **6 lugares, 18 degraus e 18 histórias-base** (36 histórias para concluir o nível).
+
+| Lugar | Elenco | 1 | 2 | 3 |
+|---|---|---|---|---|
+| Mercado | Lia, Grace, Rosa (caixa, figurante nova, voz `af_bella`) | Encontrar (13) | Quantidades (14) | No caixa (15) |
+| Estação | Lia, Theo, Frank (bilheteiro, figurante novo, voz `am_fenrir`) | Passagem (16) | Direções (17) | Atraso (18) |
+
+- **Elenco:** Grace e Theo, que até a entrega 15 só apareciam como vizinhos na rua, ganharam um lugar cada; cada lugar ganhou um figurante com voz americana ainda não usada.
+- **Ids das histórias-base: 1101 a 1106** (uma por degrau, na ordem da tabela), **não 1009+**: com a entrega 15 já na `main`, o banco real passa a gerar histórias a partir de 1009 assim que roda a 15; começar em 1101 deixa folga para ~90 geradas antes desta migration. Depois dela a identidade continua de 1107. Próximos lugares: pular de novo para uma centena livre (ex. 1201+).
+- **Inglês americano:** o degrau Passagem usa *round-trip* (a spec cita *one-way/return*; *return* é britânico e aparece só como observação na meta de linguagem).
+- **Conclusão do nível:** nada muda na regra — `NivelConcluido` já exigia todos os lugares do nível; o teste de API `O_nivel_A2_so_conclui_e_libera_o_B1_com_os_seis_lugares_concluidos` confere que 5 de 6 não liberam o B1.
+- **Reserva:** `OpcoesDaReserva.TemasPadrao` e `Reserva:Temas` passam a listar os 6 lugares.

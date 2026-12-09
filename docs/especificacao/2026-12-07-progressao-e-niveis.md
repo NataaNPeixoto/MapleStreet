@@ -104,7 +104,7 @@ Esboço: outra parte da cidade, temas de opinião, trabalho e notícias. Detalha
 | # | Entrega | Pronto quando |
 |---|---|---|
 | 15 | **Degraus**: modelo, progresso e desbloqueio, meta no prompt e no validador, reserva por degrau, telas, 8 histórias-base | Concluir 2 histórias do degrau 1 do café abre o degrau 2, e a próxima história gerada segue a meta do degrau 2 |
-| 16 | **Mercado e Estação** no A2 | Os 6 lugares do A2 jogáveis, cada um com 3 degraus |
+| 16 | **Mercado e Estação** no A2 — feita em 2026-12-08 (ver [ADR 017](../decisoes/017-degraus-dentro-dos-lugares.md), "Lugares do A2") | Os 6 lugares do A2 jogáveis, cada um com 3 degraus |
 | 17 | **B1**: subida de nível, Maple Avenue, regras do B1, recuo da ajuda | Concluir o A2 leva ao B1, com perguntas em inglês e tradução escondida |
 | 18 | **B2** | Depois do B1 |
 
@@ -112,5 +112,5 @@ Esboço: outra parte da cidade, temas de opinião, trabalho e notícias. Detalha
 
 - Domínio: regras de conclusão por degrau e por lugar; degrau atual; validador com o limite do degrau.
 - Aplicação: `ObterInicio` com degraus; `ObterProximaHistoria` por degrau; reserva descartando a história de degrau concluído; geração com a meta do degrau.
-- Infraestrutura: migration preservando as tentativas existentes no degrau 1; as 12 histórias-base passam no validador.
+- Infraestrutura: migration preservando as tentativas existentes no degrau 1; as 12 histórias-base passam no validador (18 desde a entrega 16).
 - Front: marcadores de degrau no balcão, degrau na história, destaque de degrau concluído no resumo.

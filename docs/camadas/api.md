@@ -210,7 +210,7 @@ Em desenvolvimento, o documento OpenAPI fica em `http://localhost:5100/openapi/v
 | `Gemini:TempoLimite` | Tempo máximo de uma chamada ao Gemini (2 min); passou disso, a geração fica indisponível (`503`) |
 | `Gemini:TempoLimiteDoPrincipal` | Tempo máximo de uma chamada ao `Gemini:Modelo` quando há `ModeloReserva` (45 s); passou disso, a mesma chamada vai uma vez para a reserva, com o `TempoLimite` normal |
 | `Reserva:Habilitada` | Desde a entrega 07 ([ADR 012](../decisoes/012-reserva-em-segundo-plano.md)). Padrão `true`; `false` desliga a reserva em segundo plano inteira (nenhuma geração automática) — usado pelos testes de integração (`FabricaDaApi`) |
-| `Reserva:Temas` | Temas cuja reserva é reposta, para cada usuário com conta, ao subir a API, ao criar a conta e ao entrar (desde a entrega 13; antes, só para `Reserva:UsuarioId`, removida); vazio usa o padrão — desde a entrega 08, os 4 temas do A2 (`["cafe", "restaurante", "saude", "trabalho"]`) |
+| `Reserva:Temas` | Temas cuja reserva é reposta, para cada usuário com conta, ao subir a API, ao criar a conta e ao entrar (desde a entrega 13; antes, só para `Reserva:UsuarioId`, removida); vazio usa o padrão — desde a entrega 16, os 6 lugares do A2 (`["cafe", "restaurante", "saude", "trabalho", "mercado", "estacao"]`; de 08 a 15, os 4 primeiros) |
 | `Reserva:AtrasoAoIniciar` | Espera antes de atender o primeiro pedido de reserva ao subir (padrão 20 s), para o banco e a voz terminarem de subir |
 
 A API escuta em `http://localhost:5100` (`Properties/launchSettings.json`).

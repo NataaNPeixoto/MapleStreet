@@ -34,8 +34,8 @@ const CUPONS: Readonly<Record<string, CupomDaLoja>> = {
   entrevista: { loja: 'Avenue Creative', titulo: ['Entrevista', 'encerrada!'], carimbo: 'FEITO' },
   consulta: { loja: 'Avenue Clinic', titulo: ['Consulta', 'encerrada!'], carimbo: 'ALTA' },
   apartamento: { loja: 'Apartamento 12', titulo: ['Contrato', 'assinado!'], carimbo: 'FECHADO' },
-  jornal: { loja: 'Heights Gazette', titulo: ['Matéria', 'publicada!'], carimbo: 'NA CAPA' },
-  assembleia: { loja: "Residents' Hall", titulo: ['Assembleia', 'encerrada!'], carimbo: 'VOTADO' },
+  jornal: { loja: 'Heights Gazette', titulo: ['Matéria', 'publicada!'], carimbo: 'CAPA' },
+  assembleia: { loja: "Residents' Hall", titulo: ['Assembleia', 'encerrada!'], carimbo: 'VOTO' },
   escritorio: { loja: 'Heights Hub', titulo: ['Reunião', 'encerrada!'], carimbo: 'FEITO' },
   cineclube: { loja: 'Heights Cine', titulo: ['Sessão', 'encerrada!'], carimbo: 'FIM' },
 };

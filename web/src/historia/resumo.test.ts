@@ -203,11 +203,11 @@ describe('cupom das lojas da Maple Avenue (B1)', () => {
 
 describe('cupom das lojas da Maple Heights (B2)', () => {
   it('redação, associação, escritório e cineclube têm nome, título e carimbo curtos próprios', () => {
-    expect(cupomDaLoja('jornal', 'Redação do jornal')).toEqual({ loja: 'Heights Gazette', titulo: ['Matéria', 'publicada!'], carimbo: 'NA CAPA' });
+    expect(cupomDaLoja('jornal', 'Redação do jornal')).toEqual({ loja: 'Heights Gazette', titulo: ['Matéria', 'publicada!'], carimbo: 'CAPA' });
     expect(cupomDaLoja('assembleia', 'Associação de moradores').titulo).toEqual(['Assembleia', 'encerrada!']);
     expect(cupomDaLoja('escritorio', 'Escritório').titulo).toEqual(['Reunião', 'encerrada!']);
     expect(cupomDaLoja('cineclube', 'Cineclube').titulo).toEqual(['Sessão', 'encerrada!']);
-    for (const codigo of ['jornal', 'assembleia', 'escritorio', 'cineclube']) expect(cupomDaLoja(codigo, '').carimbo.length, codigo).toBeLessThanOrEqual(7);
+    for (const codigo of ['jornal', 'assembleia', 'escritorio', 'cineclube']) expect(cupomDaLoja(codigo, '').carimbo.length, codigo).toBeLessThanOrEqual(5);
   });
 });
 

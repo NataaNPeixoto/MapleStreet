@@ -263,7 +263,7 @@ html[data-hora="entardecer"] .estrelas-janela { opacity: .3; }
 .palco-jornal .peca-janelao { left: 3cqw; top: 7cqh; width: min(32cqw, 58cqh); }
 .palco-jornal .peca-mural-capas { right: 4cqw; top: 8cqh; width: min(24cqw, 42cqh); }
 .palco-jornal .peca-relogio-fechamento { left: 47%; top: 9cqh; width: min(9cqw, 17cqh); }
-.palco-jornal .peca-pilhas { left: 38%; top: 40cqh; width: min(11cqw, 20cqh); }
+.palco-jornal .peca-pilhas { left: 37%; bottom: 33cqh; width: min(11cqw, 20cqh); }
 .palco-jornal .peca-luminaria-1 { left: 30%; }
 .palco-jornal .peca-luminaria-2 { left: 62%; }
 .cenario-mesa-redacao { right: 0; width: 34%; height: min(20cqh, 9cqw); z-index: 2; }
@@ -643,8 +643,8 @@ html[data-hora="noite"] .resumo-cabeca h1 em, html[data-hora="entardecer"] .resu
   .resumo-dupla { grid-column: 1; grid-row: 3; height: 170px; }
   .cupom { grid-column: 2; grid-row: 2 / 5; margin-top: 10px; }
   .levar { grid-column: 1; grid-row: 4; }
-  .conversa-traduzida { grid-column: 1 / -1; grid-row: 5; }
-  .conversa-falas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* uma coluna só: a conversa se lê de cima para baixo, na ordem em que foi dita */
+  .conversa-traduzida { grid-column: 1 / -1; grid-row: 5; max-width: 820px; }
 }
 
 /* ---------- celular deitado (paisagem com pouca altura): palco à esquerda; conversa e bandeja à direita ---------- */

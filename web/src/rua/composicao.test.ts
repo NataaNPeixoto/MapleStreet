@@ -206,7 +206,7 @@ describe('Maple Heights (B2)', () => {
     expect(predioDoTema('assembleia').base).toContain("RESIDENTS' HALL");
     expect(predioDoTema('assembleia').base).toContain('class="quadro-avisos"');
     expect(predioDoTema('escritorio').base).toContain('HEIGHTS HUB');
-    expect(predioDoTema('escritorio').topo).toBeLessThan(predioDoTema('hotel').topo);
+    expect(predioDoTema('escritorio').topo).toBeLessThan(predioDoTema('consulta').topo);
     expect(predioDoTema('cineclube').base).toContain('THE LETTER');
     expect(predioDoTema('cineclube').base).toContain('class="placa-cine"');
     expect(predioDoTema('cineclube').luz).toContain('class="lampadas"');

@@ -22,25 +22,26 @@ export function predioJornal(): DesenhoDePredio {
   const luzes: string[] = [];
   let janelas = '';
   const acesas = new Set([0, 2, 4, 5]);
-  [34, 148].forEach((y, linha) => {
+  [62, 160].forEach((y, linha) => {
     [40, 150, 260].forEach((x, coluna) => {
       const i = linha * 3 + coluna;
-      janelas += `<rect x="${x}" y="${y}" width="100" height="92" class="vidro"/><rect x="${x}" y="${y}" width="100" height="92" fill="url(#ms-reflexo)"/>
-        <path d="M${x + 33} ${y}v92M${x + 67} ${y}v92M${x} ${y + 30}h100M${x} ${y + 61}h100" stroke="#2F4A3F" stroke-width="3"/>
-        <rect x="${x}" y="${y}" width="100" height="92" fill="none" stroke="#2F4A3F" stroke-width="6"/>
-        <rect x="${x - 8}" y="${y + 92}" width="116" height="9" rx="2" fill="#C9B994"/>`;
-      if (acesas.has(i)) luzes.push(`<rect x="${x}" y="${y}" width="100" height="92" fill="url(#ms-luz-quente)"/>${mesaComMonitor(x + 34, y + 50)}<path d="M${x + 33} ${y}v92M${x + 67} ${y}v92M${x} ${y + 30}h100M${x} ${y + 61}h100" stroke="#2F4A3F" stroke-opacity=".6" stroke-width="3"/>`);
+      janelas += `<rect x="${x}" y="${y}" width="100" height="78" class="vidro"/><rect x="${x}" y="${y}" width="100" height="78" fill="url(#ms-reflexo)"/>
+        <path d="M${x + 33} ${y}v78M${x + 67} ${y}v78M${x} ${y + 39}h100" stroke="#2F4A3F" stroke-width="3"/>
+        <rect x="${x}" y="${y}" width="100" height="78" fill="none" stroke="#2F4A3F" stroke-width="6"/>
+        <rect x="${x - 8}" y="${y + 78}" width="116" height="9" rx="2" fill="#C9B994"/>`;
+      if (acesas.has(i)) luzes.push(`<rect x="${x}" y="${y}" width="100" height="78" fill="url(#ms-luz-quente)"/>${mesaComMonitor(x + 34, y + 40)}<path d="M${x + 33} ${y}v78M${x + 67} ${y}v78M${x} ${y + 39}h100" stroke="#2F4A3F" stroke-opacity=".6" stroke-width="3"/>`);
     });
   });
-  const letreiro = (cor: string) => `<text x="200" y="-62" text-anchor="middle" ${FONTE_UI} font-size="26" letter-spacing="10" fill="${cor}">HEIGHTS</text>
-    <text x="200" y="-18" text-anchor="middle" font-family="Young Serif, serif" font-size="40" fill="${cor}">Gazette</text>`;
+  // o letreiro do telhado: "HEIGHTS" numa placa estreita e "Gazette" numa larga, presas em dois postes sobre a cornija
+  const letreiro = (cor: string) => `<text x="200" y="-16" text-anchor="middle" ${FONTE_UI} font-size="22" letter-spacing="9" fill="${cor}">HEIGHTS</text>
+    <text x="200" y="22" text-anchor="middle" font-family="Young Serif, serif" font-size="34" fill="${cor}">Gazette</text>`;
   const base = `
-    <path d="M70 -4V-96M330 -4V-96M70 -50H330" stroke="#22303A" stroke-width="5"/>
-    <path d="M90 -4l20-46M130 -4l20-46M250 -4l20-46M290 -4l20-46" stroke="#22303A" stroke-width="3"/>
-    <rect x="96" y="-92" width="208" height="40" rx="4" fill="#1E2B26"/><rect x="104" y="-50" width="192" height="44" rx="4" fill="#1E2B26"/>
+    <path d="M80 34V-40M320 34V-40" stroke="#22303A" stroke-width="5"/>
+    <path d="M100 34l16-28M140 34l16-28M244 34l16-28M284 34l16-28" stroke="#22303A" stroke-width="3"/>
+    <rect x="112" y="-40" width="176" height="32" rx="4" fill="#1E2B26"/><rect x="108" y="-6" width="184" height="38" rx="4" fill="#1E2B26"/>
     ${letreiro('#F2E6C8')}
-    <rect x="20" y="0" width="360" height="560" fill="#E8DCC4"/><rect x="20" y="0" width="360" height="560" fill="url(#ms-cantaria)"/>
-    <rect x="10" y="-8" width="380" height="16" rx="3" fill="#2F4A3F"/>
+    <rect x="20" y="40" width="360" height="520" fill="#E8DCC4"/><rect x="20" y="40" width="360" height="520" fill="url(#ms-cantaria)"/>
+    <rect x="10" y="32" width="380" height="16" rx="3" fill="#2F4A3F"/>
     ${janelas}
     <rect x="14" y="254" width="372" height="34" fill="#1A1A1E"/>
     <g class="letreiro-noticia"><text x="200" y="279" text-anchor="middle" ${FONTE_UI} font-size="21" letter-spacing="2" fill="#FFB84A">LATEST: BRIDGE CLOSED</text></g>
@@ -63,7 +64,7 @@ export function predioJornal(): DesenhoDePredio {
     <g class="porta"><rect x="254" y="352" width="96" height="208" fill="#24392F"/><rect x="266" y="364" width="72" height="96" rx="3" class="vidro"/><rect x="266" y="364" width="72" height="96" fill="url(#ms-reflexo)"/><circle cx="338" cy="492" r="4.5" fill="#E2B64C"/></g>
     <g class="pacotes"><rect x="214" y="526" width="26" height="34" fill="#F4EFE4" stroke="#8B7A66" stroke-width="2"/><path d="M214 538h26M214 550h26M227 526v34" stroke="#C8432E" stroke-width="2.5"/></g>`;
   luzes.push(`<g>${letreiro('#FFE7A0')}</g>`, '<rect x="36" y="326" width="170" height="180" fill="url(#ms-luz-quente)" opacity=".55"/>');
-  return { w: 400, topo: -100, base, luz: luzes.join('') };
+  return { w: 400, topo: -44, base, luz: luzes.join('') };
 }
 
 export function predioAssembleia(): DesenhoDePredio {
@@ -107,25 +108,25 @@ export function predioAssembleia(): DesenhoDePredio {
 
 export function predioEscritorio(): DesenhoDePredio {
   const luzes: string[] = [];
-  const acesas = new Set([1, 3, 4, 8, 10, 13, 14, 17, 19]);
+  const acesas = new Set([1, 3, 4, 8, 10, 13, 14, 17, 19].map(i => i - 8).filter(i => i >= 0).concat([2, 5]));
   let vidros = '';
-  for (let andar = 0; andar < 6; andar++) {
+  for (let andar = 0; andar < 4; andar++) {
     for (let coluna = 0; coluna < 4; coluna++) {
       const x = 42 + coluna * 70;
-      const y = -96 + andar * 72;
+      const y = 48 + andar * 72;
       const i = andar * 4 + coluna;
       vidros += `<rect x="${x}" y="${y}" width="66" height="64" class="vidro"/>`;
       if (acesas.has(i)) luzes.push(`<rect x="${x}" y="${y}" width="66" height="64" fill="#FFF3D6"/>${i % 2 ? mesaComMonitor(x + 18, y + 26) : `<circle cx="${x + 22}" cy="${y + 36}" r="9" fill="#3A3C44"/><rect x="${x + 12}" y="${y + 46}" width="22" height="18" rx="6" fill="#3A3C44"/><rect x="${x + 38}" y="${y + 40}" width="20" height="24" rx="3" fill="#4C7A3C"/>`}`);
     }
   }
   const base = `
-    <path d="M250 -136V-180" stroke="#2E3440" stroke-width="5"/><circle cx="250" cy="-182" r="5" fill="#E8504A"/>
-    <rect x="22" y="-136" width="316" height="28" rx="3" fill="#2E3440"/>
-    <rect x="30" y="-108" width="300" height="668" fill="#3D5A73"/>
+    <path d="M250 8V-30" stroke="#2E3440" stroke-width="5"/><circle cx="250" cy="-32" r="5" fill="#E8504A"/>
+    <rect x="22" y="8" width="316" height="28" rx="3" fill="#2E3440"/>
+    <rect x="30" y="36" width="300" height="524" fill="#3D5A73"/>
     ${vidros}
-    <rect x="30" y="-108" width="300" height="440" fill="url(#ms-reflexo)"/>
-    ${[38, 108, 178, 248, 318].map(x => `<rect x="${x}" y="-108" width="6" height="440" fill="#2E3440"/>`).join('')}
-    ${Array.from({ length: 7 }, (_, i) => `<rect x="30" y="${-104 + i * 72}" width="300" height="6" fill="#2E3440"/>`).join('')}
+    <rect x="30" y="36" width="300" height="296" fill="url(#ms-reflexo)"/>
+    ${[38, 108, 178, 248, 318].map(x => `<rect x="${x}" y="36" width="6" height="296" fill="#2E3440"/>`).join('')}
+    ${Array.from({ length: 5 }, (_, i) => `<rect x="30" y="${40 + i * 72}" width="300" height="6" fill="#2E3440"/>`).join('')}
     <rect x="30" y="332" width="300" height="56" fill="#2E3440"/>
     <rect x="50" y="340" width="260" height="40" rx="5" fill="#F4F1EA"/>
     <circle cx="76" cy="360" r="11" fill="none" stroke="#2F6FBF" stroke-width="5"/><path d="M70 360h12M76 354v12" stroke="#2F6FBF" stroke-width="3"/>
@@ -139,8 +140,8 @@ export function predioEscritorio(): DesenhoDePredio {
     <rect class="claridade" x="134" y="402" width="92" height="158" fill="url(#ms-luz-quente)"/>
     <g class="porta-desliza e"><rect x="134" y="402" width="46" height="158" class="vidro" stroke="#1E232B" stroke-width="3"/><rect x="134" y="402" width="46" height="158" fill="url(#ms-reflexo)"/><path d="M174 456v50" stroke="#C9CED6" stroke-width="4" stroke-linecap="round"/></g>
     <g class="porta-desliza d"><rect x="180" y="402" width="46" height="158" class="vidro" stroke="#1E232B" stroke-width="3"/><rect x="180" y="402" width="46" height="158" fill="url(#ms-reflexo)"/><path d="M186 456v50" stroke="#C9CED6" stroke-width="4" stroke-linecap="round"/></g>`;
-  luzes.push('<rect x="38" y="396" width="88" height="164" fill="#FFF3D6" opacity=".5"/><rect x="234" y="396" width="88" height="164" fill="#FFF3D6" opacity=".5"/><rect x="50" y="340" width="260" height="40" rx="5" fill="none" stroke="#BFE0FF" stroke-width="4"/><circle cx="250" cy="-182" r="8" fill="#FF6B5D"/>');
-  return { w: 360, topo: -190, base, luz: luzes.join('') };
+  luzes.push('<rect x="38" y="396" width="88" height="164" fill="#FFF3D6" opacity=".5"/><rect x="234" y="396" width="88" height="164" fill="#FFF3D6" opacity=".5"/><rect x="50" y="340" width="260" height="40" rx="5" fill="none" stroke="#BFE0FF" stroke-width="4"/><circle cx="250" cy="-32" r="8" fill="#FF6B5D"/>');
+  return { w: 360, topo: -40, base, luz: luzes.join('') };
 }
 
 export function predioCineclube(): DesenhoDePredio {
@@ -153,6 +154,8 @@ export function predioCineclube(): DesenhoDePredio {
   );
   const janelasDeco = [64, 170, 276].map(x => `<path d="M${x} 236V160l30-24 30 24v76z" class="vidro"/><path d="M${x} 236V160l30-24 30 24v76z" fill="none" stroke="#E2B64C" stroke-width="4"/><path d="M${x + 30} 140v96" stroke="#E2B64C" stroke-width="3"/>`).join('');
   const cartaz = (x: number, fundo: string, forma: string) => `<rect x="${x}" y="388" width="74" height="110" rx="3" fill="#E2B64C"/><rect x="${x + 6}" y="394" width="62" height="98" fill="${fundo}"/>${forma}`;
+  const letrasDaMarquise = `<text x="200" y="295" text-anchor="middle" ${FONTE_UI} font-size="20" letter-spacing="6" fill="#B23A48">TONIGHT</text>
+    <text x="200" y="330" text-anchor="middle" ${FONTE_UI} font-size="28" letter-spacing="4" fill="#1E1A22">THE LETTER</text>`;
   const base = `
     <rect x="20" y="70" width="360" height="490" fill="#7A2E3A"/>
     ${[44, 356].map(x => `<rect x="${x - 6}" y="70" width="12" height="490" fill="#64242F"/>`).join('')}
@@ -164,8 +167,7 @@ export function predioCineclube(): DesenhoDePredio {
       ${lampadasDaPlaca.map(y => lampada(168, y, '#F3E2B4') + lampada(232, y, '#F3E2B4')).join('')}</g>
     <path d="M28 256h344l-16 98H44z" fill="#2A1F17"/>
     <rect x="44" y="268" width="312" height="72" fill="#FFF8EA"/>
-    <text x="200" y="295" text-anchor="middle" ${FONTE_UI} font-size="20" letter-spacing="6" fill="#B23A48">TONIGHT</text>
-    <text x="200" y="330" text-anchor="middle" ${FONTE_UI} font-size="28" letter-spacing="4" fill="#1E1A22">THE LETTER</text>
+    ${letrasDaMarquise}
     ${lampadasDaMarquise.map(x => lampada(x, 264, '#F3E2B4') + lampada(x, 346, '#F3E2B4')).join('')}
     <rect x="20" y="354" width="360" height="206" fill="#64242F"/>
     ${cartaz(34, '#1E2B4A', '<circle cx="71" cy="430" r="18" fill="#F2D58A"/><path d="M48 492l23-40 23 40z" fill="#0E1426"/>')}
@@ -177,7 +179,8 @@ export function predioCineclube(): DesenhoDePredio {
     <g class="porta-desliza d"><rect x="200" y="380" width="66" height="180" fill="#B23A48" stroke="#E2B64C" stroke-width="3"/><rect x="212" y="394" width="42" height="80" rx="20" class="vidro"/><path d="M208 470v40" stroke="#E2B64C" stroke-width="4" stroke-linecap="round"/></g>
     <path d="M110 560v-36M290 560v-36" stroke="#C9A043" stroke-width="5"/><path d="M110 532q90 14 180 0" fill="none" stroke="#B23A48" stroke-width="6"/>
     <circle cx="110" cy="522" r="6" fill="#E2B64C"/><circle cx="290" cy="522" r="6" fill="#E2B64C"/>`;
-  luzes.push('<rect x="44" y="268" width="312" height="72" fill="#FFF3C8" opacity=".55"/>', ['C', 'I', 'N', 'E'].map((letra, i) => `<text x="200" y="${-30 + i * 50}" text-anchor="middle" ${FONTE_UI} font-size="38" fill="#FFFFFF">${letra}</text>`).join(''));
+  // a placa da marquise acende por trás das letras: as letras são redesenhadas por cima da luz, para continuarem legíveis
+  luzes.push(`<rect x="44" y="268" width="312" height="72" fill="#FFF3C8" opacity=".55"/>${letrasDaMarquise}`, ['C', 'I', 'N', 'E'].map((letra, i) => `<text x="200" y="${-30 + i * 50}" text-anchor="middle" ${FONTE_UI} font-size="38" fill="#FFFFFF">${letra}</text>`).join(''));
   return { w: 400, topo: -76, base, luz: luzes.join('') };
 }
 

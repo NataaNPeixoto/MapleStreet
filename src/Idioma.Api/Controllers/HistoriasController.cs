@@ -1,12 +1,14 @@
 using Idioma.Aplicacao.Comum;
 using Idioma.Aplicacao.Geracao;
 using Idioma.Aplicacao.Historias;
+using Idioma.Aplicacao.Niveis;
 using Idioma.Aplicacao.Tentativas;
 using Idioma.Aplicacao.Usuarios;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Idioma.Api.Controllers;
 
+/// Um lugar de um nível ainda não alcançado responde `403` em todas as rotas daqui (ADR 018).
 [ApiController]
 public sealed class HistoriasController(
     ObterProximaHistoria obterProximaHistoria,
@@ -16,7 +18,7 @@ public sealed class HistoriasController(
     IUsuarioAtual usuarioAtual) : ControllerBase
 {
     /// Gera agora uma história nova com a IA (síncrono: pode levar mais de um minuto).
-    /// 201 aprovada; 422 as 3 tentativas reprovadas; 404 tema inexistente; 503 IA indisponível.
+    /// 201 aprovada; 422 as 3 tentativas reprovadas; 404 tema inexistente; 403 nível não alcançado; 503 IA indisponível.
     [HttpPost("api/temas/{codigo}/historias")]
     public async Task<ActionResult<ResultadoDaGeracaoDto>> Gerar(string codigo, CancellationToken cancelamento)
     {
@@ -28,6 +30,10 @@ public sealed class HistoriasController(
         catch (ErroDeValidacao erro)
         {
             return Problem(detail: erro.Message, statusCode: StatusCodes.Status404NotFound);
+        }
+        catch (NivelNaoAlcancado erro)
+        {
+            return NivelBloqueado(erro);
         }
         catch (GeracaoIndisponivel erro)
         {
@@ -45,15 +51,29 @@ public sealed class HistoriasController(
     [HttpGet("api/temas/{codigo}/proxima-historia")]
     public async Task<ActionResult<HistoriaDto>> ObterProxima(string codigo, CancellationToken cancelamento)
     {
-        var historia = await obterProximaHistoria.Executar(usuarioAtual.Id, codigo, cancelamento);
-        return historia is null ? NotFound() : Ok(historia);
+        try
+        {
+            var historia = await obterProximaHistoria.Executar(usuarioAtual.Id, codigo, cancelamento);
+            return historia is null ? NotFound() : Ok(historia);
+        }
+        catch (NivelNaoAlcancado erro)
+        {
+            return NivelBloqueado(erro);
+        }
     }
 
     [HttpGet("api/historias/{id:int}")]
     public async Task<ActionResult<HistoriaDto>> Obter(int id, CancellationToken cancelamento)
     {
-        var historia = await obterHistoria.Executar(usuarioAtual.Id, id, cancelamento);
-        return historia is null ? NotFound() : Ok(historia);
+        try
+        {
+            var historia = await obterHistoria.Executar(usuarioAtual.Id, id, cancelamento);
+            return historia is null ? NotFound() : Ok(historia);
+        }
+        catch (NivelNaoAlcancado erro)
+        {
+            return NivelBloqueado(erro);
+        }
     }
 
     [HttpPost("api/historias/{id:int}/tentativas")]
@@ -68,5 +88,12 @@ public sealed class HistoriasController(
         {
             return ValidationProblem(detail: erro.Message);
         }
+        catch (NivelNaoAlcancado erro)
+        {
+            return NivelBloqueado(erro);
+        }
     }
+
+    private ObjectResult NivelBloqueado(NivelNaoAlcancado erro)
+        => Problem(detail: erro.Message, statusCode: StatusCodes.Status403Forbidden);
 }

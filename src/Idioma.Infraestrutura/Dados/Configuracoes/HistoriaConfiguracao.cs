@@ -25,6 +25,7 @@ public sealed class HistoriaConfiguracao : IEntityTypeConfiguration<Historia>
         var entrega08 = new DateTime(2026, 11, 21, 0, 0, 0, DateTimeKind.Utc);
         var entrega15 = new DateTime(2026, 12, 7, 0, 0, 0, DateTimeKind.Utc);
         var entrega16 = new DateTime(2026, 12, 8, 0, 0, 0, DateTimeKind.Utc);
+        var entrega17 = new DateTime(2026, 12, 9, 0, 0, 0, DateTimeKind.Utc);
         historia.HasData(
             // Degrau 1 de cada lugar (até a entrega 14, a única história-base do tema).
             Base(1, temaId: 1, degrauId: 1, HistoriaBaseDoCafe.Titulo, HistoriaBaseDoCafe.Json, new DateTime(2026, 11, 7, 0, 0, 0, DateTimeKind.Utc)),
@@ -48,7 +49,21 @@ public sealed class HistoriaConfiguracao : IEntityTypeConfiguration<Historia>
             Base(1103, temaId: 5, degrauId: 15, HistoriaBaseDoMercadoCaixa.Titulo, HistoriaBaseDoMercadoCaixa.Json, entrega16),
             Base(1104, temaId: 6, degrauId: 16, HistoriaBaseDaEstacao.Titulo, HistoriaBaseDaEstacao.Json, entrega16),
             Base(1105, temaId: 6, degrauId: 17, HistoriaBaseDaEstacaoDirecoes.Titulo, HistoriaBaseDaEstacaoDirecoes.Json, entrega16),
-            Base(1106, temaId: 6, degrauId: 18, HistoriaBaseDaEstacaoAtraso.Titulo, HistoriaBaseDaEstacaoAtraso.Json, entrega16));
+            Base(1106, temaId: 6, degrauId: 18, HistoriaBaseDaEstacaoAtraso.Titulo, HistoriaBaseDaEstacaoAtraso.Json, entrega16),
+            // B1 — Maple Avenue (entrega 17). Ids a partir de 1201 (uma centena livre, como no ADR 017): perguntas em inglês,
+            // escuta da frase inteira e de 10 a 16 falas.
+            Base(1201, temaId: 7, degrauId: 19, HistoriaBaseDoHotel.Titulo, HistoriaBaseDoHotel.Json, entrega17),
+            Base(1202, temaId: 7, degrauId: 20, HistoriaBaseDoHotelReclamar.Titulo, HistoriaBaseDoHotelReclamar.Json, entrega17),
+            Base(1203, temaId: 7, degrauId: 21, HistoriaBaseDoHotelPasseios.Titulo, HistoriaBaseDoHotelPasseios.Json, entrega17),
+            Base(1204, temaId: 8, degrauId: 22, HistoriaBaseDaEntrevista.Titulo, HistoriaBaseDaEntrevista.Json, entrega17),
+            Base(1205, temaId: 8, degrauId: 23, HistoriaBaseDaEntrevistaPerguntas.Titulo, HistoriaBaseDaEntrevistaPerguntas.Json, entrega17),
+            Base(1206, temaId: 8, degrauId: 24, HistoriaBaseDaEntrevistaProposta.Titulo, HistoriaBaseDaEntrevistaProposta.Json, entrega17),
+            Base(1207, temaId: 9, degrauId: 25, HistoriaBaseDaConsulta.Titulo, HistoriaBaseDaConsulta.Json, entrega17),
+            Base(1208, temaId: 9, degrauId: 26, HistoriaBaseDaConsultaAcidente.Titulo, HistoriaBaseDaConsultaAcidente.Json, entrega17),
+            Base(1209, temaId: 9, degrauId: 27, HistoriaBaseDaConsultaTratamento.Titulo, HistoriaBaseDaConsultaTratamento.Json, entrega17),
+            Base(1210, temaId: 10, degrauId: 28, HistoriaBaseDoApartamento.Titulo, HistoriaBaseDoApartamento.Json, entrega17),
+            Base(1211, temaId: 10, degrauId: 29, HistoriaBaseDoApartamentoDecidir.Titulo, HistoriaBaseDoApartamentoDecidir.Json, entrega17),
+            Base(1212, temaId: 10, degrauId: 30, HistoriaBaseDoApartamentoContrato.Titulo, HistoriaBaseDoApartamentoContrato.Json, entrega17));
     }
 
     /// Uma história-base escrita à mão (sem usuário, pronta para jogar). `degrauId` precisa ser um degrau de `temaId`.

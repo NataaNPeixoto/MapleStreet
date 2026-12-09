@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Idioma.Aplicacao.Comum;
+using Idioma.Aplicacao.Niveis;
 using Idioma.Aplicacao.Tentativas;
 using Idioma.Dominio.Entidades;
 using Idioma.Dominio.Historias;
@@ -12,7 +13,8 @@ namespace Idioma.Aplicacao.Geracao;
 /// Cada tentativa vira um `RegistroDeGeracao`; a aprovada é salva `Pronta` para o usuário.
 /// Se todas falharem, nada muda para o usuário: a história-base continua valendo.
 /// O pedido leva as palavras que o usuário mais erra (`SelecionarPalavrasDeReforco`) e é escrito para o degrau em jogo
-/// do usuário no lugar (meta, situações, vocabulário e limite de palavras do degrau; ver `ProgressoDoTema.EmJogo`).
+/// do usuário no lugar (meta, situações, vocabulário e limite de palavras do degrau; ver `ProgressoDoTema.EmJogo`),
+/// com as regras do nível do lugar (`Nivel.RegrasParaHistorias`) no pedido e no validador.
 public sealed class GerarHistoria(
     IRepositorioDeGeracao repositorio,
     IRepositorioDePalavras palavras,
@@ -20,13 +22,15 @@ public sealed class GerarHistoria(
     IGeradorDeHistorias gerador,
     IRevisorDeHistorias revisor,
     IUnidadeDeTrabalho unidadeDeTrabalho,
+    AcessoAoNivel acessoAoNivel,
     TimeProvider relogio,
     ILogger<GerarHistoria> log)
 {
     public const int MaximoDeTentativas = 3;
     public const int QuantidadeDeSituacoesRecentes = 5;
 
-    /// Lança `ErroDeValidacao` se o tema não existir e `GeracaoIndisponivel` se a IA não responder
+    /// Lança `ErroDeValidacao` se o tema não existir, `NivelNaoAlcancado` se o lugar for de um nível acima do atual
+    /// e `GeracaoIndisponivel` se a IA não responder
     /// (nesse caso, sem novas tentativas; os registros feitos até ali são gravados).
     /// Uma exceção inesperada numa tentativa também é registrada e gravada antes de ser repassada;
     /// o cancelamento pelo chamador grava só as tentativas concluídas.
@@ -34,6 +38,7 @@ public sealed class GerarHistoria(
     {
         var tema = await repositorio.ObterTemaParaGeracao(codigoDoTema, cancelamento)
                    ?? throw new ErroDeValidacao($"O tema '{codigoDoTema}' não existe.");
+        await acessoAoNivel.Garantir(usuarioId, tema, cancelamento);
         var situacoesRecentes = await repositorio.SituacoesRecentes(usuarioId, tema.Id, QuantidadeDeSituacoesRecentes, cancelamento);
         var palavrasDeReforco = SelecionarPalavrasDeReforco.Selecionar(await palavras.ListarDoUsuario(usuarioId, cancelamento));
         var degrau = await DegrauEmJogo(usuarioId, tema, cancelamento);
@@ -44,7 +49,8 @@ public sealed class GerarHistoria(
             pedido.Participantes.Select(p => p.Codigo).ToList(),
             pedido.Participantes.Single(p => p.Protagonista).Codigo,
             pedido.PalavrasDeReforco,
-            degrau.MaximoDePalavrasPorFrase);
+            degrau.MaximoDePalavrasPorFrase,
+            pedido.Regras);
 
         var errosDoResultado = new List<string>();
         for (var numero = 1; numero <= MaximoDeTentativas; numero++)
@@ -202,7 +208,8 @@ public sealed class GerarHistoria(
             participantes,
             situacoesRecentes,
             palavrasDeReforco,
-            ErrosDaTentativaAnterior: []);
+            ErrosDaTentativaAnterior: [],
+            nivel.RegrasParaHistorias());
     }
 
     private static IReadOnlyList<string> Linhas(string texto)

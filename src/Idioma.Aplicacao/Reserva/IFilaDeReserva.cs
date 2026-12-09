@@ -6,6 +6,7 @@ public interface IFilaDeReserva
     /// Não espera a reposição: só a agenda. Pedidos repetidos ainda pendentes são ignorados.
     void Enfileirar(int usuarioId, string codigoDoTema);
 
-    /// Agenda a reposição de todos os temas configurados para o usuário (ao criar a conta e ao entrar).
-    void EnfileirarTodosOsTemas(int usuarioId);
+    /// Agenda a reposição dos lugares do nível atual do usuário (ao criar a conta, ao entrar, ao subir de nível e ao
+    /// subir a API). A fila pode filtrá-los pela configuração (`Reserva:Temas`).
+    void EnfileirarTemas(int usuarioId, IReadOnlyList<string> codigosDosTemas);
 }

@@ -54,6 +54,19 @@ public sealed class PersonagemConfiguracao : IEntityTypeConfiguration<Personagem
                   JeitoDeFalar = "Frases curtas de caixa: \"Do you need a bag?\", \"Cash or card?\"; comenta as compras do cliente." },
             new { Id = 12, Codigo = "bilheteiro", Nome = "Frank", Voz = "am_fenrir", Figurante = true,
                   Personalidade = "Bilheteiro da estação há trinta anos. Paciente e calmo; sabe todos os horários de cor.",
-                  JeitoDeFalar = "Fala devagar e claro; repete horários e plataformas: \"Platform two, at ten fifteen.\"." });
+                  JeitoDeFalar = "Fala devagar e claro; repete horários e plataformas: \"Platform two, at ten fifteen.\"." },
+            // Entrega 17: um figurante novo por lugar da Maple Avenue (vozes americanas ainda não usadas).
+            new { Id = 13, Codigo = "recepcionista", Nome = "Sofia", Voz = "af_aoede", Figurante = true,
+                  Personalidade = "Recepcionista do Avenue Hotel. Elegante, atenciosa e sempre com uma solução; adora indicar passeios.",
+                  JeitoDeFalar = "Cortês e um pouco formal: \"Certainly!\", \"I'll be happy to...\", \"I do apologize.\"; oferece alternativas." },
+            new { Id = 14, Codigo = "entrevistador", Nome = "Mr. Hayes", Voz = "am_puck", Figurante = true,
+                  Personalidade = "Diretor de criação da Avenue Creative. Direto, curioso e exigente, mas com senso de humor.",
+                  JeitoDeFalar = "Perguntas abertas e de acompanhamento: \"Tell me about a time when...\", \"What would you do if...?\"; resume o que ouviu." },
+            new { Id = 15, Codigo = "enfermeira", Nome = "Dana", Voz = "af_nova", Figurante = true,
+                  Personalidade = "Enfermeira da clínica da Maple Avenue. Eficiente e calorosa; deixa o paciente à vontade.",
+                  JeitoDeFalar = "Perguntas de rotina, uma de cada vez: \"How long have you had...?\", \"On a scale of one to ten...\"; tranquiliza." },
+            new { Id = 16, Codigo = "proprietario", Nome = "Mr. Russo", Voz = "am_liam", Figurante = true,
+                  Personalidade = "Proprietário do prédio da Maple Avenue. Falante, orgulhoso do imóvel e cheio de regras.",
+                  JeitoDeFalar = "Elogia o apartamento sem parar (\"Trust me...\", \"You won't find a better place.\"); fala de regras com \"must\" e \"have to\"." });
     }
 }

@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Idioma.Infraestrutura.Dados.Configuracoes;
 
-/// Os 3 degraus de cada lugar do A2 (spec 2026-12-07 §2.3 e, para mercado e estação, §3). O degrau 1 dos 4
+/// Os 3 degraus de cada lugar do A2 (spec 2026-12-07 §2.3 e, para mercado e estação, §3) e do B1 (§4.2, entrega 17). O degrau 1 dos 4
 /// primeiros lugares herdou o conteúdo que o tema tinha até a entrega 14 (situações e vocabulário), enxugado para o foco do degrau.
 public sealed class DegrauConfiguracao : IEntityTypeConfiguration<Degrau>
 {
@@ -124,11 +124,81 @@ public sealed class DegrauConfiguracao : IEntityTypeConfiguration<Degrau>
                 + "\"will\" para decisões na hora e previsões (\"I'll call Grace\", \"It will arrive at...\"); "
                 + "\"delayed\", \"canceled\", \"instead\".",
                 "o trem está atrasado\nperder o trem por pouco\no trem foi cancelado\nmudar de plano e pegar outro trem\navisar alguém do atraso",
-                "delayed\ncanceled\nmissed\nlate\nwill\ninstead\nannouncement\nwait\nthe next one\non time"));
+                "delayed\ncanceled\nmissed\nlate\nwill\ninstead\nannouncement\nwait\nthe next one\non time"),
+
+            // B1 — Maple Avenue (entrega 17). Limites 14, 16 e 18 palavras por frase.
+            // Hotel
+            Novo(19, temaId: 7, ordem: 1, "Check-in",
+                "Fazer a reserva e o check-in. Present perfect (\"I've booked a room\", \"Have you stayed with us before?\"); "
+                + "will e going to para planos e decisões (\"I'll take it\", \"I'm going to stay three nights\"); datas, preços, "
+                + "o que está incluído (\"Is breakfast included?\").",
+                "fazer o check-in com reserva\npedir um quarto mais tranquilo\nperguntar o que está incluído na diária\nmudar a data da saída\nperguntar sobre o café da manhã e o Wi-Fi",
+                "booking\ncheck in\ncheck out\nkey card\nbreakfast included\nfloor\nview\nnight\nhave you ever\nI've booked", maximo: 14),
+            Novo(20, temaId: 7, ordem: 2, "Reclamar",
+                "Reclamar de um problema no quarto com educação. Past continuous com passado simples (\"I was trying to sleep "
+                + "when the music started\"); should e must (\"You should call the front desk\", \"Guests must keep quiet after ten\"); "
+                + "reclamação educada (\"I'm afraid...\", \"Would it be possible to...?\").",
+                "barulho no quarto ao lado à noite\no chuveiro ficou frio no meio do banho\no ar-condicionado não funciona\nas toalhas não foram trocadas\npedir para trocar de quarto",
+                "noise\ncomplaint\nI'm afraid\nwas trying\nwhen\nshould\nmust\nchange rooms\nfront desk\napologize", maximo: 16),
+            Novo(21, temaId: 7, ordem: 3, "Passeios",
+                "Pedir dicas e planejar passeios. Condicionais do 1º tipo (\"If it rains, we'll visit the museum\") e do 2º tipo "
+                + "(\"If I were you, I'd take the boat tour\"); opinião e justificativa (\"I think..., because...\"); going to para planos.",
+                "pedir dicas de passeio na recepção\nplanejar o dia conforme o tempo\ncomparar dois passeios\nreservar um tour\ncontar como foi o passeio",
+                "tour\nsightseeing\nif it rains\nif I were you\nI'd\nworth it\ncrowded\nrecommend\nin my opinion\nbook a tour", maximo: 18),
+            // Entrevista de emprego
+            Novo(22, temaId: 8, ordem: 1, "Preparar",
+                "Falar de si e da experiência. Present perfect com for e since (\"I've worked as a designer for three years\"); "
+                + "passado simples para fatos fechados (\"I studied design in São Paulo\"); going to para planos.",
+                "ensaiar a apresentação antes da entrevista\nfalar da experiência profissional\nexplicar por que quer a vaga\ncontar sobre o portfólio\ncombater o nervosismo antes de entrar",
+                "experience\nfor\nsince\nI've worked\nportfolio\nskills\nnervous\napply\nposition\nteam", maximo: 14),
+            Novo(23, temaId: 8, ordem: 2, "A entrevista",
+                "Responder às perguntas da entrevista contando uma situação. Past continuous (\"I was working on a big project "
+                + "when the client changed everything\"); have to e must para requisitos (\"You'd have to travel\", \"Designers must "
+                + "meet deadlines\"); pontos fortes e fracos.",
+                "contar um desafio no trabalho anterior\nfalar de pontos fortes e fracos\nexplicar como lida com prazos\nperguntar sobre a rotina da equipe\nresponder sobre trabalho em equipe",
+                "deadline\nchallenge\nwas working\nstrength\nweakness\nhave to\nmust\nclient\nsolve\nproud", maximo: 16),
+            Novo(24, temaId: 8, ordem: 3, "A proposta",
+                "Responder a perguntas hipotéticas e negociar a proposta. Condicionais do 1º tipo (\"If I start in May, I'll...\") "
+                + "e do 2º tipo (\"If I got the job, I'd...\"); will para promessas; opinião e justificativa.",
+                "responder o que faria se fosse contratada\nnegociar a data de início\nperguntar sobre trabalho remoto\nreceber e avaliar a proposta\ncontar a novidade para um amigo",
+                "offer\nsalary\nstart date\nif I got\nI would\nremote\nbenefits\naccept\nwill\nconsider", maximo: 18),
+            // Consulta médica
+            Novo(25, temaId: 9, ordem: 1, "Sintomas",
+                "Contar os sintomas e há quanto tempo. Present perfect com for e since (\"I've had a headache since Monday\"), "
+                + "\"Have you ever...?\"; passado simples (\"It started on Sunday\"); escala de dor.",
+                "explicar uma dor de cabeça que não passa\ncontar há quanto tempo tem febre\nresponder às perguntas da triagem\nfalar de alergias e remédios que já toma\ndescrever a dor numa escala",
+                "symptoms\nsince\nfor\nI've had\nhave you ever\nfever\nheadache\nallergic\nscale\nfeel", maximo: 14),
+            Novo(26, temaId: 9, ordem: 2, "O que aconteceu",
+                "Contar como aconteceu um acidente. Past continuous com passado simples (\"I was running in the park when I "
+                + "fell\"); sequência (first, then, after that); should para conselhos.",
+                "contar uma queda durante a corrida\nexplicar um corte na cozinha\ndescrever uma torção no tornozelo\ncontar o que fez logo depois do acidente\nresponder às perguntas da médica",
+                "was running\nwhen\nfell\ntwisted\nankle\nswollen\nhurt\nthen\nshould\nx-ray", maximo: 16),
+            Novo(27, temaId: 9, ordem: 3, "O tratamento",
+                "Entender o tratamento e as recomendações. Must, have to e should (\"You must rest\", \"You have to take it with "
+                + "food\"); condicionais do 1º tipo (\"If the pain gets worse, come back\") e do 2º tipo (\"If I were you, I'd stay home\"); will.",
+                "entender a receita e os horários\nsaber o que não pode fazer\nperguntar quando pode voltar a correr\nmarcar o retorno\ncombinar o que fazer se piorar",
+                "prescription\nrest\nmust\nhave to\nshould\nif it gets worse\nice\nfollow-up\nside effects\nrecover", maximo: 18),
+            // Alugar apartamento
+            Novo(28, temaId: 10, ordem: 1, "Visitar",
+                "Visitar o apartamento e perguntar sobre ele. Present perfect (\"How long has it been empty?\", \"Have you "
+                + "renovated the kitchen?\"); there is/there are; comparativos (bigger, quieter, closer to...).",
+                "visitar um apartamento com varanda\nperguntar sobre a vizinhança\nperguntar o que foi reformado\ncomparar com o apartamento atual\nperguntar sobre as contas e o aluguel",
+                "rent\nbalcony\nbedroom\nrenovated\nhow long has\nthere is\nbigger\nquieter\nneighborhood\nutilities", maximo: 14),
+            Novo(29, temaId: 10, ordem: 2, "Decidir",
+                "Comparar opções e dar opinião para decidir. Opinião e justificativa (\"I think..., because...\", \"In my opinion\"); "
+                + "should; going to para a decisão; past continuous para contar a visita (\"While we were looking at the kitchen...\").",
+                "decidir entre dois apartamentos\ndiscutir prós e contras com o Oliver\ncontar o que viram na visita\nfazer as contas do aluguel\nligar para o proprietário com a decisão",
+                "pros and cons\nI think\nin my opinion\nshould\ngoing to\nwhile\nwas looking\ncommute\nafford\ndecide", maximo: 16),
+            Novo(30, temaId: 10, ordem: 3, "O contrato",
+                "Entender as regras e as condições do contrato. Must, have to e can't (\"You must pay by the fifth\", \"You can't "
+                + "have pets\"); condicionais do 1º tipo (\"If you pay late, there will be a fee\") e do 2º tipo (\"If we had a "
+                + "dog, we'd need a yard\"); will.",
+                "ler as regras do contrato\nperguntar sobre animais de estimação\nnegociar o depósito\ncombinar a data da mudança\nperguntar o que acontece se atrasar o aluguel",
+                "lease\ndeposit\nsign\nmust\nhave to\ncan't\nfee\nif you pay late\npets\nmove in", maximo: 18));
     }
 
-    /// Limite do A2: 10, 12 e 14 palavras por frase nos degraus 1, 2 e 3.
-    private static object Novo(int id, int temaId, int ordem, string nome, string meta, string situacoes, string vocabulario) => new
+    /// Sem `maximo`, o limite do A2: 10, 12 e 14 palavras por frase nos degraus 1, 2 e 3. O B1 passa 14, 16 e 18.
+    private static object Novo(int id, int temaId, int ordem, string nome, string meta, string situacoes, string vocabulario, int? maximo = null) => new
     {
         Id = id,
         TemaId = temaId,
@@ -137,7 +207,7 @@ public sealed class DegrauConfiguracao : IEntityTypeConfiguration<Degrau>
         MetaDeLinguagem = meta,
         Situacoes = situacoes,
         VocabularioAlvo = vocabulario,
-        MaximoDePalavrasPorFrase = 8 + 2 * ordem,
+        MaximoDePalavrasPorFrase = maximo ?? 8 + 2 * ordem,
         MinimoDeHistorias = Degrau.MinimoDeHistoriasPadrao,
         AcertoMinimo = Degrau.AcertoMinimoPadrao,
     };

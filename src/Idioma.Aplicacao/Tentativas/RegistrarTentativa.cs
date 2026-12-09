@@ -1,5 +1,6 @@
 using Idioma.Aplicacao.Comum;
 using Idioma.Aplicacao.Historias;
+using Idioma.Aplicacao.Niveis;
 using Idioma.Aplicacao.Progresso;
 using Idioma.Aplicacao.Reserva;
 using Idioma.Dominio.Entidades;
@@ -11,12 +12,14 @@ namespace Idioma.Aplicacao.Tentativas;
 /// Registra uma história jogada até o fim: confere as respostas, calcula o XP, atualiza as palavras do usuário
 /// e, se era uma história gerada ainda não jogada, a marca como `Jogada` (sai da fila da próxima história).
 /// Por fim, pede a reposição da reserva do tema (a próxima história gerada, em segundo plano).
+/// Uma história de um lugar de nível ainda não alcançado lança `NivelNaoAlcancado`.
 public sealed class RegistrarTentativa(
     IRepositorioDeHistorias historias,
     IRepositorioDeTentativas tentativas,
     IRepositorioDePalavras palavras,
     IUnidadeDeTrabalho unidadeDeTrabalho,
     IFilaDeReserva filaDeReserva,
+    AcessoAoNivel acessoAoNivel,
     TimeProvider relogio)
 {
     /// Nulo se a história não existir ou não for acessível ao usuário.
@@ -26,6 +29,11 @@ public sealed class RegistrarTentativa(
         if (historia is null || (historia.UsuarioId is not null && historia.UsuarioId != usuarioId))
         {
             return null;
+        }
+
+        if (historia.Tema is not null)
+        {
+            await acessoAoNivel.Garantir(usuarioId, historia.Tema, cancelamento);
         }
 
         var conteudo = SerializacaoDaHistoria.Ler(historia.Conteudo);

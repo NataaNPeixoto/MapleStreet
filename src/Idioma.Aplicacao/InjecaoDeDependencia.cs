@@ -4,6 +4,7 @@ using Idioma.Aplicacao.Geracao;
 using Idioma.Aplicacao.Historias;
 using Idioma.Aplicacao.Historico;
 using Idioma.Aplicacao.Inicio;
+using Idioma.Aplicacao.Niveis;
 using Idioma.Aplicacao.Progresso;
 using Idioma.Aplicacao.Reserva;
 using Idioma.Aplicacao.Tentativas;
@@ -16,6 +17,8 @@ public static class InjecaoDeDependencia
 {
     public static IServiceCollection AdicionarAplicacao(this IServiceCollection servicos)
     {
+        servicos.AddScoped<AcessoAoNivel>();
+        servicos.AddScoped<AvancarNivel>();
         servicos.AddScoped<ObterProgressoDoTema>();
         servicos.AddScoped<ObterInicio>();
         servicos.AddScoped<ObterProximaHistoria>();

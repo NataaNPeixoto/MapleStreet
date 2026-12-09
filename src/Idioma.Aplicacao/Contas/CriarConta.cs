@@ -1,9 +1,10 @@
 using Idioma.Aplicacao.Reserva;
+using Idioma.Aplicacao.Usuarios;
 
 namespace Idioma.Aplicacao.Contas;
 
-/// Cadastro: valida, cria a conta com a sessão aberta e já pede a reserva dos temas do usuário.
-public sealed class CriarConta(IServicoDeContas contas, IFilaDeReserva reserva)
+/// Cadastro: valida, cria a conta com a sessão aberta e já pede a reserva dos lugares do nível atual do usuário.
+public sealed class CriarConta(IServicoDeContas contas, IFilaDeReserva reserva, IRepositorioDeUsuarios usuarios)
 {
     public async Task<SessaoDto> Executar(NovaContaDto nova, CancellationToken cancelamento)
     {
@@ -15,7 +16,7 @@ public sealed class CriarConta(IServicoDeContas contas, IFilaDeReserva reserva)
         }
 
         var conta = await contas.CriarEEntrar(nome, nova.Senha!, cancelamento) ?? throw new NomeDeUsuarioEmUso();
-        reserva.EnfileirarTodosOsTemas(conta.UsuarioId);
+        await reserva.EnfileirarTemasDoNivelAtual(usuarios, conta.UsuarioId, cancelamento);
         return new SessaoDto(conta.Nome);
     }
 }

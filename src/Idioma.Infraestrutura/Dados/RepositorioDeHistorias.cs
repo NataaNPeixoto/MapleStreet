@@ -61,11 +61,13 @@ public sealed class RepositorioDeHistorias(IdiomaDbContext banco) : IRepositorio
             .ThenBy(h => h.Id)
             .ToListAsync(cancelamento);
 
-    /// A história com o degrau e o tema com os degraus, as participações e os personagens.
+    /// A história com o degrau e o tema com o nível, os degraus, as participações e os personagens.
     private IQueryable<Historia> Completa()
         => banco.Historias
             .AsNoTracking()
             .Include(h => h.Degrau)
+            .Include(h => h.Tema!)
+                .ThenInclude(t => t.Nivel)
             .Include(h => h.Tema!)
                 .ThenInclude(t => t.Degraus)
             .Include(h => h.Tema!)

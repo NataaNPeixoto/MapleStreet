@@ -3,9 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DegrauDoTema, Inicio } from '../api/tipos';
 import css from './inicio.css?raw';
 import {
-  descreverDegrau, descreverProgresso, juntarNomes, montarDegraus, ligarTelaInicial, montarCartaoDaLoja, montarSaudacao, montarTelaInicial, temaInicial, textoDoRelogio,
+  descreverDegrau, descreverProgresso, enderecoDoBairro, juntarNomes, ligarTelaInicial, loteDoInicio, montarCartaoDaLoja, montarDegraus,
+  montarSaudacao, montarTelaInicial, podeMudar, temaInicial, textoDoRelogio,
 } from './inicio';
 import { RelogioDaRua } from '../visual/hora';
+import type { ResultadoDoAvanco } from '../api/cliente';
+import { DURACAO_DA_MUDANCA, DURACAO_REDUZIDA } from './mudanca';
 
 const lia = { codigo: 'lia', nome: 'Lia' };
 const marcus = { codigo: 'marcus', nome: 'Marcus' };
@@ -173,7 +176,7 @@ describe('montarTelaInicial', () => {
     expect(obra.getAttribute('aria-disabled')).toBe('true');
     expect(obra.querySelector('a')).toBeNull();
 
-    montar({ ...exemplo, proximoNivel: { codigo: 'B1', nome: 'Intermediário', bairro: 'Maple Avenue', liberado: true, emBreve: false } });
+    montar({ ...exemplo, proximoNivel: { codigo: 'B1', nome: 'Intermediário', bairro: 'Maple Avenue', liberado: true, emBreve: true } });
     expect(document.querySelector('.cartao-obra')!.textContent).toContain('Liberado — em breve');
 
     montar({ ...exemplo, proximoNivel: null });
@@ -329,7 +332,7 @@ describe('ligarTelaInicial', () => {
     relogio.escolher('noite');
     expect(document.documentElement.dataset.hora).toBe('noite');
     expect(document.querySelector('[data-saudacao]')!.textContent).toContain('Boa noite');
-    expect(document.querySelector('[data-relogio]')!.textContent).toBe('Maple Street · noite');
+    expect(document.querySelector('[data-relogio]')!.textContent).toBe('Maple Street · A2 · noite');
     expect(cartao().querySelector('.voz')!.textContent).not.toBe(vozDaManha);
   });
 
@@ -340,5 +343,200 @@ describe('ligarTelaInicial', () => {
     sair.click();
     sair.click();
     expect(aoSair).toHaveBeenCalledTimes(1);
+  });
+});
+
+// ---------------------------------------------------------------- níveis (ADR 018)
+
+const ajudaB1 = { perguntasEmIngles: true, traducaoEscondida: true, devagarSoDepoisDeOuvir: false, escutaFraseInteira: true };
+const temasDoB1 = ['hotel', 'entrevista', 'consulta', 'apartamento'].map(codigo => tema(codigo, { nome: codigo }));
+
+/** O usuário já no B1: a Maple Avenue, com o seletor de A2 (concluído) e B1, e o B2 em breve. */
+const noB1: Inicio = {
+  ...exemplo,
+  nivel: { codigo: 'B1', nome: 'Intermediário', temasConcluidos: 0, totalDeTemas: 4, bairro: 'Maple Avenue', atual: true, ajuda: ajudaB1 },
+  nivelAtual: 'B1',
+  niveis: [
+    { codigo: 'A2', nome: 'Básico', bairro: 'Maple Street', atual: false, concluido: true },
+    { codigo: 'B1', nome: 'Intermediário', bairro: 'Maple Avenue', atual: true, concluido: false },
+  ],
+  continuar: null,
+  temas: temasDoB1,
+  proximoNivel: { codigo: 'B2', nome: 'Avançado', bairro: 'Maple Heights', liberado: false, emBreve: true },
+};
+
+/** O A2 revisitado por quem já está no B1 (`?nivel=A2`). */
+const revisitandoA2: Inicio = {
+  ...exemplo,
+  nivel: { ...exemplo.nivel, atual: false, temasConcluidos: 4 },
+  nivelAtual: 'B1',
+  niveis: noB1.niveis,
+  proximoNivel: noB1.proximoNivel,
+};
+
+/** O A2 concluído, com a Maple Avenue pronta para receber o usuário. */
+const comConvite: Inicio = { ...exemplo, proximoNivel: { codigo: 'B1', nome: 'Intermediário', bairro: 'Maple Avenue', liberado: true, emBreve: false } };
+
+describe('bairros e seletor', () => {
+  it('com um bairro só, a pílula mostra o nível sem menu; o relógio diz o bairro e o nível', () => {
+    montar();
+    expect(document.querySelector('.pilula-nivel')!.textContent).toContain('A2');
+    expect(document.querySelector('.menu-bairro')).toBeNull();
+    expect(textoDoRelogio('auto', 'manha', new Date(2026, 11, 5, 7, 5), { bairro: 'Maple Avenue', codigo: 'B1' })).toBe('Maple Avenue · B1 · 7h05');
+    expect(document.querySelector('[data-relogio]')!.textContent).toContain('Maple Street · A2 ·');
+  });
+
+  it('com dois bairros, o seletor lista A2 (concluído, com ?nivel=) e B1 (seu bairro, na raiz), marcando o exibido', () => {
+    montar(noB1);
+    const botao = document.querySelector<HTMLButtonElement>('.botao-bairro')!;
+    expect(botao.getAttribute('aria-label')).toBe('Bairro: Maple Avenue, nível B1. Trocar de bairro');
+    expect(botao.getAttribute('aria-expanded')).toBe('false');
+    const itens = [...document.querySelectorAll<HTMLAnchorElement>('.menu-bairro a')];
+    expect(itens.map(a => a.getAttribute('href'))).toEqual(['/?nivel=A2', '/']);
+    expect(itens[0].textContent).toContain('Maple Street · A2');
+    expect(itens[0].textContent).toContain('concluído');
+    expect(itens[1].textContent).toContain('seu bairro');
+    expect(itens[1].getAttribute('aria-current')).toBe('page');
+    expect(itens[0].hasAttribute('aria-current')).toBe(false);
+  });
+
+  it('o seletor abre e fecha como os outros menus do topo', () => {
+    vi.useFakeTimers();
+    const raiz = montar(noB1);
+    ligarTelaInicial(raiz, noB1, { relogio: new RelogioDaRua(document.documentElement, 'manha'), aoSair: async () => {}, movimentoReduzido: true });
+    const botao = document.querySelector<HTMLButtonElement>('.botao-bairro')!;
+    botao.click();
+    expect(botao.getAttribute('aria-expanded')).toBe('true');
+    expect(document.querySelector<HTMLElement>('.menu-bairro')!.hidden).toBe(false);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(document.querySelector<HTMLElement>('.menu-bairro')!.hidden).toBe(true);
+    vi.useRealTimers();
+  });
+
+  it('revisitando o A2, o A2 fica marcado no seletor e o fim da rua vira a esquina de volta à Maple Avenue', () => {
+    montar(revisitandoA2);
+    expect(document.querySelector('.menu-bairro a[href="/?nivel=A2"]')!.getAttribute('aria-current')).toBe('page');
+    expect(enderecoDoBairro(noB1.niveis[1])).toBe('/');
+    expect(loteDoInicio(revisitandoA2)).toEqual({ estado: 'esquina', codigo: 'B1', bairro: 'Maple Avenue' });
+    const esquina = document.querySelector<HTMLElement>('.predio-obra')!;
+    expect(esquina.textContent).toContain('MAPLE AVENUE');
+    expect(esquina.getAttribute('aria-label')).toContain('o seu bairro atual');
+    expect(document.querySelector('.cartao-esquina a[href="/"]')!.textContent).toContain('Voltar para a Maple Avenue');
+    expect(document.querySelector('.cartao-convite')).toBeNull();
+    // as lojas do bairro anterior continuam abrindo a história normalmente
+    expect(cartao().querySelector('a.botao')!.getAttribute('href')).toBe('/historia.html?tema=cafe');
+  });
+
+  it('a Maple Avenue tem o próprio estilo: fachadas do B1, sobrados, saudação da avenida e o B2 em obra', () => {
+    montar(noB1);
+    expect(document.querySelector('.tela-rua')!.classList.contains('tela-avenida')).toBe(true);
+    expect([...document.querySelectorAll<HTMLElement>('.predio-tema')].map(p => p.dataset.lugar)).toEqual(['hotel', 'entrevista', 'consulta', 'apartamento']);
+    expect(loja('hotel').textContent).toContain('AVENUE HOTEL');
+    expect(document.querySelector('.predio-obra')!.textContent).toContain('B2');
+    expect(document.querySelector('.rolagem')!.getAttribute('aria-label')).toContain('A Maple Avenue');
+    expect(document.querySelector('[data-saudacao]')!.textContent).toContain('hotel');
+    expect(montarSaudacao('Natan', 'manha', 'avenida')).not.toBe(montarSaudacao('Natan', 'manha'));
+    expect(document.querySelector('.cartao-obra')!.textContent).toContain('Maple Heights');
+  });
+
+  it('as lojas do B1 têm cor, botão e voz próprios', () => {
+    const html = montarCartaoDaLoja(noB1.temas[0], noB1, 'noite');
+    expect(html).toContain('Entrar no hotel');
+    expect(html).toContain('Sofia');
+    expect(montarCartaoDaLoja(noB1.temas[3], noB1, 'manha')).toContain('Visitar o apartamento');
+  });
+});
+
+describe('convite para o próximo bairro', () => {
+  it('só aparece com o nível liberado e o seguinte com lugares, no bairro atual', () => {
+    expect(podeMudar(comConvite.proximoNivel)).toBe(true);
+    expect(podeMudar({ ...comConvite.proximoNivel!, emBreve: true })).toBe(false);
+    expect(podeMudar({ ...comConvite.proximoNivel!, liberado: false })).toBe(false);
+    expect(podeMudar(null)).toBe(false);
+
+    montar(comConvite);
+    const convite = document.querySelector<HTMLElement>('.cartao-convite')!;
+    expect(convite.querySelector('h2')!.textContent).toBe('A Maple Avenue abriu!');
+    expect(convite.querySelector('button[data-acao="mudar"]')!.textContent).toContain('Mudar para a Maple Avenue');
+    expect(document.querySelector('.cartao-obra')).toBeNull();
+    const portal = document.querySelector<HTMLElement>('.predio-obra')!;
+    expect(portal.textContent).toContain('MAPLE AVENUE');
+    expect(portal.querySelector('.caminhao')).not.toBeNull();
+    expect(portal.getAttribute('aria-label')).toContain('abriu');
+  });
+});
+
+describe('mudar de bairro', () => {
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); document.documentElement.removeAttribute('data-hora'); });
+
+  const ligar = (avancar: () => Promise<ResultadoDoAvanco>, movimentoReduzido = false) => {
+    const raiz = montar(comConvite);
+    const relogio = new RelogioDaRua(document.documentElement, 'manha');
+    const aoMudar = vi.fn();
+    const tela = ligarTelaInicial(raiz, comConvite, { relogio, aoSair: async () => {}, movimentoReduzido, avancar, aoMudar });
+    return { aoMudar, tela };
+  };
+  const botaoDoConvite = () => document.querySelector<HTMLButtonElement>('.cartao-convite button[data-acao="mudar"]')!;
+
+  it('avança, toca a mudança (caminhão e placa do bairro novo) e só depois recarrega no bairro novo', async () => {
+    const nivel = { codigo: 'B1', nome: 'Intermediário', bairro: 'Maple Avenue' };
+    const avancar = vi.fn(async () => ({ ok: true as const, nivel }));
+    const { aoMudar, tela } = ligar(avancar);
+
+    botaoDoConvite().click();
+    botaoDoConvite().click();
+    expect(avancar).toHaveBeenCalledTimes(1);
+    expect(botaoDoConvite().disabled).toBe(true);
+    expect(botaoDoConvite().textContent).toBe('Chamando o caminhão…');
+
+    await vi.advanceTimersByTimeAsync(0);
+    const mudanca = document.querySelector<HTMLElement>('.mudanca')!;
+    expect(mudanca.getAttribute('role')).toBe('status');
+    expect(mudanca.querySelector('.mudanca-caminhao')).not.toBeNull();
+    expect(mudanca.textContent).toContain('Maple Avenue');
+    expect(mudanca.textContent).toContain('B1 · Intermediário');
+    expect(document.querySelector<HTMLElement>('.tela-rua')!.inert).toBe(true);
+    expect(aoMudar).not.toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(DURACAO_DA_MUDANCA);
+    expect(aoMudar).toHaveBeenCalledWith(nivel);
+    expect(tela.mudando()).toBeNull();
+  });
+
+  it('com movimento reduzido, a mudança é só um fade curto', async () => {
+    const nivel = { codigo: 'B1', nome: 'Intermediário', bairro: 'Maple Avenue' };
+    const { aoMudar } = ligar(async () => ({ ok: true, nivel }), true);
+    botaoDoConvite().click();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(document.querySelector('.mudanca')!.classList.contains('mudanca-reduzida')).toBe(true);
+    await vi.advanceTimersByTimeAsync(DURACAO_REDUZIDA);
+    expect(aoMudar).toHaveBeenCalled();
+    const reduzido = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+    expect(reduzido).toMatch(/\.mudanca/);
+  });
+
+  it('o 409 devolve o botão e mostra a mensagem da API ao lado dele e no aviso', async () => {
+    const mensagem = 'Conclua todos os lugares do nível atual para avançar.';
+    const { aoMudar } = ligar(async () => ({ ok: false, mensagem }));
+
+    botaoDoConvite().click();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(document.querySelector('.mudanca')).toBeNull();
+    expect(aoMudar).not.toHaveBeenCalled();
+    expect(botaoDoConvite().disabled).toBe(false);
+    expect(botaoDoConvite().textContent).toContain('Mudar para a Maple Avenue');
+    const erro = document.querySelector<HTMLElement>('.cartao-convite .convite-erro')!;
+    expect(erro.hidden).toBe(false);
+    expect(erro.getAttribute('role')).toBe('alert');
+    expect(erro.textContent).toBe(mensagem);
+    expect(document.querySelector('[data-aviso]')!.textContent).toBe(mensagem);
+  });
+
+  it('tocar no portal mostra o convite também no cartão da loja, com o mesmo botão', () => {
+    ligar(async () => ({ ok: false, mensagem: 'x' }));
+    document.querySelector<HTMLButtonElement>('.predio-obra')!.click();
+    expect(cartao().textContent).toContain('A Maple Avenue abriu!');
+    expect(cartao().querySelector('button[data-acao="mudar"]')).not.toBeNull();
   });
 });

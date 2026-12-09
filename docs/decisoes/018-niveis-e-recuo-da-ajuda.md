@@ -1,6 +1,6 @@
 # 018 — Níveis e recuo da ajuda
 
-**Situação:** aceita (2026-12-09), entrega 17 (backend; o front vem depois, pelo contrato do [plano](../planos/2026-12-08-entrega-17-b1.md)). Especificação: [2026-12-07-progressao-e-niveis.md](../especificacao/2026-12-07-progressao-e-niveis.md) §4.
+**Situação:** aceita (2026-12-09), entrega 17 (backend e front, pelo contrato do [plano](../planos/2026-12-08-entrega-17-b1.md)). Especificação: [2026-12-07-progressao-e-niveis.md](../especificacao/2026-12-07-progressao-e-niveis.md) §4.
 
 ## Contexto
 
@@ -64,6 +64,14 @@ Temas 7–10 (`hotel`, `entrevista`, `consulta`, `apartamento`; `Ordem` 7–10, 
 | Consulta médica | Lia, Priya, **Dana** (enfermeira, `af_nova`) | Sintomas · O que aconteceu · O tratamento |
 | Alugar apartamento | Lia, Oliver, **Mr. Russo** (proprietário, `am_liam`) | Visitar · Decidir · O contrato |
 
+### Front (entrega 17, tarefas 11–14)
+
+- **Bairros na rua:** a pílula do nível ao lado da marca vira o **seletor de bairro** quando há mais de um (links para `/` e `/?nivel=A2`, o exibido com `aria-current`, o atual como "seu bairro", os concluídos com ✓); o relógio diz "Maple Avenue · B1 · 7h40" e a saudação muda por bairro. O estilo da rua vem do nível (`B1` → `avenida`: sobrados de tijolo, prédios do fundo mais altos, árvores verdes e bancas) — um bairro novo no front é um estilo, fachadas, lojas e interiores, sem mexer no resto.
+- **Lote do fim com três estados:** `obra` (o próximo nível ainda fechado ou sem lugares, "EM BREVE"), `aberto` (dá para mudar: o portal do bairro com o caminhão de mudança) e `esquina` (revisitando um bairro anterior: o portal de volta ao atual). Isso substitui o "Entrar na Maple Avenue" do plano por um **convite** no balcão ("A Maple Avenue abriu!", botão "Mudar para a Maple Avenue"), que sobe para o topo do balcão no celular.
+- **Mudança animada:** depois do `200` de `POST /api/nivel/avancar`, uma cena de 3,2 s (a câmera vira a esquina, o caminhão atravessa, a placa verde do bairro novo cai) e a rua recarrega em `/`; com `prefers-reduced-motion`, um fade de 1,2 s. O `409` volta como mensagem ao lado do botão (`role="alert"`). A recarga (em vez de remontar a rua no lugar) mantém uma fonte só da verdade: o `GET /api/inicio` do nível novo.
+- **Recuo da ajuda na história:** `traducaoEscondida` tira a tradução dos trechos (sem foco nem `aria-describedby`) e põe um botão "ver tradução" por fala (`aria-expanded`), escolhido em vez de um botão global para o aluno pedir ajuda só na frase difícil; `devagarSoDepoisDeOuvir` deixa o "Devagar" `aria-disabled` até cada fala (ou o áudio da escuta) tocar uma vez na velocidade normal — pronto para o B2, desligado no B1; `perguntasEmIngles` só acrescenta `lang="en"` (o texto já vem na língua certa); `escutaFraseInteira` põe as opções da escuta sempre uma por linha.
+- **Elenco e interiores:** fichas de Sofia, Mr. Hayes, Dana e Mr. Russo no mesmo esqueleto, sem camada nova; interiores da recepção do hotel, da sala de reunião da agência, do consultório e da sala vazia do apartamento, com o móvel da frente pelo papel de cada um; cupons próprios ("Check-in feito!", "Entrevista encerrada!", "Consulta encerrada!", "Contrato assinado!").
+
 ## Alternativas consideradas
 
 - **Ajuda como enum de texto** (`traducao: "aoTocar" | "escondida" | "soNoResumo"`): cobriria o B2 sem campos novos, mas o contrato combinado com o front foi de booleanos; acrescentar dois campos na entrega 18 é barato.
@@ -77,5 +85,5 @@ Temas 7–10 (`hotel`, `entrevista`, `consulta`, `apartamento`; `Ordem` 7–10, 
 
 - `GET /api/inicio` e `HistoriaDto` ganharam campos (compatível: nada saiu). `IRepositorioDeUsuarios.ObterComNivelETemas` e `IRepositorioDeNiveis.ObterSeguinte` foram substituídos por `ObterComNivelAtual` e `ListarComTemas`.
 - O banco real do usuário (verificado numa cópia em 2026-12-09) estava na migration `AdicionaContas`: as migrations das entregas 15, 16 e 17 aplicam juntas sem perder tentativas, respostas, palavras, registros nem contas (histórias: 13 → 39). Um usuário com o A2 concluído avança para o B1 e recebe as 4 bases do degrau 1.
-- O front (outra entrega/agente) precisa: seletor de bairro, botão de entrar no próximo nível, as 4 lojas e os 4 figurantes da Maple Avenue e a ajuda (`traducaoEscondida`, `escutaFraseInteira`).
+- O front recebeu o seletor de bairro, o convite e a mudança animada, a Maple Avenue (4 lojas, 4 figurantes, interiores e cupons) e o recuo da ajuda (ver "Front" acima e [front.md](../camadas/front.md), [historia.md](../camadas/historia.md)).
 - A heurística de língua pode reprovar uma história boa que cite muito a outra língua fora de aspas; nesse caso a mensagem volta ao Gemini, que corrige na tentativa seguinte.

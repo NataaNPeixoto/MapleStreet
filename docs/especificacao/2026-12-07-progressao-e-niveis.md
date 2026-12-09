@@ -82,7 +82,7 @@ Com isso o A2 fica com **6 lugares, 18 degraus e 36 histórias** para concluir.
 
 Quando todos os lugares do nível estão concluídos, o cartão do próximo nível fica "liberado" e o usuário pode **entrar no próximo nível**: `Usuario.NivelAtual` passa a ser o novo. Os lugares de níveis anteriores continuam abertos para rever.
 
-> Feito no backend na entrega 17: `POST /api/nivel/avancar` (sempre o nível imediatamente seguinte; `409` sem os lugares concluídos), `GET /api/inicio?nivel=` para revisitar um nível anterior e o seletor `niveis`; lugares de níveis não alcançados respondem `403`.
+> Feito na entrega 17 (backend e front — convite "A Maple Avenue abriu!", mudança animada e seletor de bairro): `POST /api/nivel/avancar` (sempre o nível imediatamente seguinte; `409` sem os lugares concluídos), `GET /api/inicio?nivel=` para revisitar um nível anterior e o seletor `niveis`; lugares de níveis não alcançados respondem `403`.
 
 ### 4.2 B1 — Maple Avenue
 

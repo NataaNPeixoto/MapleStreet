@@ -142,4 +142,30 @@ public class RegrasDeProgressoTestes
         Assert.False(RegrasDeProgresso.NivelConcluido([concluido, aberto]));
         Assert.True(RegrasDeProgresso.NivelConcluido([concluido, concluido]));
     }
+
+    [Fact]
+    public void Niveis_anteriores_e_o_atual_estao_alcancados_os_seguintes_nao()
+    {
+        var a2 = new Nivel { Ordem = 2 };
+        var b1 = new Nivel { Ordem = 3 };
+
+        Assert.True(RegrasDeProgresso.NivelAlcancado(a2, b1));
+        Assert.True(RegrasDeProgresso.NivelAlcancado(b1, b1));
+        Assert.False(RegrasDeProgresso.NivelAlcancado(b1, a2));
+    }
+
+    [Fact]
+    public void So_avanca_com_o_nivel_atual_concluido_e_um_seguinte_com_lugares()
+    {
+        var concluido = RegrasDeProgresso.CalcularProgressoDoTema([Pedir], [Tentativa(Pedir, 1, 4, 4, 1), Tentativa(Pedir, 2, 4, 4, 2)]);
+        var aberto = RegrasDeProgresso.CalcularProgressoDoTema([Pedir], []);
+        var comLugares = new Nivel { Ordem = 3, Temas = [new Tema()] };
+        var semLugares = new Nivel { Ordem = 4 };
+
+        Assert.True(RegrasDeProgresso.PodeAvancar([concluido, concluido], comLugares));
+        Assert.False(RegrasDeProgresso.PodeAvancar([concluido, aberto], comLugares));
+        Assert.False(RegrasDeProgresso.PodeAvancar([concluido], semLugares));
+        Assert.False(RegrasDeProgresso.PodeAvancar([concluido], null));
+    }
 }
+

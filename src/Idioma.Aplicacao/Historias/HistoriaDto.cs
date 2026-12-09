@@ -1,4 +1,5 @@
 using Idioma.Aplicacao.Niveis;
+using Idioma.Aplicacao.Personagens;
 using Idioma.Aplicacao.Progresso;
 using Idioma.Dominio.Historias;
 
@@ -9,6 +10,8 @@ namespace Idioma.Aplicacao.Historias;
 /// Pelo id (`ObterHistoria`, rejogar pelo Histórico), os dois vêm falsos.
 /// `Degrau` é o degrau da história (com `Tema.TotalDeDegraus`, a tela mostra "Degrau 2 de 3 · Escolher").
 /// `Nivel` e `Ajuda` são do nível **da história** (uma história do A2 rejogada no B1 continua com a ajuda do A2).
+/// `Protagonista` é o protagonista **desta** história (a Lia ou o Noah, ADR 021); `Personagens` traz só ele entre os
+/// protagonistas, com o elenco do tema.
 public sealed record HistoriaDto(
     int Id,
     string Titulo,
@@ -18,6 +21,7 @@ public sealed record HistoriaDto(
     ConteudoDaHistoria Conteudo,
     NivelDaHistoriaDto Nivel,
     AjudaDto Ajuda,
+    ProtagonistaDto Protagonista,
     bool JaJogada = false,
     bool NovaEmPreparo = false);
 

@@ -381,15 +381,18 @@ public sealed class ServicoDeReservaTestes : IAsyncDisposable
     /// Nunca há gerada pronta (cada pedido gera); `ObterPorId` acha as que a geração salvou.
     private sealed class HistoriasDaGeracao(GeracaoFalsa geracao) : IRepositorioDeHistorias
     {
-        public Task<Historia?> ObterGeradaPronta(int usuarioId, int degrauId, CancellationToken cancelamento)
+        public Task<Historia?> ObterGeradaPronta(int usuarioId, int degrauId, int protagonistaId, CancellationToken cancelamento)
             => Task.FromResult<Historia?>(null);
 
         public Task<Historia?> ObterPorId(int id, CancellationToken cancelamento)
             => Task.FromResult(geracao.Historias.FirstOrDefault(h => h.Id == id));
 
-        public Task<Historia?> ObterBaseDoDegrau(int degrauId, CancellationToken cancelamento) => throw new NotSupportedException();
+        public Task<Historia?> ObterBaseDoDegrau(int degrauId, int protagonistaId, CancellationToken cancelamento) => throw new NotSupportedException();
 
-        public Task<int> DescartarGeradasProntasForaDoDegrau(int usuarioId, int temaId, int degrauId, CancellationToken cancelamento)
+        public Task<int> DescartarGeradasProntasForaDe(int usuarioId, int temaId, int degrauId, int protagonistaId, CancellationToken cancelamento)
+            => Task.FromResult(0);
+
+        public Task<int> DescartarGeradasProntasDeOutroProtagonista(int usuarioId, int protagonistaId, CancellationToken cancelamento)
             => Task.FromResult(0);
 
         public Task MarcarComoJogada(int historiaId, CancellationToken cancelamento) => throw new NotSupportedException();
@@ -416,6 +419,8 @@ public sealed class ServicoDeReservaTestes : IAsyncDisposable
             => Task.FromResult<Usuario?>(new Usuario { Id = usuarioId, NivelAtual = NiveisDeTeste.A2() });
 
         public Task<bool> MudarNivelAtual(int usuarioId, int deNivelId, int paraNivelId, CancellationToken cancelamento) => throw new NotSupportedException();
+
+        public Task<bool> MudarProtagonista(int usuarioId, int protagonistaId, CancellationToken cancelamento) => throw new NotSupportedException();
     }
 
     private sealed class VozNaoPronta : IGeradorDeVoz
@@ -437,5 +442,7 @@ public sealed class ServicoDeReservaTestes : IAsyncDisposable
     private sealed class PersonagensComVoz : IRepositorioDePersonagens
     {
         public Task<string?> ObterVoz(string codigo, CancellationToken cancelamento) => Task.FromResult<string?>("af_heart");
+
+        public Task<IReadOnlyList<Personagem>> ListarProtagonistas(CancellationToken cancelamento) => throw new NotSupportedException();
     }
 }

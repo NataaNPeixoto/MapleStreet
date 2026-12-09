@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using Idioma.Aplicacao.Geracao;
+using Idioma.Dominio.Entidades;
 using Idioma.Dominio.Historias;
 using Idioma.Infraestrutura.Dados.HistoriasBase;
 
@@ -10,17 +11,33 @@ namespace Idioma.Infraestrutura.Gemini;
 /// Textos enviados ao Gemini: a instrução do sistema (regras fixas, em inglês para o modelo)
 /// e o pedido (tema, participantes, situações recentes, erros da tentativa anterior).
 /// As regras espelham o `ValidadorDeHistoria`: o que ele reprova, o prompt pede explicitamente.
+/// O protagonista é o da conta (a Lia ou o Noah, ADR 021): o nome, os pronomes em inglês e a concordância em português
+/// vêm do gênero dele, e o exemplo de formato é a versão dele da história-base.
 public static class MontadorDoPrompt
 {
+    /// Como o texto trata o protagonista, conforme o gênero: pronomes em inglês e artigo, pronome e concordância em português.
+    private sealed record Tratamento(
+        string Pessoa, string Ele, string Pronomes, string Artigo, string Pronome, string DoPronome,
+        string Obrigado, string BemVindo, string Cansado, string Pronto, string Agreement)
+    {
+        public static Tratamento Do(ParticipanteDoPedido protagonista) => protagonista.Genero == Genero.Masculino
+            ? new("a young man", "he", "\"he\", \"him\" and \"his\"", "o", "ele", "dele", "obrigado", "bem-vindo", "cansado", "pronto", "masculine")
+            : new("a young woman", "she", "\"she\" and \"her\"", "a", "ela", "dela", "obrigada", "bem-vinda", "cansada", "pronta", "feminine");
+    }
+
+    private static string GeneroEmIngles(Genero genero) => genero == Genero.Masculino ? "male" : "female";
+
     public static string InstrucaoDoGerador(PedidoDeGeracao pedido)
     {
         var protagonista = pedido.Participantes.Single(p => p.Protagonista);
+        var trato = Tratamento.Do(protagonista);
+        var oProtagonista = $"{trato.Artigo} {protagonista.Nome}";
         var maximo = pedido.Degrau.MaximoDePalavrasPorFrase;
         var regras = pedido.Regras;
         var minimoDeFalas = regras.MinimoDeFalas;
         var maximoDeFalas = regras.MaximoDeFalas;
         var lingua = regras.PerguntasEmIngles ? "simple English" : "Portuguese";
-        var exemploDePergunta = regras.PerguntasEmIngles ? $"What should {protagonista.Nome} say?" : $"O que a {protagonista.Nome} deveria responder?";
+        var exemploDePergunta = regras.PerguntasEmIngles ? $"What should {protagonista.Nome} say?" : $"O que {oProtagonista} deveria responder?";
         var escuta = regras.EscutaFalaInteira
             ? "\"audio\" is the WHOLE text of ONE earlier \"fala\" of that same character: all of its \"en\" chunks joined with spaces, from the first word to the last, copied EXACTLY (same words, same order), never just one sentence of it; choose a line of 1 or 2 sentences; \"pergunta\" in " + lingua + "; \"opcoes\" are 3 versions of that whole line, of similar length, that differ in one or two words, and the correct one is exactly the \"audio\" text."
             : regras.EscutaFraseInteira
@@ -43,10 +60,10 @@ public static class MontadorDoPrompt
             : "- Questions, comprehension options, hints, the narration and every \"pt\" are in Brazilian Portuguese; dialogue, \"suaVez\" and \"escuta\" options are in English.";
         var narracaoEmTerceiraPessoa = regras.NarracaoEmIngles
             ? $" The English narration also talks about the characters in the third person, by name (\"{protagonista.Nome} walks into the newsroom.\"), and never uses \"you\"."
-            : $" The Portuguese narration also talks about the characters by name (\"a {protagonista.Nome}\") and never uses \"você\".";
+            : $" The Portuguese narration also talks about the characters by name (\"{oProtagonista}\") and never uses \"você\".";
         var terceiraPessoa = regras.PerguntasEmIngles
-            ? $"- Every \"pergunta\" and every \"dica\" talks ABOUT the characters in the third person, by name (\"What does Sofia offer {protagonista.Nome}?\", \"What should {protagonista.Nome} say?\"). Never use \"you\"/\"your\" in them and never mix the learner with the protagonist. Right: \"Sofia asks if {protagonista.Nome} needs help. What should she answer?\". Wrong: \"Sofia asks if you need help. What should {protagonista.Nome} answer?\". (\"you\" is fine inside a character's line.){narracaoEmTerceiraPessoa}"
-            : $"- The narration, every \"pergunta\" and every \"dica\" talk ABOUT the characters in the third person, by name, with the article as in natural Brazilian Portuguese (\"a Lia\", \"o Marcus\"). Never use \"você\"/\"vocês\" in them and never mix the learner with the protagonist. Right: \"O Marcus pergunta se a Lia quer algo para comer. O que ela deveria responder?\". Wrong: \"Marcus pergunta se você quer algo para comer. O que a Lia deveria responder?\". (\"você\" is fine inside the \"pt\" translation of a character's line.) Questions must be clear, complete sentences that a Brazilian reads without effort.";
+            ? $"- Every \"pergunta\" and every \"dica\" talks ABOUT the characters in the third person, by name (\"What does Sofia offer {protagonista.Nome}?\", \"What should {protagonista.Nome} say?\"). Never use \"you\"/\"your\" in them and never mix the learner with the protagonist. Right: \"Sofia asks if {protagonista.Nome} needs help. What should {trato.Ele} answer?\". Wrong: \"Sofia asks if you need help. What should {protagonista.Nome} answer?\". (\"you\" is fine inside a character's line.){narracaoEmTerceiraPessoa}"
+            : $"- The narration, every \"pergunta\" and every \"dica\" talk ABOUT the characters in the third person, by name, with the article as in natural Brazilian Portuguese (\"{oProtagonista}\", \"o Marcus\"). Never use \"você\"/\"vocês\" in them and never mix the learner with the protagonist. Right: \"O Marcus pergunta se {oProtagonista} quer algo para comer. O que {trato.Pronome} deveria responder?\". Wrong: \"Marcus pergunta se você quer algo para comer. O que {oProtagonista} deveria responder?\". (\"você\" is fine inside the \"pt\" translation of a character's line.) Questions must be clear, complete sentences that a Brazilian reads without effort.";
         var semSegundaPessoa = regras.NarracaoEmIngles
             ? "no \"you\" in the narration, questions or hints; the narration, questions, comprehension options and hints in English"
             : regras.PerguntasEmIngles
@@ -60,6 +77,10 @@ public static class MontadorDoPrompt
         return $$"""
             You write short interactive stories for a Brazilian adult learning English at level {{pedido.Nivel}} (CEFR).
             The learner plays as {{protagonista.Nome}} (code "{{protagonista.Codigo}}"). Return ONLY one JSON object that follows the response schema.
+
+            PROTAGONIST
+            - {{protagonista.Nome}} is {{trato.Pessoa}}, new to Maple Street. In English, always refer to {{protagonista.Nome}} as {{trato.Pronomes}}. In Portuguese, use {{trato.Agreement}} agreement for {{protagonista.Nome}}: "{{oProtagonista}}", "{{trato.Pronome}}", "{{trato.DoPronome}}", and {{trato.Agreement}} adjectives and participles ("{{trato.Obrigado}}", "{{trato.BemVindo}}", "{{trato.Cansado}}", "{{trato.Pronto}}"), in the narration, questions, options, hints and every "pt" translation (including {{protagonista.Nome}}'s own lines and what other characters say to {{protagonista.Nome}}). Every other character keeps their own gender.
+            - {{protagonista.Nome}} is the only protagonist in this story: never mention any other protagonist.
 
             LEVEL {{pedido.Nivel}} RULES
             {{pedido.RegrasDoNivel}}
@@ -96,7 +117,7 @@ public static class MontadorDoPrompt
             BEFORE ANSWERING, CHECK: no two interactions in a row; exactly one of each interaction type; {{minimoDeFalas}} to {{maximoDeFalas}} spoken lines; "falaSeguinte" of "suaVez" equals the correct option; "textoAntes" + " " + "respostas"[0] + "textoDepois" equals "falaSeguinte" of "completar"; both "falaSeguinte" have "falante": "{{protagonista.Codigo}}"; {{audioConferido}}; {{semSegundaPessoa}}.
 
             FORMAT EXAMPLE (only the format: write a different situation, with different lines)
-            {{ExemploDeFormato(regras)}}
+            {{ExemploDeFormato(regras, protagonista)}}
             """;
     }
 
@@ -113,7 +134,7 @@ public static class MontadorDoPrompt
         foreach (var participante in pedido.Participantes)
         {
             var papel = participante.Protagonista ? " — PROTAGONIST, played by the learner" : "";
-            texto.AppendLine($"- \"{participante.Codigo}\": {participante.Nome}{papel}. Personality: {participante.Personalidade} Way of speaking: {participante.JeitoDeFalar}");
+            texto.AppendLine($"- \"{participante.Codigo}\": {participante.Nome} ({GeneroEmIngles(participante.Genero)}){papel}. Personality: {participante.Personalidade} Way of speaking: {participante.JeitoDeFalar}");
         }
 
         texto.AppendLine();
@@ -145,11 +166,14 @@ public static class MontadorDoPrompt
         - a Portuguese translation ("pt", "tituloPt", "vocabulario") that is wrong or changes the meaning;
         - a question whose correct option is ambiguous, or that has more than one correct option, or whose "correta" points to a wrong answer;
         - a question, hint or narration that is confusing or unnatural, or that mixes persons ("você"/"you" for a character, or "você"/"you" and "Lia" for the same person);
+        - a text that uses the wrong gender for the protagonist ({{Protagonista(pedido).Nome}} is {{GeneroEmIngles(Protagonista(pedido).Genero)}}: English pronouns and Portuguese agreement, e.g. "{{Tratamento.Do(Protagonista(pedido)).Obrigado}}", "{{Tratamento.Do(Protagonista(pedido)).BemVindo}}"), or that mentions a character who is not a participant;
         - a question, comprehension option or hint written in the wrong language for this level: they must be in {{(pedido.Regras.PerguntasEmIngles ? "simple English" : "Brazilian Portuguese")}} and the narration must be in {{(pedido.Regras.NarracaoEmIngles ? "clear English" : "Brazilian Portuguese")}};
         - content that is inappropriate for all ages.
         Use "gravidade": "sugestao" for everything else (style, word choice, small improvements). Do not report matters of taste as "erro".
         Write "descricao" in Brazilian Portuguese, short and specific (quote the text you mean).
         """;
+
+    private static ParticipanteDoPedido Protagonista(PedidoDeGeracao pedido) => pedido.Participantes.Single(p => p.Protagonista);
 
     public static string PedidoDoRevisor(ConteudoDaHistoria conteudo, PedidoDeGeracao pedido)
     {
@@ -186,12 +210,14 @@ public static class MontadorDoPrompt
 
     /// Uma história-base compactada (uma linha), só como exemplo de formato: a do café no A2; com perguntas em inglês
     /// e escuta da frase inteira (B1), a do hotel; com narração em inglês ou escuta da fala inteira (B2), a do jornal
-    /// (degrau 1), que já segue essas regras.
-    private static string ExemploDeFormato(RegrasDaHistoria regras)
+    /// (degrau 1), que já segue essas regras. Na versão do Noah para um protagonista homem, na da Lia para uma mulher
+    /// (o exemplo também ensina a concordância).
+    private static string ExemploDeFormato(RegrasDaHistoria regras, ParticipanteDoPedido protagonista)
     {
-        var exemplo = regras.NarracaoEmIngles || regras.EscutaFalaInteira ? HistoriaBaseDoJornal.Json
-            : regras.PerguntasEmIngles ? HistoriaBaseDoHotel.Json
-            : HistoriaBaseDoCafe.Json;
+        var doNoah = protagonista.Genero == Genero.Masculino;
+        var exemplo = regras.NarracaoEmIngles || regras.EscutaFalaInteira ? (doNoah ? HistoriaBaseDoJornal.JsonDoNoah : HistoriaBaseDoJornal.Json)
+            : regras.PerguntasEmIngles ? (doNoah ? HistoriaBaseDoHotel.JsonDoNoah : HistoriaBaseDoHotel.Json)
+            : doNoah ? HistoriaBaseDoCafe.JsonDoNoah : HistoriaBaseDoCafe.Json;
         return JsonSerializer.Serialize(JsonDocument.Parse(exemplo).RootElement, OpcoesLegiveis);
     }
 

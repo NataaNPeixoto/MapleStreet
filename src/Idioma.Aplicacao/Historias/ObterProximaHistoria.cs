@@ -2,6 +2,9 @@ using Idioma.Aplicacao.Niveis;
 using Idioma.Aplicacao.Progresso;
 using Idioma.Aplicacao.Reserva;
 using Idioma.Aplicacao.Tentativas;
+using Idioma.Aplicacao.Usuarios;
+using Idioma.Dominio.Entidades;
+using Idioma.Dominio.Progresso;
 
 namespace Idioma.Aplicacao.Historias;
 
@@ -10,7 +13,10 @@ namespace Idioma.Aplicacao.Historias;
 /// Diz também se o usuário já a jogou (`JaJogada`) e se a reserva está preparando uma nova (`NovaEmPreparo`).
 /// Já jogada e sem nada em preparo (ex. a reserva desistiu depois de reagendar), pede a reposição do tema.
 /// Um lugar de nível ainda não alcançado lança `NivelNaoAlcancado`.
+/// A história é a do protagonista da conta (a versão dele da base, ou a gerada para ele; ADR 021); "já jogada" vale
+/// também para a outra versão da mesma história-base.
 public sealed class ObterProximaHistoria(
+    IRepositorioDeUsuarios usuarios,
     ObterProgressoDoTema obterProgresso,
     IRepositorioDeHistorias repositorio,
     IRepositorioDeTentativas tentativas,
@@ -29,14 +35,15 @@ public sealed class ObterProximaHistoria(
 
         await acessoAoNivel.Garantir(usuarioId, progresso!.Tema, cancelamento);
 
-        var historia = await repositorio.ObterGeradaPronta(usuarioId, degrau.Id, cancelamento)
-                       ?? await repositorio.ObterBaseDoDegrau(degrau.Id, cancelamento);
+        var protagonistaId = (await usuarios.ObterComNivelAtual(usuarioId, cancelamento))?.ProtagonistaId ?? Usuario.ProtagonistaPadraoId;
+        var historia = await repositorio.ObterGeradaPronta(usuarioId, degrau.Id, protagonistaId, cancelamento)
+                       ?? await repositorio.ObterBaseDoDegrau(degrau.Id, protagonistaId, cancelamento);
         if (historia?.Tema is null)
         {
             return null;
         }
 
-        var jaJogada = await tentativas.UsuarioJaJogou(usuarioId, historia.Id, cancelamento);
+        var jaJogada = await tentativas.UsuarioJaJogou(usuarioId, RegrasDeProgresso.ChaveDa(historia), cancelamento);
         var novaEmPreparo = estadoDaReserva.EstaPreparando(usuarioId, historia.Tema.Codigo);
         if (jaJogada && !novaEmPreparo)
         {

@@ -13,4 +13,9 @@ internal static class OrdemDoElenco
             .OrderByDescending(participacao => participacao.Protagonista)
             .ThenBy(participacao => participacao.Personagem!.Figurante)
             .ThenBy(participacao => participacao.Personagem!.Nome, StringComparer.Ordinal);
+
+    /// O elenco em cena com o protagonista dado: as participações do tema sem os outros protagonistas (ADR 021), na ordem
+    /// acima. Exige as participações com o personagem carregado.
+    public static IEnumerable<TemaPersonagem> ComProtagonista(IEnumerable<TemaPersonagem> participacoes, int protagonistaId)
+        => Ordenar(participacoes.Where(participacao => !participacao.Protagonista || participacao.PersonagemId == protagonistaId));
 }

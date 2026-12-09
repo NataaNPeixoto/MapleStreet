@@ -1,5 +1,6 @@
 using Idioma.Aplicacao.Historias;
 using Idioma.Aplicacao.Niveis;
+using Idioma.Aplicacao.Personagens;
 using Idioma.Aplicacao.Progresso;
 using Idioma.Aplicacao.Reserva;
 using Idioma.Aplicacao.Tentativas;
@@ -17,6 +18,7 @@ public sealed class ObterInicio(
     IRepositorioDePalavras palavras,
     IRepositorioDeHistorias historias,
     IRepositorioDeNiveis niveis,
+    IRepositorioDePersonagens personagens,
     IEstadoDaReserva estadoDaReserva)
 {
     /// `codigoDoNivel` nulo = o nível atual. Nulo se o usuário não existir, não tiver nível ou o código não existir.
@@ -45,12 +47,16 @@ public sealed class ObterInicio(
 
         var tentativasDoUsuario = await tentativas.ListarDoUsuario(usuarioId, cancelamento);
         var palavrasDoUsuario = await palavras.ListarDoUsuario(usuarioId, cancelamento);
-        // A próxima história de cada tema é do degrau em jogo: a gerada pronta mais antiga do usuário, se houver; senão, a base.
+        // A próxima história de cada tema é do degrau em jogo e do protagonista da conta: a gerada pronta mais antiga do
+        // usuário, se houver; senão, a versão da base desse protagonista.
+        var protagonistaId = usuario.ProtagonistaId;
         var geradasProntas = (await historias.ListarGeradasProntas(usuarioId, cancelamento))
+            .Where(h => h.ProtagonistaId == protagonistaId)
             .OrderBy(h => h.CriadaEm).ThenBy(h => h.Id)
             .GroupBy(h => h.DegrauId)
             .ToDictionary(grupo => grupo.Key, grupo => grupo.First());
         var basesProntas = (await historias.ListarBasesProntas(cancelamento))
+            .Where(h => h.ProtagonistaId == protagonistaId)
             .GroupBy(h => h.DegrauId)
             .ToDictionary(grupo => grupo.Key, grupo => grupo.OrderBy(h => h.Id).First());
 
@@ -83,19 +89,25 @@ public sealed class ObterInicio(
                 seguinte.Bairro,
                 EmBreve: seguinte.Temas.Count == 0);
 
+        var protagonistas = await personagens.ListarProtagonistas(cancelamento);
+        var protagonista = usuario.Protagonista ?? protagonistas.FirstOrDefault(p => p.Id == protagonistaId);
+
         return new InicioDto(
-            new UsuarioDto(usuario.Nome),
+            new UsuarioDto(
+                usuario.Nome,
+                new ProtagonistaDto(protagonista?.Codigo ?? "", protagonista?.Nome ?? ""),
+                !usuario.EscolhaDeProtagonistaPendente),
             new NivelDto(exibido.Codigo, exibido.Nome, temas.Count(t => t.Progresso.Concluido), temas.Count, exibido.Bairro, exibido.Id == atual.Id, AjudaDto.De(exibido)),
             tentativasDoUsuario.Sum(t => t.XpGanho),
             palavrasDoUsuario.Count(p => p.PrecisaDeReforco),
-            EscolherContinuar(temas, tentativasDoUsuario),
+            EscolherContinuar(temas, tentativasDoUsuario, protagonistaId),
             temas.Select(t => new TemaResumoDto(
                 t.Tema.Codigo,
                 t.Tema.Nome,
                 t.Tema.Descricao,
                 t.Progresso.Concluido,
                 t.Historia is not null,
-                Participantes(t.Tema),
+                Participantes(t.Tema, protagonistaId),
                 t.Preparando,
                 t.Progresso.Degraus.Select(degrau => new DegrauDoTemaDto(
                     degrau.Degrau.Ordem,
@@ -110,12 +122,13 @@ public sealed class ObterInicio(
                 t.Progresso.Atual?.Degrau.Ordem)).ToList(),
             proximoNivel,
             atual.Codigo,
-            seletor);
+            seletor,
+            protagonistas.Select(p => new ProtagonistaDto(p.Codigo, p.Nome)).ToList());
     }
 
     private sealed record TemaNoInicio(Tema Tema, ProgressoDoTema Progresso, Historia? Historia, bool Preparando);
 
-    private static ContinuarDto? EscolherContinuar(List<TemaNoInicio> temas, IReadOnlyList<Tentativa> tentativasDoUsuario)
+    private static ContinuarDto? EscolherContinuar(List<TemaNoInicio> temas, IReadOnlyList<Tentativa> tentativasDoUsuario, int protagonistaId)
     {
         var temaDaUltima = tentativasDoUsuario.FirstOrDefault()?.Historia?.TemaId;
         var escolhido = temas.FirstOrDefault(t => t.Tema.Id == temaDaUltima && !t.Progresso.Concluido && t.Historia is not null)
@@ -127,13 +140,13 @@ public sealed class ObterInicio(
                 escolhido.Tema.Codigo,
                 escolhido.Tema.Nome,
                 escolhido.Historia!.Titulo,
-                Participantes(escolhido.Tema),
+                Participantes(escolhido.Tema, protagonistaId),
                 escolhido.Preparando,
                 DegrauResumoDto.De(escolhido.Progresso.EmJogo!.Degrau));
     }
 
-    private static List<PersonagemResumoDto> Participantes(Tema tema)
-        => OrdemDoElenco.Ordenar(tema.Personagens)
+    private static List<PersonagemResumoDto> Participantes(Tema tema, int protagonistaId)
+        => OrdemDoElenco.ComProtagonista(tema.Personagens, protagonistaId)
             .Select(participacao => new PersonagemResumoDto(participacao.Personagem!.Codigo, participacao.Personagem.Nome))
             .ToList();
 }

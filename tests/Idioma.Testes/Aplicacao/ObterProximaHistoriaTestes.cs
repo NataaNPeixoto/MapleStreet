@@ -28,7 +28,7 @@ public class ObterProximaHistoriaTestes
             Personagens =
             [
                 new TemaPersonagem { Personagem = new Personagem { Codigo = "marcus", Nome = "Marcus" } },
-                new TemaPersonagem { Personagem = new Personagem { Codigo = "lia", Nome = "Lia" }, Protagonista = true },
+                new TemaPersonagem { PersonagemId = 1, Personagem = new Personagem { Id = 1, Codigo = "lia", Nome = "Lia" }, Protagonista = true },
             ],
         };
         var degraus = DegrausDeTeste.Para(tema, primeiroId: 1);
@@ -49,7 +49,7 @@ public class ObterProximaHistoriaTestes
     private ObterProximaHistoria Criar(HistoriasFalsas historias, IFilaDeReserva? fila = null, IEstadoDaReserva? estado = null)
     {
         var temas = new TemasFalsos(historias.Todas.Select(h => h.Tema!).DistinctBy(t => t.Codigo).ToArray());
-        return new(new ObterProgressoDoTema(temas, tentativas), historias, tentativas, estado ?? reserva, fila ?? reserva, new AcessoAoNivel(usuarios));
+        return new(usuarios, new ObterProgressoDoTema(temas, tentativas), historias, tentativas, estado ?? reserva, fila ?? reserva, new AcessoAoNivel(usuarios));
     }
 
     /// A mesma história, mas num lugar do B1 (o "hotel").
@@ -208,10 +208,12 @@ public class ObterProximaHistoriaTestes
     private static TemaPersonagem CriarParticipacao(string descricao)
     {
         var partes = descricao.Split(':');
+        var lia = partes[0] == "lia";
         return new TemaPersonagem
         {
-            Personagem = new Personagem { Codigo = partes[0], Nome = partes[1], Figurante = partes[2] == "f" },
-            Protagonista = partes[0] == "lia",
+            PersonagemId = lia ? 1 : 0,
+            Personagem = new Personagem { Id = lia ? 1 : 0, Codigo = partes[0], Nome = partes[1], Figurante = partes[2] == "f" },
+            Protagonista = lia,
         };
     }
 

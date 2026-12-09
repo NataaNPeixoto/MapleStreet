@@ -1,4 +1,5 @@
 using Idioma.Aplicacao.Geracao;
+using Idioma.Dominio.Entidades;
 using Idioma.Dominio.Historias;
 using Idioma.Infraestrutura.Dados.HistoriasBase;
 using Idioma.Infraestrutura.Gemini;
@@ -16,8 +17,8 @@ public class MontadorDoPromptTestes
         ["pedir no balcão", "pagar e receber o troco"],
         ["coffee", "muffin"],
         [
-            new("lia", "Lia", "Curiosa e animada.", "Frases curtas e entusiasmadas.", true),
-            new("marcus", "Marcus", "Caloroso e fofoqueiro.", "Chama os clientes pelo nome.", false),
+            new("lia", "Lia", "Curiosa e animada.", "Frases curtas e entusiasmadas.", true, Genero.Feminino),
+            new("marcus", "Marcus", "Caloroso e fofoqueiro.", "Chama os clientes pelo nome.", false, Genero.Masculino),
         ],
         ["perguntar uma recomendação"],
         [],
@@ -38,6 +39,80 @@ public class MontadorDoPromptTestes
         Regras = new RegrasDaHistoria(PerguntasEmIngles: true, EscutaFraseInteira: true, MinimoDeFalas: 12, MaximoDeFalas: 18,
             EscutaFalaInteira: true, NarracaoEmIngles: true),
     };
+
+    /// O mesmo pedido para o Noah (ADR 021): o protagonista é um homem.
+    public static readonly PedidoDeGeracao PedidoDoNoah = Pedido with
+    {
+        Participantes =
+        [
+            new("noah", "Noah", "Curioso e animado.", "Frases curtas e entusiasmadas.", true, Genero.Masculino),
+            new("marcus", "Marcus", "Caloroso e fofoqueiro.", "Chama os clientes pelo nome.", false, Genero.Masculino),
+        ],
+    };
+
+    [Fact]
+    public void Com_o_Noah_pede_pronomes_e_concordancia_no_masculino_e_usa_a_versao_dele_do_exemplo()
+    {
+        var instrucao = MontadorDoPrompt.InstrucaoDoGerador(PedidoDoNoah);
+
+        Assert.Contains("The learner plays as Noah (code \"noah\")", instrucao);
+        Assert.Contains("Noah is a young man", instrucao);
+        Assert.Contains("\"he\", \"him\" and \"his\"", instrucao);
+        Assert.Contains("\"o Noah\", \"ele\", \"dele\"", instrucao);
+        Assert.Contains("\"obrigado\", \"bem-vindo\", \"cansado\", \"pronto\"", instrucao);
+        Assert.Contains("O que o Noah deveria responder?", instrucao);
+        Assert.Contains("O Marcus pergunta se o Noah quer algo para comer. O que ele deveria responder?", instrucao);
+        Assert.Contains("\"falante\":\"noah\"", instrucao.Replace(" ", ""));
+        Assert.Contains("Eu sou o Noah.", instrucao);
+        Assert.DoesNotContain("Lia", instrucao);
+        Assert.DoesNotContain("\"lia\"", instrucao);
+    }
+
+    [Fact]
+    public void Com_a_Lia_pede_pronomes_e_concordancia_no_feminino()
+    {
+        var instrucao = MontadorDoPrompt.InstrucaoDoGerador(Pedido);
+
+        Assert.Contains("Lia is a young woman", instrucao);
+        Assert.Contains("\"she\" and \"her\"", instrucao);
+        Assert.Contains("\"a Lia\", \"ela\", \"dela\"", instrucao);
+        Assert.Contains("\"obrigada\", \"bem-vinda\", \"cansada\", \"pronta\"", instrucao);
+        Assert.Contains("O que a Lia deveria responder?", instrucao);
+        Assert.DoesNotContain("Noah", instrucao);
+    }
+
+    [Fact]
+    public void O_pedido_diz_o_genero_de_cada_participante()
+    {
+        var texto = MontadorDoPrompt.PedidoDoGerador(PedidoDoNoah);
+
+        Assert.Contains("\"noah\": Noah (male) — PROTAGONIST, played by the learner.", texto);
+        Assert.Contains("\"marcus\": Marcus (male).", texto);
+        Assert.Contains("\"lia\": Lia (female) — PROTAGONIST", MontadorDoPrompt.PedidoDoGerador(Pedido));
+    }
+
+    [Fact]
+    public void O_revisor_confere_o_genero_do_protagonista()
+    {
+        Assert.Contains("Noah is male", MontadorDoPrompt.InstrucaoDoRevisor(PedidoDoNoah));
+        Assert.Contains("Lia is female", MontadorDoPrompt.InstrucaoDoRevisor(Pedido));
+    }
+
+    [Theory]
+    [InlineData(false, true, false)]
+    [InlineData(true, true, true)]
+    public void Com_o_Noah_o_exemplo_do_B1_e_do_B2_tambem_e_a_versao_dele(bool narracaoEmIngles, bool perguntasEmIngles, bool falaInteira)
+    {
+        var pedido = PedidoDoNoah with
+        {
+            Regras = new RegrasDaHistoria(perguntasEmIngles, true, 12, 18, EscutaFalaInteira: falaInteira, NarracaoEmIngles: narracaoEmIngles),
+        };
+
+        var instrucao = MontadorDoPrompt.InstrucaoDoGerador(pedido);
+
+        Assert.Contains("Noah", instrucao);
+        Assert.DoesNotContain("Lia", instrucao);
+    }
 
     [Fact]
     public void No_B2_pede_narracao_em_ingles_escuta_da_fala_inteira_e_12_a_18_falas_com_o_exemplo_do_jornal()
@@ -142,7 +217,7 @@ public class MontadorDoPromptTestes
         Assert.Contains("Step 2 of 3: Escolher\n", texto);
         Assert.Contains("Language goal for this step (build the story around it): Pedir recomendação; comparativos.", texto);
         Assert.Contains("Maximum words per English sentence in this step: 12", texto);
-        Assert.Contains("\"lia\": Lia — PROTAGONIST", texto);
+        Assert.Contains("\"lia\": Lia (female) — PROTAGONIST", texto);
         Assert.Contains("Personality: Caloroso e fofoqueiro.", texto);
         Assert.Contains("Way of speaking: Chama os clientes pelo nome.", texto);
         Assert.Contains("- pedir no balcão", texto);

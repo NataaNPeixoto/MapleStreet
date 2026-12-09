@@ -56,10 +56,10 @@ public class ReporReservaTestes
     {
         var gerador = new GeradorFalso(null, respostas);
         var acesso = new AcessoAoNivel(usuarios);
-        var gerarHistoria = new GerarHistoria(geracao, new PalavrasFalsas(), tentativas, gerador, new RevisorFalso(), new UnidadeDeTrabalhoFalsa(), acesso, new RelogioFixo(Agora), NullLogger<GerarHistoria>.Instance);
+        var gerarHistoria = new GerarHistoria(usuarios, geracao, new PalavrasFalsas(), tentativas, gerador, new RevisorFalso(), new UnidadeDeTrabalhoFalsa(), acesso, new RelogioFixo(Agora), NullLogger<GerarHistoria>.Instance);
         var personagens = new PersonagensFalsos(new Dictionary<string, string?> { ["lia"] = "af_heart", ["marcus"] = "am_michael" });
         var prepararAudio = new PrepararAudio(voz, audios, personagens);
-        var caso = new ReporReserva(new ObterProgressoDoTema(geracao, tentativas), new HistoriasDaGeracao(geracao, existentes), gerarHistoria, prepararAudio, acesso, NullLogger<ReporReserva>.Instance);
+        var caso = new ReporReserva(usuarios, new ObterProgressoDoTema(geracao, tentativas), new HistoriasDaGeracao(geracao, existentes), gerarHistoria, prepararAudio, acesso, NullLogger<ReporReserva>.Instance);
         return (caso, gerador);
     }
 
@@ -206,6 +206,23 @@ public class ReporReservaTestes
         Assert.Equal(2, Assert.Single(geracao.Historias).DegrauId);
     }
 
+    /// ADR 021: a gerada pronta de outro protagonista (ex. uma geração que terminou depois da troca) sai do caminho e a
+    /// reserva gera para o protagonista da conta (aqui, a Lia).
+    [Fact]
+    public async Task Descarta_a_reserva_de_outro_protagonista_e_gera_para_o_da_conta()
+    {
+        var doNoah = GeradaPronta();
+        doNoah.ProtagonistaId = 29;
+        var (caso, gerador) = Criar([doNoah], HistoriaBaseDoCafe.Json);
+
+        var resultado = await caso.Executar(1, "cafe");
+
+        Assert.Equal(SituacaoDaHistoria.Descartada, doNoah.Situacao);
+        Assert.Equal(SituacaoDaReposicao.Gerada, resultado.Situacao);
+        Assert.Equal("lia", Assert.Single(gerador.Pedidos).Participantes.Single(p => p.Protagonista).Codigo);
+        Assert.Equal(1, Assert.Single(geracao.Historias).ProtagonistaId);
+    }
+
     [Fact]
     public async Task Mantem_a_reserva_do_degrau_em_jogo()
     {
@@ -236,21 +253,24 @@ public class ReporReservaTestes
         public Task<Historia?> ObterPorId(int id, CancellationToken cancelamento)
             => Task.FromResult(Todas.FirstOrDefault(h => h.Id == id));
 
-        public Task<Historia?> ObterGeradaPronta(int usuarioId, int degrauId, CancellationToken cancelamento)
-            => Task.FromResult(existentes.FirstOrDefault(h => h.UsuarioId == usuarioId && h.DegrauId == degrauId
+        public Task<Historia?> ObterGeradaPronta(int usuarioId, int degrauId, int protagonistaId, CancellationToken cancelamento)
+            => Task.FromResult(existentes.FirstOrDefault(h => h.UsuarioId == usuarioId && h.DegrauId == degrauId && h.ProtagonistaId == protagonistaId
                                                               && h is { Origem: OrigemDaHistoria.Gerada, Situacao: SituacaoDaHistoria.Pronta }));
 
-        public Task<int> DescartarGeradasProntasForaDoDegrau(int usuarioId, int temaId, int degrauId, CancellationToken cancelamento)
+        public Task<int> DescartarGeradasProntasForaDe(int usuarioId, int temaId, int degrauId, int protagonistaId, CancellationToken cancelamento)
         {
             var descartar = existentes
-                .Where(h => h.UsuarioId == usuarioId && h.TemaId == temaId && h.DegrauId != degrauId
+                .Where(h => h.UsuarioId == usuarioId && h.TemaId == temaId && (h.DegrauId != degrauId || h.ProtagonistaId != protagonistaId)
                             && h is { Origem: OrigemDaHistoria.Gerada, Situacao: SituacaoDaHistoria.Pronta })
                 .ToList();
             descartar.ForEach(h => h.Situacao = SituacaoDaHistoria.Descartada);
             return Task.FromResult(descartar.Count);
         }
 
-        public Task<Historia?> ObterBaseDoDegrau(int degrauId, CancellationToken cancelamento) => throw new NotSupportedException();
+        public Task<Historia?> ObterBaseDoDegrau(int degrauId, int protagonistaId, CancellationToken cancelamento) => throw new NotSupportedException();
+
+        public Task<int> DescartarGeradasProntasDeOutroProtagonista(int usuarioId, int protagonistaId, CancellationToken cancelamento)
+            => throw new NotSupportedException();
 
         public Task MarcarComoJogada(int historiaId, CancellationToken cancelamento) => throw new NotSupportedException();
 
@@ -296,5 +316,7 @@ public class ReporReservaTestes
     private sealed class PersonagensFalsos(Dictionary<string, string?> vozes) : IRepositorioDePersonagens
     {
         public Task<string?> ObterVoz(string codigo, CancellationToken cancelamento) => Task.FromResult(vozes.GetValueOrDefault(codigo));
+
+        public Task<IReadOnlyList<Personagem>> ListarProtagonistas(CancellationToken cancelamento) => throw new NotSupportedException();
     }
 }

@@ -1,4 +1,5 @@
 import { predioPortal, sobrado, type EstiloDeSobrado } from './avenida';
+import { residencia, type EstiloDeResidencia } from './heights';
 import { casa, predioDoTema, predioObra, type DesenhoDePredio, type EstiloDeCasa } from './predios';
 
 /**
@@ -8,13 +9,22 @@ import { casa, predioDoTema, predioObra, type DesenhoDePredio, type EstiloDeCasa
  *
  * O estilo muda o bairro (ADR 018): na `rua` (Maple Street, A2) as casas são de madeira e o primeiro plano tem
  * árvores de outono e bancos; na `avenida` (Maple Avenue, B1) as casas são sobrados de tijolo, os prédios do fundo
- * são mais altos e a calçada ganha árvores verdes e bancas de jornal.
+ * são mais altos e a calçada ganha árvores verdes e bancas de jornal; na `heights` (Maple Heights, B2, ADR 019) as
+ * casas são modernas (concreto, madeira e varanda de vidro), o fundo tem torres de vidro e a vista desce até a baía
+ * com a ponte, e a calçada ganha árvores novas em canteiros e bicicletários.
  */
 export const MARGEM = 70;
 export const VAO = 26;
 
 export type TipoDeLugar = 'casa' | 'tema' | 'obra';
-export type EstiloDaRua = 'rua' | 'avenida';
+export type EstiloDaRua = 'rua' | 'avenida' | 'heights';
+
+/** O bairro de cada nível: a Maple Avenue (B1) é a avenida, a Maple Heights (B2) a `heights`; os demais, a rua de casinhas. */
+export function estiloDoNivel(codigo: string): EstiloDaRua {
+  if (codigo === 'B1') return 'avenida';
+  if (codigo === 'B2') return 'heights';
+  return 'rua';
+}
 
 /**
  * O lote do fim da rua: o próximo bairro `em obra` (lona "EM BREVE"), `aberto` (portal com o caminhão de mudança,
@@ -60,6 +70,21 @@ const SOBRADOS: EstiloDeSobrado[] = [
   { w: 210, cor: '#7E6A5A', cornija: '#2E2620', moldura: '#F2E6CC', porta: '#C8432E', alturaDoTopo: 84 },
 ];
 
+/** As casas modernas da Maple Heights: concreto claro, um lado de ripas de madeira e varandas de vidro. */
+const RESIDENCIAS: EstiloDeResidencia[] = [
+  { w: 200, cor: '#E4E1DA', madeira: '#B07A4E', moldura: '#3A3F47', porta: '#2F6FBF', alturaDoTopo: 90 },
+  { w: 210, cor: '#D6D9DD', madeira: '#8C5E3C', moldura: '#2E3440', porta: '#C8432E', alturaDoTopo: 60 },
+  { w: 190, cor: '#EFE9DE', madeira: '#C49A6C', moldura: '#4A4F5C', porta: '#2F7A4A', alturaDoTopo: 110 },
+  { w: 210, cor: '#CFD6D3', madeira: '#9E6B45', moldura: '#2E3440', porta: '#E8A42A', alturaDoTopo: 76 },
+];
+
+/** A casa de morador `indice` no estilo do bairro. */
+function casaDoBairro(estilo: EstiloDaRua, indice: number): DesenhoDePredio {
+  if (estilo === 'avenida') return sobrado(SOBRADOS[indice % SOBRADOS.length]);
+  if (estilo === 'heights') return residencia(RESIDENCIAS[indice % RESIDENCIAS.length]);
+  return casa(CASAS[indice % CASAS.length]);
+}
+
 /** A ordem dos lugares, sem posição: casa, casa, tema, tema, casa, tema, tema, …, obra, casa, casa. */
 export function ordemDaRua(codigosDosTemas: string[], comObra: boolean): { tipo: TipoDeLugar; id: string }[] {
   let casas = 0;
@@ -82,7 +107,7 @@ export function desenhoDoLote(lote: LoteDoFim): DesenhoDePredio {
 
 /**
  * A rua inteira. `lote`: o lote do fim (um código sozinho é a obra desse nível, como na apresentação); `estilo`:
- * casas de madeira (`rua`) ou sobrados de tijolo (`avenida`).
+ * casas de madeira (`rua`), sobrados de tijolo (`avenida`) ou casas modernas (`heights`).
  */
 export function comporRua(codigosDosTemas: string[], lote: string | LoteDoFim | null, estilo: EstiloDaRua = 'rua'): Rua {
   const loteDoFim: LoteDoFim | null = typeof lote === 'string' ? { estado: 'obra', codigo: lote, bairro: '' } : lote;
@@ -91,7 +116,7 @@ export function comporRua(codigosDosTemas: string[], lote: string | LoteDoFim | 
   for (const { tipo, id } of ordemDaRua(codigosDosTemas, loteDoFim !== null)) {
     const indice = Number(id.slice(5));
     const desenho = tipo === 'casa'
-      ? (estilo === 'avenida' ? sobrado(SOBRADOS[indice % SOBRADOS.length]) : casa(CASAS[indice % CASAS.length]))
+      ? casaDoBairro(estilo, indice)
       : tipo === 'obra' ? desenhoDoLote(loteDoFim!)
         : predioDoTema(id);
     lugares.push({ tipo, id, x, w: desenho.w, desenho });
@@ -106,7 +131,7 @@ export function centroDoLugar(rua: Rua, id: string): number | null {
   return lugar ? lugar.x + lugar.w / 2 : null;
 }
 
-export type TipoDeObjeto = 'poste' | 'placa' | 'arvore' | 'banco' | 'cavalete' | 'arvoreVerde' | 'banca';
+export type TipoDeObjeto = 'poste' | 'placa' | 'arvore' | 'banco' | 'cavalete' | 'arvoreVerde' | 'banca' | 'arvoreNova' | 'bicicletario';
 
 export interface ObjetoDaFrente {
   tipo: TipoDeObjeto;
@@ -116,13 +141,14 @@ export interface ObjetoDaFrente {
 }
 
 export const ALTURA_DOS_OBJETOS: Readonly<Record<TipoDeObjeto, number>> = {
-  poste: 400, placa: 420, arvore: 460, banco: 110, cavalete: 140, arvoreVerde: 480, banca: 190,
+  poste: 400, placa: 420, arvore: 460, banco: 110, cavalete: 140, arvoreVerde: 480, banca: 190, arvoreNova: 420, bicicletario: 120,
 };
 
 /**
  * O primeiro plano: a placa da rua no começo, um poste entre cada par de lojas (e depois da obra), e o cavalete do
  * primeiro tema. Na Maple Street, uma árvore de outono e um banco diante de cada casa do meio; na Maple Avenue, uma
- * árvore verde e uma banca de jornal diante delas, e mais árvores diante da segunda e da penúltima casa. (O
+ * árvore verde e uma banca de jornal diante delas, e mais árvores diante da segunda e da penúltima casa; na Maple
+ * Heights, uma árvore nova num canteiro e um bicicletário diante delas, e mais árvores novas nas pontas. (O
  * primeiro plano anda mais rápido que as lojas no parallax; peças baixas, como um hidrante, acabavam na frente
  * das pernas dos moradores.)
  */
@@ -130,6 +156,7 @@ export function objetosDaFrente(rua: Rua): ObjetoDaFrente[] {
   const objetos: ObjetoDaFrente[] = [{ tipo: 'placa', x: MARGEM - 60, h: ALTURA_DOS_OBJETOS.placa }];
   const { lugares } = rua;
   const avenida = rua.estilo === 'avenida';
+  const heights = rua.estilo === 'heights';
   const comercio = (l: LugarNaRua) => l.tipo !== 'casa';
   for (let i = 0; i < lugares.length - 1; i++) {
     const [a, b] = [lugares[i], lugares[i + 1]];
@@ -140,7 +167,10 @@ export function objetosDaFrente(rua: Rua): ObjetoDaFrente[] {
   const temas = lugares.filter(l => l.tipo === 'tema');
   const casasDoMeio = lugares.filter((l, i) => l.tipo === 'casa' && i > 1 && i < lugares.length - 2);
   for (const c of casasDoMeio) {
-    if (avenida) {
+    if (heights) {
+      objetos.push({ tipo: 'arvoreNova', x: c.x - 30, h: ALTURA_DOS_OBJETOS.arvoreNova });
+      objetos.push({ tipo: 'bicicletario', x: c.x + c.w - 120, h: ALTURA_DOS_OBJETOS.bicicletario });
+    } else if (avenida) {
       objetos.push({ tipo: 'arvoreVerde', x: c.x - 30, h: ALTURA_DOS_OBJETOS.arvoreVerde });
       objetos.push({ tipo: 'banca', x: c.x + c.w - 110, h: ALTURA_DOS_OBJETOS.banca });
     } else {
@@ -148,9 +178,10 @@ export function objetosDaFrente(rua: Rua): ObjetoDaFrente[] {
       objetos.push({ tipo: 'banco', x: c.x + c.w - 70, h: ALTURA_DOS_OBJETOS.banco });
     }
   }
-  if (avenida) {
+  if (avenida || heights) {
+    const tipo = heights ? 'arvoreNova' : 'arvoreVerde';
     for (const c of [lugares[1], lugares[lugares.length - 2]]) {
-      if (c?.tipo === 'casa') objetos.push({ tipo: 'arvoreVerde', x: c.x + c.w - 150, h: ALTURA_DOS_OBJETOS.arvoreVerde });
+      if (c?.tipo === 'casa') objetos.push({ tipo, x: c.x + c.w - 150, h: ALTURA_DOS_OBJETOS[tipo] });
     }
   }
   if (temas[0]) objetos.push({ tipo: 'cavalete', x: temas[0].x + temas[0].w - 60, h: ALTURA_DOS_OBJETOS.cavalete });

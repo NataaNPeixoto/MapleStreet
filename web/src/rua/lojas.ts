@@ -1,7 +1,7 @@
 import type { Hora } from '../visual/hora';
 
 /**
- * Registro das lojas da Maple Street (A2) e da Maple Avenue (B1) por código de tema (ADR 016 e 018): a cor da loja (sombra do cartão e trilho de
+ * Registro das lojas da Maple Street (A2), da Maple Avenue (B1) e da Maple Heights (B2) por código de tema (ADR 016, 018 e 019): a cor da loja (sombra do cartão e trilho de
  * progresso), a cor do texto da faixa (AA sobre o cartão claro), o nome do lugar no botão ("Entrar no café") e a
  * "voz" da loja — uma frase por hora do dia, na terceira pessoa quando fala dos moradores.
  * Um tema sem registro (ex.: um tema de um nível futuro) usa a loja genérica e a descrição do próprio tema.
@@ -106,6 +106,43 @@ const LOJAS: Readonly<Record<string, Loja>> = {
       noite: 'O Mr. Russo acendeu a luz da entrada: “Pode vir, eu mostro tudo!”',
     },
   },
+  // ---------- Maple Heights (B2) ----------
+  jornal: {
+    cor: '#2F4A3F', corDoTexto: '#2F4A3F', entrar: 'Entrar na redação',
+    voz: {
+      manha: 'Reunião de pauta às oito: a Nora já riscou metade das manchetes do dia.',
+      tarde: 'O Theo entregou a coluna das crianças e quer saber se vai sair na capa.',
+      entardecer: 'Fechamento da edição: ninguém sai antes de a Nora aprovar a primeira página.',
+      noite: 'A rotativa está rodando a edição de amanhã. O letreiro da Gazette brilha no telhado.',
+    },
+  },
+  assembleia: {
+    cor: '#2F4A62', corDoTexto: '#2F4A62', entrar: 'Entrar no salão',
+    voz: {
+      manha: 'O Mr. Okafor pregou a pauta da assembleia no quadro de avisos.',
+      tarde: 'A Mrs. Carter chegou cedo, com três argumentos e uma garrafa térmica de chá.',
+      entardecer: 'Cadeiras em fila: a votação dos bancos da praça começa daqui a pouco.',
+      noite: 'Assembleia longa: as janelas do salão continuam acesas.',
+    },
+  },
+  escritorio: {
+    cor: '#2F6FBF', corDoTexto: '#245A9C', entrar: 'Entrar no escritório',
+    voz: {
+      manha: 'O Kenji já atualizou o quadro do projeto. Café na mão, gráficos na tela.',
+      tarde: 'O Oliver e a Lia negociam o prazo do app de receitas na sala de vidro.',
+      entardecer: 'Última reunião do dia: o Kenji quer feedback sincero, mas com jeitinho.',
+      noite: 'Andares quase vazios: só a sala de reunião continua acesa.',
+    },
+  },
+  cineclube: {
+    cor: '#B23A48', corDoTexto: '#952F3C', entrar: 'Entrar no cineclube',
+    voz: {
+      manha: 'A Ruby troca as letras da marquise: o filme de hoje é surpresa até o meio-dia.',
+      tarde: 'A Priya passou na bilheteria entre um plantão e outro, só para ver o cartaz.',
+      entardecer: 'As lâmpadas da marquise acenderam. Pipoca pronta, cadeiras de veludo esperando.',
+      noite: 'Sessão das dez: depois do filme, todo mundo fica para discutir o final.',
+    },
+  },
 };
 
 const GENERICA: Loja = { cor: '#8C6A4F', corDoTexto: '#6E5340', entrar: 'Entrar', voz: null };
@@ -114,8 +151,8 @@ export function lojaDoTema(codigo: string): Loja {
   return Object.hasOwn(LOJAS, codigo) ? LOJAS[codigo] : GENERICA;
 }
 
-/** Lugares cujo nome pede "da" ("da Saúde e farmácia", "da Entrevista de emprego"); os demais usam "do" ("do Café"). */
-const LUGARES_FEMININOS = new Set(['saude', 'estacao', 'entrevista', 'consulta']);
+/** Lugares cujo nome pede "da" ("da Saúde e farmácia", "da Redação do jornal"); os demais usam "do" ("do Café", "do Cineclube"). */
+const LUGARES_FEMININOS = new Set(['saude', 'estacao', 'entrevista', 'consulta', 'jornal', 'assembleia']);
 
 /** Lugares cujo nome de tema não cabe depois de "do/da" ("do Alugar apartamento"): o texto inteiro, pronto. */
 const LUGARES_COM_NOME_PROPRIO: Readonly<Record<string, string>> = { apartamento: 'do Apartamento' };

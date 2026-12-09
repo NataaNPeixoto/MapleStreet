@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DegrauDoTema, Inicio } from '../api/tipos';
 import css from './inicio.css?raw';
 import {
-  descreverDegrau, descreverProgresso, enderecoDoBairro, juntarNomes, ligarTelaInicial, loteDoInicio, montarCartaoDaLoja, montarDegraus,
+  descreverDegrau, descreverProgresso, enderecoDoBairro, estiloDoNivel, juntarNomes, ligarTelaInicial, loteDoInicio, montarCartaoDaLoja, montarDegraus,
   montarSaudacao, montarTelaInicial, podeMudar, temaInicial, textoDoRelogio,
 } from './inicio';
 import { RelogioDaRua } from '../visual/hora';
@@ -538,5 +538,95 @@ describe('mudar de bairro', () => {
     document.querySelector<HTMLButtonElement>('.predio-obra')!.click();
     expect(cartao().textContent).toContain('A Maple Avenue abriu!');
     expect(cartao().querySelector('button[data-acao="mudar"]')).not.toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------- Maple Heights (ADR 019)
+
+const ajudaB2 = {
+  perguntasEmIngles: true, traducaoEscondida: true, devagarSoDepoisDeOuvir: true, escutaFraseInteira: true,
+  traducaoSoNoResumo: true, escutaFalaInteira: true, narracaoEmIngles: true,
+};
+const temasDoB2 = ['jornal', 'assembleia', 'escritorio', 'cineclube'].map(codigo => tema(codigo, { nome: codigo }));
+
+/** O usuário já no B2: a Maple Heights, com o seletor de três bairros e o C1 (Maple Park) em breve. */
+const noB2: Inicio = {
+  ...exemplo,
+  nivel: { codigo: 'B2', nome: 'Intermediário superior', temasConcluidos: 0, totalDeTemas: 4, bairro: 'Maple Heights', atual: true, ajuda: ajudaB2 },
+  nivelAtual: 'B2',
+  niveis: [
+    { codigo: 'A2', nome: 'Básico', bairro: 'Maple Street', atual: false, concluido: true },
+    { codigo: 'B1', nome: 'Intermediário', bairro: 'Maple Avenue', atual: false, concluido: true },
+    { codigo: 'B2', nome: 'Intermediário superior', bairro: 'Maple Heights', atual: true, concluido: false },
+  ],
+  continuar: null,
+  temas: temasDoB2,
+  proximoNivel: { codigo: 'C1', nome: 'Avançado', bairro: 'Maple Park', liberado: false, emBreve: true },
+};
+
+/** O B1 concluído, com a Maple Heights pronta para receber o usuário. */
+const b1Concluido: Inicio = {
+  ...noB1,
+  nivel: { ...noB1.nivel, temasConcluidos: 4 },
+  proximoNivel: { codigo: 'B2', nome: 'Intermediário superior', bairro: 'Maple Heights', liberado: true, emBreve: false },
+};
+
+describe('Maple Heights (B2)', () => {
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('a Heights tem o próprio estilo: fachadas do B2, saudação e relógio do bairro, seletor com três bairros e o C1 em obra', () => {
+    montar(noB2);
+    expect(estiloDoNivel('B2')).toBe('heights');
+    expect(document.querySelector('.tela-rua')!.classList.contains('tela-heights')).toBe(true);
+    expect([...document.querySelectorAll<HTMLElement>('.predio-tema')].map(p => p.dataset.lugar)).toEqual(['jornal', 'assembleia', 'escritorio', 'cineclube']);
+    expect(loja('jornal').textContent).toContain('Gazette');
+    expect(loja('cineclube').textContent).toContain('THE LETTER');
+    expect(document.querySelector('[data-relogio]')!.textContent).toContain('Maple Heights · B2 ·');
+    expect(montarSaudacao('Natan', 'noite', 'heights')).toContain('baía');
+    expect([...document.querySelectorAll('.menu-bairro a')].map(a => a.getAttribute('href'))).toEqual(['/?nivel=A2', '/?nivel=B1', '/']);
+    const obra = document.querySelector<HTMLElement>('.predio-obra')!;
+    expect(obra.textContent).toContain('EM BREVE');
+    expect(obra.textContent).toContain('C1');
+    expect(obra.getAttribute('aria-label')).toBe('Obra do C1 · Maple Park, em breve');
+    expect(document.querySelector('.cartao-obra')!.textContent).toContain('Maple Park');
+    expect(document.querySelector('.cartao-convite')).toBeNull();
+  });
+
+  it('as lojas do B2 têm cor, botão e voz próprios', () => {
+    expect(montarCartaoDaLoja(noB2.temas[0], noB2, 'manha')).toContain('Entrar na redação');
+    expect(montarCartaoDaLoja(noB2.temas[1], noB2, 'manha')).toContain('Mr. Okafor');
+    expect(montarCartaoDaLoja(noB2.temas[2], noB2, 'tarde')).toContain('Entrar no escritório');
+    expect(montarCartaoDaLoja(noB2.temas[3], noB2, 'noite')).toContain('Entrar no cineclube');
+    expect(montarDegraus({ ...noB2.temas[0], nome: 'Redação do jornal' })).toContain('Degraus da Redação do jornal');
+  });
+
+  it('com o B1 concluído, o convite e o portal levam à Maple Heights, com o que muda por lá', () => {
+    montar(b1Concluido);
+    const convite = document.querySelector<HTMLElement>('.cartao-convite')!;
+    expect(convite.querySelector('h2')!.textContent).toBe('A Maple Heights abriu!');
+    expect(convite.textContent).toContain('narração em inglês');
+    expect(convite.querySelector('button[data-acao="mudar"]')!.textContent).toContain('Mudar para a Maple Heights');
+    const portal = document.querySelector<HTMLElement>('.predio-obra')!;
+    expect(portal.textContent).toContain('MAPLE HEIGHTS');
+    expect(portal.querySelector('.caminhao')).not.toBeNull();
+  });
+
+  it('a mudança para a Heights mostra a placa do bairro novo e as torres da Heights entrando', async () => {
+    vi.useFakeTimers();
+    const raiz = montar(b1Concluido);
+    const nivel = { codigo: 'B2', nome: 'Intermediário superior', bairro: 'Maple Heights' };
+    const aoMudar = vi.fn();
+    ligarTelaInicial(raiz, b1Concluido, {
+      relogio: new RelogioDaRua(document.documentElement, 'manha'), aoSair: async () => {}, movimentoReduzido: false,
+      avancar: async () => ({ ok: true, nivel }), aoMudar,
+    });
+    document.querySelector<HTMLButtonElement>('.cartao-convite button[data-acao="mudar"]')!.click();
+    await vi.advanceTimersByTimeAsync(0);
+    const mudanca = document.querySelector<HTMLElement>('.mudanca')!;
+    expect(mudanca.classList.contains('mudanca-heights')).toBe(true);
+    expect(mudanca.querySelector('.mudanca-placa')!.textContent).toContain('MAPLE HEIGHTS');
+    expect(mudanca.textContent).toContain('B2 · Intermediário superior');
+    await vi.advanceTimersByTimeAsync(DURACAO_DA_MUDANCA);
+    expect(aoMudar).toHaveBeenCalledWith(nivel);
   });
 });

@@ -8,6 +8,7 @@
  * texto menor que isso vira forma (a frase da placa do Bistro, o cardápio do cavalete, o "OPEN" da porta).
  */
 import { predioAgencia, predioApartamentos, predioClinica, predioHotel } from './avenida';
+import { predioAssembleia, predioCineclube, predioEscritorio, predioJornal } from './heights';
 import { floreira, janelaArco, janelaReta, vieira } from './pecas';
 
 export interface DesenhoDePredio {
@@ -327,6 +328,10 @@ const PREDIOS_DOS_TEMAS: Readonly<Record<string, () => DesenhoDePredio>> = {
   entrevista: predioAgencia,
   consulta: predioClinica,
   apartamento: predioApartamentos,
+  jornal: predioJornal,
+  assembleia: predioAssembleia,
+  escritorio: predioEscritorio,
+  cineclube: predioCineclube,
 };
 
 /** A fachada do tema, ou a loja genérica quando o tema não tem fachada própria (ex.: um tema de um nível futuro). */

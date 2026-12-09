@@ -61,7 +61,7 @@ public class EscolherProtagonistaTestes
 
         var erro = await Assert.ThrowsAsync<ErroDeValidacao>(() => caso.Executar(1, codigo));
 
-        Assert.Contains("protagonista", erro.Message);
+        Assert.EndsWith("não é um protagonista; escolha lia ou noah.", erro.Message);
         Assert.Equal((1, true), (usuario.ProtagonistaId, usuario.EscolhaDeProtagonistaPendente));
         Assert.Empty(usuarios.Protagonistas);
         Assert.Empty(fila.TemasRepostos);

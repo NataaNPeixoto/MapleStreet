@@ -18,9 +18,10 @@ public sealed class EscolherProtagonista(
     public async Task<bool> Executar(int usuarioId, string? codigo, CancellationToken cancelamento = default)
     {
         var pedido = codigo?.Trim() ?? "";
-        var escolhido = (await personagens.ListarProtagonistas(cancelamento))
-                        .FirstOrDefault(p => string.Equals(p.Codigo, pedido, StringComparison.OrdinalIgnoreCase))
-                        ?? throw new ErroDeValidacao($"O protagonista '{pedido}' não existe.");
+        var protagonistas = await personagens.ListarProtagonistas(cancelamento);
+        var escolhido = protagonistas.FirstOrDefault(p => string.Equals(p.Codigo, pedido, StringComparison.OrdinalIgnoreCase))
+                        ?? throw new ErroDeValidacao(
+                            $"'{pedido}' não é um protagonista; escolha {string.Join(" ou ", protagonistas.Select(p => p.Codigo))}.");
 
         var usuario = await usuarios.ObterComNivelAtual(usuarioId, cancelamento);
         if (usuario is null)

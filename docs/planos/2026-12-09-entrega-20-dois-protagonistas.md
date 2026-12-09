@@ -58,7 +58,8 @@
 ```
 
 - `204` sem corpo: protagonista gravado (também vale escolher o mesmo de novo; tira a pendência).
-- `400` ProblemDetails (`detail`: "O protagonista 'x' não existe.") com código vazio, inexistente ou de personagem que não é protagonista.
+- `400` ProblemDetails (`title`: "Protagonista inválido.", `detail`: "'x' não é um protagonista; escolha lia ou noah.") com código vazio, inexistente ou de personagem que não é protagonista.
+- `404` se o usuário da sessão não existir (não deve acontecer com uma sessão válida).
 - `401` sem sessão.
 - Efeitos: `GET /api/inicio` passa a vir com o protagonista novo e `escolheuProtagonista: true`; a próxima história de cada lugar é a versão do protagonista novo; a reserva pronta do outro é descartada e reposta em segundo plano. O progresso (XP, degraus, lugares, nível, palavras) não muda.
 - Fechar a tela de escolha sem escolher: o front manda `{ "codigo": "lia" }` (fica com a Lia e não pergunta de novo).

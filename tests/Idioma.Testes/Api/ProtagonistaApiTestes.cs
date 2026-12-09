@@ -178,7 +178,7 @@ public class ProtagonistaApiTestes(FabricaDaApi fabrica) : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.BadRequest, resposta.StatusCode);
         Assert.Equal("application/problem+json", resposta.Content.Headers.ContentType!.MediaType);
-        Assert.Contains("protagonista", (await resposta.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("detail").GetString());
+        Assert.Contains("não é um protagonista; escolha lia ou noah.", (await resposta.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("detail").GetString());
         var usuario = (await Ler(cliente, "/api/inicio")).GetProperty("usuario");
         Assert.Equal(("lia", false), (usuario.GetProperty("protagonista").GetProperty("codigo").GetString(), usuario.GetProperty("escolheuProtagonista").GetBoolean()));
     }

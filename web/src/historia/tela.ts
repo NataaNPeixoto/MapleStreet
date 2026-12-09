@@ -295,7 +295,7 @@ export class TelaDaHistoria {
         respostas,
       });
       // O cartão fidelidade usa o XP total da conta, se a tela inicial responder; senão, só o XP desta história.
-      const xpTotal = await Promise.resolve().then(obterInicio).then(inicio => inicio.xpTotal, () => null);
+      const xpTotal = await Promise.resolve().then(() => obterInicio()).then(inicio => inicio.xpTotal, () => null);
       this.definirRodape('acertou', 'Voltar ao início', true, 'História concluída!');
       this.aoClicarNoPrincipal = () => { window.location.href = '/'; };
       this.mostrarResumo({

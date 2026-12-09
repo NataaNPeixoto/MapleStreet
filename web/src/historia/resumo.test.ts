@@ -20,6 +20,8 @@ function historia(codigo = 'cafe', nome = 'Café'): Historia {
       titulo: 'The first coffee', tituloPt: 'O primeiro café', situacao: '', passos,
       vocabulario: [{ en: 'latte', pt: 'café com leite', reforco: false }, { en: 'how much', pt: 'quanto custa', reforco: false }],
     },
+    nivel: { codigo: 'A2', nome: 'Básico', bairro: 'Maple Street' },
+    ajuda: { perguntasEmIngles: false, traducaoEscondida: false, devagarSoDepoisDeOuvir: false, escutaFraseInteira: false },
     jaJogada: false, novaEmPreparo: false,
   };
 }

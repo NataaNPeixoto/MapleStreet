@@ -31,6 +31,8 @@ function historiaCom(...passos: Passo[]): Historia {
     id: 1, titulo: 'T', tema: { codigo: 'cafe', nome: 'Café', totalDeDegraus: 3 }, degrau: { ordem: 2, nome: 'Escolher' },
     personagens: [{ codigo: 'lia', nome: 'Lia', protagonista: true }, { codigo: 'marcus', nome: 'Marcus', protagonista: false }],
     conteudo: { titulo: 'T', tituloPt: 'T', situacao: '', passos: [...passos, compreensao], vocabulario: [] },
+    nivel: { codigo: 'A2', nome: 'Básico', bairro: 'Maple Street' },
+    ajuda: { perguntasEmIngles: false, traducaoEscondida: false, devagarSoDepoisDeOuvir: false, escutaFraseInteira: false },
     jaJogada: false, novaEmPreparo: false,
   };
 }

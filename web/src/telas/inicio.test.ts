@@ -22,11 +22,15 @@ const tema = (codigo: string, extra: Partial<Inicio['temas'][number]> = {}): Ini
   degraus: degraus(1), degrauAtual: 1, ...extra,
 });
 
+const semAjuda = { perguntasEmIngles: false, traducaoEscondida: false, devagarSoDepoisDeOuvir: false, escutaFraseInteira: false };
+
 const feito = { historiasConcluidas: 2, acertoMedio: 0.9 };
 
 const exemplo: Inicio = {
   usuario: { nome: 'Natan' },
-  nivel: { codigo: 'A2', nome: 'Básico', temasConcluidos: 1, totalDeTemas: 4 },
+  nivel: { codigo: 'A2', nome: 'Básico', temasConcluidos: 1, totalDeTemas: 4, bairro: 'Maple Street', atual: true, ajuda: semAjuda },
+  nivelAtual: 'A2',
+  niveis: [{ codigo: 'A2', nome: 'Básico', bairro: 'Maple Street', atual: true, concluido: false }],
   xpTotal: 120,
   palavrasParaReforcar: 3,
   continuar: {
@@ -42,7 +46,7 @@ const exemplo: Inicio = {
       degraus: degraus(null, [{ ...feito, acertoMedio: 0.92 }, { ...feito, acertoMedio: 0.9 }, { ...feito, acertoMedio: 0.94 }]),
     }),
   ],
-  proximoNivel: { codigo: 'B1', nome: 'Intermediário', liberado: false },
+  proximoNivel: { codigo: 'B1', nome: 'Intermediário', bairro: 'Maple Avenue', liberado: false, emBreve: false },
 };
 
 const montar = (dados: Inicio = exemplo) => {
@@ -169,7 +173,7 @@ describe('montarTelaInicial', () => {
     expect(obra.getAttribute('aria-disabled')).toBe('true');
     expect(obra.querySelector('a')).toBeNull();
 
-    montar({ ...exemplo, proximoNivel: { codigo: 'B1', nome: 'Intermediário', liberado: true } });
+    montar({ ...exemplo, proximoNivel: { codigo: 'B1', nome: 'Intermediário', bairro: 'Maple Avenue', liberado: true, emBreve: false } });
     expect(document.querySelector('.cartao-obra')!.textContent).toContain('Liberado — em breve');
 
     montar({ ...exemplo, proximoNivel: null });
@@ -190,7 +194,7 @@ describe('montarTelaInicial', () => {
       usuario: { nome: '<script>' },
       continuar: { ...exemplo.continuar!, codigoDoTema: 'x', tituloDaHistoria: '<img src=x>' },
       temas: [tema('x', { nome: '<b>X</b>', descricao: '"><em data-x>', personagens: [{ codigo: 'lia', nome: '<u>' }] })],
-      proximoNivel: { codigo: '<B1>', nome: '<i>', liberado: false },
+      proximoNivel: { codigo: '<B1>', nome: '<i>', bairro: '<Av>', liberado: false, emBreve: false },
     }, 'manha');
 
     expect(html).not.toContain('<script>');

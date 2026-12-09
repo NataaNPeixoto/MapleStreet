@@ -3,9 +3,46 @@ export interface PersonagemResumo {
   nome: string;
 }
 
+/**
+ * Quanto a tela ajuda numa história do nível (ADR 018). No A2 tudo é falso (a ajuda de sempre); no B1: perguntas em
+ * inglês (o texto já vem na língua certa), tradução atrás de um botão e escuta da frase inteira.
+ */
+export interface Ajuda {
+  perguntasEmIngles: boolean;
+  traducaoEscondida: boolean;
+  /** O "Devagar" só destrava depois de a fala tocar uma vez. */
+  devagarSoDepoisDeOuvir: boolean;
+  escutaFraseInteira: boolean;
+}
+
+/** O nível exibido no início: `bairro` (Maple Street, Maple Avenue), `atual` (é o nível atual do usuário) e a ajuda. */
+export interface NivelDoInicio {
+  codigo: string;
+  nome: string;
+  temasConcluidos: number;
+  totalDeTemas: number;
+  bairro: string;
+  atual: boolean;
+  ajuda: Ajuda;
+}
+
+/** Um bairro do seletor: o nível atual ou um anterior. `concluido`: todos os lugares do nível concluídos. */
+export interface NivelDoSeletor {
+  codigo: string;
+  nome: string;
+  bairro: string;
+  atual: boolean;
+  concluido: boolean;
+}
+
 export interface Inicio {
   usuario: { nome: string };
-  nivel: { codigo: string; nome: string; temasConcluidos: number; totalDeTemas: number };
+  /** O nível exibido: o atual ou, com `?nivel=`, um anterior. `continuar` e `temas` são deste nível. */
+  nivel: NivelDoInicio;
+  /** Código do nível atual do usuário. */
+  nivelAtual: string;
+  /** O seletor de bairro: o nível atual e os anteriores com lugares, por ordem. */
+  niveis: NivelDoSeletor[];
   xpTotal: number;
   palavrasParaReforcar: number;
   /** `preparandoHistoria`: o mesmo do tema sugerido (ver `TemaResumo`). */
@@ -19,14 +56,27 @@ export interface Inicio {
     degrau: DegrauResumo;
   } | null;
   temas: TemaResumo[];
-  /** O nível seguinte; `liberado` quando todos os temas do atual foram concluídos. Nulo no último nível. */
+  /** O nível seguinte ao **atual** (não ao exibido); nulo no último nível. */
   proximoNivel: ProximoNivel | null;
 }
 
+/**
+ * `liberado`: todos os lugares do nível atual concluídos. `emBreve`: o seguinte ainda não tem lugares.
+ * Dá para mudar de bairro (`POST /api/nivel/avancar`) com `liberado && !emBreve`.
+ */
 export interface ProximoNivel {
   codigo: string;
   nome: string;
+  bairro: string;
   liberado: boolean;
+  emBreve: boolean;
+}
+
+/** `POST /api/nivel/avancar` (200): o nível em que o usuário acabou de entrar. */
+export interface NivelAvancado {
+  codigo: string;
+  nome: string;
+  bairro: string;
 }
 
 /** Um degrau do lugar, resumido: "Degrau 2 · Escolher". */
@@ -129,6 +179,10 @@ export interface Historia {
   degrau: DegrauResumo;
   personagens: PersonagemDaHistoria[];
   conteudo: ConteudoDaHistoria;
+  /** O nível **da história** (uma do A2 rejogada no B1 continua do A2). */
+  nivel: { codigo: string; nome: string; bairro: string };
+  /** A ajuda do nível da história. */
+  ajuda: Ajuda;
   /** Só na próxima história do tema: o usuário já terminou esta (pelo id, sempre falso). */
   jaJogada: boolean;
   /** Só na próxima história do tema: a reserva está preparando uma nova. */

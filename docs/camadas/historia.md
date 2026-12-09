@@ -17,6 +17,7 @@ A página `historia.html` busca a história na API — a próxima história de u
 | `cenarios-heights.ts` | Interiores da Maple Heights (B2, entrega 18): a redação, o salão da associação, a sala de reunião envidraçada e a sala do cineclube (`CENARIOS_DA_HEIGHTS`, espalhado em `CENARIOS`) |
 | `pecas-do-palco.ts` | Peças comuns dos interiores: o embrulho `SVG`, as `DEFINICOES` (gradientes, inclusive o vidro fosco `pi-fosco`), `ceuDaJanela` e `luminaria` |
 | `palco.ts` | Personagens lado a lado: protagonista à esquerda, demais à direita |
+| `elenco.ts` | `elencoDaHistoria`: o palco usa o elenco **da história** — um falante que saiu do tema entra como convidado do kit e quem não fala sai do palco ([ADR 020](../decisoes/020-elenco-exclusivo-por-lugar.md)) |
 | `elementos.ts` | Monta abertura, narração, fala, interação e o carimbo "certo!"/"quase!" |
 | `resumo.ts` | O resumo "Conta fechada!": cupom, cartão fidelidade, "Pra levar no bolso" (`montarResumo` e as contas puras `textoDoAvanco`, `cupomDaLoja`, `itensDoCupom`, `contarFalas`, `graosDoCartao`, `palavrasParaLevar`, `textoDoResumo`) |
 | `tela.ts` | `TelaDaHistoria`: orquestra motor, palco, narrador e elementos |

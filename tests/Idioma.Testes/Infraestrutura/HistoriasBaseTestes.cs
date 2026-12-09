@@ -12,14 +12,14 @@ public class HistoriasBaseTestes
     private static readonly string[] Trabalho = ["lia", "colega", "chefe"];
     private static readonly string[] Mercado = ["lia", "grace", "caixa"];
     private static readonly string[] Estacao = ["lia", "theo", "bilheteiro"];
-    private static readonly string[] Hotel = ["lia", "grace", "recepcionista"];
-    private static readonly string[] Entrevista = ["lia", "marcus", "entrevistador"];
-    private static readonly string[] Consulta = ["lia", "priya", "enfermeira"];
-    private static readonly string[] Apartamento = ["lia", "oliver", "proprietario"];
-    private static readonly string[] Jornal = ["lia", "theo", "editora"];
-    private static readonly string[] Assembleia = ["lia", "chefe", "presidente"];
-    private static readonly string[] Escritorio = ["lia", "oliver", "gerente"];
-    private static readonly string[] Cineclube = ["lia", "priya", "programadora"];
+    private static readonly string[] Hotel = ["lia", "hospede", "recepcionista"];
+    private static readonly string[] Entrevista = ["lia", "assistente", "entrevistador"];
+    private static readonly string[] Consulta = ["lia", "medico", "enfermeira"];
+    private static readonly string[] Apartamento = ["lia", "inquilino", "proprietario"];
+    private static readonly string[] Jornal = ["lia", "estagiario", "editora"];
+    private static readonly string[] Assembleia = ["lia", "moradora", "presidente"];
+    private static readonly string[] Escritorio = ["lia", "socia", "gerente"];
+    private static readonly string[] Cineclube = ["lia", "cinefila", "programadora"];
 
     /// As regras do nível como no seed de `Niveis` (ADR 018): A2 = perguntas em português, escuta de um trecho, 8–14 falas;
     /// B1 = perguntas em inglês, escuta da frase inteira, 10–16 falas; B2 (ADR 019) = o B1 com narração em inglês,
@@ -122,6 +122,21 @@ public class HistoriasBaseTestes
         var relida = SerializacaoDaHistoria.Ler(SerializacaoDaHistoria.Escrever(conteudo));
 
         Assert.True(SerializacaoDaHistoria.Escrever(relida) == SerializacaoDaHistoria.Escrever(conteudo), $"{degrau}: ida e volta mudou o conteúdo.");
+    }
+
+    /// Os participantes usados acima são os do seed de `TemasPersonagens` (ADR 020), na ordem dos temas 1 a 14.
+    [Fact]
+    public void Os_participantes_de_cada_tema_sao_os_do_seed()
+    {
+        string[][] esperados = [Cafe, Restaurante, Saude, Trabalho, Mercado, Estacao, Hotel, Entrevista, Consulta, Apartamento, Jornal, Assembleia, Escritorio, Cineclube];
+        var codigos = ElencoDosTemasTestes.CodigosDosPersonagens();
+        var doSeed = ElencoDosTemasTestes.Participacoes()
+            .GroupBy(p => p.TemaId)
+            .OrderBy(grupo => grupo.Key)
+            .Select(grupo => grupo.Select(p => codigos[p.PersonagemId]).Order().ToArray())
+            .ToList();
+
+        Assert.Equal(esperados.Select(participantes => participantes.Order().ToArray()), doSeed);
     }
 
     [Fact]

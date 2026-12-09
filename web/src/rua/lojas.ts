@@ -74,7 +74,7 @@ const LOJAS: Readonly<Record<string, Loja>> = {
     cor: '#7A2333', corDoTexto: '#7A2333', entrar: 'Entrar no hotel',
     voz: {
       manha: 'Café da manhã no saguão. A Sofia já separou as chaves dos quartos de hoje.',
-      tarde: 'Malas chegando pela marquise: a Grace conta histórias de voo para quem espera o check-in.',
+      tarde: 'Malas chegando pela marquise: o Walter conta histórias de viagem para quem espera o check-in.',
       entardecer: 'As lâmpadas da marquise acenderam. O porteiro já trocou de luvas.',
       noite: 'Recepção 24 horas: a Sofia continua no balcão, com um sorriso de plantão.',
     },
@@ -82,7 +82,7 @@ const LOJAS: Readonly<Record<string, Loja>> = {
   entrevista: {
     cor: '#2C6E8F', corDoTexto: '#245C78', entrar: 'Entrar na agência',
     voz: {
-      manha: 'O Marcus entregou os cafés da agência. O Mr. Hayes já está na sala de reunião.',
+      manha: 'A Chloe já separou as fichas dos candidatos. O Mr. Hayes está na sala de reunião.',
       tarde: 'Post-its por toda parte: a Avenue Creative está no meio de uma campanha.',
       entardecer: 'Última entrevista do dia. Respira fundo: o Mr. Hayes gosta de boas histórias.',
       noite: 'A vitrine colorida ficou acesa. Alguém ainda está desenhando no terceiro andar.',
@@ -92,7 +92,7 @@ const LOJAS: Readonly<Record<string, Loja>> = {
     cor: '#2F7FB5', corDoTexto: '#22618C', entrar: 'Entrar na clínica',
     voz: {
       manha: 'Sala de espera tranquila. A Dana chama o próximo paciente pelo nome.',
-      tarde: 'A Priya passou correndo entre um plantão e outro — e ainda acenou.',
+      tarde: 'O Dr. Bennett atende sem pressa: cada paciente sai sabendo direitinho o que fazer.',
       entardecer: 'Últimas consultas da tarde. A cruz azul já acendeu na fachada.',
       noite: 'Plantão noturno: a Dana confere as fichas com uma xícara de chá.',
     },
@@ -101,7 +101,7 @@ const LOJAS: Readonly<Record<string, Loja>> = {
     cor: '#A8483A', corDoTexto: '#8E3A2E', entrar: 'Visitar o apartamento',
     voz: {
       manha: 'Placa de “FOR RENT” balançando. O Mr. Russo já está na escadinha, pronto para conversar.',
-      tarde: 'O Oliver mediu a sala duas vezes. O Mr. Russo jura que cabe um sofá maior.',
+      tarde: 'O Leo já escolheu o canto do violão. O Mr. Russo jura que cabe um sofá maior.',
       entardecer: 'A luz do fim de tarde entra pela varanda do terceiro andar.',
       noite: 'O Mr. Russo acendeu a luz da entrada: “Pode vir, eu mostro tudo!”',
     },
@@ -111,7 +111,7 @@ const LOJAS: Readonly<Record<string, Loja>> = {
     cor: '#2F4A3F', corDoTexto: '#2F4A3F', entrar: 'Entrar na redação',
     voz: {
       manha: 'Reunião de pauta às oito: a Nora já riscou metade das manchetes do dia.',
-      tarde: 'O Theo entregou a coluna das crianças e quer saber se vai sair na capa.',
+      tarde: 'O Sam, o estagiário, entregou a primeira matéria e quer saber se vai sair na capa.',
       entardecer: 'Fechamento da edição: ninguém sai antes de a Nora aprovar a primeira página.',
       noite: 'A rotativa está rodando a edição de amanhã. O letreiro da Gazette brilha no telhado.',
     },
@@ -120,7 +120,7 @@ const LOJAS: Readonly<Record<string, Loja>> = {
     cor: '#2F4A62', corDoTexto: '#2F4A62', entrar: 'Entrar no salão',
     voz: {
       manha: 'O Mr. Okafor pregou a pauta da assembleia no quadro de avisos.',
-      tarde: 'A Mrs. Carter chegou cedo, com três argumentos e uma garrafa térmica de chá.',
+      tarde: 'A Mrs. Kim chegou cedo, com três argumentos e uma garrafa térmica de chá.',
       entardecer: 'Cadeiras em fila: a votação dos bancos da praça começa daqui a pouco.',
       noite: 'Assembleia longa: as janelas do salão continuam acesas.',
     },
@@ -129,7 +129,7 @@ const LOJAS: Readonly<Record<string, Loja>> = {
     cor: '#2F6FBF', corDoTexto: '#245A9C', entrar: 'Entrar no escritório',
     voz: {
       manha: 'O Kenji já atualizou o quadro do projeto. Café na mão, gráficos na tela.',
-      tarde: 'O Oliver e a Lia negociam o prazo do app de receitas na sala de vidro.',
+      tarde: 'A Ava e a Lia negociam o prazo do app de receitas na sala de vidro.',
       entardecer: 'Última reunião do dia: o Kenji quer feedback sincero, mas com jeitinho.',
       noite: 'Andares quase vazios: só a sala de reunião continua acesa.',
     },
@@ -138,7 +138,7 @@ const LOJAS: Readonly<Record<string, Loja>> = {
     cor: '#B23A48', corDoTexto: '#952F3C', entrar: 'Entrar no cineclube',
     voz: {
       manha: 'A Ruby troca as letras da marquise: o filme de hoje é surpresa até o meio-dia.',
-      tarde: 'A Priya passou na bilheteria entre um plantão e outro, só para ver o cartaz.',
+      tarde: 'A Zoe passou na bilheteria só para ver o cartaz — e já tem uma teoria sobre o final.',
       entardecer: 'As lâmpadas da marquise acenderam. Pipoca pronta, cadeiras de veludo esperando.',
       noite: 'Sessão das dez: depois do filme, todo mundo fica para discutir o final.',
     },

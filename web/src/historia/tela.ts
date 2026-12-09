@@ -13,6 +13,7 @@ import { Narrador } from './fala';
 import { ehInteracao, MotorDaHistoria, textoDaFala, type Interacao } from './motor';
 import { Palco } from './palco';
 import { PrecargaDeAudios } from './precarga';
+import { elencoDaHistoria } from './elenco';
 import { montarResumo, type DadosDoResumo } from './resumo';
 import { tocarSomDeAcerto, tocarSomDeErro } from './sons';
 
@@ -70,7 +71,8 @@ export class TelaDaHistoria {
     if (!raiz.isConnected) {
       throw new Error('A raiz da tela da história precisa estar anexada ao documento antes de montar o palco.');
     }
-    this.historia = historia;
+    // Uma história guardada com um falante que saiu do tema continua jogável (ADR 020).
+    this.historia = elencoDaHistoria(historia);
     this.raiz = raiz;
     this.opcoes = opcoes;
     this.ajuda = ajudaCompleta(historia.ajuda);
@@ -86,7 +88,7 @@ export class TelaDaHistoria {
         <button type="button" class="botao-devagar" aria-pressed="false">${ICONES.devagar}Devagar</button>
         <span class="sr-only" id="dica-devagar">Ouça a fala uma vez para liberar o Devagar.</span>
       </header>
-      <section class="palco" aria-label="Cena: ${escaparHtml(descreverCena(historia))}"></section>
+      <section class="palco" aria-label="Cena: ${escaparHtml(descreverCena(this.historia))}"></section>
       <main class="historico" aria-live="polite"></main>
       <footer class="rodape">
         <div class="rodape-mensagem" role="status"></div>
@@ -103,7 +105,7 @@ export class TelaDaHistoria {
     this.progresso = raiz.querySelector('.progresso')!;
     this.barraDeProgresso = this.progresso.querySelector('i')!;
     this.traducao = raiz.querySelector('.traducao')!;
-    this.palco = new Palco(raiz.querySelector('.palco')!, historia.personagens, historia.tema.codigo);
+    this.palco = new Palco(raiz.querySelector('.palco')!, this.historia.personagens, this.historia.tema.codigo);
 
     this.botaoPrincipal.addEventListener('click', () => {
       if (this.botaoPrincipal.disabled || performance.now() - this.momentoDaUltimaTroca < MS_DE_PROTECAO_DO_BOTAO) return;

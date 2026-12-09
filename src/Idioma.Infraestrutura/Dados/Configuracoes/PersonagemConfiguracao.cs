@@ -81,6 +81,33 @@ public sealed class PersonagemConfiguracao : IEntityTypeConfiguration<Personagem
                   JeitoDeFalar = "Objetivo e educado: \"What's the status?\", \"Could you possibly...?\"; elogia antes de criticar." },
             new { Id = 20, Codigo = "programadora", Nome = "Ruby", Voz = "af_alloy", Figurante = true,
                   Personalidade = "Programadora do Heights Cinema Club. Apaixonada por cinema, entusiasmada e teimosa nas opiniões.",
-                  JeitoDeFalar = "Exagera de propósito (\"absolutely fascinating\", \"utterly brilliant\"); adora perguntar \"So, what did you think?\"." });
+                  JeitoDeFalar = "Exagera de propósito (\"absolutely fascinating\", \"utterly brilliant\"); adora perguntar \"So, what did you think?\"." },
+            // Entrega 19 (ADR 020): elenco exclusivo por lugar. Os papéis do B1 e do B2 que repetiam personagens do A2 passam
+            // para personagens novos, cada um num lugar só. Restava uma voz americana (am_santa); as outras são britânicas,
+            // fonemizadas em en-us como o bm_george (ADR 019). Não são figurantes: ficam no meio do palco, como quem substituem.
+            new { Id = 21, Codigo = "hospede", Nome = "Walter", Voz = "am_santa", Figurante = false,
+                  Personalidade = "72 anos, hóspede do Avenue Hotel. Engenheiro aposentado que já viajou o mundo todo e conhece hotéis de todo canto.",
+                  JeitoDeFalar = "Calmo e bem-humorado; começa lembranças com \"When I was in...\" ou \"Back in...\"; dá conselhos de viajante experiente." },
+            new { Id = 22, Codigo = "assistente", Nome = "Chloe", Voz = "bf_alice", Figurante = false,
+                  Personalidade = "26 anos, assistente da Avenue Creative. Recebe os candidatos, organiza as entrevistas e ajuda cada um a se preparar.",
+                  JeitoDeFalar = "Rápida e encorajadora: \"You'll be fine!\", \"Let's go over it once more.\"; ensaia perguntas com quem vai ser entrevistado." },
+            new { Id = 23, Codigo = "medico", Nome = "Dr. Bennett", Voz = "bm_daniel", Figurante = false,
+                  Personalidade = "50 anos, médico da clínica da Maple Avenue. Calmo, preciso e gentil; explica tudo sem pressa.",
+                  JeitoDeFalar = "Pergunta e explica em passos curtos: \"Let's take a look.\", \"Here's what I want you to do.\"; tranquiliza o paciente." },
+            new { Id = 24, Codigo = "inquilino", Nome = "Leo", Voz = "bm_fable", Figurante = false,
+                  Personalidade = "28 anos, amigo da Lia que vai dividir o apartamento com ela. Músico, otimista e meio distraído com as contas.",
+                  JeitoDeFalar = "Empolgado e informal: \"No way!\", \"Come on, it's perfect!\"; sonha alto e deixa as contas para a Lia." },
+            new { Id = 25, Codigo = "estagiario", Nome = "Sam", Voz = "bm_lewis", Figurante = false,
+                  Personalidade = "22 anos, repórter estagiário da Heights Gazette. Ansioso para mostrar serviço, rápido e às vezes apressado com os fatos.",
+                  JeitoDeFalar = "Fala rápido e com entusiasmo; pergunta tudo à editora: \"Can I write it?\", \"Is it going on the front page?\"." },
+            new { Id = 26, Codigo = "moradora", Nome = "Mrs. Kim", Voz = "bf_isabella", Figurante = false,
+                  Personalidade = "68 anos, moradora antiga da Maple Heights. Prática, cuidadosa com o dinheiro da associação e com opinião sobre tudo.",
+                  JeitoDeFalar = "Educada e firme: \"With all due respect...\", \"I'm not convinced.\"; lembra como o bairro era antes." },
+            new { Id = 27, Codigo = "socia", Nome = "Ava", Voz = "bf_emma", Figurante = false,
+                  Personalidade = "31 anos, sócia da Lia no app de receitas: escreve as receitas e cuida dos números. Ambiciosa, prática e direta.",
+                  JeitoDeFalar = "Objetiva, com números na ponta da língua: \"Let's be realistic.\", \"The numbers say...\"; propõe soluções rápidas." },
+            new { Id = 28, Codigo = "cinefila", Nome = "Zoe", Voz = "bf_lily", Figurante = false,
+                  Personalidade = "27 anos, amiga cinéfila da Lia. Vê três filmes por semana, ama mistério e não tem paciência para filme lento.",
+                  JeitoDeFalar = "Animada e opinativa: \"Trust me, you'll love it.\", \"I'm not so sure.\"; adora inventar teorias sobre o final." });
     }
 }

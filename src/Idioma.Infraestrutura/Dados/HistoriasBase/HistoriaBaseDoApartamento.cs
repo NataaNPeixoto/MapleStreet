@@ -11,11 +11,11 @@ public static class HistoriaBaseDoApartamento
           "tituloPt": "O apartamento com varanda",
           "situacao": "visitar um apartamento com varanda",
           "passos": [
-            { "tipo": "narracao", "texto": "A Lia e o Oliver querem um apartamento maior. Hoje eles visitam um na Maple Avenue com o dono, o Mr. Russo." },
+            { "tipo": "narracao", "texto": "A Lia e o Leo, um amigo músico, querem dividir um apartamento. Hoje eles visitam um na Maple Avenue com o dono, o Mr. Russo." },
             { "tipo": "fala", "falante": "proprietario", "emocao": "feliz", "trechos": [
               { "en": "Welcome!", "pt": "Bem-vindos!" }, { "en": "Come in, come in.", "pt": "Entrem, entrem." }, { "en": "This is the living room.", "pt": "Esta é a sala." } ] },
-            { "tipo": "fala", "falante": "oliver", "emocao": "surpresa", "trechos": [
-              { "en": "Wow, it's much bigger", "pt": "Nossa, é bem maior" }, { "en": "than our place.", "pt": "que o nosso." }, { "en": "And there's a balcony!", "pt": "E tem uma varanda!" } ] },
+            { "tipo": "fala", "falante": "inquilino", "emocao": "surpresa", "trechos": [
+              { "en": "Wow, it's much bigger", "pt": "Nossa, é bem maior" }, { "en": "than my place.", "pt": "que o meu." }, { "en": "And there's a balcony!", "pt": "E tem uma varanda!" } ] },
             { "tipo": "fala", "falante": "lia", "emocao": "feliz", "trechos": [
               { "en": "It's lovely.", "pt": "É uma graça." }, { "en": "How long has the apartment", "pt": "Há quanto tempo o apartamento" }, { "en": "been empty?", "pt": "está vazio?" } ] },
             { "tipo": "fala", "falante": "proprietario", "emocao": "neutra", "trechos": [
@@ -24,9 +24,9 @@ public static class HistoriaBaseDoApartamento
               "opcoes": ["For two weeks.", "For six years.", "For two months."], "correta": 0 },
             { "tipo": "fala", "falante": "proprietario", "emocao": "feliz", "trechos": [
               { "en": "I've renovated the kitchen", "pt": "Eu reformei a cozinha" }, { "en": "and the bathroom this year.", "pt": "e o banheiro este ano." } ] },
-            { "tipo": "fala", "falante": "oliver", "emocao": "feliz", "trechos": [
-              { "en": "A new kitchen?", "pt": "Uma cozinha nova?" }, { "en": "Lia, I could cook", "pt": "Lia, eu poderia fazer" }, { "en": "real dinners here!", "pt": "jantares de verdade aqui!" } ] },
-            { "tipo": "suaVez", "termo": "how many", "pergunta": "Lia and Oliver need two bedrooms. What should Lia ask?",
+            { "tipo": "fala", "falante": "inquilino", "emocao": "feliz", "trechos": [
+              { "en": "A new kitchen?", "pt": "Uma cozinha nova?" }, { "en": "Lia, we could have friends", "pt": "Lia, a gente poderia receber os amigos" }, { "en": "over for dinner!", "pt": "para jantar!" } ] },
+            { "tipo": "suaVez", "termo": "how many", "pergunta": "Lia and Leo need two bedrooms. What should Lia ask?",
               "opcoes": ["How many bedrooms are there?", "How many balconies are there?", "How many kitchens are there?"], "correta": 0,
               "falaSeguinte": { "falante": "lia", "emocao": "neutra", "trechos": [
                 { "en": "How many bedrooms", "pt": "Quantos quartos" }, { "en": "are there?", "pt": "tem?" } ] } },
@@ -38,7 +38,7 @@ public static class HistoriaBaseDoApartamento
               { "en": "Very quiet.", "pt": "Muito tranquilo." }, { "en": "Trust me, you won't find", "pt": "Confiem em mim, vocês não vão achar" }, { "en": "a better place.", "pt": "um lugar melhor." } ] },
             { "tipo": "escuta", "termo": "trust me", "falante": "proprietario", "audio": "Trust me, you won't find a better place.",
               "pergunta": "Listen. What did Mr. Russo say?", "opcoes": ["Trust me, you won't find a better place.", "Trust me, you won't find a cheaper place.", "Trust me, you won't find a bigger place."], "correta": 0 },
-            { "tipo": "fala", "falante": "oliver", "emocao": "confusa", "trechos": [
+            { "tipo": "fala", "falante": "inquilino", "emocao": "confusa", "trechos": [
               { "en": "And how much is the rent?", "pt": "E quanto é o aluguel?" } ] },
             { "tipo": "fala", "falante": "proprietario", "emocao": "neutra", "trechos": [
               { "en": "It's two thousand a month,", "pt": "São dois mil por mês," }, { "en": "plus utilities.", "pt": "mais as contas." } ] },

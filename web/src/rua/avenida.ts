@@ -202,10 +202,10 @@ export function predioApartamentos(): DesenhoDePredio {
     ${degraus}
     <path d="M196 500C190 520 182 540 166 556M288 500C294 520 302 540 318 556" fill="none" stroke="#22242A" stroke-width="4"/>
     ${[0, 1, 2, 3].map(i => `<path d="M${194 - i * 8} ${506 + i * 15}v-22M${290 + i * 8} ${506 + i * 15}v-22" stroke="#22242A" stroke-width="2.5"/>`).join('')}
-    <g class="gancho"><path d="M296 394h46" stroke="#22242A" stroke-width="4"/><path d="M306 394v14M334 394v14" stroke="#22242A" stroke-width="2"/>
+    <g transform="translate(0 -64)"><g class="gancho"><path d="M296 394h46" stroke="#22242A" stroke-width="4"/><path d="M306 394v14M334 394v14" stroke="#22242A" stroke-width="2"/>
       <rect x="290" y="406" width="64" height="44" rx="4" fill="#FFFDF6" stroke="#C8432E" stroke-width="3"/>
       <text x="322" y="425" text-anchor="middle" font-family="Schibsted Grotesk, sans-serif" font-weight="900" font-size="20" fill="#C8432E">FOR</text>
-      <text x="322" y="445" text-anchor="middle" font-family="Schibsted Grotesk, sans-serif" font-weight="900" font-size="20" fill="#C8432E">RENT</text></g>`;
+      <text x="322" y="445" text-anchor="middle" font-family="Schibsted Grotesk, sans-serif" font-weight="900" font-size="20" fill="#C8432E">RENT</text></g></g>`;
   luzes.push('<rect x="206" y="432" width="72" height="68" fill="url(#ms-luz-quente)" opacity=".2"/><circle cx="242" cy="384" r="7" fill="#FFE9A8"/>');
   return { w: 380, topo: -56, base, luz: luzes.join('') };
 }

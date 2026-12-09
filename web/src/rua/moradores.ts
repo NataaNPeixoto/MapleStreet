@@ -18,8 +18,8 @@ export interface MoradorNaRua {
 export const LARGURA_DO_MORADOR = 141;
 
 /**
- * Vizinhos fixos, parados diante de casas e do lote do fim. Na Maple Avenue o Marcus (que entrega os cafés da agência)
- * também aparece; na Maple Heights, a Mrs. Carter (que mora lá) e a Priya (cinéfila nas folgas).
+ * Vizinhos fixos, parados diante de casas e do lote do fim — só na Maple Street (A2), onde moram os personagens do A2.
+ * Na Maple Avenue e na Maple Heights o elenco é exclusivo de cada lugar (ADR 020): ninguém de outro lugar aparece.
  */
 const VIZINHOS: Readonly<Record<EstiloDaRua, { codigo: string; perto: string; fracao: number }[]>> = {
   rua: [
@@ -27,24 +27,18 @@ const VIZINHOS: Readonly<Record<EstiloDaRua, { codigo: string; perto: string; fr
     { codigo: 'grace', perto: 'casa-2', fracao: 0.62 },
     { codigo: 'theo', perto: 'obra', fracao: 0.82 },
   ],
-  avenida: [
-    { codigo: 'oliver', perto: 'casa-1', fracao: 0.45 },
-    { codigo: 'grace', perto: 'casa-0', fracao: 0.55 },
-    { codigo: 'marcus', perto: 'casa-3', fracao: 0.55 },
-    { codigo: 'theo', perto: 'obra', fracao: 0.82 },
-  ],
-  heights: [
-    { codigo: 'chefe', perto: 'casa-0', fracao: 0.5 },
-    { codigo: 'oliver', perto: 'casa-1', fracao: 0.45 },
-    { codigo: 'priya', perto: 'casa-3', fracao: 0.5 },
-    { codigo: 'theo', perto: 'obra', fracao: 0.82 },
-  ],
+  avenida: [],
+  heights: [],
 };
 
+/** Onde fica cada personagem do lugar diante da fachada (fração da largura), quando a loja mostra o elenco inteiro. */
+const FRACOES_DO_ELENCO = [0.24, 0.76];
+
 /**
- * Quem fica diante de cada loja: o figurante do tema (o último personagem do tema que não é a protagonista Lia, que
- * existe no kit e, de preferência, não é vizinho fixo do bairro) diante da vitrine, e os vizinhos fixos diante das
- * casas. Ninguém aparece duas vezes, e ninguém anda: todos ficam parados no lugar.
+ * Quem fica diante de cada loja. Na Maple Street (A2): o figurante do tema (o último personagem do tema que não é a
+ * protagonista Lia, que existe no kit e, de preferência, não é vizinho fixo do bairro) diante da vitrine, e os vizinhos
+ * fixos diante das casas. Na Maple Avenue e na Maple Heights: o elenco inteiro do lugar (sem a Lia) diante da própria
+ * fachada, e mais ninguém. Ninguém aparece duas vezes, e ninguém anda: todos ficam parados no lugar.
  */
 export function moradoresDaRua(rua: Rua, elencoDosTemas: Record<string, string[]>): MoradorNaRua[] {
   const usados = new Set<string>();
@@ -55,12 +49,18 @@ export function moradoresDaRua(rua: Rua, elencoDosTemas: Record<string, string[]
     usados.add(codigo);
     moradores.push({ codigo, x: Math.round(lugar.x + lugar.w * fracao - LARGURA_DO_MORADOR / 2) });
   };
-  const vizinhos = VIZINHOS[rua.estilo ?? 'rua'];
+  const estilo = rua.estilo ?? 'rua';
+  const vizinhos = VIZINHOS[estilo];
   const ehVizinho = (codigo: string) => vizinhos.some(vizinho => vizinho.codigo === codigo);
   for (const lugar of rua.lugares.filter(l => l.tipo === 'tema')) {
-    const candidatos = [...(elencoDosTemas[lugar.id] ?? [])].reverse().filter(codigo => codigo !== 'lia' && obterFicha(codigo) && !usados.has(codigo));
-    // Quem já é vizinho fixo do bairro (ex.: a Mrs. Carter, que mora na Heights) fica na casa dela; a loja fica com o outro.
-    const figurante = candidatos.find(codigo => !ehVizinho(codigo)) ?? candidatos[0];
+    const candidatos = (elencoDosTemas[lugar.id] ?? []).filter(codigo => codigo !== 'lia' && obterFicha(codigo) && !usados.has(codigo));
+    if (estilo !== 'rua') {
+      candidatos.slice(0, FRACOES_DO_ELENCO.length).forEach((codigo, i) => posicionar(codigo, lugar.id, FRACOES_DO_ELENCO[i]));
+      continue;
+    }
+    // Quem já é vizinho fixo do bairro fica na casa dele; a loja fica com o outro.
+    const doFim = [...candidatos].reverse();
+    const figurante = doFim.find(codigo => !ehVizinho(codigo)) ?? doFim[0];
     if (figurante) posicionar(figurante, lugar.id, 0.28);
   }
   for (const vizinho of vizinhos) posicionar(vizinho.codigo, vizinho.perto, vizinho.fracao);
@@ -88,6 +88,14 @@ const FALAS: Record<string, Record<Hora, string>> = {
   presidente: { manha: 'Lovely morning!', tarde: 'Meeting at seven!', entardecer: 'Every vote counts!', noite: 'Good evening!' },
   gerente: { manha: 'Stand-up in five!', tarde: "We're on track!", entardecer: 'Quick sync?', noite: 'Ship it tomorrow!' },
   programadora: { manha: 'Guess the film!', tarde: 'Popcorn later?', entardecer: 'Doors open soon!', noite: 'Enjoy the show!' },
+  hospede: { manha: 'Lovely hotel!', tarde: 'Been to Lisbon?', entardecer: 'What a sunset!', noite: 'Room 510!' },
+  assistente: { manha: "You'll be fine!", tarde: 'Next candidate!', entardecer: 'Good luck!', noite: 'See you Monday!' },
+  medico: { manha: 'Next patient!', tarde: 'Feeling better?', entardecer: 'Get some rest!', noite: 'On call tonight!' },
+  inquilino: { manha: 'Nice balcony!', tarde: 'Big enough?', entardecer: 'Guitar time!', noite: 'Moving in soon!' },
+  estagiario: { manha: 'Breaking news!', tarde: 'Front page?', entardecer: 'Almost done!', noite: 'One more story!' },
+  moradora: { manha: 'Good morning, dear!', tarde: "I'm not convinced!", entardecer: 'Meeting at seven!', noite: 'Too much noise!' },
+  socia: { manha: 'New recipe!', tarde: 'Check the numbers!', entardecer: 'Launch day soon!', noite: 'Ship it!' },
+  cinefila: { manha: 'Seen it yet?', tarde: 'Trust me, a classic!', entardecer: 'Movie night!', noite: 'What an ending!' },
 };
 const FALA_PADRAO: Record<Hora, string> = { manha: 'Morning!', tarde: 'Hello!', entardecer: 'Good evening!', noite: 'Good night!' };
 

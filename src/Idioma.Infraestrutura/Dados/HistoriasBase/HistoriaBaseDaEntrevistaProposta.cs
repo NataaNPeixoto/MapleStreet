@@ -40,15 +40,15 @@ public static class HistoriaBaseDaEntrevistaProposta
               { "en": "Take your time.", "pt": "Fique à vontade." }, { "en": "I'll send you the offer", "pt": "Vou te mandar a proposta" }, { "en": "by email tonight.", "pt": "por e-mail hoje à noite." } ] },
             { "tipo": "escuta", "termo": "offer", "falante": "entrevistador", "audio": "I'll send you the offer by email tonight.",
               "pergunta": "Listen. What did Mr. Hayes promise?", "opcoes": ["I'll send you the offer by email tonight.", "I'll call you about the offer tomorrow night.", "I'll send you the contract by mail next week."], "correta": 0 },
-            { "tipo": "narracao", "texto": "Na saída, a Lia encontra o Marcus no saguão, com a bandeja de cafés." },
-            { "tipo": "fala", "falante": "marcus", "emocao": "surpresa", "trechos": [
+            { "tipo": "narracao", "texto": "Na saída, a Lia encontra a Chloe na recepção da agência." },
+            { "tipo": "fala", "falante": "assistente", "emocao": "surpresa", "trechos": [
               { "en": "Lia!", "pt": "Lia!" }, { "en": "You're smiling.", "pt": "Você está sorrindo." }, { "en": "Did you get the job?", "pt": "Conseguiu a vaga?" } ] },
-            { "tipo": "completar", "termo": "accept", "pergunta": "Lia tells Marcus her plan. Complete Lia's line:",
+            { "tipo": "completar", "termo": "accept", "pergunta": "Lia tells Chloe her plan. Complete Lia's line:",
               "textoAntes": "They offered me the job, and I'm going to", "textoDepois": " it tomorrow!", "respostas": ["accept"], "dica": "It means to say yes to an offer.",
               "falaSeguinte": { "falante": "lia", "emocao": "feliz", "trechos": [
                 { "en": "They offered me the job,", "pt": "Eles me ofereceram a vaga," }, { "en": "and I'm going to", "pt": "e eu vou" }, { "en": "accept it tomorrow!", "pt": "aceitar amanhã!" } ] } },
-            { "tipo": "fala", "falante": "marcus", "emocao": "feliz", "trechos": [
-              { "en": "I knew it!", "pt": "Eu sabia!" }, { "en": "Free coffee for you all week.", "pt": "Café de graça para você a semana toda." } ] }
+            { "tipo": "fala", "falante": "assistente", "emocao": "feliz", "trechos": [
+              { "en": "I knew it!", "pt": "Eu sabia!" }, { "en": "Welcome to the team, Lia.", "pt": "Bem-vinda à equipe, Lia." } ] }
           ],
           "vocabulario": [
             { "en": "simpler", "pt": "mais simples", "reforco": false },

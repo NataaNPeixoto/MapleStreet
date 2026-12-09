@@ -11,7 +11,7 @@ public static class HistoriaBaseDaConsultaAcidente
           "tituloPt": "A queda na corrida",
           "situacao": "contar uma queda durante a corrida",
           "passos": [
-            { "tipo": "narracao", "texto": "No sábado, a Lia volta à clínica mancando. A Priya está de plantão." },
+            { "tipo": "narracao", "texto": "No sábado, a Lia volta à clínica mancando. O Dr. Bennett está de plantão." },
             { "tipo": "fala", "falante": "enfermeira", "emocao": "surpresa", "trechos": [
               { "en": "Lia, you're back!", "pt": "Lia, você voltou!" }, { "en": "What happened to your ankle?", "pt": "O que aconteceu com o seu tornozelo?" } ] },
             { "tipo": "fala", "falante": "lia", "emocao": "triste", "trechos": [
@@ -23,25 +23,25 @@ public static class HistoriaBaseDaConsultaAcidente
             { "tipo": "compreensao", "termo": "twisted", "pergunta": "Why did Lia fall in the park?",
               "opcoes": ["A dog crossed in front of her.", "She was running in the rain.", "Her shoes were too old."], "correta": 0 },
             { "tipo": "fala", "falante": "enfermeira", "emocao": "neutra", "trechos": [
-              { "en": "It looks swollen.", "pt": "Parece inchado." }, { "en": "Please sit down,", "pt": "Por favor, sente-se," }, { "en": "and I'll call Priya.", "pt": "e eu vou chamar a Priya." } ] },
-            { "tipo": "fala", "falante": "priya", "emocao": "neutra", "trechos": [
+              { "en": "It looks swollen.", "pt": "Parece inchado." }, { "en": "Please sit down,", "pt": "Por favor, sente-se," }, { "en": "and I'll call Dr. Bennett.", "pt": "e eu vou chamar o Dr. Bennett." } ] },
+            { "tipo": "fala", "falante": "medico", "emocao": "neutra", "trechos": [
               { "en": "Hi, Lia.", "pt": "Oi, Lia." }, { "en": "Tell me exactly what you did", "pt": "Me conte exatamente o que você fez" }, { "en": "after the fall.", "pt": "depois da queda." } ] },
             { "tipo": "fala", "falante": "lia", "emocao": "neutra", "trechos": [
               { "en": "First, I sat on a bench.", "pt": "Primeiro, eu sentei num banco." }, { "en": "Then I walked home slowly.", "pt": "Depois, fui para casa devagar." } ] },
-            { "tipo": "fala", "falante": "priya", "emocao": "neutra", "trechos": [
+            { "tipo": "fala", "falante": "medico", "emocao": "neutra", "trechos": [
               { "en": "Did you put anything on it?", "pt": "Você colocou alguma coisa nele?" } ] },
             { "tipo": "suaVez", "termo": "ice", "pergunta": "Lia used a bag of frozen peas as ice. What should she answer?",
               "opcoes": ["Yes, I put ice on it for twenty minutes.", "Yes, I put my shoes on it.", "No, I was dancing all night."], "correta": 0,
               "falaSeguinte": { "falante": "lia", "emocao": "neutra", "trechos": [
                 { "en": "Yes,", "pt": "Sim," }, { "en": "I put ice on it", "pt": "eu coloquei gelo" }, { "en": "for twenty minutes.", "pt": "por vinte minutos." } ] } },
-            { "tipo": "fala", "falante": "priya", "emocao": "feliz", "trechos": [
+            { "tipo": "fala", "falante": "medico", "emocao": "feliz", "trechos": [
               { "en": "Good.", "pt": "Muito bem." }, { "en": "That was the right thing to do.", "pt": "Era a coisa certa a fazer." }, { "en": "You should get an x-ray,", "pt": "Você deveria fazer um raio-X," }, { "en": "just to be safe.", "pt": "só por segurança." } ] },
             { "tipo": "fala", "falante": "lia", "emocao": "confusa", "trechos": [
               { "en": "An x-ray?", "pt": "Um raio-X?" }, { "en": "Do you think it's broken?", "pt": "Você acha que está quebrado?" } ] },
-            { "tipo": "fala", "falante": "priya", "emocao": "neutra", "trechos": [
+            { "tipo": "fala", "falante": "medico", "emocao": "neutra", "trechos": [
               { "en": "Probably not.", "pt": "Provavelmente não." }, { "en": "But we should check,", "pt": "Mas a gente deveria verificar," }, { "en": "because it's very swollen.", "pt": "porque está muito inchado." } ] },
-            { "tipo": "escuta", "termo": "should", "falante": "priya", "audio": "But we should check, because it's very swollen.",
-              "pergunta": "Listen. Why does Priya want an x-ray?", "opcoes": ["But we should check, because it's very swollen.", "But we should wait, because it's very late.", "But we should run, because it's very far."], "correta": 0 },
+            { "tipo": "escuta", "termo": "should", "falante": "medico", "audio": "But we should check, because it's very swollen.",
+              "pergunta": "Listen. Why does Dr. Bennett want an x-ray?", "opcoes": ["But we should check, because it's very swollen.", "But we should wait, because it's very late.", "But we should run, because it's very far."], "correta": 0 },
             { "tipo": "fala", "falante": "enfermeira", "emocao": "feliz", "trechos": [
               { "en": "The x-ray room is free now.", "pt": "A sala de raio-X está livre agora." }, { "en": "I'll take you there.", "pt": "Eu te levo lá." } ] },
             { "tipo": "completar", "termo": "watch out", "pergunta": "On the way to the x-ray room, Lia makes a joke. Complete Lia's line:",

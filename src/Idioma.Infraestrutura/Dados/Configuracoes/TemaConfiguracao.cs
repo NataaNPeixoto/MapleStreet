@@ -64,7 +64,7 @@ public sealed class TemaConfiguracao : IEntityTypeConfiguration<Tema>
                 Id = 7, NivelId = 2, Codigo = "hotel", Nome = "Hotel", Ordem = 7,
                 Descricao = "Check-in, reclamações e passeios no hotel da Maple Avenue.",
                 Cenario = "O Avenue Hotel, na Maple Avenue. O apartamento da Lia está em pintura e ela passa uns dias no hotel; "
-                    + "a Grace, que já se hospedou em hotéis do mundo inteiro quando era comissária de bordo, vai junto dar palpites. "
+                    + "na recepção ela conhece o Walter, hóspede e engenheiro aposentado que já se hospedou em hotéis do mundo inteiro e adora dar palpites. "
                     + "Sofia é a recepcionista."
             },
             new
@@ -72,20 +72,20 @@ public sealed class TemaConfiguracao : IEntityTypeConfiguration<Tema>
                 Id = 8, NivelId = 2, Codigo = "entrevista", Nome = "Entrevista de emprego", Ordem = 8,
                 Descricao = "Preparar, encarar e negociar uma entrevista numa agência da Maple Avenue.",
                 Cenario = "A Avenue Creative, agência de design da Maple Avenue. A Lia se candidata a uma vaga de designer sênior; "
-                    + "o Marcus entrega o café da agência toda manhã e foi quem avisou a Lia da vaga. Mr. Hayes é o diretor de criação."
+                    + "a Chloe, assistente da agência, recebe os candidatos e ajuda cada um a se preparar. Mr. Hayes é o diretor de criação."
             },
             new
             {
                 Id = 9, NivelId = 2, Codigo = "consulta", Nome = "Consulta médica", Ordem = 9,
                 Descricao = "Contar sintomas, explicar o que aconteceu e seguir o tratamento na clínica.",
-                Cenario = "A clínica da Maple Avenue, onde a Priya faz a residência. A Lia vai à consulta; "
+                Cenario = "A clínica da Maple Avenue. A Lia vai à consulta com o Dr. Bennett, o médico da clínica; "
                     + "Dana é a enfermeira que faz a triagem e explica o tratamento."
             },
             new
             {
                 Id = 10, NivelId = 2, Codigo = "apartamento", Nome = "Alugar apartamento", Ordem = 10,
                 Descricao = "Visitar, comparar e fechar o aluguel de um apartamento maior.",
-                Cenario = "Um prédio antigo e reformado na Maple Avenue. A Lia e o Oliver procuram um apartamento maior para dividir; "
+                Cenario = "Um prédio antigo e reformado na Maple Avenue. A Lia e o Leo, um amigo músico, procuram um apartamento para dividir; "
                     + "Mr. Russo é o proprietário, orgulhoso do prédio e cheio de regras."
             },
             // Entrega 18 (spec 2026-12-07 §4.4): os quatro lugares do B2, na Maple Heights — opinião, trabalho e notícias.
@@ -94,28 +94,28 @@ public sealed class TemaConfiguracao : IEntityTypeConfiguration<Tema>
                 Id = 11, NivelId = 3, Codigo = "jornal", Nome = "Redação do jornal", Ordem = 11,
                 Descricao = "Manchetes, entrevistas e o fechamento da edição na Heights Gazette.",
                 Cenario = "A redação da Heights Gazette, o jornal do bairro, na Maple Heights. A Lia faz o design das páginas e ajuda nas "
-                    + "matérias; o Theo, neto da Grace, escreve a coluna das crianças. Nora é a editora, exigente com os fatos."
+                    + "matérias; o Sam é o repórter estagiário, rápido e ansioso para mostrar serviço. Nora é a editora, exigente com os fatos."
             },
             new
             {
                 Id = 12, NivelId = 3, Codigo = "assembleia", Nome = "Associação de moradores", Ordem = 12,
                 Descricao = "Opinar, argumentar e chegar a um acordo nas reuniões da associação.",
                 Cenario = "O salão da associação de moradores da Maple Heights, onde os vizinhos decidem o que fazer com a praça e as ruas. "
-                    + "A Mrs. Carter, ex-chefe da Lia, mora na Heights e tem opinião sobre tudo. Mr. Okafor é o presidente da associação."
+                    + "A Mrs. Kim, moradora antiga da Heights, tem opinião sobre tudo e cuida de cada centavo. Mr. Okafor é o presidente da associação."
             },
             new
             {
                 Id = 13, NivelId = 3, Codigo = "escritorio", Nome = "Escritório", Ordem = 13,
                 Descricao = "Apresentar resultados, negociar prazos e dar feedback num escritório da Heights Tower.",
-                Cenario = "Um escritório de vidro na Heights Tower. A Lia e o Oliver tocam juntos um app de receitas (ela faz o design, ele as "
-                    + "receitas); Kenji é o gerente de projeto que acompanha prazos, números e lançamentos."
+                Cenario = "Um escritório de vidro na Heights Tower. A Lia e a Ava tocam juntas um app de receitas (a Lia faz o design, a Ava as "
+                    + "receitas e os números); Kenji é o gerente de projeto que acompanha prazos, números e lançamentos."
             },
             new
             {
                 Id = 14, NivelId = 3, Codigo = "cineclube", Nome = "Cineclube", Ordem = 14,
                 Descricao = "Recomendar, criticar e discutir finais de filmes no cineclube da Maple Heights.",
-                Cenario = "O Heights Cinema Club, um cinema de rua com marquise de letras na Maple Heights. A Lia e a Priya, cinéfila nas "
-                    + "folgas da residência, vão às sessões de sexta; Ruby é a programadora que escolhe os filmes e adora uma discussão."
+                Cenario = "O Heights Cinema Club, um cinema de rua com marquise de letras na Maple Heights. A Lia e a Zoe, amiga cinéfila que vê três filmes "
+                    + "por semana, vão às sessões de sexta; Ruby é a programadora que escolhe os filmes e adora uma discussão."
             });
     }
 }

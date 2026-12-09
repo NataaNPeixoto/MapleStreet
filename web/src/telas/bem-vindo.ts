@@ -19,7 +19,7 @@ export const VIZINHOS: readonly { codigo: string; nome: string; frase: string }[
   { codigo: 'marcus', nome: 'Marcus', frase: 'barista, lembra de todo pedido' },
   { codigo: 'oliver', nome: 'Oliver', frase: 'o vizinho que fala do tempo' },
   { codigo: 'grace', nome: 'Grace', frase: 'conhece a rua desde 1970' },
-  { codigo: 'theo', nome: 'Theo', frase: 'estagiário, sempre atrasado' },
+  { codigo: 'theo', nome: 'Theo', frase: 'neto da Grace, pergunta tudo' },
   { codigo: 'priya', nome: 'Priya', frase: 'colega de estúdio, adora uma reunião' },
 ];
 

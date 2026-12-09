@@ -92,12 +92,14 @@ Uma nova parte do bairro, com 4 lugares e 3 degraus cada: **hotel/viagem**, **en
 >
 > | Lugar | Elenco | 1 (14 palavras) | 2 (16) | 3 (18) |
 > |---|---|---|---|---|
-> | Hotel | Lia, Grace, Sofia (recepcionista) | Check-in | Reclamar | Passeios |
-> | Entrevista de emprego | Lia, Marcus, Mr. Hayes (entrevistador) | Preparar | A entrevista | A proposta |
-> | Consulta médica | Lia, Priya, Dana (enfermeira) | Sintomas | O que aconteceu | O tratamento |
-> | Alugar apartamento | Lia, Oliver, Mr. Russo (proprietário) | Visitar | Decidir | O contrato |
+> | Hotel | Lia, Walter (hóspede), Sofia (recepcionista) | Check-in | Reclamar | Passeios |
+> | Entrevista de emprego | Lia, Chloe (assistente), Mr. Hayes (entrevistador) | Preparar | A entrevista | A proposta |
+> | Consulta médica | Lia, Dr. Bennett (médico), Dana (enfermeira) | Sintomas | O que aconteceu | O tratamento |
+> | Alugar apartamento | Lia, Leo (amigo que vai dividir o apartamento), Mr. Russo (proprietário) | Visitar | Decidir | O contrato |
 >
 > Histórias do B1: de 10 a 16 falas (A2: 8 a 14).
+>
+> **Nota (entrega 19, [ADR 020](../decisoes/020-elenco-exclusivo-por-lugar.md)):** o elenco ficou exclusivo por lugar — só a Lia aparece em mais de um. Na entrega 17 o B1 reaproveitava a Grace (hotel), o Marcus (entrevista), a Priya (consulta) e o Oliver (apartamento); eles voltaram só para os lugares do A2, e entraram Walter, Chloe, Dr. Bennett e Leo. As histórias-base 1201–1212 foram reescritas com o elenco novo.
 
 ### 4.3 A ajuda diminui com o nível
 
@@ -118,10 +120,12 @@ Detalhado em 2026-12-09, depois do B1 (escolhas pelo recomendado, como no levant
 
 | Lugar (código) | Elenco | 1 | 2 | 3 |
 |---|---|---|---|---|
-| **Redação do jornal** (`jornal`) | Lia, Theo, **Nora** (editora, *Heights Gazette*) | **Manchetes** — contar o que aconteceu; voz passiva (presente e passado) | **Entrevistar** — relatar o que alguém disse; *reported speech* | **Publicar** — revisar e decidir a matéria; *past perfect*, conectivos (*however, although*) |
-| **Associação de moradores** (`assembleia`) | Lia, Mrs. Carter, **Mr. Okafor** (presidente) | **Opinar** — dar e pedir opinião; *I'd say*, *agree/disagree* | **Argumentar** — defender uma proposta; 2º condicional, *unless* | **Chegar a um acordo** — ceder e decidir; *should have*, 3º condicional |
-| **Escritório** (`escritorio`) | Lia, Oliver, **Kenji** (gerente de projeto) | **Apresentar** — mostrar resultados; *present perfect continuous* | **Negociar** — prazo, salário, tarefas; *would rather*, pedidos indiretos | **Dar feedback** — elogiar e criticar com tato; modais no passado (*could have*, *might have*) |
-| **Cineclube** (`cineclube`) | Lia, Priya, **Ruby** (programadora do cineclube) | **Recomendar** — falar de filmes e livros; orações relativas | **Criticar** — adjetivos *-ed/-ing*, intensificadores | **Discutir o final** — deduzir; *must have*, *can't have* |
+| **Redação do jornal** (`jornal`) | Lia, **Sam** (repórter estagiário), **Nora** (editora, *Heights Gazette*) | **Manchetes** — contar o que aconteceu; voz passiva (presente e passado) | **Entrevistar** — relatar o que alguém disse; *reported speech* | **Publicar** — revisar e decidir a matéria; *past perfect*, conectivos (*however, although*) |
+| **Associação de moradores** (`assembleia`) | Lia, **Mrs. Kim** (moradora antiga), **Mr. Okafor** (presidente) | **Opinar** — dar e pedir opinião; *I'd say*, *agree/disagree* | **Argumentar** — defender uma proposta; 2º condicional, *unless* | **Chegar a um acordo** — ceder e decidir; *should have*, 3º condicional |
+| **Escritório** (`escritorio`) | Lia, **Ava** (sócia no app de receitas), **Kenji** (gerente de projeto) | **Apresentar** — mostrar resultados; *present perfect continuous* | **Negociar** — prazo, salário, tarefas; *would rather*, pedidos indiretos | **Dar feedback** — elogiar e criticar com tato; modais no passado (*could have*, *might have*) |
+| **Cineclube** (`cineclube`) | Lia, **Zoe** (amiga cinéfila), **Ruby** (programadora do cineclube) | **Recomendar** — falar de filmes e livros; orações relativas | **Criticar** — adjetivos *-ed/-ing*, intensificadores | **Discutir o final** — deduzir; *must have*, *can't have* |
+
+> **Nota (entrega 19, [ADR 020](../decisoes/020-elenco-exclusivo-por-lugar.md)):** na entrega 18 o B2 reaproveitava o Theo (jornal), a Mrs. Carter (associação), o Oliver (escritório) e a Priya (cineclube); com o elenco exclusivo por lugar, entraram Sam, Mrs. Kim, Ava e Zoe, e as histórias-base 1301–1312 foram reescritas.
 
 - **Frases:** até **18 / 20 / 22** palavras nos degraus 1 / 2 / 3. **Falas por história:** de **12 a 18**.
 - **Narração em inglês** no B2 (no B1 ela ficou em português, ADR 018). O título da história continua em português (é o rótulo na rua e no Histórico).

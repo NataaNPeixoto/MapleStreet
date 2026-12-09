@@ -11,18 +11,18 @@ public static class HistoriaBaseDoCineclubeCriticar
           "tituloPt": "Chato ou fascinante?",
           "situacao": "criticar o filme depois da sessão",
           "passos": [
-            { "tipo": "narracao", "texto": "The lights come on after a long, slow film about a mountain village. Ruby looks thrilled, but Priya seems rather tired." },
+            { "tipo": "narracao", "texto": "The lights come on after a long, slow film about a mountain village. Ruby looks thrilled, but Zoe, who has no patience for slow films, seems rather tired." },
             { "tipo": "fala", "falante": "programadora", "emocao": "feliz", "trechos": [
               { "en": "Well?", "pt": "E aí?" }, { "en": "Wasn't that absolutely fascinating?", "pt": "Não foi absolutamente fascinante?" } ] },
-            { "tipo": "fala", "falante": "priya", "emocao": "triste", "trechos": [
+            { "tipo": "fala", "falante": "cinefila", "emocao": "triste", "trechos": [
               { "en": "Honestly,", "pt": "Sinceramente," }, { "en": "I was a bit bored.", "pt": "eu fiquei um pouco entediada." }, { "en": "Nothing happened for the first hour.", "pt": "Nada aconteceu na primeira hora." } ] },
             { "tipo": "fala", "falante": "lia", "emocao": "confusa", "trechos": [
               { "en": "I wasn't bored,", "pt": "Eu não fiquei entediada," }, { "en": "but I was really confused", "pt": "mas fiquei bem confusa" }, { "en": "by the ending.", "pt": "com o final." } ] },
-            { "tipo": "compreensao", "termo": "bored", "pergunta": "How did Priya feel during the film?",
+            { "tipo": "compreensao", "termo": "bored", "pergunta": "How did Zoe feel during the film?",
               "opcoes": ["She was a bit bored.", "She was very excited.", "She was frightened."], "correta": 0 },
             { "tipo": "fala", "falante": "programadora", "emocao": "surpresa", "trechos": [
               { "en": "Confused?", "pt": "Confusa?" }, { "en": "I thought the ending was quite clear.", "pt": "Achei o final bem claro." }, { "en": "The old man finally goes home.", "pt": "O velho finalmente volta para casa." } ] },
-            { "tipo": "fala", "falante": "priya", "emocao": "neutra", "trechos": [
+            { "tipo": "fala", "falante": "cinefila", "emocao": "neutra", "trechos": [
               { "en": "The photography was amazing,", "pt": "A fotografia era incrível," }, { "en": "I'll admit.", "pt": "admito." }, { "en": "But the story was rather disappointing.", "pt": "Mas a história foi bem decepcionante." } ] },
             { "tipo": "suaVez", "termo": "boring", "pergunta": "Lia wants to be fair to both friends. What should she say?",
               "opcoes": ["It wasn't boring, but it was a bit too long.", "It was bored, but it was a bit too long.", "It was the shortest film ever."], "correta": 0,
@@ -30,10 +30,10 @@ public static class HistoriaBaseDoCineclubeCriticar
                 { "en": "It wasn't boring,", "pt": "Não foi chato," }, { "en": "but it was a bit too long.", "pt": "mas foi um pouco longo demais." } ] } },
             { "tipo": "fala", "falante": "programadora", "emocao": "neutra", "trechos": [
               { "en": "Too long?", "pt": "Longo demais?" }, { "en": "Slow films are supposed to be relaxing.", "pt": "Filmes lentos são para ser relaxantes." }, { "en": "The audience is meant to feel the time.", "pt": "O público é para sentir o tempo passar." } ] },
-            { "tipo": "fala", "falante": "priya", "emocao": "feliz", "trechos": [
+            { "tipo": "fala", "falante": "cinefila", "emocao": "feliz", "trechos": [
               { "en": "Well, I felt it.", "pt": "Bom, eu senti." }, { "en": "Every single minute of it!", "pt": "Cada minutinho!" } ] },
-            { "tipo": "escuta", "termo": "disappointing", "falante": "priya", "audio": "The photography was amazing, I'll admit. But the story was rather disappointing.",
-              "pergunta": "Listen. What did Priya say about the film?", "opcoes": ["The photography was amazing, I'll admit. But the story was rather disappointing.", "The photography was amazing, I'll admit. But the story was rather disappointed.", "The photography was amusing, I'll admit. But the story was really disappointing."], "correta": 0 },
+            { "tipo": "escuta", "termo": "disappointing", "falante": "cinefila", "audio": "The photography was amazing, I'll admit. But the story was rather disappointing.",
+              "pergunta": "Listen. What did Zoe say about the film?", "opcoes": ["The photography was amazing, I'll admit. But the story was rather disappointing.", "The photography was amazing, I'll admit. But the story was rather disappointed.", "The photography was amusing, I'll admit. But the story was really disappointing."], "correta": 0 },
             { "tipo": "fala", "falante": "lia", "emocao": "feliz", "trechos": [
               { "en": "To be fair,", "pt": "Para ser justa," }, { "en": "the music was incredibly moving.", "pt": "a música era incrivelmente comovente." } ] },
             { "tipo": "fala", "falante": "programadora", "emocao": "feliz", "trechos": [
@@ -42,7 +42,7 @@ public static class HistoriaBaseDoCineclubeCriticar
               "textoAntes": "Now I'm", "textoDepois": ". Let's get something to eat.", "respostas": ["exhausted", "tired"], "dica": "It is a stronger word for \"very tired\".",
               "falaSeguinte": { "falante": "lia", "emocao": "feliz", "trechos": [
                 { "en": "Now I'm exhausted.", "pt": "Agora estou exausta." }, { "en": "Let's get something to eat.", "pt": "Vamos comer alguma coisa." } ] } },
-            { "tipo": "fala", "falante": "priya", "emocao": "feliz", "trechos": [
+            { "tipo": "fala", "falante": "cinefila", "emocao": "feliz", "trechos": [
               { "en": "That's the most exciting idea", "pt": "Essa é a ideia mais empolgante" }, { "en": "I've heard all night!", "pt": "que ouvi a noite toda!" } ] },
             { "tipo": "fala", "falante": "programadora", "emocao": "feliz", "trechos": [
               { "en": "Fine, fine.", "pt": "Tá bom, tá bom." }, { "en": "Next month,", "pt": "No mês que vem," }, { "en": "I'll choose something a little faster.", "pt": "escolho algo um pouco mais rápido." } ] }

@@ -83,6 +83,11 @@ html[data-hora="noite"] .predio .letreiro-neon, html[data-hora="entardecer"] .pr
 .predio-casa .luzes { opacity: calc(var(--luzes) * .9); }
 .gancho { animation: balancar 3.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
 @keyframes balancar { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+/* Maple Avenue: as bandeiras do hotel tremulam; o letreiro azul da clínica brilha no fim de tarde e à noite */
+.bandeira { animation: tremular 2.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 0 50%; }
+.bandeira:nth-of-type(2n) { animation-duration: 3.1s; animation-delay: -.8s; }
+@keyframes tremular { from { transform: skewY(-3deg) scaleX(.94); } to { transform: skewY(4deg) scaleX(1.04); } }
+html[data-hora="noite"] .predio .letreiro-azul, html[data-hora="entardecer"] .predio .letreiro-azul { filter: drop-shadow(0 0 5px #8FD0FF) drop-shadow(0 0 12px #3FA0E8); }
 
 /* ---------- moradores ---------- */
 .camada-moradores { z-index: 2; }
@@ -138,5 +143,5 @@ html[data-hora="noite"] .predio .letreiro-neon, html[data-hora="entardecer"] .pr
 
 @media (prefers-reduced-motion: reduce) {
   .passaros { display: none; }
-  .gancho, .folhas { animation: none !important; }
+  .gancho, .folhas, .bandeira { animation: none !important; }
 }

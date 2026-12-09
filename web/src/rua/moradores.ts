@@ -1,7 +1,7 @@
 import { montarElencoAnimado, type PersonagemDecorativo } from '../telas/elenco-animado';
 import { obterFicha } from '../personagens/fichas';
 import type { Hora, RelogioDaRua } from '../visual/hora';
-import type { Rua } from './composicao';
+import type { EstiloDaRua, Rua } from './composicao';
 
 /**
  * Moradores parados diante das lojas e das casas, montados com o kit real de personagens (`Personagem`): respiram e
@@ -17,12 +17,20 @@ export interface MoradorNaRua {
 /** Largura da caixa do personagem em unidades (altura 224 × proporção 360/570 do kit). */
 export const LARGURA_DO_MORADOR = 141;
 
-/** Vizinhos fixos, diante de casas e da obra. */
-const VIZINHOS: { codigo: string; perto: string; fracao: number }[] = [
-  { codigo: 'oliver', perto: 'casa-1', fracao: 0.5 },
-  { codigo: 'grace', perto: 'casa-2', fracao: 0.62 },
-  { codigo: 'theo', perto: 'obra', fracao: 0.82 },
-];
+/** Vizinhos fixos, diante de casas e do lote do fim. Na Maple Avenue o Marcus (que entrega os cafés da agência) também passeia. */
+const VIZINHOS: Readonly<Record<EstiloDaRua, { codigo: string; perto: string; fracao: number }[]>> = {
+  rua: [
+    { codigo: 'oliver', perto: 'casa-1', fracao: 0.5 },
+    { codigo: 'grace', perto: 'casa-2', fracao: 0.62 },
+    { codigo: 'theo', perto: 'obra', fracao: 0.82 },
+  ],
+  avenida: [
+    { codigo: 'oliver', perto: 'casa-1', fracao: 0.45 },
+    { codigo: 'grace', perto: 'casa-2', fracao: 0.4 },
+    { codigo: 'marcus', perto: 'casa-3', fracao: 0.55 },
+    { codigo: 'theo', perto: 'obra', fracao: 0.82 },
+  ],
+};
 
 /**
  * Quem fica diante de cada loja: o figurante do tema (o último personagem do tema que não é a protagonista Lia e
@@ -41,7 +49,7 @@ export function moradoresDaRua(rua: Rua, elencoDosTemas: Record<string, string[]
     const figurante = [...(elencoDosTemas[lugar.id] ?? [])].reverse().find(codigo => codigo !== 'lia' && obterFicha(codigo) && !usados.has(codigo));
     if (figurante) posicionar(figurante, lugar.id, 0.28);
   }
-  for (const vizinho of VIZINHOS) posicionar(vizinho.codigo, vizinho.perto, vizinho.fracao);
+  for (const vizinho of VIZINHOS[rua.estilo ?? 'rua']) posicionar(vizinho.codigo, vizinho.perto, vizinho.fracao);
   return moradores.sort((a, b) => a.x - b.x);
 }
 
@@ -58,6 +66,10 @@ const FALAS: Record<string, Record<Hora, string>> = {
   grace: { manha: 'Hi there!', tarde: 'Hello, dear!', entardecer: 'Lovely sunset!', noite: 'Sleep well!' },
   theo: { manha: "What's up?", tarde: 'Almost done!', entardecer: 'Long day...', noite: "I'm off!" },
   lia: { manha: 'Good morning!', tarde: 'Hi!', entardecer: 'Hello!', noite: 'Good night!' },
+  recepcionista: { manha: 'Welcome!', tarde: 'Checking in?', entardecer: 'Enjoy your stay!', noite: 'Room 304?' },
+  entrevistador: { manha: 'Great ideas!', tarde: "Let's talk!", entardecer: 'Big pitch today!', noite: 'One more draft...' },
+  enfermeira: { manha: 'Next, please!', tarde: 'Feeling better?', entardecer: 'Take care!', noite: 'Night shift!' },
+  proprietario: { manha: 'Lovely view!', tarde: 'Come take a look!', entardecer: 'Still for rent!', noite: "I'll show you!" },
 };
 const FALA_PADRAO: Record<Hora, string> = { manha: 'Morning!', tarde: 'Hello!', entardecer: 'Good evening!', noite: 'Good night!' };
 

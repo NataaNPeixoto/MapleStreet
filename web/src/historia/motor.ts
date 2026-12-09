@@ -67,9 +67,32 @@ export class MotorDaHistoria {
   readonly conteudo: ConteudoDaHistoria;
   private indiceAtual = -1;
   private readonly registradas: RespostaRegistrada[] = [];
+  /** Por passo com opções embaralhadas: a posição na tela → o índice no conteúdo original. */
+  private readonly ordens = new Map<number, number[]>();
 
-  constructor(conteudo: ConteudoDaHistoria) {
-    this.conteudo = conteudo;
+  /**
+   * Com `sorteio` (ex.: `Math.random`), as opções de cada interação aparecem em ordem aleatória: nas histórias
+   * a certa costuma vir primeiro, e sem embaralhar dava para acertar sem ler. A API continua recebendo o índice
+   * do conteúdo original (`indiceOriginal`).
+   */
+  constructor(conteudo: ConteudoDaHistoria, sorteio?: () => number) {
+    this.conteudo = sorteio ? { ...conteudo, passos: conteudo.passos.map((passo, indice) => this.embaralhar(passo, indice, sorteio)) } : conteudo;
+  }
+
+  /** O índice da opção no conteúdo original, para a opção mostrada em `indice` no passo `indiceDoPasso`. */
+  indiceOriginal(indiceDoPasso: number, indice: number): number {
+    return this.ordens.get(indiceDoPasso)?.[indice] ?? indice;
+  }
+
+  private embaralhar(passo: Passo, indiceDoPasso: number, sorteio: () => number): Passo {
+    if (!('opcoes' in passo)) return passo;
+    const ordem = passo.opcoes.map((_, indice) => indice);
+    for (let i = ordem.length - 1; i > 0; i--) {
+      const j = Math.floor(sorteio() * (i + 1));
+      [ordem[i], ordem[j]] = [ordem[j], ordem[i]];
+    }
+    this.ordens.set(indiceDoPasso, ordem);
+    return { ...passo, opcoes: ordem.map(original => passo.opcoes[original]), correta: ordem.indexOf(passo.correta) };
   }
 
   get passoAtual(): Passo | undefined {

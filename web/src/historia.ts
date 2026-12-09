@@ -18,7 +18,7 @@ new RelogioDaRua().iniciar();
 // Sem sessão, exigirSessao (ou a busca da história) manda para /bem-vindo.html.
 Promise.all([exigirSessao(), id ? obterHistoria(Number(id)) : obterProximaHistoria(parametros.get('tema') ?? 'cafe')])
   // Pelo Histórico (?id=) o aluno escolheu rejogar: sem o aviso de "já jogada".
-  .then(([, historia]) => new TelaDaHistoria(raiz, historia, { avisarSeJaJogada: !id }).iniciar())
+  .then(([, historia]) => new TelaDaHistoria(raiz, historia, { avisarSeJaJogada: !id, sorteio: Math.random }).iniciar())
   .catch((erro: Error) => {
     if (erro instanceof SemSessaoErro) return;
     raiz.innerHTML = `${montarDefinicoesDaRua()}<main class="erro-pagina erro-da-historia">

@@ -143,6 +143,7 @@ public static partial class ValidadorDeHistoria
 
         ValidarTerceiraPessoa(passo, prefixo, erros);
         ValidarIdiomaDasPerguntas(passo, prefixo, contexto.RegrasDoNivel, erros);
+        ValidarIdiomaDaNarracao(passo, prefixo, contexto.RegrasDoNivel, erros);
 
         switch (passo)
         {
@@ -256,6 +257,30 @@ public static partial class ValidadorDeHistoria
         }
     }
 
+    /// Regra 18 (entrega 18): a narração na língua do nível (português no A2 e no B1, inglês no B2), contada fora de
+    /// aspas pela mesma heurística das perguntas; em inglês, também sem "you" (a terceira pessoa da regra 15).
+    private static void ValidarIdiomaDaNarracao(Passo passo, string prefixo, RegrasDaHistoria regras, List<string> erros)
+    {
+        if (passo is not PassoDeNarracao { Texto: { } texto } || Vazio(texto))
+        {
+            return;
+        }
+
+        if (regras.NarracaoEmIngles && IdiomaDoTexto.PareceMaisPortugues(texto))
+        {
+            erros.Add($"{prefixo} a narração (\"{texto}\") parece estar em português; neste nível a narração é em inglês.");
+        }
+        else if (!regras.NarracaoEmIngles && IdiomaDoTexto.PareceMaisIngles(texto))
+        {
+            erros.Add($"{prefixo} a narração (\"{texto}\") parece estar em inglês; neste nível a narração é em português.");
+        }
+
+        if (regras.NarracaoEmIngles && SegundaPessoaEmIngles().IsMatch(IdiomaDoTexto.SemAspas(texto)))
+        {
+            erros.Add($"{prefixo} a narração (\"{texto}\") usa \"you\"; fale dos personagens pelo nome, em terceira pessoa (ex.: \"Lia walks into the newsroom.\").");
+        }
+    }
+
     [GeneratedRegex(@"\b(you|your|yours|yourself|yourselves)\b", RegexOptions.IgnoreCase)]
     private static partial Regex SegundaPessoaEmIngles();
 
@@ -348,7 +373,8 @@ public static partial class ValidadorDeHistoria
         => ValidarTexto(termo, TamanhoMaximoDoTermo, $"{prefixo} termo", erros);
 
     // Regra 9.
-    /// No nível com `EscutaFraseInteira`, o `audio` precisa ser uma frase inteira (entre `.`, `!` e `?`) dessa fala.
+    /// No nível com `EscutaFraseInteira`, o `audio` precisa ser uma frase inteira (entre `.`, `!` e `?`) dessa fala;
+    /// com `EscutaFalaInteira` (que vale sobre a frase), a fala inteira: todos os trechos juntos, do começo ao fim.
     private static void ValidarAudio(IReadOnlyList<Passo> passos, int indice, PassoDeEscuta escuta, string prefixo, RegrasDaHistoria regras, List<string> erros)
     {
         var audio = VerificadorDeRespostas.Normalizar(escuta.Audio ?? "");
@@ -358,22 +384,28 @@ public static partial class ValidadorDeHistoria
             return;
         }
 
-        var ditoAntes = passos.Take(indice)
+        var falasAnteriores = passos.Take(indice)
             .Select(FalaDo)
             .Where(fala => fala is not null && fala.Value.Falante == escuta.Falante)
-            .Any(fala => ContemSequencia(TextoEmIngles(fala!.Value.Trechos), audio));
-        if (!ditoAntes)
+            .Select(fala => TextoEmIngles(fala!.Value.Trechos))
+            .ToList();
+        if (!falasAnteriores.Any(fala => ContemSequencia(fala, audio)))
         {
             erros.Add($"{prefixo} o audio \"{escuta.Audio}\" precisa ser um trecho dito antes, numa fala de '{escuta.Falante}'.");
             return;
         }
 
-        if (regras.EscutaFraseInteira)
+        if (regras.EscutaFalaInteira)
         {
-            var fraseInteira = passos.Take(indice)
-                .Select(FalaDo)
-                .Where(fala => fala is not null && fala.Value.Falante == escuta.Falante)
-                .SelectMany(fala => Frases(TextoEmIngles(fala!.Value.Trechos)))
+            if (!falasAnteriores.Any(fala => VerificadorDeRespostas.Normalizar(fala) == audio))
+            {
+                erros.Add($"{prefixo} o audio \"{escuta.Audio}\" precisa ser uma fala inteira (todos os trechos, do começo ao fim) de uma fala anterior de '{escuta.Falante}', não só uma parte dela.");
+            }
+        }
+        else if (regras.EscutaFraseInteira)
+        {
+            var fraseInteira = falasAnteriores
+                .SelectMany(Frases)
                 .Any(frase => VerificadorDeRespostas.Normalizar(frase) == audio);
             if (!fraseInteira)
             {

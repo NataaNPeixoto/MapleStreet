@@ -21,22 +21,40 @@ public static class MontadorDoPrompt
         var maximoDeFalas = regras.MaximoDeFalas;
         var lingua = regras.PerguntasEmIngles ? "simple English" : "Portuguese";
         var exemploDePergunta = regras.PerguntasEmIngles ? $"What should {protagonista.Nome} say?" : $"O que a {protagonista.Nome} deveria responder?";
-        var escuta = regras.EscutaFraseInteira
+        var escuta = regras.EscutaFalaInteira
+            ? "\"audio\" is the WHOLE text of ONE earlier \"fala\" of that same character: all of its \"en\" chunks joined with spaces, from the first word to the last, copied EXACTLY (same words, same order), never just one sentence of it; choose a line of 1 or 2 sentences; \"pergunta\" in " + lingua + "; \"opcoes\" are 3 versions of that whole line, of similar length, that differ in one or two words, and the correct one is exactly the \"audio\" text."
+            : regras.EscutaFraseInteira
             ? "\"audio\" is ONE WHOLE SENTENCE (from its first word to its final \".\", \"!\" or \"?\") copied EXACTLY (same words, same order) from an earlier \"fala\" of that same character, never just a piece of it; \"pergunta\" in " + lingua + "; \"opcoes\" are 3 English sentences of similar length that differ in one or two words, and the correct one is exactly the \"audio\" text."
             : "\"audio\" is 2 to 5 words copied EXACTLY (same words, same order) from an earlier \"fala\" of that same character; \"pergunta\" in " + lingua + "; \"opcoes\" are 3 short English options of similar length, and the correct one is exactly the \"audio\" text.";
+        // O layout de 11 falas cabe no A2 (8-14) e no B1 (10-16); o B2 (12-18) pede pelo menos 12: o layout ganha duas falas.
+        var layoutSeguro = minimoDeFalas > 11
+            ? "(16 steps, 13 spoken lines): narracao, fala, fala, fala, compreensao, fala, fala, suaVez, fala, fala, escuta, fala, fala, completar, fala, fala"
+            : "(14 steps, 11 spoken lines): narracao, fala, fala, compreensao, fala, fala, suaVez, fala, fala, escuta, fala, fala, completar, fala";
+        var narracao = regras.NarracaoEmIngles
+            ? "1 or 2 sentences in clear English (max 300 characters), in the third person, that set the scene"
+            : "1 or 2 sentences in Brazilian Portuguese (max 300 characters) that set the scene";
         var dica = regras.PerguntasEmIngles
             ? "\"dica\" is a hint in simple English that does not contain the answer."
             : "\"dica\" is a hint in Portuguese that does not give the answer away in English.";
-        var idiomas = regras.PerguntasEmIngles
+        var idiomas = regras.NarracaoEmIngles
+            ? "- The narration is in clear, natural English for a " + pedido.Nivel + " learner. \"tituloPt\", \"situacao\" and every \"pt\" are in Brazilian Portuguese. Questions (\"pergunta\"), comprehension options and hints (\"dica\") are in simple, clear English. Dialogue, \"suaVez\" and \"escuta\" options are in English."
+            : regras.PerguntasEmIngles
             ? "- The narration, \"tituloPt\", \"situacao\" and every \"pt\" are in Brazilian Portuguese. Questions (\"pergunta\"), comprehension options and hints (\"dica\") are in simple, clear English for a " + pedido.Nivel + " learner. Dialogue, \"suaVez\" and \"escuta\" options are in English."
             : "- Questions, comprehension options, hints, the narration and every \"pt\" are in Brazilian Portuguese; dialogue, \"suaVez\" and \"escuta\" options are in English.";
+        var narracaoEmTerceiraPessoa = regras.NarracaoEmIngles
+            ? $" The English narration also talks about the characters in the third person, by name (\"{protagonista.Nome} walks into the newsroom.\"), and never uses \"you\"."
+            : $" The Portuguese narration also talks about the characters by name (\"a {protagonista.Nome}\") and never uses \"você\".";
         var terceiraPessoa = regras.PerguntasEmIngles
-            ? $"- Every \"pergunta\" and every \"dica\" talks ABOUT the characters in the third person, by name (\"What does Sofia offer {protagonista.Nome}?\", \"What should {protagonista.Nome} say?\"). Never use \"you\"/\"your\" in them and never mix the learner with the protagonist. Right: \"Sofia asks if {protagonista.Nome} needs help. What should she answer?\". Wrong: \"Sofia asks if you need help. What should {protagonista.Nome} answer?\". (\"you\" is fine inside a character's line.) The Portuguese narration also talks about the characters by name (\"a {protagonista.Nome}\") and never uses \"você\"."
+            ? $"- Every \"pergunta\" and every \"dica\" talks ABOUT the characters in the third person, by name (\"What does Sofia offer {protagonista.Nome}?\", \"What should {protagonista.Nome} say?\"). Never use \"you\"/\"your\" in them and never mix the learner with the protagonist. Right: \"Sofia asks if {protagonista.Nome} needs help. What should she answer?\". Wrong: \"Sofia asks if you need help. What should {protagonista.Nome} answer?\". (\"you\" is fine inside a character's line.){narracaoEmTerceiraPessoa}"
             : $"- The narration, every \"pergunta\" and every \"dica\" talk ABOUT the characters in the third person, by name, with the article as in natural Brazilian Portuguese (\"a Lia\", \"o Marcus\"). Never use \"você\"/\"vocês\" in them and never mix the learner with the protagonist. Right: \"O Marcus pergunta se a Lia quer algo para comer. O que ela deveria responder?\". Wrong: \"Marcus pergunta se você quer algo para comer. O que a Lia deveria responder?\". (\"você\" is fine inside the \"pt\" translation of a character's line.) Questions must be clear, complete sentences that a Brazilian reads without effort.";
-        var semSegundaPessoa = regras.PerguntasEmIngles
+        var semSegundaPessoa = regras.NarracaoEmIngles
+            ? "no \"you\" in the narration, questions or hints; the narration, questions, comprehension options and hints in English"
+            : regras.PerguntasEmIngles
             ? "no \"you\" in questions or hints and no \"você\" in the narration; questions, comprehension options and hints in English"
             : "no \"você\" in the narration, questions or hints; questions, comprehension options and hints in Portuguese";
-        var audioConferido = regras.EscutaFraseInteira
+        var audioConferido = regras.EscutaFalaInteira
+            ? "\"audio\" is the whole text of one earlier \"fala\" of the same \"falante\", word for word, from the first word to the last"
+            : regras.EscutaFraseInteira
             ? "\"audio\" is a whole sentence said word for word in an earlier \"fala\" of the same \"falante\""
             : "\"audio\" appears word for word in an earlier \"fala\" of the same \"falante\"";
         return $$"""
@@ -50,19 +68,19 @@ public static class MontadorDoPrompt
             - Sound like a real American speaker: use common contractions ("it's", "I'm", "don't", "that's", "let's") instead of the spelled-out forms, and everyday service idioms where they fit the situation (e.g. "For here or to go?", "Here you go.", "Sounds good."). Avoid stiff, textbook-sounding lines.
 
             STORY STRUCTURE (the story is rejected if any rule is broken)
-            1. "passos" starts with exactly one "narracao": 1 or 2 sentences in Brazilian Portuguese (max 300 characters) that set the scene.
+            1. "passos" starts with exactly one "narracao": {{narracao}}.
             2. "passos" ends with a "fala".
             3. Exactly 4 interactions, one of each type: "compreensao", "suaVez", "escuta", "completar".
             4. Two interactions are NEVER next to each other: always put at least one "fala" between them. Put at least one "fala" before the first interaction.
             5. Between {{minimoDeFalas}} and {{maximoDeFalas}} spoken lines in total, counting every "fala" step plus the "falaSeguinte" of "suaVez" and "completar". Aim for {{minimoDeFalas + 2}} to {{maximoDeFalas - 2}}.
             6. "falante" is always one of the participant codes given in the request. Use only the participants given.
-            7. Safe layout to follow (14 steps, 11 spoken lines): narracao, fala, fala, compreensao, fala, fala, suaVez, fala, fala, escuta, fala, fala, completar, fala. You may add or remove a "fala", but keep rules 1 to 5.
+            7. Safe layout to follow {{layoutSeguro}}. You may add or remove a "fala", but keep rules 1 to 5.
 
             STEP TYPES
             - "fala": "falante", "emocao" (neutra, feliz, triste, confusa, surpresa) and "trechos". The "emocao" of every line must match what is said: pick the emotion the character would actually feel saying that line, never default to "neutra" when the words clearly carry a different emotion. "trechos" splits the English line into short chunks of 1 to 4 words, in order; each chunk has "en" and a natural Brazilian Portuguese translation of that chunk in "pt". Joining all "en" with spaces must give the full line.
             - "compreensao": a question in {{lingua}} ("pergunta") about something that just happened in the story; "opcoes" are 3 answers in {{lingua}}, only one correct; "correta" is the 0-based index of the correct one; "termo" is the English word or expression the question is about.
             - "suaVez": the learner chooses what {{protagonista.Nome}} says next. "pergunta" in {{lingua}} (e.g. "{{exemploDePergunta}}"); "opcoes" are 3 short English lines, only one makes sense in the situation; "falaSeguinte" is {{protagonista.Nome}}'s line ("falante": "{{protagonista.Codigo}}") and the "en" chunks of "falaSeguinte", joined with spaces, must be EXACTLY the correct option (same words, same punctuation).
-            - "escuta": the learner hears part of an earlier line again and picks what they heard. "falante" is the character who said it; {{escuta}}
+            - "escuta": the learner hears an earlier line (or part of it) again and picks what they heard. "falante" is the character who said it; {{escuta}}
             - "completar": the learner completes {{protagonista.Nome}}'s next line (never another character's line: choose a moment when {{protagonista.Nome}} speaks). "pergunta" in {{lingua}}; "textoAntes" + " " + "respostas"[0] + "textoDepois" must be EXACTLY the English text of "falaSeguinte" ("textoDepois" usually starts with punctuation, e.g. "." or "?", or with a space and more words). "respostas" lists the accepted answers for the blank only (1 to 3 words each; first one is the main answer): the blank words are NOT part of "textoAntes" or "textoDepois". Right: "textoAntes": "Here you", "respostas": ["are"], "textoDepois": "." and "falaSeguinte" says "Here you are.". Wrong: "textoAntes": "It is to go", "respostas": ["to go"] (this gives "It is to go to go"). {{dica}} "falaSeguinte" is {{protagonista.Nome}}'s line ("falante": "{{protagonista.Codigo}}").
             - "termo" of every interaction is a short English word or expression (max 100 characters) that appears in the story.
             - "vocabulario": 3 to 6 key English words or expressions from the story with the Portuguese meaning, including the "termo" of every interaction; "reforco" is true only for words from the reinforcement list.
@@ -127,7 +145,7 @@ public static class MontadorDoPrompt
         - a Portuguese translation ("pt", "tituloPt", "vocabulario") that is wrong or changes the meaning;
         - a question whose correct option is ambiguous, or that has more than one correct option, or whose "correta" points to a wrong answer;
         - a question, hint or narration that is confusing or unnatural, or that mixes persons ("você"/"you" for a character, or "você"/"you" and "Lia" for the same person);
-        - a question, comprehension option or hint written in the wrong language for this level: they must be in {{(pedido.Regras.PerguntasEmIngles ? "simple English" : "Brazilian Portuguese")}} (the narration is always in Brazilian Portuguese);
+        - a question, comprehension option or hint written in the wrong language for this level: they must be in {{(pedido.Regras.PerguntasEmIngles ? "simple English" : "Brazilian Portuguese")}} and the narration must be in {{(pedido.Regras.NarracaoEmIngles ? "clear English" : "Brazilian Portuguese")}};
         - content that is inappropriate for all ages.
         Use "gravidade": "sugestao" for everything else (style, word choice, small improvements). Do not report matters of taste as "erro".
         Write "descricao" in Brazilian Portuguese, short and specific (quote the text you mean).
@@ -167,10 +185,15 @@ public static class MontadorDoPrompt
     }
 
     /// Uma história-base compactada (uma linha), só como exemplo de formato: a do café no A2; com perguntas em inglês
-    /// e escuta da frase inteira (B1), a do hotel, que já segue essas regras.
+    /// e escuta da frase inteira (B1), a do hotel; com narração em inglês ou escuta da fala inteira (B2), a do jornal
+    /// (degrau 1), que já segue essas regras.
     private static string ExemploDeFormato(RegrasDaHistoria regras)
-        => JsonSerializer.Serialize(
-            JsonDocument.Parse(regras.PerguntasEmIngles ? HistoriaBaseDoHotel.Json : HistoriaBaseDoCafe.Json).RootElement, OpcoesLegiveis);
+    {
+        var exemplo = regras.NarracaoEmIngles || regras.EscutaFalaInteira ? HistoriaBaseDoJornal.Json
+            : regras.PerguntasEmIngles ? HistoriaBaseDoHotel.Json
+            : HistoriaBaseDoCafe.Json;
+        return JsonSerializer.Serialize(JsonDocument.Parse(exemplo).RootElement, OpcoesLegiveis);
+    }
 
     /// Sem escapar acentos (`é` em vez de `é`): o modelo lê o português como texto.
     private static readonly JsonSerializerOptions OpcoesLegiveis = new(SerializacaoDaHistoria.Opcoes)

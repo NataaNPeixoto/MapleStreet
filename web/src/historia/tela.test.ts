@@ -48,7 +48,7 @@ const botao = () => document.querySelector<HTMLButtonElement>('.botao-principal'
 const clicarNoPrincipal = () => { agora += 400; botao().click(); };
 const esvaziarPromessas = () => new Promise<void>(resolver => setTimeout(resolver, 0));
 
-function abrir(historia: Historia, opcoes: { avisarSeJaJogada?: boolean } = {}) {
+function abrir(historia: Historia, opcoes: { avisarSeJaJogada?: boolean; sorteio?: () => number } = {}) {
   document.body.innerHTML = '<div id="historia"></div>';
   new TelaDaHistoria(document.querySelector<HTMLElement>('#historia')!, historia, opcoes).iniciar();
 }
@@ -264,6 +264,24 @@ describe('TelaDaHistoria: resumo', () => {
     expect(resumo.inert).toBe(false);
   });
 
+  it('com as opções embaralhadas, mostra a ordem sorteada e envia o índice do conteúdo original', async () => {
+    vi.mocked(cliente.registrarTentativa).mockResolvedValue(resultado());
+    vi.mocked(cliente.obterInicio).mockResolvedValue({ xpTotal: 230 } as Awaited<ReturnType<typeof cliente.obterInicio>>);
+    abrir(historiaCom(), { sorteio: () => 0 });
+    clicarNoPrincipal(); // Começar -> compreensão
+
+    const opcoes = [...document.querySelectorAll<HTMLButtonElement>('.opcao')];
+    expect(opcoes.map(opcao => opcao.textContent)).toEqual([expect.stringContaining('Escola'), expect.stringContaining('Casa'), expect.stringContaining('Café')]);
+    opcoes[2].click(); // "Café", a certa (índice 0 no conteúdo)
+    clicarNoPrincipal(); // Verificar
+    await esvaziarPromessas();
+    clicarNoPrincipal(); // Continuar -> fim
+    await esvaziarPromessas();
+    await esvaziarPromessas();
+
+    expect(vi.mocked(cliente.registrarTentativa).mock.calls[0][1].respostas).toEqual([{ indiceDoPasso: 0, opcao: 0, texto: null }]);
+  });
+
   it('sem avanço no lugar, o resumo não tem destaque de degrau', async () => {
     vi.mocked(cliente.registrarTentativa).mockResolvedValue(resultado());
     vi.mocked(cliente.obterInicio).mockResolvedValue({ xpTotal: 230 } as Awaited<ReturnType<typeof cliente.obterInicio>>);
@@ -390,6 +408,42 @@ describe('TelaDaHistoria: ajuda do nível (B1, ADR 018)', () => {
     expect(devagar().hasAttribute('aria-disabled')).toBe(false);
     devagar().click();
     expect(devagar().getAttribute('aria-pressed')).toBe('true');
+  });
+});
+
+describe('TelaDaHistoria: ajuda do B2 (ADR 019)', () => {
+  beforeEach(() => {
+    falasPendentes.length = 0;
+    agora = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => agora);
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  const narracao: Passo = { tipo: 'narracao', texto: 'Lia walks into the newsroom.' };
+  const falaDaNora: Passo = { tipo: 'fala', falante: 'marcus', emocao: 'neutra', trechos: [{ en: 'The bridge is closed.', pt: 'A ponte está fechada.' }] };
+  const doB2 = (): Historia => ({
+    ...historiaCom(narracao, falaDaNora),
+    nivel: { codigo: 'B2', nome: 'Intermediário superior', bairro: 'Maple Heights' },
+    ajuda: {
+      perguntasEmIngles: true, traducaoEscondida: true, devagarSoDepoisDeOuvir: true, escutaFraseInteira: true,
+      traducaoSoNoResumo: true, escutaFalaInteira: true, narracaoEmIngles: true,
+    },
+  });
+
+  it('narração em inglês com lang="en", fala sem tradução nem "ver tradução" e o Devagar travado até ouvir', async () => {
+    abrir(doB2());
+    expect(document.querySelector('.abertura')!.textContent).toContain('resumo');
+    expect(document.querySelector<HTMLButtonElement>('.botao-devagar')!.getAttribute('aria-disabled')).toBe('true');
+    clicarNoPrincipal(); // Começar -> narração
+    expect(document.querySelector<HTMLElement>('.narracao')!.lang).toBe('en');
+    clicarNoPrincipal(); // narração -> fala
+    document.querySelector<HTMLElement>('.fala .trecho')!.click();
+    expect(document.querySelector('.traducao')!.classList.contains('visivel')).toBe(false);
+    expect(document.querySelector('.fala .botao-traducao')).toBeNull();
+    expect(document.querySelector('.historico')!.textContent).not.toContain('A ponte está fechada.');
+    falasPendentes[0]();
+    await esvaziarPromessas();
+    expect(document.querySelector<HTMLButtonElement>('.botao-devagar')!.hasAttribute('aria-disabled')).toBe(false);
   });
 });
 

@@ -17,7 +17,10 @@ export interface MoradorNaRua {
 /** Largura da caixa do personagem em unidades (altura 224 × proporção 360/570 do kit). */
 export const LARGURA_DO_MORADOR = 141;
 
-/** Vizinhos fixos, diante de casas e do lote do fim. Na Maple Avenue o Marcus (que entrega os cafés da agência) também passeia. */
+/**
+ * Vizinhos fixos, parados diante de casas e do lote do fim. Na Maple Avenue o Marcus (que entrega os cafés da agência)
+ * também aparece; na Maple Heights, a Mrs. Carter (que mora lá) e a Priya (cinéfila nas folgas).
+ */
 const VIZINHOS: Readonly<Record<EstiloDaRua, { codigo: string; perto: string; fracao: number }[]>> = {
   rua: [
     { codigo: 'oliver', perto: 'casa-1', fracao: 0.5 },
@@ -30,11 +33,18 @@ const VIZINHOS: Readonly<Record<EstiloDaRua, { codigo: string; perto: string; fr
     { codigo: 'marcus', perto: 'casa-3', fracao: 0.55 },
     { codigo: 'theo', perto: 'obra', fracao: 0.82 },
   ],
+  heights: [
+    { codigo: 'chefe', perto: 'casa-0', fracao: 0.5 },
+    { codigo: 'oliver', perto: 'casa-1', fracao: 0.45 },
+    { codigo: 'priya', perto: 'casa-3', fracao: 0.5 },
+    { codigo: 'theo', perto: 'obra', fracao: 0.82 },
+  ],
 };
 
 /**
- * Quem fica diante de cada loja: o figurante do tema (o último personagem do tema que não é a protagonista Lia e
- * que existe no kit) diante da vitrine, e os vizinhos fixos diante das casas. Ninguém aparece duas vezes.
+ * Quem fica diante de cada loja: o figurante do tema (o último personagem do tema que não é a protagonista Lia, que
+ * existe no kit e, de preferência, não é vizinho fixo do bairro) diante da vitrine, e os vizinhos fixos diante das
+ * casas. Ninguém aparece duas vezes, e ninguém anda: todos ficam parados no lugar.
  */
 export function moradoresDaRua(rua: Rua, elencoDosTemas: Record<string, string[]>): MoradorNaRua[] {
   const usados = new Set<string>();
@@ -45,11 +55,15 @@ export function moradoresDaRua(rua: Rua, elencoDosTemas: Record<string, string[]
     usados.add(codigo);
     moradores.push({ codigo, x: Math.round(lugar.x + lugar.w * fracao - LARGURA_DO_MORADOR / 2) });
   };
+  const vizinhos = VIZINHOS[rua.estilo ?? 'rua'];
+  const ehVizinho = (codigo: string) => vizinhos.some(vizinho => vizinho.codigo === codigo);
   for (const lugar of rua.lugares.filter(l => l.tipo === 'tema')) {
-    const figurante = [...(elencoDosTemas[lugar.id] ?? [])].reverse().find(codigo => codigo !== 'lia' && obterFicha(codigo) && !usados.has(codigo));
+    const candidatos = [...(elencoDosTemas[lugar.id] ?? [])].reverse().filter(codigo => codigo !== 'lia' && obterFicha(codigo) && !usados.has(codigo));
+    // Quem já é vizinho fixo do bairro (ex.: a Mrs. Carter, que mora na Heights) fica na casa dela; a loja fica com o outro.
+    const figurante = candidatos.find(codigo => !ehVizinho(codigo)) ?? candidatos[0];
     if (figurante) posicionar(figurante, lugar.id, 0.28);
   }
-  for (const vizinho of VIZINHOS[rua.estilo ?? 'rua']) posicionar(vizinho.codigo, vizinho.perto, vizinho.fracao);
+  for (const vizinho of vizinhos) posicionar(vizinho.codigo, vizinho.perto, vizinho.fracao);
   return moradores.sort((a, b) => a.x - b.x);
 }
 
@@ -70,6 +84,10 @@ const FALAS: Record<string, Record<Hora, string>> = {
   entrevistador: { manha: 'Great ideas!', tarde: "Let's talk!", entardecer: 'Big pitch today!', noite: 'One more draft...' },
   enfermeira: { manha: 'Next, please!', tarde: 'Feeling better?', entardecer: 'Take care!', noite: 'Night shift!' },
   proprietario: { manha: 'Lovely view!', tarde: 'Come take a look!', entardecer: 'Still for rent!', noite: "I'll show you!" },
+  editora: { manha: 'Stop the press!', tarde: 'Any news?', entardecer: 'Deadline at six!', noite: "Tomorrow's edition!" },
+  presidente: { manha: 'Lovely morning!', tarde: 'Meeting at seven!', entardecer: 'Every vote counts!', noite: 'Good evening!' },
+  gerente: { manha: 'Stand-up in five!', tarde: "We're on track!", entardecer: 'Quick sync?', noite: 'Ship it tomorrow!' },
+  programadora: { manha: 'Guess the film!', tarde: 'Popcorn later?', entardecer: 'Doors open soon!', noite: 'Enjoy the show!' },
 };
 const FALA_PADRAO: Record<Hora, string> = { manha: 'Morning!', tarde: 'Hello!', entardecer: 'Good evening!', noite: 'Good night!' };
 

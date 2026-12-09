@@ -22,12 +22,18 @@ function criar<K extends keyof HTMLElementTagNameMap>(tag: K, classe: string, te
   return elemento;
 }
 
-/** A dica da abertura, que muda com a ajuda do nível (tradução escondida, Devagar travado até ouvir). */
-export function dicaDaAbertura(ajuda?: Pick<Ajuda, 'traducaoEscondida' | 'devagarSoDepoisDeOuvir'>): string {
+/**
+ * A dica da abertura, que muda com a ajuda do nível: tradução ao tocar (A2), escondida atrás do "ver tradução" (B1)
+ * ou só no resumo (B2), e o Devagar travado até ouvir.
+ */
+export function dicaDaAbertura(ajuda?: Pick<Ajuda, 'traducaoEscondida' | 'devagarSoDepoisDeOuvir' | 'traducaoSoNoResumo'>): string {
+  const devagar = ajuda?.devagarSoDepoisDeOuvir ? ' O Devagar libera depois de ouvir a fala uma vez.' : '';
+  if (ajuda?.traducaoSoNoResumo) {
+    return `Aqui é tudo em inglês: a tradução das falas fica guardada para o resumo, no fim. Toque no botão verde para ouvir de novo.${devagar}`;
+  }
   const traducao = ajuda?.traducaoEscondida
     ? 'A tradução fica guardada: toque em “ver tradução” só se precisar,'
     : 'Toque nas palavras sublinhadas para ver a tradução';
-  const devagar = ajuda?.devagarSoDepoisDeOuvir ? ' O Devagar libera depois de ouvir a fala uma vez.' : '';
   return `${traducao} e no botão verde para ouvir de novo.${devagar}`;
 }
 
@@ -49,8 +55,11 @@ export function montarCarimbo(correta: boolean): HTMLElement {
   return carimbo;
 }
 
-export function montarNarracao(texto: string): HTMLElement {
-  return criar('p', 'narracao', texto);
+/** A narração da história; com `emIngles` (B2, ADR 019) ela vem em inglês e ganha `lang="en"`. */
+export function montarNarracao(texto: string, emIngles = false): HTMLElement {
+  const narracao = criar('p', 'narracao', texto);
+  if (emIngles) narracao.lang = 'en';
+  return narracao;
 }
 
 export interface FalaMontada {
@@ -66,6 +75,8 @@ export interface OpcoesDaFala {
    * revela a frase inteira em português (e esconde de novo).
    */
   traducaoEscondida?: boolean;
+  /** Tradução só no resumo (B2, ADR 019): nem tradução ao tocar nem o botão "ver tradução" — a fala é só inglês. */
+  traducaoSoNoResumo?: boolean;
 }
 
 /** O botão "ver tradução" e a tradução da fala inteira, escondida até o aluno pedir. */
@@ -103,10 +114,11 @@ export function montarFala(fala: Fala, nomeDoFalante: string, lado: LadoDaFala, 
       texto.append(' ');
       posicao += 1;
     }
-    // Com a tradução escondida, o trecho só serve ao destaque da palavra dita: sem foco, sem tradução ao tocar.
-    const elementoDoTrecho = criar('span', opcoes.traducaoEscondida ? 'trecho trecho-sem-traducao' : 'trecho', trecho.en);
+    // Com a tradução escondida (ou só no resumo), o trecho só serve ao destaque da palavra dita: sem foco, sem tradução ao tocar.
+    const semTraducao = opcoes.traducaoEscondida || opcoes.traducaoSoNoResumo;
+    const elementoDoTrecho = criar('span', semTraducao ? 'trecho trecho-sem-traducao' : 'trecho', trecho.en);
     texto.append(elementoDoTrecho);
-    if (!opcoes.traducaoEscondida) {
+    if (!semTraducao) {
       elementoDoTrecho.dataset.traducao = trecho.pt;
       elementoDoTrecho.tabIndex = 0;
       const idDaTraducao = `traducao-${++contadorDeTraducao}`;
@@ -123,7 +135,7 @@ export function montarFala(fala: Fala, nomeDoFalante: string, lado: LadoDaFala, 
   botaoOuvir.setAttribute('aria-label', 'Ouvir de novo');
   botaoOuvir.innerHTML = ICONE_DE_SOM;
   balao.append(criar('span', 'fala-nome', nomeDoFalante), texto);
-  if (opcoes.traducaoEscondida) balao.append(montarTraducaoDaFala(fala));
+  if (opcoes.traducaoEscondida && !opcoes.traducaoSoNoResumo) balao.append(montarTraducaoDaFala(fala));
   elemento.append(balao, botaoOuvir);
   return {
     elemento,
@@ -150,9 +162,11 @@ export interface InteracaoMontada {
 /**
  * A ajuda do nível que muda a interação: com `perguntasEmIngles`, a pergunta, as opções da compreensão e a dica vêm
  * em inglês do servidor (aqui só ganham `lang="en"`, para o leitor de tela pronunciar certo); com
- * `escutaFraseInteira`, as opções da escuta são frases inteiras, uma por linha (`.opcoes-frases`).
+ * `escutaFraseInteira`, as opções da escuta são frases inteiras, uma por linha (`.opcoes-frases`); com
+ * `escutaFalaInteira` (B2), falas inteiras de até duas frases, uma por linha e quebrando linha (`.opcoes-falas`), e o
+ * botão diz "Ouvir a fala".
  */
-export type AjudaDaInteracao = Pick<Ajuda, 'perguntasEmIngles' | 'escutaFraseInteira'>;
+export type AjudaDaInteracao = Pick<Ajuda, 'perguntasEmIngles' | 'escutaFraseInteira' | 'escutaFalaInteira'>;
 
 export function montarInteracao(interacao: Interacao, aoMudarResposta: () => void, aoPedirAudio?: () => void, ajuda?: AjudaDaInteracao): InteracaoMontada {
   const elemento = criar('section', `interacao interacao-${interacao.tipo}`);
@@ -166,7 +180,7 @@ export function montarInteracao(interacao: Interacao, aoMudarResposta: () => voi
   if (interacao.tipo === 'escuta' && aoPedirAudio) {
     const botao = criar('button', 'botao-escutar');
     botao.type = 'button';
-    botao.innerHTML = `${ICONE_DE_SOM} Ouvir`;
+    botao.innerHTML = `${ICONE_DE_SOM} ${ajuda?.escutaFalaInteira ? 'Ouvir a fala' : 'Ouvir'}`;
     botao.addEventListener('click', aoPedirAudio);
     const linha = criar('div', 'escuta');
     linha.append(botao);
@@ -201,8 +215,9 @@ export function montarInteracao(interacao: Interacao, aoMudarResposta: () => voi
     };
   }
 
-  const frases = interacao.tipo === 'escuta' && ajuda?.escutaFraseInteira;
-  const opcoes = criar('div', `opcoes${frases ? ' opcoes-frases' : cabemEmTresColunas(interacao.opcoes) ? ' opcoes-tres' : ''}`);
+  const falas = interacao.tipo === 'escuta' && ajuda?.escutaFalaInteira;
+  const frases = interacao.tipo === 'escuta' && (ajuda?.escutaFraseInteira || falas);
+  const opcoes = criar('div', `opcoes${frases ? ' opcoes-frases' : cabemEmTresColunas(interacao.opcoes) ? ' opcoes-tres' : ''}${falas ? ' opcoes-falas' : ''}`);
   let escolhida = -1;
   const botoes = interacao.opcoes.map((texto, indice) => {
     // A letra (A, B, C…) é decorativa: o nome acessível do botão continua sendo só o texto da opção.

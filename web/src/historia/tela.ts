@@ -1,3 +1,4 @@
+import { ajudaCompleta } from '../api/ajuda';
 import { obterInicio, registrarTentativa } from '../api/cliente';
 import type { Ajuda, Emocao, Fala, Historia, RespostaEnviada } from '../api/tipos';
 import { rotuloDoDegrau } from '../util/degraus';
@@ -20,12 +21,11 @@ type EstadoDoRodape = 'neutro' | 'acertou' | 'errou';
 /** Cliques no botão principal logo depois de ele mudar de papel são ignorados (ex.: o 2º clique de um duplo clique em "Verificar" pularia o resultado). */
 const MS_DE_PROTECAO_DO_BOTAO = 350;
 
-/** A ajuda de sempre (A2): para uma história sem `ajuda` (resposta antiga), nada muda. */
-const AJUDA_COMPLETA: Ajuda = { perguntasEmIngles: false, traducaoEscondida: false, devagarSoDepoisDeOuvir: false, escutaFraseInteira: false };
-
 export interface OpcoesDaTela {
   /** Aberta pelo tema (não pelo Histórico): avisa antes de começar se a história já foi jogada. */
   avisarSeJaJogada?: boolean;
+  /** Embaralha as opções das interações (a página passa `Math.random`; sem ele, a ordem do conteúdo). */
+  sorteio?: () => number;
 }
 
 /** A tela de uma história: palco, histórico de falas e rodapé, conduzidos pelo motor. */
@@ -55,8 +55,11 @@ export class TelaDaHistoria {
   private readonly opcoes: OpcoesDaTela;
   private avisoAberto = false;
   private resumoAberto = false;
-  /** A ajuda do nível da história (ADR 018): tradução escondida, Devagar só depois de ouvir, escuta da frase inteira. */
-  private readonly ajuda: Ajuda;
+  /**
+   * A ajuda do nível da história (ADR 018 e 019): tradução escondida ou só no resumo, Devagar só depois de ouvir,
+   * escuta da frase ou da fala inteira, narração em inglês. Sem `ajuda` (resposta antiga), a ajuda de sempre (A2).
+   */
+  private readonly ajuda: Required<Ajuda>;
   private readonly botaoDevagar: HTMLButtonElement;
   /** Com `devagarSoDepoisDeOuvir`: o Devagar fica travado até a fala (ou o áudio da escuta) tocar uma vez. */
   private devagarTravado = false;
@@ -70,8 +73,8 @@ export class TelaDaHistoria {
     this.historia = historia;
     this.raiz = raiz;
     this.opcoes = opcoes;
-    this.ajuda = historia.ajuda ?? AJUDA_COMPLETA;
-    this.motor = new MotorDaHistoria(historia.conteudo);
+    this.ajuda = ajudaCompleta(historia.ajuda);
+    this.motor = new MotorDaHistoria(historia.conteudo, opcoes.sorteio);
     raiz.classList.add('tela-historia');
     raiz.innerHTML = `
       <header class="barra-superior">
@@ -172,7 +175,7 @@ export class TelaDaHistoria {
       return;
     }
     if (passo.tipo === 'narracao') {
-      this.adicionar(montarNarracao(passo.texto));
+      this.adicionar(montarNarracao(passo.texto, this.ajuda.narracaoEmIngles));
       this.definirRodape('neutro', 'Continuar', true);
       this.aoClicarNoPrincipal = () => this.proximo();
     } else if (passo.tipo === 'fala') {
@@ -190,7 +193,9 @@ export class TelaDaHistoria {
   private encenar(fala: Fala): Promise<void> {
     const participante = this.historia.personagens.find(p => p.codigo === fala.falante);
     const lado: LadoDaFala = participante?.protagonista ? 'esquerda' : 'direita';
-    const montada = montarFala(fala, participante?.nome ?? fala.falante, lado, { traducaoEscondida: this.ajuda.traducaoEscondida });
+    const montada = montarFala(fala, participante?.nome ?? fala.falante, lado, {
+      traducaoEscondida: this.ajuda.traducaoEscondida, traducaoSoNoResumo: this.ajuda.traducaoSoNoResumo,
+    });
     const dizer = () => this.falar(fala.falante, textoDaFala(fala), fala.emocao, montada.marcarPalavraDita);
     montada.botaoOuvir.addEventListener('click', () => void dizer());
     this.falaAtual?.classList.remove('fala-atual');
@@ -320,7 +325,7 @@ export class TelaDaHistoria {
     this.definirRodape('neutro', 'Salvando…', false);
     const respostas: RespostaEnviada[] = this.motor.respostas.map(resposta => ({
       indiceDoPasso: resposta.indiceDoPasso,
-      opcao: resposta.resposta.tipo === 'opcao' ? resposta.resposta.indice : null,
+      opcao: resposta.resposta.tipo === 'opcao' ? this.motor.indiceOriginal(resposta.indiceDoPasso, resposta.resposta.indice) : null,
       texto: resposta.resposta.tipo === 'texto' ? resposta.resposta.valor : null,
     }));
     const hora = formatarRelogio(new Date());

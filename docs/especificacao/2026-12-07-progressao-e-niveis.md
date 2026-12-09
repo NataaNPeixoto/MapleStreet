@@ -109,10 +109,28 @@ Uma nova parte do bairro, com 4 lugares e 3 degraus cada: **hotel/viagem**, **en
 | Escuta | 2–5 palavras | frase inteira | fala inteira |
 
 > Entrega 17: a ajuda vem do nível (colunas de `Niveis`) e vai ao front como `ajuda` no início e em cada história; o validador e o prompt usam a mesma regra (idioma das perguntas, escuta da frase inteira, quantidade de falas). A narração continua em português no B1. Ver [ADR 018](../decisoes/018-niveis-e-recuo-da-ajuda.md).
+>
+> Feito no backend na entrega 18: colunas `TraducaoSoNoResumo`, `EscutaFalaInteira` e `NarracaoEmIngles` (somam-se às do B1; o B2 liga todas), no `ajuda` do início e das histórias; o validador confere a escuta da fala inteira (o `audio` é o texto completo de uma fala anterior do mesmo falante) e a língua da narração (regra 18). Ver [ADR 019](../decisoes/019-b2-maple-heights.md).
 
-### 4.4 B2
+### 4.4 B2 — Maple Heights
 
-Esboço: outra parte da cidade, temas de opinião, trabalho e notícias. Detalhado depois do B1.
+Detalhado em 2026-12-09, depois do B1 (escolhas pelo recomendado, como no levantamento). A parte alta do bairro, com 4 lugares e 3 degraus cada, todos de **opinião, trabalho e notícias**: o aluno deixa de só resolver situações e passa a **argumentar, relatar e negociar**.
+
+| Lugar (código) | Elenco | 1 | 2 | 3 |
+|---|---|---|---|---|
+| **Redação do jornal** (`jornal`) | Lia, Theo, **Nora** (editora, *Heights Gazette*) | **Manchetes** — contar o que aconteceu; voz passiva (presente e passado) | **Entrevistar** — relatar o que alguém disse; *reported speech* | **Publicar** — revisar e decidir a matéria; *past perfect*, conectivos (*however, although*) |
+| **Associação de moradores** (`assembleia`) | Lia, Mrs. Carter, **Mr. Okafor** (presidente) | **Opinar** — dar e pedir opinião; *I'd say*, *agree/disagree* | **Argumentar** — defender uma proposta; 2º condicional, *unless* | **Chegar a um acordo** — ceder e decidir; *should have*, 3º condicional |
+| **Escritório** (`escritorio`) | Lia, Oliver, **Kenji** (gerente de projeto) | **Apresentar** — mostrar resultados; *present perfect continuous* | **Negociar** — prazo, salário, tarefas; *would rather*, pedidos indiretos | **Dar feedback** — elogiar e criticar com tato; modais no passado (*could have*, *might have*) |
+| **Cineclube** (`cineclube`) | Lia, Priya, **Ruby** (programadora do cineclube) | **Recomendar** — falar de filmes e livros; orações relativas | **Criticar** — adjetivos *-ed/-ing*, intensificadores | **Discutir o final** — deduzir; *must have*, *can't have* |
+
+- **Frases:** até **18 / 20 / 22** palavras nos degraus 1 / 2 / 3. **Falas por história:** de **12 a 18**.
+- **Narração em inglês** no B2 (no B1 ela ficou em português, ADR 018). O título da história continua em português (é o rótulo na rua e no Histórico).
+- **Ajuda** (tabela do §4.3): perguntas em inglês; **tradução só no resumo** (nenhum "ver tradução" na história; o resumo mostra as falas traduzidas); "Devagar" **só depois de ouvir** a fala uma vez; escuta da **fala inteira** (o áudio da escuta é uma fala completa anterior, com todas as frases). Dois campos novos no nível: `TraducaoSoNoResumo` e `EscutaFalaInteira`.
+- **Rua:** fachadas próprias (redação com letreiro do jornal, salão da associação, prédio de escritórios de vidro, cineclube com marquise de letras), estilo de rua próprio (`heights`: ladeira com vista, prédios mais altos e modernos). Interiores e cupons próprios ("Matéria publicada!", "Assembleia encerrada!", "Reunião encerrada!", "Sessão encerrada!").
+- **Subida B1 → B2:** o mesmo mecanismo do B1 (convite, mudança animada, seletor). Para o card do próximo nível continuar "em breve" depois do B2, entra no seed o **C1 — Maple Park**, sem lugares.
+- **Histórias-base 1301–1312**, uma por degrau, passando no validador com as regras do B2.
+
+> Feito no backend na entrega 18 ([ADR 019](../decisoes/019-b2-maple-heights.md), [plano](../planos/2026-12-09-entrega-18-b2.md) com o contrato da API): seed do B2 (regras, ajuda, 12–18 falas) e do C1 "Maple Park" sem lugares, temas 11–14, figurantes Nora (`editora`, `af_river`), Mr. Okafor (`presidente`, `bm_george`), Kenji (`gerente`, `am_echo`) e Ruby (`programadora`, `af_alloy`), degraus 31–42 e as 12 histórias-base, com narração em inglês e escuta da fala inteira. A narração em inglês virou a coluna `NarracaoEmIngles` (prompt e validador). Front a fazer.
 
 ## 5. Entregas
 
@@ -121,11 +139,11 @@ Esboço: outra parte da cidade, temas de opinião, trabalho e notícias. Detalha
 | 15 | **Degraus**: modelo, progresso e desbloqueio, meta no prompt e no validador, reserva por degrau, telas, 8 histórias-base | Concluir 2 histórias do degrau 1 do café abre o degrau 2, e a próxima história gerada segue a meta do degrau 2 |
 | 16 | **Mercado e Estação** no A2 — feita em 2026-12-08 (ver [ADR 017](../decisoes/017-degraus-dentro-dos-lugares.md), "Lugares do A2") | Os 6 lugares do A2 jogáveis, cada um com 3 degraus |
 | 17 | **B1**: subida de nível, Maple Avenue, regras do B1, recuo da ajuda — **backend feito em 2026-12-09** (ver [ADR 018](../decisoes/018-niveis-e-recuo-da-ajuda.md) e o [plano](../planos/2026-12-08-entrega-17-b1.md), com o contrato da API); front a fazer | Concluir o A2 leva ao B1, com perguntas em inglês e tradução escondida |
-| 18 | **B2** | Depois do B1 |
+| 18 | **B2** — Maple Heights (§4.4): 4 lugares, ajuda do B2 (tradução só no resumo, escuta da fala inteira, Devagar depois de ouvir), narração em inglês, C1 "em breve" — **feito em 2026-12-09** (backend e front; ver [ADR 019](../decisoes/019-b2-maple-heights.md) e o [plano](../planos/2026-12-09-entrega-18-b2.md), com o contrato da API) | Concluir o B1 leva ao B2, sem tradução na história e com a escuta de falas inteiras |
 
 ## 6. Testes
 
 - Domínio: regras de conclusão por degrau e por lugar; degrau atual; validador com o limite do degrau.
 - Aplicação: `ObterInicio` com degraus; `ObterProximaHistoria` por degrau; reserva descartando a história de degrau concluído; geração com a meta do degrau.
-- Infraestrutura: migration preservando as tentativas existentes no degrau 1; as 12 histórias-base passam no validador (18 desde a entrega 16).
+- Infraestrutura: migration preservando as tentativas existentes no degrau 1; as 12 histórias-base passam no validador (18 desde a entrega 16, 30 desde a 17, 42 desde a 18).
 - Front: marcadores de degrau no balcão, degrau na história, destaque de degrau concluído no resumo.

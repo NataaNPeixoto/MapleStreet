@@ -505,4 +505,94 @@ public class ValidadorDeHistoriaTestes
             Assert.Contains($"de {minimo} a {maximo}", Assert.Single(erros));
         }
     }
+
+    // Regras do B2 (entrega 18): narração em inglês e escuta da fala inteira. Os testes partem da base do café em
+    // inglês (as falas continuam 10, dentro do intervalo do B1).
+    private static readonly ContextoDaValidacao ContextoDoB2 = Contexto with { Regras = RegrasDoB1 with { EscutaFalaInteira = true, NarracaoEmIngles = true } };
+
+    private const string NarracaoEmIngles = "Lia has just moved to Maple Street. Today she walks into the corner café for the first time.";
+
+    /// A base do café em inglês, com a narração em inglês e a escuta da fala inteira do Marcus (passo 7, duas frases).
+    private static ConteudoDaHistoria BaseDoB2(string? audio = null, string? narracao = null)
+    {
+        var conteudo = BaseEmIngles();
+        var passos = conteudo.Passos.ToList();
+        passos[0] = new PassoDeNarracao(narracao ?? NarracaoEmIngles);
+        var fala = audio ?? "Try our cinnamon latte. It's very popular!";
+        passos[Escuta] = ((PassoDeEscuta)passos[Escuta]) with
+        {
+            Audio = fala,
+            Opcoes = [fala, "Try our chocolate milk. It's very cheap!", "Try our lemon tea. It's very good!"],
+            Correta = 0,
+        };
+        return conteudo with { Passos = passos };
+    }
+
+    [Fact]
+    public void Regra_9_no_B2_a_escuta_da_fala_inteira_passa()
+    {
+        Assert.Empty(Validar(BaseDoB2(), ContextoDoB2));
+    }
+
+    [Fact]
+    public void Regra_9_no_B2_uma_frase_so_de_uma_fala_de_duas_frases_reprova()
+    {
+        var erros = Validar(BaseDoB2(audio: "Try our cinnamon latte."), ContextoDoB2);
+
+        var erro = Assert.Single(erros);
+        Assert.StartsWith($"Passo {Escuta}:", erro);
+        Assert.Contains("fala inteira", erro);
+    }
+
+    [Fact]
+    public void Regra_9_no_B2_a_fala_inteira_precisa_ser_do_mesmo_falante()
+    {
+        // "Sounds great! One cinnamon latte, please." é da Lia, não do Marcus (o falante da escuta).
+        var conteudo = BaseDoB2();
+        var passos = conteudo.Passos.ToList();
+        passos.Insert(Escuta, Passo<PassoDeFala>(9));
+        var escuta = (PassoDeEscuta)passos[Escuta + 1] with
+        {
+            Audio = "Sounds great! One cinnamon latte, please.",
+            Opcoes = ["Sounds great! One cinnamon latte, please.", "Sounds good! One lemon tea, please.", "Not today, thanks."],
+        };
+        passos[Escuta + 1] = escuta;
+
+        var erros = Validar(conteudo with { Passos = passos }, ContextoDoB2);
+
+        Assert.Contains(erros, erro => erro.StartsWith($"Passo {Escuta + 1}:") && erro.Contains("'marcus'"));
+    }
+
+    [Fact]
+    public void Regra_18_no_B2_a_narracao_em_portugues_reprova()
+    {
+        var erros = Validar(BaseDoB2(narracao: Passo<PassoDeNarracao>(0).Texto), ContextoDoB2);
+
+        var erro = Assert.Single(erros);
+        Assert.StartsWith("Passo 0:", erro);
+        Assert.Contains("narração", erro);
+        Assert.Contains("em inglês", erro);
+    }
+
+    [Fact]
+    public void Regra_18_no_B2_a_narracao_em_ingles_com_you_mistura_o_aluno_com_a_personagem()
+    {
+        var erros = Validar(BaseDoB2(narracao: "You have just moved to Maple Street. Today you walk into the corner café with Lia."), ContextoDoB2);
+
+        var erro = Assert.Single(erros);
+        Assert.StartsWith("Passo 0:", erro);
+        Assert.Contains("terceira pessoa", erro);
+    }
+
+    [Fact]
+    public void Regra_18_no_A2_a_narracao_em_ingles_reprova()
+    {
+        var passos = Base.Passos.ToList();
+        passos[0] = new PassoDeNarracao(NarracaoEmIngles);
+
+        var erro = Assert.Single(Validar(Base with { Passos = passos }));
+
+        Assert.StartsWith("Passo 0:", erro);
+        Assert.Contains("em português", erro);
+    }
 }

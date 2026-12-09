@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { comporRua, MARGEM, objetosDaFrente, ordemDaRua, VAO } from './composicao';
+import { montarFundos } from './cena';
+import { comporRua, estiloDoNivel, MARGEM, objetosDaFrente, ordemDaRua, VAO } from './composicao';
 import { falaDoMorador, moradoresDaRua } from './moradores';
 import { predioDoTema, predioObra, temPredioProprio } from './predios';
 
@@ -186,6 +187,75 @@ describe('Maple Avenue (B1)', () => {
       expect(morador.x, codigo).toBeGreaterThanOrEqual(loja.x - 70);
       expect(morador.x, codigo).toBeLessThan(loja.x + loja.w);
       expect(falaDoMorador(codigo, 'manha')).not.toBe(falaDoMorador('alguem', 'manha'));
+    }
+  });
+});
+
+describe('Maple Heights (B2)', () => {
+  const QUATRO = ['jornal', 'assembleia', 'escritorio', 'cineclube'];
+  const heights = comporRua(QUATRO, { estado: 'obra', codigo: 'C1', bairro: 'Maple Park' }, 'heights');
+
+  it('o estilo vem do nível: A2 a rua, B1 a avenida, B2 a Heights', () => {
+    expect([estiloDoNivel('A2'), estiloDoNivel('B1'), estiloDoNivel('B2'), estiloDoNivel('C1')]).toEqual(['rua', 'avenida', 'heights', 'rua']);
+  });
+
+  it('as quatro fachadas têm desenho próprio: letreiro da Gazette, salão da associação, prédio de vidro e marquise de letras', () => {
+    for (const codigo of QUATRO) expect(temPredioProprio(codigo), codigo).toBe(true);
+    expect(predioDoTema('jornal').base).toContain('Gazette');
+    expect(predioDoTema('jornal').base).toContain('HEIGHTS');
+    expect(predioDoTema('assembleia').base).toContain("RESIDENTS' HALL");
+    expect(predioDoTema('assembleia').base).toContain('class="quadro-avisos"');
+    expect(predioDoTema('escritorio').base).toContain('HEIGHTS HUB');
+    expect(predioDoTema('escritorio').topo).toBeLessThan(predioDoTema('consulta').topo);
+    expect(predioDoTema('cineclube').base).toContain('THE LETTER');
+    expect(predioDoTema('cineclube').base).toContain('class="placa-cine"');
+    expect(predioDoTema('cineclube').luz).toContain('class="lampadas"');
+  });
+
+  it('as fachadas da Heights respeitam as 20 unidades de letra e abrem a porta (vão e claridade)', () => {
+    for (const codigo of QUATRO) {
+      const { base, luz } = predioDoTema(codigo);
+      for (const m of `${base}${luz}`.matchAll(/font-size="([\d.]+)"/g)) expect(Number(m[1]), codigo).toBeGreaterThanOrEqual(20);
+      expect(base, codigo).toContain('class="claridade"');
+      expect(base, codigo).toMatch(/class="porta(-desliza e)?"/);
+    }
+  });
+
+  it('a Heights usa casas modernas, guarda o lote do C1 em obra e tem torres e a vista da baía no fundo', () => {
+    expect(heights.estilo).toBe('heights');
+    const casa = heights.lugares.find(l => l.tipo === 'casa')!;
+    expect(casa.desenho.base).not.toContain('url(#ms-tijolos)');
+    expect(casa.desenho.base).not.toContain('url(#ms-ripas)');
+    const obra = heights.lugares.find(l => l.id === 'obra')!.desenho.base;
+    expect(obra).toContain('EM BREVE');
+    expect(obra).toContain('>C1<');
+    const fundos = montarFundos(1200, 'heights');
+    expect(fundos.distante).toContain('class="agua"');
+    expect(fundos.distante).toContain('class="cidade-baixa"');
+    expect(montarFundos(1200, 'avenida').distante).not.toContain('class="agua"');
+  });
+
+  it('na calçada da Heights, árvores novas em canteiros e bicicletários', () => {
+    const tipos = objetosDaFrente(heights).map(o => o.tipo);
+    expect(tipos).toContain('arvoreNova');
+    expect(tipos).toContain('bicicletario');
+    for (const tipo of ['arvore', 'banco', 'arvoreVerde', 'banca']) expect(tipos).not.toContain(tipo);
+  });
+
+  it('os figurantes ficam parados diante das próprias fachadas (a Mrs. Carter, vizinha, vai para a casa dela), com o Oliver, a Priya e o Theo', () => {
+    const moradores = moradoresDaRua(heights, {
+      jornal: ['lia', 'theo', 'editora'], assembleia: ['lia', 'presidente', 'chefe'],
+      escritorio: ['lia', 'oliver', 'gerente'], cineclube: ['lia', 'priya', 'programadora'],
+    });
+    const codigos = moradores.map(m => m.codigo);
+    expect(codigos).toEqual(expect.arrayContaining(['editora', 'presidente', 'gerente', 'programadora', 'chefe', 'oliver', 'priya', 'theo']));
+    expect(new Set(codigos).size).toBe(codigos.length);
+    for (const [codigo, lugar] of [['editora', 'jornal'], ['presidente', 'assembleia'], ['gerente', 'escritorio'], ['programadora', 'cineclube']]) {
+      const loja = heights.lugares.find(l => l.id === lugar)!;
+      const morador = moradores.find(m => m.codigo === codigo)!;
+      expect(morador.x, codigo).toBeGreaterThanOrEqual(loja.x - 70);
+      expect(morador.x, codigo).toBeLessThan(loja.x + loja.w);
+      expect(falaDoMorador(codigo, 'noite')).not.toBe(falaDoMorador('alguem', 'noite'));
     }
   });
 });

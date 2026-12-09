@@ -67,6 +67,20 @@ public sealed class PersonagemConfiguracao : IEntityTypeConfiguration<Personagem
                   JeitoDeFalar = "Perguntas de rotina, uma de cada vez: \"How long have you had...?\", \"On a scale of one to ten...\"; tranquiliza." },
             new { Id = 16, Codigo = "proprietario", Nome = "Mr. Russo", Voz = "am_liam", Figurante = true,
                   Personalidade = "Proprietário do prédio da Maple Avenue. Falante, orgulhoso do imóvel e cheio de regras.",
-                  JeitoDeFalar = "Elogia o apartamento sem parar (\"Trust me...\", \"You won't find a better place.\"); fala de regras com \"must\" e \"have to\"." });
+                  JeitoDeFalar = "Elogia o apartamento sem parar (\"Trust me...\", \"You won't find a better place.\"); fala de regras com \"must\" e \"have to\"." },
+            // Entrega 18: um figurante novo por lugar da Maple Heights. Restavam três vozes americanas utilizáveis
+            // (af_river, af_alloy, am_echo); o Mr. Okafor fica com uma britânica (bm_george), fonemizada em en-us (ADR 019).
+            new { Id = 17, Codigo = "editora", Nome = "Nora", Voz = "af_river", Figurante = true,
+                  Personalidade = "Editora da Heights Gazette há vinte anos. Rápida, exigente com os fatos e generosa com quem aprende.",
+                  JeitoDeFalar = "Frases curtas de redação: \"Who said that?\", \"Check it twice.\", \"We go to print at nine.\"; pede fontes e datas." },
+            new { Id = 18, Codigo = "presidente", Nome = "Mr. Okafor", Voz = "bm_george", Figurante = true,
+                  Personalidade = "Presidente da associação de moradores da Maple Heights. Diplomata, paciente e bem-humorado; morou anos em Londres.",
+                  JeitoDeFalar = "Conduz a reunião com cortesia: \"Let's hear both sides.\", \"Does anyone disagree?\"; resume o que cada um disse." },
+            new { Id = 19, Codigo = "gerente", Nome = "Kenji", Voz = "am_echo", Figurante = true,
+                  Personalidade = "Gerente de projeto da Heights Tower. Organizado, calmo e direto; gosta de números e de prazos cumpridos.",
+                  JeitoDeFalar = "Objetivo e educado: \"What's the status?\", \"Could you possibly...?\"; elogia antes de criticar." },
+            new { Id = 20, Codigo = "programadora", Nome = "Ruby", Voz = "af_alloy", Figurante = true,
+                  Personalidade = "Programadora do Heights Cinema Club. Apaixonada por cinema, entusiasmada e teimosa nas opiniões.",
+                  JeitoDeFalar = "Exagera de propósito (\"absolutely fascinating\", \"utterly brilliant\"); adora perguntar \"So, what did you think?\"." });
     }
 }

@@ -1,4 +1,5 @@
 import { CENARIOS_DA_AVENIDA } from './cenarios-avenida';
+import { CENARIOS_DA_HEIGHTS } from './cenarios-heights';
 import { DEFINICOES, SVG, ceuDaJanela, luminaria } from './pecas-do-palco';
 
 /**
@@ -247,6 +248,7 @@ export const CENARIOS: Readonly<Record<string, string>> = {
   mercado: MERCADO,
   estacao: ESTACAO,
   ...CENARIOS_DA_AVENIDA,
+  ...CENARIOS_DA_HEIGHTS,
 };
 
 /** O interior do tema, ou o de uma loja genérica quando o tema ainda não tem um (ex.: um tema de um nível futuro). */

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
 import type { Fala, Historia, Passo } from '../api/tipos';
-import { contarFalas, cupomDaLoja, graosDoCartao, itensDoCupom, montarResumo, palavrasParaLevar, textoDoAvanco, textoDoResumo, type DadosDoResumo } from './resumo';
+import { contarFalas, cupomDaLoja, falasTraduzidas, graosDoCartao, itensDoCupom, montarResumo, palavrasParaLevar, textoDoAvanco, textoDoResumo, type DadosDoResumo } from './resumo';
 
 const fala: Fala = { falante: 'marcus', emocao: 'feliz', trechos: [{ en: 'Hi!', pt: 'Oi!' }] };
 const passos: Passo[] = [
@@ -198,5 +198,47 @@ describe('cupom das lojas da Maple Avenue (B1)', () => {
     const resumo = montarResumo({ ...dados(), historia: historia('hotel', 'Hotel') });
     expect(resumo.querySelector('h1')!.textContent).toBe('Check-in feito!');
     expect(resumo.querySelector('.cupom-loja')!.textContent).toBe('Avenue Hotel');
+  });
+});
+
+describe('cupom das lojas da Maple Heights (B2)', () => {
+  it('redação, associação, escritório e cineclube têm nome, título e carimbo curtos próprios', () => {
+    expect(cupomDaLoja('jornal', 'Redação do jornal')).toEqual({ loja: 'Heights Gazette', titulo: ['Matéria', 'publicada!'], carimbo: 'CAPA' });
+    expect(cupomDaLoja('assembleia', 'Associação de moradores').titulo).toEqual(['Assembleia', 'encerrada!']);
+    expect(cupomDaLoja('escritorio', 'Escritório').titulo).toEqual(['Reunião', 'encerrada!']);
+    expect(cupomDaLoja('cineclube', 'Cineclube').titulo).toEqual(['Sessão', 'encerrada!']);
+    for (const codigo of ['jornal', 'assembleia', 'escritorio', 'cineclube']) expect(cupomDaLoja(codigo, '').carimbo.length, codigo).toBeLessThanOrEqual(5);
+  });
+});
+
+describe('tradução só no resumo (B2, ADR 019)', () => {
+  const doB2 = (): Historia => ({
+    ...historia('jornal', 'Redação do jornal'),
+    nivel: { codigo: 'B2', nome: 'Intermediário superior', bairro: 'Maple Heights' },
+    ajuda: {
+      perguntasEmIngles: true, traducaoEscondida: true, devagarSoDepoisDeOuvir: true, escutaFraseInteira: true,
+      traducaoSoNoResumo: true, escutaFalaInteira: true, narracaoEmIngles: true,
+    },
+  });
+
+  it('falasTraduzidas lista as falas ditas (inclusive as seguintes de "Sua vez" e "Completar") com o nome e a tradução', () => {
+    const falas = falasTraduzidas(doB2());
+    expect(falas).toHaveLength(3);
+    expect(falas[0]).toEqual({ nome: 'Marcus', protagonista: false, en: 'Hi!', pt: 'Oi!' });
+  });
+
+  it('o resumo do B2 mostra a conversa traduzida, em inglês e em português, com a língua marcada', () => {
+    const secao = montarResumo({ ...dados(), historia: doB2() }).querySelector<HTMLElement>('.conversa-traduzida')!;
+    expect(secao.getAttribute('aria-labelledby')).toBe('resumo-conversa');
+    expect(secao.querySelector('h2')!.textContent).toBe('A conversa traduzida');
+    const itens = [...secao.querySelectorAll('ol.conversa-falas > li')];
+    expect(itens).toHaveLength(3);
+    expect(itens[0].querySelector('.conversa-en')!.getAttribute('lang')).toBe('en');
+    expect(itens[0].querySelector('.conversa-pt')!.getAttribute('lang')).toBe('pt-BR');
+    expect(itens[0].textContent).toContain('Oi!');
+  });
+
+  it('no A2 e no B1 o resumo não traz a conversa traduzida', () => {
+    expect(montarResumo(dados()).querySelector('.conversa-traduzida')).toBeNull();
   });
 });

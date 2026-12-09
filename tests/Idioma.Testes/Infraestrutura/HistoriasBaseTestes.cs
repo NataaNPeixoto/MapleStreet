@@ -16,14 +16,21 @@ public class HistoriasBaseTestes
     private static readonly string[] Entrevista = ["lia", "marcus", "entrevistador"];
     private static readonly string[] Consulta = ["lia", "priya", "enfermeira"];
     private static readonly string[] Apartamento = ["lia", "oliver", "proprietario"];
+    private static readonly string[] Jornal = ["lia", "theo", "editora"];
+    private static readonly string[] Assembleia = ["lia", "chefe", "presidente"];
+    private static readonly string[] Escritorio = ["lia", "oliver", "gerente"];
+    private static readonly string[] Cineclube = ["lia", "priya", "programadora"];
 
     /// As regras do nível como no seed de `Niveis` (ADR 018): A2 = perguntas em português, escuta de um trecho, 8–14 falas;
-    /// B1 = perguntas em inglês, escuta da frase inteira, 10–16 falas.
+    /// B1 = perguntas em inglês, escuta da frase inteira, 10–16 falas; B2 (ADR 019) = o B1 com narração em inglês,
+    /// escuta da fala inteira e 12–18 falas.
     private static readonly RegrasDaHistoria A2 = RegrasDaHistoria.A2;
     private static readonly RegrasDaHistoria B1 = new(PerguntasEmIngles: true, EscutaFraseInteira: true, MinimoDeFalas: 10, MaximoDeFalas: 16);
+    private static readonly RegrasDaHistoria B2 = new(PerguntasEmIngles: true, EscutaFraseInteira: true, MinimoDeFalas: 12, MaximoDeFalas: 18,
+        EscutaFalaInteira: true, NarracaoEmIngles: true);
 
     /// Tema e degrau (só para a mensagem), JSON, participantes reais do tema (seed de `TemasPersonagens`),
-    /// o limite de palavras por frase do degrau (seed de `Degraus`: 10, 12 e 14 no A2; 14, 16 e 18 no B1) e as regras do nível.
+    /// o limite de palavras por frase do degrau (seed de `Degraus`: 10, 12 e 14 no A2; 14, 16 e 18 no B1; 18, 20 e 22 no B2) e as regras do nível.
     public static TheoryData<string, string, string[], int, RegrasDaHistoria> Historias => new()
     {
         { "cafe 1", HistoriaBaseDoCafe.Json, Cafe, 10, A2 },
@@ -56,6 +63,18 @@ public class HistoriasBaseTestes
         { "apartamento 1", HistoriaBaseDoApartamento.Json, Apartamento, 14, B1 },
         { "apartamento 2", HistoriaBaseDoApartamentoDecidir.Json, Apartamento, 16, B1 },
         { "apartamento 3", HistoriaBaseDoApartamentoContrato.Json, Apartamento, 18, B1 },
+        { "jornal 1", HistoriaBaseDoJornal.Json, Jornal, 18, B2 },
+        { "jornal 2", HistoriaBaseDoJornalEntrevistar.Json, Jornal, 20, B2 },
+        { "jornal 3", HistoriaBaseDoJornalPublicar.Json, Jornal, 22, B2 },
+        { "assembleia 1", HistoriaBaseDaAssembleia.Json, Assembleia, 18, B2 },
+        { "assembleia 2", HistoriaBaseDaAssembleiaArgumentar.Json, Assembleia, 20, B2 },
+        { "assembleia 3", HistoriaBaseDaAssembleiaAcordo.Json, Assembleia, 22, B2 },
+        { "escritorio 1", HistoriaBaseDoEscritorio.Json, Escritorio, 18, B2 },
+        { "escritorio 2", HistoriaBaseDoEscritorioNegociar.Json, Escritorio, 20, B2 },
+        { "escritorio 3", HistoriaBaseDoEscritorioFeedback.Json, Escritorio, 22, B2 },
+        { "cineclube 1", HistoriaBaseDoCineclube.Json, Cineclube, 18, B2 },
+        { "cineclube 2", HistoriaBaseDoCineclubeCriticar.Json, Cineclube, 20, B2 },
+        { "cineclube 3", HistoriaBaseDoCineclubeFinal.Json, Cineclube, 22, B2 },
     };
 
     [Theory]
@@ -120,6 +139,10 @@ public class HistoriasBaseTestes
             HistoriaBaseDaEntrevista.Titulo, HistoriaBaseDaEntrevistaPerguntas.Titulo, HistoriaBaseDaEntrevistaProposta.Titulo,
             HistoriaBaseDaConsulta.Titulo, HistoriaBaseDaConsultaAcidente.Titulo, HistoriaBaseDaConsultaTratamento.Titulo,
             HistoriaBaseDoApartamento.Titulo, HistoriaBaseDoApartamentoDecidir.Titulo, HistoriaBaseDoApartamentoContrato.Titulo,
+            HistoriaBaseDoJornal.Titulo, HistoriaBaseDoJornalEntrevistar.Titulo, HistoriaBaseDoJornalPublicar.Titulo,
+            HistoriaBaseDaAssembleia.Titulo, HistoriaBaseDaAssembleiaArgumentar.Titulo, HistoriaBaseDaAssembleiaAcordo.Titulo,
+            HistoriaBaseDoEscritorio.Titulo, HistoriaBaseDoEscritorioNegociar.Titulo, HistoriaBaseDoEscritorioFeedback.Titulo,
+            HistoriaBaseDoCineclube.Titulo, HistoriaBaseDoCineclubeCriticar.Titulo, HistoriaBaseDoCineclubeFinal.Titulo,
         ];
 
         Assert.Equal(titulos.Length, titulos.Distinct().Count());

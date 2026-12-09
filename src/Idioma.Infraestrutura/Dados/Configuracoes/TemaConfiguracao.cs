@@ -87,6 +87,35 @@ public sealed class TemaConfiguracao : IEntityTypeConfiguration<Tema>
                 Descricao = "Visitar, comparar e fechar o aluguel de um apartamento maior.",
                 Cenario = "Um prédio antigo e reformado na Maple Avenue. A Lia e o Oliver procuram um apartamento maior para dividir; "
                     + "Mr. Russo é o proprietário, orgulhoso do prédio e cheio de regras."
+            },
+            // Entrega 18 (spec 2026-12-07 §4.4): os quatro lugares do B2, na Maple Heights — opinião, trabalho e notícias.
+            new
+            {
+                Id = 11, NivelId = 3, Codigo = "jornal", Nome = "Redação do jornal", Ordem = 11,
+                Descricao = "Manchetes, entrevistas e o fechamento da edição na Heights Gazette.",
+                Cenario = "A redação da Heights Gazette, o jornal do bairro, na Maple Heights. A Lia faz o design das páginas e ajuda nas "
+                    + "matérias; o Theo, neto da Grace, escreve a coluna das crianças. Nora é a editora, exigente com os fatos."
+            },
+            new
+            {
+                Id = 12, NivelId = 3, Codigo = "assembleia", Nome = "Associação de moradores", Ordem = 12,
+                Descricao = "Opinar, argumentar e chegar a um acordo nas reuniões da associação.",
+                Cenario = "O salão da associação de moradores da Maple Heights, onde os vizinhos decidem o que fazer com a praça e as ruas. "
+                    + "A Mrs. Carter, ex-chefe da Lia, mora na Heights e tem opinião sobre tudo. Mr. Okafor é o presidente da associação."
+            },
+            new
+            {
+                Id = 13, NivelId = 3, Codigo = "escritorio", Nome = "Escritório", Ordem = 13,
+                Descricao = "Apresentar resultados, negociar prazos e dar feedback num escritório da Heights Tower.",
+                Cenario = "Um escritório de vidro na Heights Tower. A Lia e o Oliver tocam juntos um app de receitas (ela faz o design, ele as "
+                    + "receitas); Kenji é o gerente de projeto que acompanha prazos, números e lançamentos."
+            },
+            new
+            {
+                Id = 14, NivelId = 3, Codigo = "cineclube", Nome = "Cineclube", Ordem = 14,
+                Descricao = "Recomendar, criticar e discutir finais de filmes no cineclube da Maple Heights.",
+                Cenario = "O Heights Cinema Club, um cinema de rua com marquise de letras na Maple Heights. A Lia e a Priya, cinéfila nas "
+                    + "folgas da residência, vão às sessões de sexta; Ruby é a programadora que escolhe os filmes e adora uma discussão."
             });
     }
 }

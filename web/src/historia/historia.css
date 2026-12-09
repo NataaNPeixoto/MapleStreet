@@ -254,6 +254,74 @@ html[data-hora="entardecer"] .estrelas-janela { opacity: .3; }
 .palco-apartamento .peca-lampada { left: 52%; top: 0; width: min(6cqw, 11cqh); }
 .cenario-caixas { right: 0; width: 38%; height: min(22cqh, 10cqw); z-index: 2; }
 
+/* ---------- Maple Heights (B2): interiores em cenarios-heights.ts ---------- */
+
+/* jornal: a redação — parede verde-clara, piso de tacos escuros; janelão, mural de capas, relógio do fechamento e
+   pilhas de jornal; a mesa da editora só na frente da ponta */
+.palco-jornal { background: #E6EADF; }
+.palco-jornal .interior { background: linear-gradient(#E6EADF 0 64%, #2F4A3F 64% 66%, #7A5A40 66% 100%); }
+.palco-jornal .peca-janelao { left: 3cqw; top: 7cqh; width: min(32cqw, 58cqh); }
+.palco-jornal .peca-mural-capas { right: 4cqw; top: 8cqh; width: min(24cqw, 42cqh); }
+.palco-jornal .peca-relogio-fechamento { left: 47%; top: 9cqh; width: min(9cqw, 17cqh); }
+.palco-jornal .peca-pilhas { left: 37%; bottom: 33cqh; width: min(11cqw, 20cqh); }
+.palco-jornal .peca-luminaria-1 { left: 30%; }
+.palco-jornal .peca-luminaria-2 { left: 62%; }
+.cenario-mesa-redacao { right: 0; width: 34%; height: min(20cqh, 9cqw); z-index: 2; }
+.cenario-redacao-itens { left: 6%; width: min(14cqw, 24cqh); }
+.palco-jornal .ator[data-lugar="ponta"] { bottom: min(8cqh, 3.6cqw); }
+.palco-jornal .ator[data-lugar="meio"] { z-index: 3; }
+
+/* assembleia: o salão — parede creme com lambri azul, piso de madeira; janela em arco, bandeirolas, quadro de
+   avisos e bandeira da associação; a mesa da diretoria só na frente da ponta */
+.palco-assembleia { background: #F4EBD8; }
+.palco-assembleia .interior {
+  background:
+    linear-gradient(transparent 0 46%, #2F4A62 46% 64%, #E2B64C 64% 65%, #1F3448 65% 66%, transparent 66%),
+    repeating-linear-gradient(90deg, #B8875A 0 46px, #A87A50 46px 48px) bottom / 100% 34% no-repeat,
+    #F4EBD8;
+}
+.palco-assembleia .peca-janela-arco { left: 4cqw; top: 5cqh; width: min(16cqw, 36cqh); }
+.palco-assembleia .peca-bandeirolas { left: 22%; top: 3cqh; width: 56%; height: 9cqh; }
+.palco-assembleia .peca-bandeirolas svg { width: 100%; height: 100%; }
+.palco-assembleia .peca-avisos { right: 5cqw; top: 10cqh; width: min(18cqw, 32cqh); }
+.palco-assembleia .peca-bandeira-salao { left: 26%; top: 12cqh; width: min(6cqw, 11cqh); }
+.palco-assembleia .peca-luminaria-1 { left: 52%; }
+.cenario-mesa-diretoria { right: 0; width: 34%; height: min(20cqh, 9cqw); z-index: 2; }
+.cenario-diretoria-itens { left: 6%; width: min(14cqw, 24cqh); }
+.palco-assembleia .ator[data-lugar="ponta"] { bottom: min(8cqh, 3.6cqw); }
+.palco-assembleia .ator[data-lugar="meio"] { z-index: 3; }
+
+/* escritorio: a sala de reunião envidraçada — parede de vidro com a vista, quadro branco com o gráfico, tela com as
+   barras e planta; a mesa de vidro comprida na frente de todos */
+.palco-escritorio { background: #EEF1F4; }
+.palco-escritorio .interior { background: linear-gradient(#EEF1F4 0 64%, #2E3440 64% 66%, #B9C0C8 66% 100%); }
+.palco-escritorio .peca-parede-vidro { left: 2cqw; top: 5cqh; width: min(38cqw, 66cqh); }
+.palco-escritorio .peca-quadro-branco { right: 4cqw; top: 8cqh; width: min(22cqw, 40cqh); }
+.palco-escritorio .peca-tela-reuniao { left: 49%; top: 10cqh; width: min(14cqw, 26cqh); }
+.palco-escritorio .peca-planta { right: 27cqw; top: 26cqh; width: min(7cqw, 13cqh); }
+.palco-escritorio .peca-luminaria-1 { left: 30%; }
+.palco-escritorio .peca-luminaria-2 { left: 66%; }
+.cenario-mesa-vidro { left: 5%; width: 90%; height: min(15cqh, 7cqw); z-index: 4; }
+.cenario-mesa-vidro-itens { left: 32%; width: min(26cqw, 44cqh); }
+
+/* cineclube: a sala — parede vinho escura, carpete; a tela entre as cortinas com o facho do projetor, arandelas e a
+   janelinha alta; a fileira de poltronas na frente de todos */
+.palco-cineclube { background: #3A1A22; }
+.palco-cineclube .interior {
+  background:
+    linear-gradient(transparent 0 64%, #E2B64C 64% 65%, transparent 65%),
+    repeating-linear-gradient(45deg, #4A1E28 0 10px, #54222D 10px 20px) bottom / 100% 35% no-repeat,
+    linear-gradient(#4A1E28, #5A2430 64%);
+}
+.palco-cineclube .peca-tela { left: 50%; translate: -50% 0; top: 3cqh; width: min(46cqw, 82cqh); }
+.palco-cineclube .peca-facho { right: 0; top: 2cqh; width: 30cqw; height: 22cqh; }
+.palco-cineclube .peca-facho svg { width: 100%; height: 100%; }
+.palco-cineclube .peca-janelinha { left: 3cqw; top: 6cqh; width: min(9cqw, 17cqh); }
+.palco .peca-arandela { top: 24cqh; width: min(4cqw, 8cqh); }
+.palco-cineclube .peca-arandela-1 { left: 6cqw; }
+.palco-cineclube .peca-arandela-2 { right: 6cqw; }
+.cenario-poltronas { left: 2%; width: 96%; height: min(15cqh, 7cqw); z-index: 4; }
+
 /* loja genérica (tema futuro sem interior próprio) */
 .palco-generico .interior { background: linear-gradient(#F1E4D0 0 64%, #8C6A4F 64% 66%, #C9AE8C 66% 100%); }
 .palco-generico .peca-janela { left: 4cqw; top: 9cqh; width: min(30cqw, 56cqh); }
@@ -340,6 +408,10 @@ html[data-hora="noite"] .fala-atual .fala-balao { box-shadow: 0 3px 0 #0B0820, 0
 /* Escuta da frase inteira (B1): frases mais longas, sempre uma por linha, com a letra no alto da frase */
 .opcoes-frases .opcao { align-items: flex-start; font-size: 16px; line-height: 1.35; padding-block: 11px; }
 .opcoes-frases .opcao-letra { margin-top: 1px; }
+/* escuta da fala inteira (B2): falas de até duas frases, uma por linha, quebrando linha sem estourar a caixa no celular */
+.opcoes-falas .opcao { font-size: 15.5px; }
+.opcoes-falas .opcao-letra { flex: none; }
+.opcoes-falas .opcao-texto { min-width: 0; overflow-wrap: anywhere; text-wrap: pretty; }
 .opcao {
   display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 9px 14px; text-align: left;
   border-radius: 18px 18px 18px 6px; border: 2px solid var(--linha); background: color-mix(in srgb, var(--cartao) 70%, var(--pagina));
@@ -525,6 +597,15 @@ html[data-hora="noite"] .resumo-cabeca h1 em, html[data-hora="entardecer"] .resu
 .palavra span { flex: 0 1 46%; color: var(--suave); font-size: 14px; text-align: right; }
 .palavra.revisar { border-style: dashed; border-color: var(--erro); }
 .palavra.revisar em { display: block; font-style: normal; color: var(--erro); font-weight: 800; }
+/* a conversa traduzida (B2, tradução só no resumo): cada fala em inglês e, logo abaixo, em português */
+.conversa-traduzida h2 { margin: 0 0 4px; font-family: var(--f-titulo); font-size: 22px; color: var(--ceu-texto); }
+.conversa-traduzida-dica { margin: 0 0 12px; font-size: 14.5px; line-height: 1.45; color: var(--ceu-texto-suave); max-width: 60ch; }
+.conversa-falas { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.conversa-fala { padding: 10px 16px 12px; border-radius: 16px; background: var(--cartao); border: 2px solid var(--linha); border-left: 6px solid #2F7A6A; min-width: 0; }
+.conversa-fala.protagonista { border-left-color: #E2A72E; }
+.conversa-nome { display: block; font-size: 11.5px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: var(--suave); }
+.conversa-en { margin: 2px 0 0; font-family: var(--f-titulo); font-size: 18px; line-height: 1.35; overflow-wrap: break-word; }
+.conversa-pt { margin: 4px 0 0; font-size: 15px; line-height: 1.4; color: var(--suave); overflow-wrap: break-word; }
 .resumo-nada { margin: 0; padding: 12px 16px; border-radius: 16px; background: var(--cartao); color: var(--suave); }
 .resumo-falha {
   display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; padding: 12px 14px; border-radius: 14px;
@@ -562,6 +643,8 @@ html[data-hora="noite"] .resumo-cabeca h1 em, html[data-hora="entardecer"] .resu
   .resumo-dupla { grid-column: 1; grid-row: 3; height: 170px; }
   .cupom { grid-column: 2; grid-row: 2 / 5; margin-top: 10px; }
   .levar { grid-column: 1; grid-row: 4; }
+  /* uma coluna só: a conversa se lê de cima para baixo, na ordem em que foi dita */
+  .conversa-traduzida { grid-column: 1 / -1; grid-row: 5; max-width: 820px; }
 }
 
 /* ---------- celular deitado (paisagem com pouca altura): palco à esquerda; conversa e bandeja à direita ---------- */
@@ -613,6 +696,7 @@ html[data-hora="noite"] .resumo-cabeca h1 em, html[data-hora="entardecer"] .resu
   .resumo-dupla { display: none; }
   .cupom { grid-column: 2; grid-row: 3; }
   .levar { grid-column: 1; grid-row: 3; }
+  .conversa-traduzida { grid-column: 1 / -1; grid-row: 4; }
 }
 
 @media (prefers-reduced-motion: reduce) {

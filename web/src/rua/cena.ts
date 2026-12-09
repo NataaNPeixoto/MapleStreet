@@ -1,5 +1,5 @@
 import { PLACA_DA_RUA } from '../visual/marca';
-import { objetosDaFrente, type LugarNaRua, type Rua, type TipoDeObjeto } from './composicao';
+import { objetosDaFrente, type EstiloDaRua, type LugarNaRua, type Rua, type TipoDeObjeto } from './composicao';
 import { montarMoradores, type MoradorNaRua } from './moradores';
 import {
   alvoParaCentralizar, deveConsumirRoda, escalaDaCena, limitarRolagem, maximoDaRolagem, passoDaSeta, setasVisiveis,
@@ -54,14 +54,33 @@ function sorteio(semente: number): () => number {
   return () => (s = (s * 16807) % 2147483647) / 2147483647;
 }
 
-/** Prédios do fundo (silhuetas com janelas) e a serra distante com torres; `alto` (a avenida) sobe os prédios do fundo. */
-export function montarFundos(largura: number, alto = false): { distante: string; fundo: string } {
+/**
+ * Prédios do fundo (silhuetas com janelas) e a serra distante com torres, pelo estilo do bairro: na `avenida` os
+ * prédios do fundo sobem; na `heights` o fundo vira torres de vidro estreitas (janelas em faixas, algumas antenas) e
+ * a vista distante desce do morro até a baía, com a ponte da Heights e a cidade baixa do outro lado.
+ */
+export function montarFundos(largura: number, estilo: EstiloDaRua = 'rua'): { distante: string; fundo: string } {
   const aleatorio = sorteio(7);
+  const heights = estilo === 'heights';
   let fundo = '';
   let x0 = -40;
   while (x0 < largura + 200) {
+    if (heights) {
+      const w = 90 + aleatorio() * 90;
+      const h = 440 + aleatorio() * 180;
+      const topo = 560 - h;
+      fundo += `<rect class="f-predio" x="${x0.toFixed(0)}" y="${topo.toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}"/>`;
+      if (aleatorio() > 0.55) fundo += `<rect class="f-predio" x="${(x0 + w / 2 - 2).toFixed(0)}" y="${(topo - 60).toFixed(0)}" width="4" height="60"/>`;
+      else fundo += `<path class="f-predio" d="M${x0.toFixed(0)} ${topo.toFixed(0)}l${(w / 2).toFixed(0)} -36l${(w / 2).toFixed(0)} 36z"/>`;
+      for (let yy = topo + 22; yy < 530; yy += 30) {
+        fundo += `<rect class="f-janela${aleatorio() > 0.5 ? ' apagada' : ''}" x="${(x0 + 12).toFixed(0)}" y="${yy.toFixed(0)}" width="${(w - 24).toFixed(0)}" height="10"/>`;
+      }
+      // vãos largos entre as torres: a vista da baía aparece entre elas
+      x0 += w + 70 + aleatorio() * 110;
+      continue;
+    }
     const w = 110 + aleatorio() * 120;
-    const h = alto ? 400 + aleatorio() * 150 : 300 + aleatorio() * 220;
+    const h = estilo === 'avenida' ? 400 + aleatorio() * 150 : 300 + aleatorio() * 220;
     fundo += `<rect class="f-predio" x="${x0.toFixed(0)}" y="${(560 - h).toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}"/>`;
     if (aleatorio() > 0.6) fundo += `<rect class="f-predio" x="${(x0 + w * 0.3).toFixed(0)}" y="${(560 - h - 40).toFixed(0)}" width="${(w * 0.2).toFixed(0)}" height="40"/>`;
     for (let yy = 560 - h + 26; yy < 520; yy += 44) {
@@ -71,6 +90,11 @@ export function montarFundos(largura: number, alto = false): { distante: string;
     }
     x0 += w + 6 + aleatorio() * 30;
   }
+  return { distante: heights ? montarVistaDaBaia(largura) : montarSerra(largura), fundo: `<svg viewBox="0 0 ${largura} 560" preserveAspectRatio="xMinYMax slice" aria-hidden="true">${fundo}</svg>` };
+}
+
+/** A serra distante com torres (Maple Street e Maple Avenue). */
+function montarSerra(largura: number): string {
   let d = 'M0 400';
   for (let i = 0; i <= largura; i += 60) d += `L${i} ${(300 + Math.sin(i / 260) * 60 + Math.sin(i / 90) * 20 - (i % 420 < 60 ? 90 : 0)).toFixed(0)}`;
   d += `L${largura} 400z`;
@@ -78,10 +102,31 @@ export function montarFundos(largura: number, alto = false): { distante: string;
     const tx = Math.round(largura * f);
     return `<path d="M${tx} 400V150l18-60 18 60v250z"/><path d="M${tx + 300} 400V230h40v-30h30v200z"/>`;
   }).join('');
-  return {
-    distante: `<svg viewBox="0 0 ${largura} 400" preserveAspectRatio="xMinYMax slice" aria-hidden="true"><path d="${d}"/>${torres}<path d="M0 400h${largura}v-40H0z"/></svg>`,
-    fundo: `<svg viewBox="0 0 ${largura} 560" preserveAspectRatio="xMinYMax slice" aria-hidden="true">${fundo}</svg>`,
-  };
+  return `<svg viewBox="0 0 ${largura} 400" preserveAspectRatio="xMinYMax slice" aria-hidden="true"><path d="${d}"/>${torres}<path d="M0 400h${largura}v-40H0z"/></svg>`;
+}
+
+/**
+ * A vista da Maple Heights: a encosta desce em ondas até a baía (faixa de água), com a ponte pênsil de duas torres e
+ * a cidade baixa — prédios miúdos — na outra margem. Tudo silhueta, na cor do distante da hora.
+ */
+function montarVistaDaBaia(largura: number): string {
+  let encosta = 'M0 400';
+  for (let i = 0; i <= largura; i += 60) encosta += `L${i} ${(330 + Math.sin(i / 180) * 22 + Math.sin(i / 70) * 8).toFixed(0)}`;
+  encosta += `L${largura} 400z`;
+  const aleatorio = sorteio(11);
+  let cidade = '';
+  for (let x = 0; x < largura; x += 26 + aleatorio() * 30) cidade += `<rect x="${x.toFixed(0)}" y="${(250 - aleatorio() * 70).toFixed(0)}" width="${(18 + aleatorio() * 16).toFixed(0)}" height="100"/>`;
+  const pontes = [0.18, 0.62].map(f => {
+    const px = Math.round(largura * f);
+    const vao = 520;
+    const cabo = (a: number, b: number) => `<path d="M${a} 150Q${(a + b) / 2} 250 ${b} 150v6Q${(a + b) / 2} 256 ${a} 156z"/>`;
+    return `<path d="M${px - 140} 272h${vao + 280}v10h-${vao + 280}z"/>
+      <path d="M${px} 290V140h10v-8h14v8h10v150z"/><path d="M${px + vao} 290V140h10v-8h14v8h10v150z"/>
+      ${cabo(px + 17, px + vao + 17)}<path d="M${px - 140} 272Q${px - 60} 230 ${px + 17} 150v8Q${px - 56} 236 ${px - 140} 278z"/><path d="M${px + vao + 17} 150Q${px + vao + 94} 230 ${px + vao + 174} 272v6Q${px + vao + 90} 236 ${px + vao + 17} 158z"/>
+      ${Array.from({ length: 12 }, (_, k) => { const x = px + 17 + ((k + 1) * vao) / 13; const t = (k + 1) / 13; const y = 150 + 200 * t * (1 - t); return `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="2" height="${(272 - y).toFixed(0)}"/>`; }).join('')}`;
+  }).join('');
+  return `<svg viewBox="0 0 ${largura} 400" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
+    <g class="cidade-baixa">${cidade}</g><rect class="agua" x="0" y="282" width="${largura}" height="60"/>${pontes}<path d="${encosta}"/></svg>`;
 }
 
 const OBJETOS: Readonly<Record<TipoDeObjeto, string>> = {
@@ -102,6 +147,12 @@ const OBJETOS: Readonly<Record<TipoDeObjeto, string>> = {
     ${[[30, '#F7F1DC'], [62, '#E8A42A'], [94, '#F7F1DC'], [126, '#5B8FD9']].map(([x, cor]) => `<rect x="${x}" y="106" width="26" height="26" fill="${cor}"/><path d="M${Number(x) + 4} ${116}h18M${Number(x) + 4} ${122}h12" stroke="#2A1F17" stroke-opacity=".45" stroke-width="2.5"/>`).join('')}
     <rect x="16" y="138" width="148" height="10" fill="#1F5A47"/><path d="M24 156h132M24 168h132" stroke="#1F5A47" stroke-width="3"/>
     <rect x="12" y="180" width="156" height="10" rx="2" fill="#2A1F17"/></svg>`,
+  arvoreNova: `<svg viewBox="0 0 200 420"><rect x="94" y="220" width="12" height="160" fill="#6B4A32"/><path d="M100 300l-30-40M100 270l26-34" stroke="#6B4A32" stroke-width="8" stroke-linecap="round"/>
+    <g class="folhas"><ellipse cx="100" cy="160" rx="66" ry="104" fill="#6FA055"/><ellipse cx="80" cy="190" rx="40" ry="60" fill="#5E8C4A"/><ellipse cx="124" cy="130" rx="36" ry="54" fill="#86B866"/></g>
+    <rect x="40" y="372" width="120" height="48" rx="3" fill="#9AA0A8"/><rect x="40" y="372" width="120" height="10" fill="#B9BEC5"/><rect x="52" y="382" width="96" height="8" fill="#5A3A24" opacity=".6"/></svg>`,
+  bicicletario: `<svg viewBox="0 0 220 120"><path d="M20 120V60a30 30 0 0 1 60 0v60M100 120V60a30 30 0 0 1 60 0v60" fill="none" stroke="#3A3F47" stroke-width="8"/>
+    <g fill="none" stroke="#2F6FBF" stroke-width="6"><circle cx="60" cy="88" r="28"/><circle cx="160" cy="88" r="28"/><path d="M60 88l34-44h46l20 44M94 44l18 44h-52M134 44l-4-16h-14M160 88l-14-60h18"/></g>
+    <circle cx="60" cy="88" r="4" fill="#2E3440"/><circle cx="160" cy="88" r="4" fill="#2E3440"/></svg>`,
 };
 
 function montarFrente(rua: Rua): string {
@@ -125,7 +176,7 @@ function montarLugar(lugar: LugarNaRua, opcoes: OpcoesDaCena): string {
 
 /** O HTML da cena inteira. `moradores` vêm de `moradoresDaRua`. */
 export function montarCena(rua: Rua, moradores: MoradorNaRua[], opcoes: OpcoesDaCena): string {
-  const { distante, fundo } = montarFundos(rua.largura, rua.estilo === 'avenida');
+  const { distante, fundo } = montarFundos(rua.largura, rua.estilo);
   const nome = opcoes.nomeDaRua ?? 'A Maple Street';
   const rolagem = opcoes.interativa
     ? `<div class="rolagem" tabindex="0" role="region" aria-label="${nome}. Role para os lados para ver todos os lugares.">`

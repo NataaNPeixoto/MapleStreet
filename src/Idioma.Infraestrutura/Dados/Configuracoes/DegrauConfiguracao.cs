@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Idioma.Infraestrutura.Dados.Configuracoes;
 
-/// Os 3 degraus de cada lugar do A2 (spec 2026-12-07 §2.3 e, para mercado e estação, §3) e do B1 (§4.2, entrega 17). O degrau 1 dos 4
+/// Os 3 degraus de cada lugar do A2 (spec 2026-12-07 §2.3 e, para mercado e estação, §3) do B1 (§4.2, entrega 17) e do B2 (§4.4, entrega 18). O degrau 1 dos 4
 /// primeiros lugares herdou o conteúdo que o tema tinha até a entrega 14 (situações e vocabulário), enxugado para o foco do degrau.
 public sealed class DegrauConfiguracao : IEntityTypeConfiguration<Degrau>
 {
@@ -194,10 +194,75 @@ public sealed class DegrauConfiguracao : IEntityTypeConfiguration<Degrau>
                 + "have pets\"); condicionais do 1º tipo (\"If you pay late, there will be a fee\") e do 2º tipo (\"If we had a "
                 + "dog, we'd need a yard\"); will.",
                 "ler as regras do contrato\nperguntar sobre animais de estimação\nnegociar o depósito\ncombinar a data da mudança\nperguntar o que acontece se atrasar o aluguel",
-                "lease\ndeposit\nsign\nmust\nhave to\ncan't\nfee\nif you pay late\npets\nmove in", maximo: 18));
+                "lease\ndeposit\nsign\nmust\nhave to\ncan't\nfee\nif you pay late\npets\nmove in", maximo: 18),
+            // Redação do jornal (B2, entrega 18: 18, 20 e 22 palavras por frase)
+            Novo(31, temaId: 11, ordem: 1, "Manchetes",
+                "Contar o que aconteceu para a matéria. Voz passiva no presente, no passado e contínua (\"The bridge was closed\", "
+                + "\"Nobody was hurt\", \"A new park is being built\", \"will be reopened\"); verbos de notícia (report, announce, confirm); "
+                + "manchetes curtas e fatos conferidos.",
+                "escrever a notícia de uma ponte fechada\nrelatar a inauguração de um parque\ncontar um pequeno incêndio no bairro\nescolher a manchete e a foto da capa\nconferir um fato antes de publicar",
+                "headline\nwas closed\nwas found\nis being built\nwill be reopened\nreported\nannounced\nconfirmed\nfront page\ncaption", maximo: 18),
+            Novo(32, temaId: 11, ordem: 2, "Entrevistar",
+                "Relatar o que alguém disse. Reported speech com mudança de tempo (\"He said that he had heard...\", \"She told me "
+                + "she would...\", \"I asked him whether...\"); perguntas indiretas; citações e fontes (\"on the record\", \"a quote\").",
+                "relatar à editora o que uma testemunha disse\nentrevistar o dono de uma loja nova\nconferir uma citação com o entrevistado\npreparar perguntas para uma entrevista\ncontar o que a prefeitura respondeu",
+                "said that\ntold me\nasked whether\nquote\nwitness\nclaimed\nexplained\non the record\nsource\ninterview", maximo: 20),
+            Novo(33, temaId: 11, ordem: 3, "Publicar",
+                "Revisar e decidir a matéria antes do fechamento. Past perfect (\"The repairs had already started\", \"By the time we "
+                + "arrived, they had left\"); conectivos (however, although, despite, therefore); ouvir os dois lados e cortar o texto.",
+                "decidir se a matéria sai hoje\ncorrigir um erro antes de imprimir\ncortar a matéria para caber na página\nconfirmar uma segunda fonte\nescolher entre duas manchetes",
+                "had already\nby the time\nhowever\nalthough\ndespite\ntherefore\ndeadline\nedit\nfact-check\npublish", maximo: 22),
+            // Associação de moradores
+            Novo(34, temaId: 12, ordem: 1, "Opinar",
+                "Dar e pedir opinião numa reunião. \"I'd say...\", \"As far as I'm concerned...\", \"In my view...\", agree/disagree "
+                + "(\"I completely agree\", \"I see your point, but...\"), \"What do you think about...?\"; justificar com because e since.",
+                "opinar sobre bancos novos na praça\ndiscutir o horário da coleta de lixo\nescolher a cor da fachada do prédio\npedir a opinião de um vizinho calado\nvotar a festa de fim de ano",
+                "I'd say\nas far as I'm concerned\nin my view\nagree\ndisagree\nI see your point\nproposal\nvote\nneighbors\nshade", maximo: 18),
+            Novo(35, temaId: 12, ordem: 2, "Argumentar",
+                "Defender uma proposta. Condicional do 2º tipo (\"If the street were closed, families could...\"), unless, as long as, "
+                + "provided that; antecipar objeções e responder com exemplos e números.",
+                "defender a rua só para pedestres no fim de semana\npropor uma horta comunitária\nargumentar a favor de mais iluminação\nresponder a uma objeção sobre o custo\nsugerir um mês de teste",
+                "if it were\nwould\ncould\nunless\nas long as\nprovided that\nconcern\ntrial\nsupport\ndelivery", maximo: 20),
+            Novo(36, temaId: 12, ordem: 3, "Chegar a um acordo",
+                "Ceder e decidir juntos. Should have (\"We should have asked everyone\"), condicional do 3º tipo (\"If we had voted first, "
+                + "it wouldn't have happened\"); compromise, meet halfway, fair enough; registrar a decisão.",
+                "chegar a um acordo depois de um teste que deu errado\nresolver uma briga sobre barulho\ndividir o custo de um conserto\nadmitir um erro da associação\nfechar a votação",
+                "should have\nif we had\nwould have\ncompromise\nmeet halfway\nfair enough\ncomplaints\nagreed\nin favor\nlive with", maximo: 22),
+            // Escritório
+            Novo(37, temaId: 13, ordem: 1, "Apresentar",
+                "Mostrar resultados numa reunião. Present perfect continuous (\"We've been testing the app since September\", "
+                + "\"Downloads have been growing\"); números, tendências e comparações (almost, about, twice as many).",
+                "apresentar os resultados do app ao gerente\nexplicar um gráfico de usuários\ncontar no que a equipe tem trabalhado\nmostrar um problema que vem acontecendo\nresumir o trimestre",
+                "have been working\nhave been growing\nsince\nso far\nusers\ndownloads\nfeature\nresults\ncrashing\nimpressive", maximo: 18),
+            Novo(38, temaId: 13, ordem: 2, "Negociar",
+                "Negociar prazo, tarefas ou salário. Would rather (\"I'd rather wait than...\"), pedidos indiretos e educados (\"I was "
+                + "wondering if...\", \"Would you mind if...?\", \"Could you possibly...?\"); propor e aceitar contrapropostas.",
+                "pedir mais uma semana de prazo\nnegociar quem fica com cada tarefa\npedir um aumento com educação\ntrocar o dia de uma reunião\naceitar uma contraproposta",
+                "would rather\nI was wondering if\nwould you mind\ncould you possibly\ndeadline\non time\nlaunch\nsplit the difference\ndeal\nupdate", maximo: 20),
+            Novo(39, temaId: 13, ordem: 3, "Dar feedback",
+                "Elogiar e criticar com tato. Modais no passado (\"could have been bigger\", \"might have been too light\", \"should have "
+                + "tested\"); suavizadores (a little, a bit, maybe); aceitar uma crítica e propor melhorias.",
+                "receber o feedback depois de um lançamento\ndar feedback a um colega com tato\nanalisar o que deu errado num projeto\nelogiar uma apresentação\nplanejar o que fazer diferente",
+                "could have\nmight have\nshould have\nfeedback\nreviews\nimprove\nfault\nhard on yourself\ntutorial\ngood job", maximo: 22),
+            // Cineclube
+            Novo(40, temaId: 14, ordem: 1, "Recomendar",
+                "Falar de filmes e livros e recomendar. Orações relativas (who, which, that, where, whose: \"a woman whose father "
+                + "disappears\", \"the film that won the prize\"); gêneros, enredo e atores.",
+                "escolher o filme do mês do cineclube\nrecomendar um livro a uma amiga\ndescrever o enredo sem contar o final\nfalar de um ator de que gosta\nmontar uma sessão dupla",
+                "who\nwhich\nthat\nwhere\nwhose\ncomedy\nplot\nprize\ndirector\nrecommend", maximo: 18),
+            Novo(41, temaId: 14, ordem: 2, "Criticar",
+                "Criticar o filme depois da sessão. Adjetivos em -ed e -ing (bored/boring, confused/confusing, disappointed/disappointing), "
+                + "intensificadores (absolutely, rather, quite, incredibly, a bit); concordar e discordar sobre gosto.",
+                "criticar o filme depois da sessão\ncomparar o livro com o filme\ndefender um filme de que ninguém gostou\nescrever uma crítica curta\nreclamar de um final apressado",
+                "bored\nboring\nconfused\nconfusing\ndisappointing\nfascinating\nexhausted\nabsolutely\nrather\nmoving", maximo: 20),
+            Novo(42, temaId: 14, ordem: 3, "Discutir o final",
+                "Deduzir o que aconteceu. Must have, can't have, might have e could have para o passado (\"It must have been the "
+                + "sister\", \"It can't have been him\"); pistas, teorias e finais abertos.",
+                "discutir o final de um filme de mistério\nexplicar uma cena confusa\ndescobrir quem é o culpado\ndefender uma teoria sobre o final\nimaginar o que aconteceu depois",
+                "must have\nmust have been\ncan't have been\nmight have\ncould have\nclue\nscene\ntheory\nhandwriting\nmystery", maximo: 22));
     }
 
-    /// Sem `maximo`, o limite do A2: 10, 12 e 14 palavras por frase nos degraus 1, 2 e 3. O B1 passa 14, 16 e 18.
+    /// Sem `maximo`, o limite do A2: 10, 12 e 14 palavras por frase nos degraus 1, 2 e 3. O B1 passa 14, 16 e 18; o B2, 18, 20 e 22.
     private static object Novo(int id, int temaId, int ordem, string nome, string meta, string situacoes, string vocabulario, int? maximo = null) => new
     {
         Id = id,

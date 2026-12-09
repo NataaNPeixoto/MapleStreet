@@ -1,7 +1,7 @@
 import type { ResultadoDoAvanco } from '../api/cliente';
 import type { DegrauDoTema, Inicio, NivelAvancado, NivelDoSeletor, ProximoNivel, TemaResumo } from '../api/tipos';
 import { CenaDaRua, montarCena, type RotuloDoLugar } from '../rua/cena';
-import { comporRua, type EstiloDaRua, type LoteDoFim, type LugarNaRua, type Rua } from '../rua/composicao';
+import { comporRua, estiloDoNivel, type EstiloDaRua, type LoteDoFim, type LugarNaRua, type Rua } from '../rua/composicao';
 import { doLugar, lojaDoTema } from '../rua/lojas';
 import { moradoresDaRua, VidaDosMoradores } from '../rua/moradores';
 import { montarDefinicoesDaRua } from '../rua/predios';
@@ -94,12 +94,22 @@ const SAUDACOES: Record<EstiloDaRua, Record<Hora, (nome: string) => string>> = {
     entardecer: nome => `O sol tá indo embora, ${nome}. <em>A marquise do hotel acendeu.</em>`,
     noite: nome => `Boa noite, ${nome}. <em>As janelas da avenida seguem acesas.</em>`,
   },
+  heights: {
+    manha: nome => `Bom dia, ${nome}! <em>A Gazette de hoje já chegou às bancas.</em>`,
+    tarde: nome => `Boa tarde, ${nome}. <em>Lá de cima dá pra ver a ponte inteira.</em>`,
+    entardecer: nome => `O sol tá indo embora, ${nome}. <em>A marquise do cineclube acendeu.</em>`,
+    noite: nome => `Boa noite, ${nome}. <em>A baía brilha lá embaixo.</em>`,
+  },
 };
 
-/** O bairro de cada nível: a Maple Avenue (B1) é a avenida; os demais, por enquanto, a rua de casinhas. */
-export function estiloDoNivel(codigo: string): EstiloDaRua {
-  return codigo === 'B1' ? 'avenida' : 'rua';
-}
+/** O bairro de cada nível (em `rua/composicao.ts`): A2 a rua, B1 a avenida, B2 a Heights. */
+export { estiloDoNivel };
+
+/** O que muda do outro lado da esquina, no convite de cada bairro novo (pelo código do nível). */
+const NOVIDADES_DO_BAIRRO: Readonly<Record<string, string>> = {
+  B1: 'perguntas em inglês e conversas mais longas',
+  B2: 'narração em inglês, a tradução só no resumo e conversas de opinião, trabalho e notícias',
+};
 
 /** O nome de usuário costuma vir em minúsculas ("natan"); na saudação ele aparece com a inicial maiúscula. */
 export function nomeParaSaudacao(nome: string): string {
@@ -293,7 +303,7 @@ export function montarConvite(proximo: ProximoNivel, nivel: Inicio['nivel']): st
           ${ICONE_DO_CAMINHAO}
           <small class="olho">Bairro novo · ${escaparHtml(proximo.codigo)} · ${escaparHtml(proximo.nome)}</small>
           <h2 id="convite-titulo">A ${escaparHtml(proximo.bairro)} abriu!</h2>
-          <p>Os ${nivel.totalDeTemas} lugares do ${escaparHtml(nivel.codigo)} estão concluídos. Do outro lado da esquina, perguntas em inglês e conversas mais longas — e a ${escaparHtml(nivel.bairro)} continua aqui para rever.</p>
+          <p>Os ${nivel.totalDeTemas} lugares do ${escaparHtml(nivel.codigo)} estão concluídos. Do outro lado da esquina, ${escaparHtml(NOVIDADES_DO_BAIRRO[proximo.codigo] ?? 'lugares novos e conversas mais difíceis')} — e a ${escaparHtml(nivel.bairro)} continua aqui para rever.</p>
           <div class="linha-acao">${montarBotaoDeMudar(proximo)}</div>
         </article>`;
 }
@@ -522,7 +532,7 @@ export function ligarTelaInicial(
     const resultado = await avancar();
     if (resultado.ok) {
       vida.parar();
-      await tocarMudanca(raiz, resultado.nivel, reduzido);
+      await tocarMudanca(raiz, resultado.nivel, reduzido, rua.estilo);
       aoMudar?.(resultado.nivel);
       return;
     }

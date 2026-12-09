@@ -31,6 +31,48 @@ public class MontadorDoPromptTestes
         Regras = new RegrasDaHistoria(PerguntasEmIngles: true, EscutaFraseInteira: true, MinimoDeFalas: 10, MaximoDeFalas: 16),
     };
 
+    /// O mesmo pedido com as regras do B2 (narração em inglês, escuta da fala inteira, 12 a 18 falas).
+    public static readonly PedidoDeGeracao PedidoDoB2 = Pedido with
+    {
+        Nivel = "B2",
+        Regras = new RegrasDaHistoria(PerguntasEmIngles: true, EscutaFraseInteira: true, MinimoDeFalas: 12, MaximoDeFalas: 18,
+            EscutaFalaInteira: true, NarracaoEmIngles: true),
+    };
+
+    [Fact]
+    public void No_B2_pede_narracao_em_ingles_escuta_da_fala_inteira_e_12_a_18_falas_com_o_exemplo_do_jornal()
+    {
+        var instrucao = MontadorDoPrompt.InstrucaoDoGerador(PedidoDoB2);
+
+        Assert.Contains("level B2", instrucao);
+        Assert.Contains("1 or 2 sentences in clear English", instrucao);
+        Assert.Contains("The narration is in clear, natural English", instrucao);
+        Assert.Contains("the WHOLE text of ONE earlier \"fala\"", instrucao);
+        Assert.Contains("Between 12 and 18 spoken lines", instrucao);
+        Assert.Contains("(16 steps, 13 spoken lines)", instrucao);
+        Assert.Contains("a question in simple English (\"pergunta\")", instrucao);
+        Assert.Contains("no \"you\" in the narration", instrucao);
+        Assert.Contains(HistoriaBaseDoJornal.Titulo, instrucao);
+        Assert.DoesNotContain("ONE WHOLE SENTENCE", instrucao);
+        Assert.DoesNotContain("in Brazilian Portuguese (max 300 characters)", instrucao);
+        Assert.DoesNotContain(HistoriaBaseDoHotel.Titulo, instrucao);
+    }
+
+    [Fact]
+    public void No_B2_o_revisor_confere_a_narracao_em_ingles()
+    {
+        Assert.Contains("the narration must be in clear English", MontadorDoPrompt.InstrucaoDoRevisor(PedidoDoB2));
+        Assert.Contains("the narration must be in Brazilian Portuguese", MontadorDoPrompt.InstrucaoDoRevisor(PedidoDoB1));
+    }
+
+    [Fact]
+    public void No_A2_e_no_B1_a_narracao_continua_em_portugues()
+    {
+        Assert.Contains("1 or 2 sentences in Brazilian Portuguese (max 300 characters)", MontadorDoPrompt.InstrucaoDoGerador(Pedido));
+        Assert.Contains("1 or 2 sentences in Brazilian Portuguese (max 300 characters)", MontadorDoPrompt.InstrucaoDoGerador(PedidoDoB1));
+        Assert.Contains("(14 steps, 11 spoken lines)", MontadorDoPrompt.InstrucaoDoGerador(PedidoDoB1));
+    }
+
     [Fact]
     public void No_A2_pede_perguntas_em_portugues_escuta_de_um_trecho_e_8_a_14_falas()
     {

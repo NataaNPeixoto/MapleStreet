@@ -1,10 +1,12 @@
 import type { NivelAvancado } from '../api/tipos';
 import { montarFundos } from '../rua/cena';
+import { estiloDoNivel, type EstiloDaRua } from '../rua/composicao';
 import { escaparHtml } from '../util/html';
 
 /**
  * A mudança de bairro (subida de nível, ADR 018): uma cena curta por cima da rua. A câmera "vira a esquina" — a rua
- * antiga gira para a esquerda e some, a avenida (prédios mais altos) entra pela direita —, o caminhão de mudança
+ * antiga gira para a esquerda e some, a rua nova (no estilo do bairro novo: os prédios mais altos da avenida, as torres
+ * de vidro da Heights) entra pela direita —, o caminhão de mudança
  * atravessa a pista, a placa verde do bairro novo cai balançando e o título aparece. Dura `DURACAO_DA_MUDANCA` ms;
  * com `prefers-reduced-motion`, só um fade com o título (`DURACAO_REDUZIDA`). Depois quem chamou recarrega a rua.
  */
@@ -33,14 +35,14 @@ function placa(bairro: string): string {
   </svg>`;
 }
 
-/** O elemento da mudança (ainda fora da página). */
-export function montarMudanca(nivel: NivelAvancado, movimentoReduzido: boolean): HTMLElement {
+/** O elemento da mudança (ainda fora da página). `estiloAntigo`: o bairro que fica para trás. */
+export function montarMudanca(nivel: NivelAvancado, movimentoReduzido: boolean, estiloAntigo: EstiloDaRua = 'rua'): HTMLElement {
   const mudanca = document.createElement('div');
-  mudanca.className = `mudanca${movimentoReduzido ? ' mudanca-reduzida' : ''}`;
+  mudanca.className = `mudanca mudanca-${estiloDoNivel(nivel.codigo)}${movimentoReduzido ? ' mudanca-reduzida' : ''}`;
   mudanca.setAttribute('role', 'status');
   mudanca.setAttribute('aria-live', 'assertive');
-  const antiga = montarFundos(1400).fundo;
-  const nova = montarFundos(1400, true).fundo;
+  const antiga = montarFundos(1400, estiloAntigo).fundo;
+  const nova = montarFundos(1400, estiloDoNivel(nivel.codigo)).fundo;
   mudanca.innerHTML = `
     <div class="mudanca-palco" aria-hidden="true">
       <div class="mudanca-rua mudanca-rua-antiga">${antiga}</div>
@@ -58,8 +60,8 @@ export function montarMudanca(nivel: NivelAvancado, movimentoReduzido: boolean):
 }
 
 /** Toca a mudança por cima de `raiz` e resolve quando ela termina (a mudança fica na tela até a página trocar). */
-export function tocarMudanca(raiz: HTMLElement, nivel: NivelAvancado, movimentoReduzido: boolean): Promise<void> {
-  const mudanca = montarMudanca(nivel, movimentoReduzido);
+export function tocarMudanca(raiz: HTMLElement, nivel: NivelAvancado, movimentoReduzido: boolean, estiloAntigo: EstiloDaRua = 'rua'): Promise<void> {
+  const mudanca = montarMudanca(nivel, movimentoReduzido, estiloAntigo);
   [...raiz.children].forEach(filho => { (filho as HTMLElement).inert = true; });
   raiz.append(mudanca);
   return new Promise(resolver => setTimeout(resolver, movimentoReduzido ? DURACAO_REDUZIDA : DURACAO_DA_MUDANCA));

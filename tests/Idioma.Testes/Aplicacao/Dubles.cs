@@ -76,7 +76,7 @@ internal sealed class NiveisFalsos : IRepositorioDeNiveis
         => Task.FromResult<IReadOnlyList<Nivel>>(Todos.OrderBy(n => n.Ordem).ToList());
 }
 
-/// Níveis de teste: o A2 (ordem 2, ajuda de sempre) e o B1 (ordem 3, perguntas em inglês), como no seed.
+/// Níveis de teste: o A2 (ordem 2, ajuda de sempre), o B1 (ordem 3, perguntas em inglês) e o B2 (ordem 4), como no seed.
 internal static class NiveisDeTeste
 {
     public static Nivel A2() => new() { Id = 1, Codigo = "A2", Nome = "Básico", Ordem = 2, Bairro = "Maple Street" };
@@ -85,6 +85,14 @@ internal static class NiveisDeTeste
     {
         Id = 2, Codigo = "B1", Nome = "Intermediário", Ordem = 3, Bairro = "Maple Avenue",
         PerguntasEmIngles = true, TraducaoEscondida = true, EscutaFraseInteira = true, MinimoDeFalas = 10, MaximoDeFalas = 16,
+    };
+
+    /// O B2 (ordem 4): toda a ajuda reduzida, narração em inglês e de 12 a 18 falas, como no seed.
+    public static Nivel B2() => new()
+    {
+        Id = 3, Codigo = "B2", Nome = "Intermediário superior", Ordem = 4, Bairro = "Maple Heights",
+        PerguntasEmIngles = true, TraducaoEscondida = true, DevagarSoDepoisDeOuvir = true, EscutaFraseInteira = true,
+        TraducaoSoNoResumo = true, EscutaFalaInteira = true, NarracaoEmIngles = true, MinimoDeFalas = 12, MaximoDeFalas = 18,
     };
 }
 

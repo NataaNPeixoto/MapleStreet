@@ -84,14 +84,19 @@ Exemplo de resposta de `/api/inicio`:
 
 `nivel` é o nível **exibido** (`atual` diz se é o nível atual do usuário); `temas` e `continuar` são dele. `nivelAtual` é o código do nível atual; `niveis` é o seletor de bairro (o atual e os anteriores com lugares). `proximoNivel` é sempre relativo ao nível atual: `liberado` = lugares do nível atual todos concluídos, `emBreve` = o seguinte ainda não tem lugares; o front oferece "entrar" (`POST /api/nivel/avancar`) com `liberado && !emBreve`. `xpTotal` e `palavrasParaReforcar` são da conta inteira. `HistoriaDto` (próxima história e pelo id) ganhou `nivel` (`{ codigo, nome, bairro }`) e `ajuda` — do nível **da história**. Um lugar de nível ainda não alcançado responde **`403`** em `proxima-historia`, `GET /api/historias/{id}`, `POST .../tentativas` e `POST /api/temas/{codigo}/historias`.
 
-| Campo de `ajuda` | Falso (A2) | Verdadeiro (B1) |
-|---|---|---|
-| `perguntasEmIngles` | perguntas, opções da compreensão e dicas em português | em inglês (o texto já vem na língua certa) |
-| `traducaoEscondida` | tradução do trecho ao tocar | tradução atrás de um botão "ver tradução" |
-| `devagarSoDepoisDeOuvir` | "Devagar" sempre | "Devagar" só depois de ouvir a fala uma vez (B2) |
-| `escutaFraseInteira` | escuta de 2–5 palavras | escuta da frase inteira |
+| Campo de `ajuda` | A2 | B1 | B2 | Verdadeiro |
+|---|---|---|---|---|
+| `perguntasEmIngles` | ✗ | ✓ | ✓ | perguntas, opções da compreensão e dicas em inglês (o texto já vem na língua certa) |
+| `traducaoEscondida` | ✗ | ✓ | ✓ | tradução atrás de um botão "ver tradução" (falso: ao tocar) |
+| `traducaoSoNoResumo` | ✗ | ✗ | ✓ | desde a entrega 18: nenhuma tradução na história, nem o botão; o resumo mostra as falas traduzidas. Vale sobre `traducaoEscondida` |
+| `devagarSoDepoisDeOuvir` | ✗ | ✗ | ✓ | "Devagar" só depois de ouvir a fala uma vez |
+| `escutaFraseInteira` | ✗ | ✓ | ✓ | escuta da frase inteira (falso: 2–5 palavras) |
+| `escutaFalaInteira` | ✗ | ✗ | ✓ | desde a entrega 18: a escuta repete uma fala inteira (1 ou 2 frases). Vale sobre `escutaFraseInteira` |
+| `narracaoEmIngles` | ✗ | ✗ | ✓ | desde a entrega 18: a narração vem em inglês (`lang="en"`) |
 
-`continuar` vem `null` quando não há nenhum tema com história ainda não concluído. `proximoNivel` (desde a entrega 08) vem `null` só no último nível; `liberado` fica verdadeiro quando todos os lugares do nível atual estão concluídos — hoje é sempre o B1, sem temas ainda, mostrado na tela inicial como "em breve" (ver [front.md](front.md)).
+Os campos do B2 se somam aos do B1 ([ADR 019](../decisoes/019-b2-maple-heights.md)): um front que só conheça os do B1 continua correto no B2.
+
+`continuar` vem `null` quando não há nenhum tema com história ainda não concluído. `proximoNivel` (desde a entrega 08) vem `null` só no último nível; `liberado` fica verdadeiro quando todos os lugares do nível atual estão concluídos — desde a entrega 18, o "em breve" é o C1 (Maple Park, sem lugares), próximo nível do B2; no A2 e no B1 o seguinte já tem lugares (ver [front.md](front.md)). No B2, `POST /api/nivel/avancar` responde `409` "Não há próximo nível disponível ainda.".
 
 Exemplo de corpo de `POST /api/historias/1/tentativas` e da resposta (os índices são os passos de interação da história-base do café — compreensão, sua vez, escuta e completar, na ordem em que aparecem no roteiro):
 

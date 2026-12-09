@@ -45,8 +45,21 @@ export interface NivelDoSeletor {
   concluido: boolean;
 }
 
+/**
+ * O usuário da sessão no início. `protagonista`: com quem ele mora na Maple Street (Lia ou Noah, ADR 021).
+ * `escolheuProtagonista`: falso só numa conta nova que ainda não escolheu — a rua mostra "Quem vai se mudar para a
+ * Maple Street?". Os dois são opcionais no tipo para uma resposta antiga (vale a Lia, já escolhida).
+ */
+export interface UsuarioDoInicio {
+  nome: string;
+  protagonista?: PersonagemResumo;
+  escolheuProtagonista?: boolean;
+}
+
 export interface Inicio {
-  usuario: { nome: string };
+  usuario: UsuarioDoInicio;
+  /** Os personagens que podem ser protagonista (Lia e Noah), por id. Ausente numa resposta antiga. */
+  protagonistas?: PersonagemResumo[];
   /** O nível exibido: o atual ou, com `?nivel=`, um anterior. `continuar` e `temas` são deste nível. */
   nivel: NivelDoInicio;
   /** Código do nível atual do usuário. */
@@ -184,6 +197,8 @@ export interface PersonagemDaHistoria {
 export interface Historia {
   id: number;
   titulo: string;
+  /** O protagonista **desta** história (a próxima vem na versão do protagonista da conta). Ausente numa resposta antiga: a Lia. */
+  protagonista?: PersonagemResumo;
   tema: { codigo: string; nome: string; totalDeDegraus: number };
   /** O degrau da história (com `tema.totalDeDegraus`: "Degrau 2 de 3 · Escolher"). */
   degrau: DegrauResumo;

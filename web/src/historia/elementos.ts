@@ -1,4 +1,4 @@
-import type { Fala } from '../api/tipos';
+import type { Ajuda, Fala } from '../api/tipos';
 import { ICONES } from '../util/icones';
 import type { Interacao, RespostaDoAluno, ResultadoDaResposta } from './motor';
 
@@ -22,12 +22,22 @@ function criar<K extends keyof HTMLElementTagNameMap>(tag: K, classe: string, te
   return elemento;
 }
 
-export function montarAbertura(tituloPt: string, nomeDoTema: string): HTMLElement {
+/** A dica da abertura, que muda com a ajuda do nível (tradução escondida, Devagar travado até ouvir). */
+export function dicaDaAbertura(ajuda?: Pick<Ajuda, 'traducaoEscondida' | 'devagarSoDepoisDeOuvir'>): string {
+  const traducao = ajuda?.traducaoEscondida
+    ? 'A tradução fica guardada: toque em “ver tradução” só se precisar,'
+    : 'Toque nas palavras sublinhadas para ver a tradução';
+  const devagar = ajuda?.devagarSoDepoisDeOuvir ? ' O Devagar libera depois de ouvir a fala uma vez.' : '';
+  return `${traducao} e no botão verde para ouvir de novo.${devagar}`;
+}
+
+/** O começo da história: o bairro e o lugar, o título em português e a dica de como usar a ajuda. */
+export function montarAbertura(tituloPt: string, nomeDoTema: string, bairro = 'Maple Street', ajuda?: Ajuda): HTMLElement {
   const abertura = criar('section', 'abertura');
   abertura.append(
-    criar('span', 'abertura-rotulo', `Maple Street · ${nomeDoTema}`),
+    criar('span', 'abertura-rotulo', `${bairro} · ${nomeDoTema}`),
     criar('h1', '', tituloPt),
-    criar('p', '', 'Toque nas palavras sublinhadas para ver a tradução e no botão verde para ouvir de novo.'),
+    criar('p', '', dicaDaAbertura(ajuda)),
   );
   return abertura;
 }
@@ -50,7 +60,38 @@ export interface FalaMontada {
   marcarPalavraDita(posicao: number): void;
 }
 
-export function montarFala(fala: Fala, nomeDoFalante: string, lado: LadoDaFala): FalaMontada {
+export interface OpcoesDaFala {
+  /**
+   * Tradução escondida (B1, ADR 018): tocar nos trechos não mostra mais a tradução; um botão "ver tradução" na fala
+   * revela a frase inteira em português (e esconde de novo).
+   */
+  traducaoEscondida?: boolean;
+}
+
+/** O botão "ver tradução" e a tradução da fala inteira, escondida até o aluno pedir. */
+function montarTraducaoDaFala(fala: Fala): HTMLElement {
+  const caixa = criar('div', 'fala-ajuda');
+  const botao = criar('button', 'botao-traducao');
+  botao.type = 'button';
+  const traducao = criar('p', 'fala-traducao', fala.trechos.map(trecho => trecho.pt).join(' '));
+  traducao.id = `traducao-da-fala-${++contadorDeTraducao}`;
+  traducao.lang = 'pt-BR';
+  traducao.hidden = true;
+  botao.setAttribute('aria-controls', traducao.id);
+  const atualizar = () => {
+    botao.setAttribute('aria-expanded', String(!traducao.hidden));
+    botao.innerHTML = `${traducao.hidden ? ICONES.olho : ICONES.olhoFechado}${traducao.hidden ? 'ver tradução' : 'esconder tradução'}`;
+  };
+  botao.addEventListener('click', () => {
+    traducao.hidden = !traducao.hidden;
+    atualizar();
+  });
+  atualizar();
+  caixa.append(botao, traducao);
+  return caixa;
+}
+
+export function montarFala(fala: Fala, nomeDoFalante: string, lado: LadoDaFala, opcoes: OpcoesDaFala = {}): FalaMontada {
   const elemento = criar('div', `fala fala-${lado}`);
   const balao = criar('div', 'fala-balao');
   const texto = criar('p', 'fala-texto');
@@ -62,14 +103,18 @@ export function montarFala(fala: Fala, nomeDoFalante: string, lado: LadoDaFala):
       texto.append(' ');
       posicao += 1;
     }
-    const elementoDoTrecho = criar('span', 'trecho', trecho.en);
-    elementoDoTrecho.dataset.traducao = trecho.pt;
-    elementoDoTrecho.tabIndex = 0;
-    const idDaTraducao = `traducao-${++contadorDeTraducao}`;
-    elementoDoTrecho.setAttribute('aria-describedby', idDaTraducao);
-    const traducao = criar('span', 'sr-only', trecho.pt);
-    traducao.id = idDaTraducao;
-    texto.append(elementoDoTrecho, traducao);
+    // Com a tradução escondida, o trecho só serve ao destaque da palavra dita: sem foco, sem tradução ao tocar.
+    const elementoDoTrecho = criar('span', opcoes.traducaoEscondida ? 'trecho trecho-sem-traducao' : 'trecho', trecho.en);
+    texto.append(elementoDoTrecho);
+    if (!opcoes.traducaoEscondida) {
+      elementoDoTrecho.dataset.traducao = trecho.pt;
+      elementoDoTrecho.tabIndex = 0;
+      const idDaTraducao = `traducao-${++contadorDeTraducao}`;
+      elementoDoTrecho.setAttribute('aria-describedby', idDaTraducao);
+      const traducao = criar('span', 'sr-only', trecho.pt);
+      traducao.id = idDaTraducao;
+      texto.append(traducao);
+    }
     intervalos.push({ trecho: elementoDoTrecho, inicio: posicao, fim: posicao + trecho.en.length });
     posicao += trecho.en.length;
   });
@@ -78,6 +123,7 @@ export function montarFala(fala: Fala, nomeDoFalante: string, lado: LadoDaFala):
   botaoOuvir.setAttribute('aria-label', 'Ouvir de novo');
   botaoOuvir.innerHTML = ICONE_DE_SOM;
   balao.append(criar('span', 'fala-nome', nomeDoFalante), texto);
+  if (opcoes.traducaoEscondida) balao.append(montarTraducaoDaFala(fala));
   elemento.append(balao, botaoOuvir);
   return {
     elemento,
@@ -101,12 +147,21 @@ export interface InteracaoMontada {
   focar(): void;
 }
 
-export function montarInteracao(interacao: Interacao, aoMudarResposta: () => void, aoPedirAudio?: () => void): InteracaoMontada {
+/**
+ * A ajuda do nível que muda a interação: com `perguntasEmIngles`, a pergunta, as opções da compreensão e a dica vêm
+ * em inglês do servidor (aqui só ganham `lang="en"`, para o leitor de tela pronunciar certo); com
+ * `escutaFraseInteira`, as opções da escuta são frases inteiras, uma por linha (`.opcoes-frases`).
+ */
+export type AjudaDaInteracao = Pick<Ajuda, 'perguntasEmIngles' | 'escutaFraseInteira'>;
+
+export function montarInteracao(interacao: Interacao, aoMudarResposta: () => void, aoPedirAudio?: () => void, ajuda?: AjudaDaInteracao): InteracaoMontada {
   const elemento = criar('section', `interacao interacao-${interacao.tipo}`);
   const tipo = criar('span', 'interacao-tipo');
   tipo.innerHTML = ICONES.brilho;
   tipo.append(ROTULOS_DAS_INTERACOES[interacao.tipo]);
-  elemento.append(tipo, criar('h3', '', interacao.pergunta));
+  const pergunta = criar('h3', '', interacao.pergunta);
+  if (ajuda?.perguntasEmIngles) pergunta.lang = 'en';
+  elemento.append(tipo, pergunta);
 
   if (interacao.tipo === 'escuta' && aoPedirAudio) {
     const botao = criar('button', 'botao-escutar');
@@ -130,7 +185,9 @@ export function montarInteracao(interacao: Interacao, aoMudarResposta: () => voi
     campo.addEventListener('input', aoMudarResposta);
     lacuna.lang = 'en';
     lacuna.append(`${interacao.textoAntes} `, campo, interacao.textoDepois);
-    elemento.append(lacuna, criar('span', 'dica', interacao.dica));
+    const dica = criar('span', 'dica', interacao.dica);
+    if (ajuda?.perguntasEmIngles) dica.lang = 'en';
+    elemento.append(lacuna, dica);
     return {
       elemento,
       obterResposta: () => (campo.value.trim() ? { tipo: 'texto', valor: campo.value.trim() } : null),
@@ -144,7 +201,8 @@ export function montarInteracao(interacao: Interacao, aoMudarResposta: () => voi
     };
   }
 
-  const opcoes = criar('div', `opcoes${cabemEmTresColunas(interacao.opcoes) ? ' opcoes-tres' : ''}`);
+  const frases = interacao.tipo === 'escuta' && ajuda?.escutaFraseInteira;
+  const opcoes = criar('div', `opcoes${frases ? ' opcoes-frases' : cabemEmTresColunas(interacao.opcoes) ? ' opcoes-tres' : ''}`);
   let escolhida = -1;
   const botoes = interacao.opcoes.map((texto, indice) => {
     // A letra (A, B, C…) é decorativa: o nome acessível do botão continua sendo só o texto da opção.
@@ -152,8 +210,8 @@ export function montarInteracao(interacao: Interacao, aoMudarResposta: () => voi
     const letra = criar('span', 'opcao-letra', String.fromCharCode(65 + indice));
     letra.setAttribute('aria-hidden', 'true');
     const textoDaOpcao = criar('span', 'opcao-texto', texto);
-    // Em "Sua vez" e "Escuta" as opções são frases em inglês (leitor de tela com a pronúncia certa).
-    if (interacao.tipo !== 'compreensao') textoDaOpcao.lang = 'en';
+    // Em "Sua vez" e "Escuta" as opções são frases em inglês (leitor de tela com a pronúncia certa); no B1, a compreensão também.
+    if (interacao.tipo !== 'compreensao' || ajuda?.perguntasEmIngles) textoDaOpcao.lang = 'en';
     botao.append(letra, textoDaOpcao);
     botao.type = 'button';
     botao.setAttribute('aria-pressed', 'false');

@@ -304,7 +304,7 @@ export function montarCartaoDaObra(proximo: ProximoNivel | null, nivel: Inicio['
     return `
         <div class="faixa"><span>${escaparHtml(lote.bairro)} · ${escaparHtml(lote.codigo)}</span></div>
         <h2>Seu bairro fica logo ali</h2>
-        <p class="voz">Você está revisitando a ${escaparHtml(nivel.bairro)}. As histórias daqui continuam valendo; a ${escaparHtml(lote.bairro)} segue do outro lado da esquina.</p>
+        <p class="voz">Revisitando a ${escaparHtml(nivel.bairro)}: as histórias daqui continuam valendo, e a ${escaparHtml(lote.bairro)} segue do outro lado da esquina.</p>
         <div class="linha-acao"><a class="botao" href="/">Voltar para a ${escaparHtml(lote.bairro)}${SETA}</a></div>`;
   }
   if (!proximo) return '';
@@ -348,7 +348,7 @@ function montarTerceiroCartao(dados: Inicio): string {
     return `
         <article class="cartao cartao-esquina">
           <div><small class="olho">Seu bairro atual</small><h2>${escaparHtml(lote.bairro)} · ${escaparHtml(lote.codigo)}</h2>
-          <p>Você está revisitando a ${escaparHtml(dados.nivel.bairro)}. As histórias daqui continuam valendo.</p>
+          <p>Revisitando a ${escaparHtml(dados.nivel.bairro)}: as histórias daqui continuam valendo.</p>
           <a class="botao-pequeno" href="/">Voltar para a ${escaparHtml(lote.bairro)}</a></div>
         </article>`;
   }

@@ -188,3 +188,15 @@ describe('montarResumo', () => {
     expect(codigos).toEqual(['lia', 'marcus']);
   });
 });
+
+describe('cupom das lojas da Maple Avenue (B1)', () => {
+  it('hotel, agência, clínica e apartamento têm nome, título e carimbo próprios', () => {
+    expect(cupomDaLoja('hotel', 'Hotel')).toEqual({ loja: 'Avenue Hotel', titulo: ['Check-in', 'feito!'], carimbo: 'HÓSPEDE' });
+    expect(cupomDaLoja('entrevista', 'Entrevista de emprego').titulo).toEqual(['Entrevista', 'encerrada!']);
+    expect(cupomDaLoja('consulta', 'Consulta médica').titulo).toEqual(['Consulta', 'encerrada!']);
+    expect(cupomDaLoja('apartamento', 'Alugar apartamento').titulo).toEqual(['Contrato', 'assinado!']);
+    const resumo = montarResumo({ ...dados(), historia: historia('hotel', 'Hotel') });
+    expect(resumo.querySelector('h1')!.textContent).toBe('Check-in feito!');
+    expect(resumo.querySelector('.cupom-loja')!.textContent).toBe('Avenue Hotel');
+  });
+});

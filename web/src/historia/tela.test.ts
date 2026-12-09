@@ -324,3 +324,81 @@ describe('TelaDaHistoria: resumo', () => {
     expect(clique).not.toHaveBeenCalled();
   });
 });
+
+describe('TelaDaHistoria: ajuda do nível (B1, ADR 018)', () => {
+  beforeEach(() => {
+    falasPendentes.length = 0;
+    agora = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => agora);
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  const falaDaSofia: Passo = { tipo: 'fala', falante: 'marcus', emocao: 'neutra', trechos: [{ en: 'Welcome to the hotel.', pt: 'Bem-vinda ao hotel.' }] };
+  const doB1 = (ajuda: Partial<Historia['ajuda']>): Historia => {
+    const historia = historiaCom(falaDaSofia);
+    return {
+      ...historia,
+      nivel: { codigo: 'B1', nome: 'Intermediário', bairro: 'Maple Avenue' },
+      ajuda: { perguntasEmIngles: true, traducaoEscondida: true, devagarSoDepoisDeOuvir: false, escutaFraseInteira: true, ...ajuda },
+    };
+  };
+  const devagar = () => document.querySelector<HTMLButtonElement>('.botao-devagar')!;
+
+  it('com a tradução escondida, tocar no trecho não mostra a tradução; o botão da fala mostra', () => {
+    abrir(doB1({}));
+    expect(document.querySelector('.abertura-rotulo')!.textContent).toBe('Maple Avenue · Café');
+    clicarNoPrincipal(); // Começar -> fala
+    const trecho = document.querySelector<HTMLElement>('.fala .trecho')!;
+    trecho.click();
+    expect(document.querySelector('.traducao')!.classList.contains('visivel')).toBe(false);
+
+    const botao = document.querySelector<HTMLButtonElement>('.fala .botao-traducao')!;
+    botao.click();
+    expect(document.querySelector<HTMLElement>('.fala .fala-traducao')!.hidden).toBe(false);
+    expect(document.querySelector('.fala .fala-traducao')!.textContent).toBe('Bem-vinda ao hotel.');
+  });
+
+  it('no A2, tocar no trecho continua mostrando a tradução', () => {
+    abrir(historiaCom(falaDaSofia));
+    clicarNoPrincipal();
+    document.querySelector<HTMLElement>('.fala .trecho')!.click();
+    expect(document.querySelector('.traducao')!.textContent).toBe('Bem-vinda ao hotel.');
+    expect(document.querySelector('.fala .botao-traducao')).toBeNull();
+    expect(devagar().hasAttribute('aria-disabled')).toBe(false);
+  });
+
+  it('com o Devagar só depois de ouvir, ele fica travado até a fala tocar uma vez', async () => {
+    abrir(doB1({ devagarSoDepoisDeOuvir: true }));
+    expect(devagar().getAttribute('aria-disabled')).toBe('true');
+    expect(devagar().getAttribute('aria-describedby')).toBe('dica-devagar');
+    devagar().click();
+    expect(devagar().getAttribute('aria-pressed')).toBe('false');
+
+    clicarNoPrincipal(); // Começar -> fala (tocando)
+    expect(falasPendentes).toHaveLength(1);
+    expect(devagar().getAttribute('aria-disabled')).toBe('true');
+
+    falasPendentes[0]();
+    await esvaziarPromessas();
+    expect(devagar().hasAttribute('aria-disabled')).toBe(false);
+    devagar().click();
+    expect(devagar().getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('sem essa ajuda (B1 de hoje), o Devagar fica livre desde o começo', () => {
+    abrir(doB1({ devagarSoDepoisDeOuvir: false }));
+    expect(devagar().hasAttribute('aria-disabled')).toBe(false);
+    devagar().click();
+    expect(devagar().getAttribute('aria-pressed')).toBe('true');
+  });
+});
+
+describe('doTema na Maple Avenue', () => {
+  it('"da Entrevista de emprego", "da Consulta médica", "do Hotel" e "do Apartamento"', async () => {
+    const { doTema } = await import('./aviso');
+    expect(doTema({ codigo: 'entrevista', nome: 'Entrevista de emprego', totalDeDegraus: 3 })).toBe('da Entrevista de emprego');
+    expect(doTema({ codigo: 'consulta', nome: 'Consulta médica', totalDeDegraus: 3 })).toBe('da Consulta médica');
+    expect(doTema({ codigo: 'hotel', nome: 'Hotel', totalDeDegraus: 3 })).toBe('do Hotel');
+    expect(doTema({ codigo: 'apartamento', nome: 'Alugar apartamento', totalDeDegraus: 3 })).toBe('do Apartamento');
+  });
+});

@@ -171,7 +171,7 @@ public sealed class DegrauConfiguracao : IEntityTypeConfiguration<Degrau>
             Novo(26, temaId: 9, ordem: 2, "O que aconteceu",
                 "Contar como aconteceu um acidente. Past continuous com passado simples (\"I was running in the park when I "
                 + "fell\"); sequência (first, then, after that); should para conselhos.",
-                "contar uma queda durante a corrida\nexplicar um corte na cozinha\ndescrever uma torção no tornozelo\ncontar o que fez logo depois do acidente\nresponder às perguntas da médica",
+                "contar uma queda durante a corrida\nexplicar um corte na cozinha\ndescrever uma torção no tornozelo\ncontar o que fez logo depois do acidente\nresponder às perguntas do médico",
                 "was running\nwhen\nfell\ntwisted\nankle\nswollen\nhurt\nthen\nshould\nx-ray", maximo: 16),
             Novo(27, temaId: 9, ordem: 3, "O tratamento",
                 "Entender o tratamento e as recomendações. Must, have to e should (\"You must rest\", \"You have to take it with "
@@ -187,7 +187,7 @@ public sealed class DegrauConfiguracao : IEntityTypeConfiguration<Degrau>
             Novo(29, temaId: 10, ordem: 2, "Decidir",
                 "Comparar opções e dar opinião para decidir. Opinião e justificativa (\"I think..., because...\", \"In my opinion\"); "
                 + "should; going to para a decisão; past continuous para contar a visita (\"While we were looking at the kitchen...\").",
-                "decidir entre dois apartamentos\ndiscutir prós e contras com o Oliver\ncontar o que viram na visita\nfazer as contas do aluguel\nligar para o proprietário com a decisão",
+                "decidir entre dois apartamentos\ndiscutir prós e contras com o Leo\ncontar o que viram na visita\nfazer as contas do aluguel\nligar para o proprietário com a decisão",
                 "pros and cons\nI think\nin my opinion\nshould\ngoing to\nwhile\nwas looking\ncommute\nafford\ndecide", maximo: 16),
             Novo(30, temaId: 10, ordem: 3, "O contrato",
                 "Entender as regras e as condições do contrato. Must, have to e can't (\"You must pay by the fifth\", \"You can't "

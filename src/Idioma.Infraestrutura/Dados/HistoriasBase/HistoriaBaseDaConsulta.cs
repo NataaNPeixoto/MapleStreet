@@ -33,20 +33,20 @@ public static class HistoriaBaseDaConsulta
               "falaSeguinte": { "falante": "lia", "emocao": "neutra", "trechos": [
                 { "en": "Yes,", "pt": "Sim," }, { "en": "I'm allergic", "pt": "eu tenho alergia" }, { "en": "to aspirin.", "pt": "a aspirina." } ] } },
             { "tipo": "fala", "falante": "enfermeira", "emocao": "feliz", "trechos": [
-              { "en": "Thanks.", "pt": "Obrigada." }, { "en": "I'll write that down.", "pt": "Vou anotar isso." }, { "en": "The doctor will see you in a minute.", "pt": "A médica já vai te atender." } ] },
+              { "en": "Thanks.", "pt": "Obrigada." }, { "en": "I'll write that down.", "pt": "Vou anotar isso." }, { "en": "The doctor will see you in a minute.", "pt": "O médico já vai te atender." } ] },
             { "tipo": "escuta", "termo": "in a minute", "falante": "enfermeira", "audio": "The doctor will see you in a minute.",
               "pergunta": "Listen. What did Dana tell Lia?", "opcoes": ["The doctor will see you in a minute.", "The doctor will see you in an hour.", "The doctor will call you in a minute."], "correta": 0 },
-            { "tipo": "fala", "falante": "priya", "emocao": "surpresa", "trechos": [
-              { "en": "Lia!", "pt": "Lia!" }, { "en": "I didn't know you were my patient today.", "pt": "Eu não sabia que você era minha paciente hoje." }, { "en": "How are you feeling?", "pt": "Como você está se sentindo?" } ] },
+            { "tipo": "fala", "falante": "medico", "emocao": "surpresa", "trechos": [
+              { "en": "Hello, Lia.", "pt": "Olá, Lia." }, { "en": "I'm Dr. Bennett.", "pt": "Eu sou o Dr. Bennett." }, { "en": "How are you feeling?", "pt": "Como você está se sentindo?" } ] },
             { "tipo": "fala", "falante": "lia", "emocao": "triste", "trechos": [
-              { "en": "Not great, Priya.", "pt": "Não muito bem, Priya." }, { "en": "I haven't slept well", "pt": "Eu não tenho dormido bem" }, { "en": "all week.", "pt": "a semana toda." } ] },
-            { "tipo": "fala", "falante": "priya", "emocao": "neutra", "trechos": [
+              { "en": "Not great, Doctor.", "pt": "Não muito bem, doutor." }, { "en": "I haven't slept well", "pt": "Eu não tenho dormido bem" }, { "en": "all week.", "pt": "a semana toda." } ] },
+            { "tipo": "fala", "falante": "medico", "emocao": "neutra", "trechos": [
               { "en": "Have you been looking at screens", "pt": "Você tem olhado muito para telas" }, { "en": "a lot lately?", "pt": "ultimamente?" } ] },
             { "tipo": "completar", "termo": "a day", "pergunta": "Lia explains her new routine. Complete Lia's line:",
               "textoAntes": "Yes, I've worked on my laptop for ten hours a", "textoDepois": ".", "respostas": ["day"], "dica": "Think of twenty-four hours.",
               "falaSeguinte": { "falante": "lia", "emocao": "triste", "trechos": [
                 { "en": "Yes,", "pt": "Sim," }, { "en": "I've worked on my laptop", "pt": "eu tenho trabalhado no notebook" }, { "en": "for ten hours a day.", "pt": "dez horas por dia." } ] } },
-            { "tipo": "fala", "falante": "priya", "emocao": "neutra", "trechos": [
+            { "tipo": "fala", "falante": "medico", "emocao": "neutra", "trechos": [
               { "en": "That explains it.", "pt": "Isso explica." }, { "en": "Your eyes need a break.", "pt": "Seus olhos precisam de uma pausa." } ] }
           ],
           "vocabulario": [

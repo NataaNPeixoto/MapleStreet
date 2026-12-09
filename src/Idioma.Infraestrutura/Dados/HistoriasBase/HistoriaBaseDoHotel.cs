@@ -11,9 +11,9 @@ public static class HistoriaBaseDoHotel
           "tituloPt": "Três noites no Avenue Hotel",
           "situacao": "fazer o check-in com reserva",
           "passos": [
-            { "tipo": "narracao", "texto": "O apartamento da Lia está em pintura. Ela chega ao Avenue Hotel com uma mala, e a Grace vai junto para ajudar." },
+            { "tipo": "narracao", "texto": "O apartamento da Lia está em pintura. Ela chega ao Avenue Hotel com uma mala; no balcão também está o Walter, um hóspede que já viajou o mundo todo." },
             { "tipo": "fala", "falante": "recepcionista", "emocao": "feliz", "trechos": [
-              { "en": "Good evening,", "pt": "Boa noite," }, { "en": "and welcome to the Avenue Hotel.", "pt": "e bem-vindas ao Avenue Hotel." }, { "en": "How can I help you?", "pt": "Como posso ajudar?" } ] },
+              { "en": "Good evening,", "pt": "Boa noite," }, { "en": "and welcome to the Avenue Hotel.", "pt": "e bem-vinda ao Avenue Hotel." }, { "en": "How can I help you?", "pt": "Como posso ajudar?" } ] },
             { "tipo": "fala", "falante": "lia", "emocao": "feliz", "trechos": [
               { "en": "Hi!", "pt": "Oi!" }, { "en": "I've booked a room", "pt": "Eu reservei um quarto" }, { "en": "for three nights.", "pt": "para três noites." }, { "en": "My name is Lia Santos.", "pt": "Meu nome é Lia Santos." } ] },
             { "tipo": "fala", "falante": "recepcionista", "emocao": "neutra", "trechos": [
@@ -22,7 +22,7 @@ public static class HistoriaBaseDoHotel
               "opcoes": ["Three nights.", "Two nights.", "One week."], "correta": 0 },
             { "tipo": "fala", "falante": "lia", "emocao": "neutra", "trechos": [
               { "en": "No, this is my first time.", "pt": "Não, é a minha primeira vez." }, { "en": "My apartment is being painted.", "pt": "Meu apartamento está sendo pintado." } ] },
-            { "tipo": "fala", "falante": "grace", "emocao": "feliz", "trechos": [
+            { "tipo": "fala", "falante": "hospede", "emocao": "feliz", "trechos": [
               { "en": "I've stayed in hotels", "pt": "Eu já me hospedei em hotéis" }, { "en": "all over the world.", "pt": "no mundo inteiro." }, { "en": "This one looks lovely!", "pt": "Este parece uma graça!" } ] },
             { "tipo": "suaVez", "termo": "breakfast included", "pergunta": "Lia wants to know about the morning meal. What should she ask?",
               "opcoes": ["Is breakfast included?", "Is the pool open at night?", "Where is the train station?"], "correta": 0,
@@ -30,7 +30,7 @@ public static class HistoriaBaseDoHotel
                 { "en": "Is breakfast", "pt": "O café da manhã" }, { "en": "included?", "pt": "está incluído?" } ] } },
             { "tipo": "fala", "falante": "recepcionista", "emocao": "feliz", "trechos": [
               { "en": "Yes, it is.", "pt": "Sim, está." }, { "en": "Breakfast is from seven to ten", "pt": "O café da manhã é das sete às dez" }, { "en": "on the first floor.", "pt": "no primeiro andar." } ] },
-            { "tipo": "fala", "falante": "grace", "emocao": "neutra", "trechos": [
+            { "tipo": "fala", "falante": "hospede", "emocao": "neutra", "trechos": [
               { "en": "Lia, ask for a room", "pt": "Lia, pede um quarto" }, { "en": "with a view.", "pt": "com vista." }, { "en": "Trust me, it's worth it.", "pt": "Confia em mim, vale a pena." } ] },
             { "tipo": "escuta", "termo": "first floor", "falante": "recepcionista", "audio": "Breakfast is from seven to ten on the first floor.",
               "pergunta": "Listen. What did Sofia say about breakfast?", "opcoes": ["Breakfast is from seven to ten on the first floor.", "Breakfast is from seven to nine on the fourth floor.", "Breakfast is from eight to ten on the first floor."], "correta": 0 },
@@ -44,8 +44,8 @@ public static class HistoriaBaseDoHotel
                 { "en": "Is this my", "pt": "Este é o meu" }, { "en": "key card?", "pt": "cartão do quarto?" } ] } },
             { "tipo": "fala", "falante": "recepcionista", "emocao": "feliz", "trechos": [
               { "en": "Yes, it is.", "pt": "Sim, é." }, { "en": "Enjoy your stay,", "pt": "Aproveite a estadia," }, { "en": "and have a lovely evening!", "pt": "e tenha uma ótima noite!" } ] },
-            { "tipo": "fala", "falante": "grace", "emocao": "feliz", "trechos": [
-              { "en": "See?", "pt": "Viu?" }, { "en": "Checking in is easy.", "pt": "Fazer o check-in é fácil." }, { "en": "Now let's find the elevator.", "pt": "Agora vamos achar o elevador." } ] }
+            { "tipo": "fala", "falante": "hospede", "emocao": "feliz", "trechos": [
+              { "en": "See?", "pt": "Viu?" }, { "en": "Checking in is easy.", "pt": "Fazer o check-in é fácil." }, { "en": "I'm in room 510, by the way.", "pt": "Eu estou no quarto 510, aliás." } ] }
           ],
           "vocabulario": [
             { "en": "I've booked", "pt": "eu reservei", "reforco": false },

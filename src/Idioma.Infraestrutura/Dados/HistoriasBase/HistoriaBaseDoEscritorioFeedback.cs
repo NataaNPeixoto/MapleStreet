@@ -14,7 +14,7 @@ public static class HistoriaBaseDoEscritorioFeedback
             { "tipo": "narracao", "texto": "The shopping list was launched last week. Kenji has read the user reviews and wants to talk about what went well and what didn't." },
             { "tipo": "fala", "falante": "gerente", "emocao": "neutra", "trechos": [
               { "en": "First, the good news:", "pt": "Primeiro, a boa notícia:" }, { "en": "users love the new shopping list.", "pt": "os usuários adoram a lista de compras nova." } ] },
-            { "tipo": "fala", "falante": "oliver", "emocao": "feliz", "trechos": [
+            { "tipo": "fala", "falante": "socia", "emocao": "feliz", "trechos": [
               { "en": "I knew they would!", "pt": "Eu sabia que eles iam adorar!" } ] },
             { "tipo": "fala", "falante": "gerente", "emocao": "neutra", "trechos": [
               { "en": "However,", "pt": "Mas" }, { "en": "a few reviews mention the menu.", "pt": "algumas avaliações falam do menu." }, { "en": "Some users couldn't find the list at all.", "pt": "Alguns usuários nem conseguiram achar a lista." } ] },
@@ -28,12 +28,12 @@ public static class HistoriaBaseDoEscritorioFeedback
               "opcoes": ["The color might have been too light.", "The users might have been on vacation.", "The button was eaten by the cat."], "correta": 0,
               "falaSeguinte": { "falante": "lia", "emocao": "confusa", "trechos": [
                 { "en": "The color might have been", "pt": "A cor pode ter sido" }, { "en": "too light.", "pt": "clara demais." } ] } },
-            { "tipo": "fala", "falante": "oliver", "emocao": "neutra", "trechos": [
+            { "tipo": "fala", "falante": "socia", "emocao": "neutra", "trechos": [
               { "en": "Or we could have added", "pt": "Ou a gente podia ter colocado" }, { "en": "a short tutorial", "pt": "um tutorial curto" }, { "en": "the first time the app opens.", "pt": "na primeira vez que o app abre." } ] },
             { "tipo": "fala", "falante": "gerente", "emocao": "feliz", "trechos": [
               { "en": "Exactly.", "pt": "Exatamente." }, { "en": "That's the kind of thinking", "pt": "Esse é o tipo de raciocínio" }, { "en": "I like to hear.", "pt": "que eu gosto de ouvir." } ] },
             { "tipo": "escuta", "termo": "could have been", "falante": "gerente", "audio": "Don't be too hard on yourself. You did great work, but the button could have been bigger.",
-              "pergunta": "Listen. What did Kenji say to Lia?", "opcoes": ["Don't be too hard on yourself. You did great work, but the button could have been bigger.", "Don't be too hard on yourself. You did good work, but the button could have been brighter.", "Don't be so hard on Oliver. You did great work, but the menu could have been bigger."], "correta": 0 },
+              "pergunta": "Listen. What did Kenji say to Lia?", "opcoes": ["Don't be too hard on yourself. You did great work, but the button could have been bigger.", "Don't be too hard on yourself. You did good work, but the button could have been brighter.", "Don't be so hard on Ava. You did great work, but the menu could have been bigger."], "correta": 0 },
             { "tipo": "fala", "falante": "lia", "emocao": "neutra", "trechos": [
               { "en": "Thanks, Kenji.", "pt": "Obrigada, Kenji." }, { "en": "Next time,", "pt": "Da próxima vez," }, { "en": "I'll ask for feedback earlier.", "pt": "vou pedir opinião mais cedo." } ] },
             { "tipo": "fala", "falante": "gerente", "emocao": "neutra", "trechos": [
@@ -42,7 +42,7 @@ public static class HistoriaBaseDoEscritorioFeedback
               "textoAntes": "You're right. We", "textoDepois": " kept it shorter.", "respostas": ["should have"], "dica": "It is used for a mistake in the past.",
               "falaSeguinte": { "falante": "lia", "emocao": "neutra", "trechos": [
                 { "en": "You're right.", "pt": "Você tem razão." }, { "en": "We should have kept it shorter.", "pt": "A gente devia ter feito mais curto." } ] } },
-            { "tipo": "fala", "falante": "oliver", "emocao": "feliz", "trechos": [
+            { "tipo": "fala", "falante": "socia", "emocao": "feliz", "trechos": [
               { "en": "In my defense,", "pt": "Em minha defesa," }, { "en": "I only wrote half of it!", "pt": "eu só escrevi metade!" } ] },
             { "tipo": "fala", "falante": "gerente", "emocao": "feliz", "trechos": [
               { "en": "Ha!", "pt": "Ha!" }, { "en": "Well, it could have been worse.", "pt": "Bom, podia ter sido pior." }, { "en": "Good job, both of you.", "pt": "Bom trabalho, vocês dois." } ] }

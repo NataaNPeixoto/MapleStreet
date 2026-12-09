@@ -121,7 +121,7 @@ public sealed class NivelApiTestes(FabricaDaApi fabrica) : IAsyncLifetime
         Assert.Equal(1201, historia.GetProperty("id").GetInt32());
         Assert.Equal("Maple Avenue", historia.GetProperty("nivel").GetProperty("bairro").GetString());
         Assert.True(historia.GetProperty("ajuda").GetProperty("traducaoEscondida").GetBoolean());
-        Assert.Equal(["lia", "grace", "recepcionista"], historia.GetProperty("personagens").EnumerateArray().Select(p => p.GetProperty("codigo").GetString()));
+        Assert.Equal(["lia", "hospede", "recepcionista"], historia.GetProperty("personagens").EnumerateArray().Select(p => p.GetProperty("codigo").GetString()));
         var registro = await cliente.PostAsJsonAsync("/api/historias/1201/tentativas", TudoCertoNoHotel);
         Assert.Equal(4, (await registro.Content.ReadFromJsonAsync<ResultadoDaTentativaDto>())!.Acertos);
 
@@ -190,7 +190,7 @@ public sealed class NivelApiTestes(FabricaDaApi fabrica) : IAsyncLifetime
         Assert.Equal(1301, historia.GetProperty("id").GetInt32());
         Assert.Equal("Maple Heights", historia.GetProperty("nivel").GetProperty("bairro").GetString());
         AssertAjudaDoB2(historia.GetProperty("ajuda"));
-        Assert.Equal(["lia", "theo", "editora"], historia.GetProperty("personagens").EnumerateArray().Select(p => p.GetProperty("codigo").GetString()));
+        Assert.Equal(["lia", "estagiario", "editora"], historia.GetProperty("personagens").EnumerateArray().Select(p => p.GetProperty("codigo").GetString()));
         Assert.StartsWith("It's Monday morning", historia.GetProperty("conteudo").GetProperty("passos")[0].GetProperty("texto").GetString());
 
         // O B1 continua aberto, com a ajuda dele.

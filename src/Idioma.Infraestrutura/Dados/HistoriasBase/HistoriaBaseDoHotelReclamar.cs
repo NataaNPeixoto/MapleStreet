@@ -11,12 +11,12 @@ public static class HistoriaBaseDoHotelReclamar
           "tituloPt": "A festa do quarto ao lado",
           "situacao": "barulho no quarto ao lado à noite",
           "passos": [
-            { "tipo": "narracao", "texto": "Na manhã seguinte, a Lia desce para a recepção com cara de sono. A Grace chega para tomar café com ela." },
-            { "tipo": "fala", "falante": "grace", "emocao": "surpresa", "trechos": [
+            { "tipo": "narracao", "texto": "Na manhã seguinte, a Lia desce para a recepção com cara de sono. O Walter, o hóspede viajado do quarto 510, já está no saguão." },
+            { "tipo": "fala", "falante": "hospede", "emocao": "surpresa", "trechos": [
               { "en": "Good morning, Lia!", "pt": "Bom dia, Lia!" }, { "en": "You look tired.", "pt": "Você parece cansada." }, { "en": "Didn't you sleep well?", "pt": "Não dormiu bem?" } ] },
             { "tipo": "fala", "falante": "lia", "emocao": "triste", "trechos": [
               { "en": "Not really.", "pt": "Não muito." }, { "en": "I was trying to sleep", "pt": "Eu estava tentando dormir" }, { "en": "when the music started next door.", "pt": "quando a música começou no quarto ao lado." } ] },
-            { "tipo": "fala", "falante": "grace", "emocao": "surpresa", "trechos": [
+            { "tipo": "fala", "falante": "hospede", "emocao": "surpresa", "trechos": [
               { "en": "Oh no!", "pt": "Ah, não!" }, { "en": "You should tell the front desk", "pt": "Você deveria avisar a recepção" }, { "en": "right away.", "pt": "agora mesmo." } ] },
             { "tipo": "fala", "falante": "lia", "emocao": "neutra", "trechos": [
               { "en": "Excuse me, Sofia.", "pt": "Com licença, Sofia." }, { "en": "I'm afraid I have a complaint", "pt": "Infelizmente eu tenho uma reclamação" }, { "en": "about my room.", "pt": "sobre o meu quarto." } ] },
@@ -28,9 +28,9 @@ public static class HistoriaBaseDoHotelReclamar
               { "en": "The people next door", "pt": "As pessoas do quarto ao lado" }, { "en": "were having a party", "pt": "estavam dando uma festa" }, { "en": "until two in the morning.", "pt": "até as duas da manhã." } ] },
             { "tipo": "fala", "falante": "recepcionista", "emocao": "triste", "trechos": [
               { "en": "I do apologize.", "pt": "Peço mil desculpas." }, { "en": "Guests must keep quiet", "pt": "Os hóspedes precisam fazer silêncio" }, { "en": "after ten o'clock.", "pt": "depois das dez." } ] },
-            { "tipo": "fala", "falante": "grace", "emocao": "neutra", "trechos": [
-              { "en": "When I was a flight attendant,", "pt": "Quando eu era comissária de bordo," }, { "en": "hotels always moved me", "pt": "os hotéis sempre me mudavam" }, { "en": "to a quiet floor.", "pt": "para um andar tranquilo." } ] },
-            { "tipo": "suaVez", "termo": "change rooms", "pergunta": "Lia agrees with Grace. What should she ask Sofia?",
+            { "tipo": "fala", "falante": "hospede", "emocao": "neutra", "trechos": [
+              { "en": "When I traveled for work,", "pt": "Quando eu viajava a trabalho," }, { "en": "hotels always moved me", "pt": "os hotéis sempre me mudavam" }, { "en": "to a quiet floor.", "pt": "para um andar tranquilo." } ] },
+            { "tipo": "suaVez", "termo": "change rooms", "pergunta": "Lia agrees with Walter. What should she ask Sofia?",
               "opcoes": ["Would it be possible to change rooms?", "Could you turn the music up, please?", "Can I have another key card?"], "correta": 0,
               "falaSeguinte": { "falante": "lia", "emocao": "neutra", "trechos": [
                 { "en": "Would it be possible", "pt": "Seria possível" }, { "en": "to change rooms?", "pt": "trocar de quarto?" } ] } },
@@ -40,13 +40,13 @@ public static class HistoriaBaseDoHotelReclamar
               { "en": "Thank you.", "pt": "Obrigada." }, { "en": "I really need", "pt": "Eu realmente preciso de" }, { "en": "a good night's sleep tonight.", "pt": "uma boa noite de sono hoje." } ] },
             { "tipo": "escuta", "termo": "much quieter", "falante": "recepcionista", "audio": "It's much quieter up there.",
               "pergunta": "Listen. What did Sofia say about the seventh floor?", "opcoes": ["It's much quieter up there.", "It's much warmer up there.", "It's much louder up there."], "correta": 0 },
-            { "tipo": "fala", "falante": "grace", "emocao": "feliz", "trechos": [
+            { "tipo": "fala", "falante": "hospede", "emocao": "feliz", "trechos": [
               { "en": "See?", "pt": "Viu?" }, { "en": "A polite complaint always works.", "pt": "Uma reclamação educada sempre funciona." }, { "en": "Now, let's have some breakfast.", "pt": "Agora, vamos tomar café." } ] },
-            { "tipo": "completar", "termo": "should", "pergunta": "Lia repeats Grace's advice, laughing. Complete Lia's line:",
+            { "tipo": "completar", "termo": "should", "pergunta": "Lia repeats Walter's advice, laughing. Complete Lia's line:",
               "textoAntes": "If a hotel is noisy, you", "textoDepois": " call the front desk.", "respostas": ["should"], "dica": "It is a word for advice.",
               "falaSeguinte": { "falante": "lia", "emocao": "feliz", "trechos": [
                 { "en": "If a hotel is noisy,", "pt": "Se um hotel estiver barulhento," }, { "en": "you should call", "pt": "você deveria ligar para" }, { "en": "the front desk.", "pt": "a recepção." } ] } },
-            { "tipo": "fala", "falante": "grace", "emocao": "feliz", "trechos": [
+            { "tipo": "fala", "falante": "hospede", "emocao": "feliz", "trechos": [
               { "en": "Exactly!", "pt": "Exatamente!" }, { "en": "You're learning fast, my dear.", "pt": "Você está aprendendo rápido, querida." } ] }
           ],
           "vocabulario": [

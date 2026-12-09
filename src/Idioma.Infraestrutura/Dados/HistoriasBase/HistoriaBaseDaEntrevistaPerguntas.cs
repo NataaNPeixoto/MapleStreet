@@ -45,8 +45,8 @@ public static class HistoriaBaseDaEntrevistaPerguntas
               "falaSeguinte": { "falante": "lia", "emocao": "feliz", "trechos": [
                 { "en": "But my attention to detail", "pt": "Mas a minha atenção aos detalhes" }, { "en": "is also my biggest", "pt": "também é o meu maior" }, { "en": "strength.", "pt": "ponto forte." } ] } },
             { "tipo": "fala", "falante": "entrevistador", "emocao": "feliz", "trechos": [
-              { "en": "I like that answer.", "pt": "Gostei dessa resposta." }, { "en": "Oh, here's Marcus with our coffee.", "pt": "Ah, aí vem o Marcus com o nosso café." } ] },
-            { "tipo": "fala", "falante": "marcus", "emocao": "feliz", "trechos": [
+              { "en": "I like that answer.", "pt": "Gostei dessa resposta." }, { "en": "Oh, here's Chloe with our coffee.", "pt": "Ah, aí vem a Chloe com o nosso café." } ] },
+            { "tipo": "fala", "falante": "assistente", "emocao": "feliz", "trechos": [
               { "en": "Two coffees, coming right up!", "pt": "Dois cafés, saindo!" }, { "en": "How's it going in here?", "pt": "Como está indo aqui?" } ] },
             { "tipo": "fala", "falante": "lia", "emocao": "feliz", "trechos": [
               { "en": "Pretty well, I think!", "pt": "Muito bem, eu acho!" } ] }

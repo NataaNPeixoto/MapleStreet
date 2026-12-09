@@ -12,6 +12,12 @@ public class Historia
     public Degrau? Degrau { get; set; }
     /// Nulo nas histórias-base, que servem a qualquer usuário.
     public int? UsuarioId { get; set; }
+    /// O protagonista desta história (cada história tem um só: a Lia ou o Noah).
+    public int ProtagonistaId { get; set; } = Usuario.ProtagonistaPadraoId;
+    public Personagem? Protagonista { get; set; }
+    /// Na versão de outro protagonista de uma história-base, a história original (a da Lia); nulo nas demais.
+    /// As duas versões contam como a mesma história no progresso (`RegrasDeProgresso.ChaveDaHistoria`).
+    public int? HistoriaOriginalId { get; set; }
     public OrigemDaHistoria Origem { get; set; }
     public SituacaoDaHistoria Situacao { get; set; }
     public string Titulo { get; set; } = "";

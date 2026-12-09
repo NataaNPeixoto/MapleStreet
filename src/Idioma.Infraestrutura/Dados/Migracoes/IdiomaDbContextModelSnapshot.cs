@@ -463,6 +463,162 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                             Situacoes = "ler as regras do contrato\nperguntar sobre animais de estimação\nnegociar o depósito\ncombinar a data da mudança\nperguntar o que acontece se atrasar o aluguel",
                             TemaId = 10,
                             VocabularioAlvo = "lease\ndeposit\nsign\nmust\nhave to\ncan't\nfee\nif you pay late\npets\nmove in"
+                        },
+                        new
+                        {
+                            Id = 31,
+                            AcertoMinimo = 0.80m,
+                            MaximoDePalavrasPorFrase = 18,
+                            MetaDeLinguagem = "Contar o que aconteceu para a matéria. Voz passiva no presente, no passado e contínua (\"The bridge was closed\", \"Nobody was hurt\", \"A new park is being built\", \"will be reopened\"); verbos de notícia (report, announce, confirm); manchetes curtas e fatos conferidos.",
+                            MinimoDeHistorias = 2,
+                            Nome = "Manchetes",
+                            Ordem = 1,
+                            Situacoes = "escrever a notícia de uma ponte fechada\nrelatar a inauguração de um parque\ncontar um pequeno incêndio no bairro\nescolher a manchete e a foto da capa\nconferir um fato antes de publicar",
+                            TemaId = 11,
+                            VocabularioAlvo = "headline\nwas closed\nwas found\nis being built\nwill be reopened\nreported\nannounced\nconfirmed\nfront page\ncaption"
+                        },
+                        new
+                        {
+                            Id = 32,
+                            AcertoMinimo = 0.80m,
+                            MaximoDePalavrasPorFrase = 20,
+                            MetaDeLinguagem = "Relatar o que alguém disse. Reported speech com mudança de tempo (\"He said that he had heard...\", \"She told me she would...\", \"I asked him whether...\"); perguntas indiretas; citações e fontes (\"on the record\", \"a quote\").",
+                            MinimoDeHistorias = 2,
+                            Nome = "Entrevistar",
+                            Ordem = 2,
+                            Situacoes = "relatar à editora o que uma testemunha disse\nentrevistar o dono de uma loja nova\nconferir uma citação com o entrevistado\npreparar perguntas para uma entrevista\ncontar o que a prefeitura respondeu",
+                            TemaId = 11,
+                            VocabularioAlvo = "said that\ntold me\nasked whether\nquote\nwitness\nclaimed\nexplained\non the record\nsource\ninterview"
+                        },
+                        new
+                        {
+                            Id = 33,
+                            AcertoMinimo = 0.80m,
+                            MaximoDePalavrasPorFrase = 22,
+                            MetaDeLinguagem = "Revisar e decidir a matéria antes do fechamento. Past perfect (\"The repairs had already started\", \"By the time we arrived, they had left\"); conectivos (however, although, despite, therefore); ouvir os dois lados e cortar o texto.",
+                            MinimoDeHistorias = 2,
+                            Nome = "Publicar",
+                            Ordem = 3,
+                            Situacoes = "decidir se a matéria sai hoje\ncorrigir um erro antes de imprimir\ncortar a matéria para caber na página\nconfirmar uma segunda fonte\nescolher entre duas manchetes",
+                            TemaId = 11,
+                            VocabularioAlvo = "had already\nby the time\nhowever\nalthough\ndespite\ntherefore\ndeadline\nedit\nfact-check\npublish"
+                        },
+                        new
+                        {
+                            Id = 34,
+                            AcertoMinimo = 0.80m,
+                            MaximoDePalavrasPorFrase = 18,
+                            MetaDeLinguagem = "Dar e pedir opinião numa reunião. \"I'd say...\", \"As far as I'm concerned...\", \"In my view...\", agree/disagree (\"I completely agree\", \"I see your point, but...\"), \"What do you think about...?\"; justificar com because e since.",
+                            MinimoDeHistorias = 2,
+                            Nome = "Opinar",
+                            Ordem = 1,
+                            Situacoes = "opinar sobre bancos novos na praça\ndiscutir o horário da coleta de lixo\nescolher a cor da fachada do prédio\npedir a opinião de um vizinho calado\nvotar a festa de fim de ano",
+                            TemaId = 12,
+                            VocabularioAlvo = "I'd say\nas far as I'm concerned\nin my view\nagree\ndisagree\nI see your point\nproposal\nvote\nneighbors\nshade"
+                        },
+                        new
+                        {
+                            Id = 35,
+                            AcertoMinimo = 0.80m,
+                            MaximoDePalavrasPorFrase = 20,
+                            MetaDeLinguagem = "Defender uma proposta. Condicional do 2º tipo (\"If the street were closed, families could...\"), unless, as long as, provided that; antecipar objeções e responder com exemplos e números.",
+                            MinimoDeHistorias = 2,
+                            Nome = "Argumentar",
+                            Ordem = 2,
+                            Situacoes = "defender a rua só para pedestres no fim de semana\npropor uma horta comunitária\nargumentar a favor de mais iluminação\nresponder a uma objeção sobre o custo\nsugerir um mês de teste",
+                            TemaId = 12,
+                            VocabularioAlvo = "if it were\nwould\ncould\nunless\nas long as\nprovided that\nconcern\ntrial\nsupport\ndelivery"
+                        },
+                        new
+                        {
+                            Id = 36,
+                            AcertoMinimo = 0.80m,
+                            MaximoDePalavrasPorFrase = 22,
+                            MetaDeLinguagem = "Ceder e decidir juntos. Should have (\"We should have asked everyone\"), condicional do 3º tipo (\"If we had voted first, it wouldn't have happened\"); compromise, meet halfway, fair enough; registrar a decisão.",
+                            MinimoDeHistorias = 2,
+                            Nome = "Chegar a um acordo",
+                            Ordem = 3,
+                            Situacoes = "chegar a um acordo depois de um teste que deu errado\nresolver uma briga sobre barulho\ndividir o custo de um conserto\nadmitir um erro da associação\nfechar a votação",
+                            TemaId = 12,
+                            VocabularioAlvo = "should have\nif we had\nwould have\ncompromise\nmeet halfway\nfair enough\ncomplaints\nagreed\nin favor\nlive with"
+                        },
+                        new
+                        {
+                            Id = 37,
+                            AcertoMinimo = 0.80m,
+                            MaximoDePalavrasPorFrase = 18,
+                            MetaDeLinguagem = "Mostrar resultados numa reunião. Present perfect continuous (\"We've been testing the app since September\", \"Downloads have been growing\"); números, tendências e comparações (almost, about, twice as many).",
+                            MinimoDeHistorias = 2,
+                            Nome = "Apresentar",
+                            Ordem = 1,
+                            Situacoes = "apresentar os resultados do app ao gerente\nexplicar um gráfico de usuários\ncontar no que a equipe tem trabalhado\nmostrar um problema que vem acontecendo\nresumir o trimestre",
+                            TemaId = 13,
+                            VocabularioAlvo = "have been working\nhave been growing\nsince\nso far\nusers\ndownloads\nfeature\nresults\ncrashing\nimpressive"
+                        },
+                        new
+                        {
+                            Id = 38,
+                            AcertoMinimo = 0.80m,
+                            MaximoDePalavrasPorFrase = 20,
+                            MetaDeLinguagem = "Negociar prazo, tarefas ou salário. Would rather (\"I'd rather wait than...\"), pedidos indiretos e educados (\"I was wondering if...\", \"Would you mind if...?\", \"Could you possibly...?\"); propor e aceitar contrapropostas.",
+                            MinimoDeHistorias = 2,
+                            Nome = "Negociar",
+                            Ordem = 2,
+                            Situacoes = "pedir mais uma semana de prazo\nnegociar quem fica com cada tarefa\npedir um aumento com educação\ntrocar o dia de uma reunião\naceitar uma contraproposta",
+                            TemaId = 13,
+                            VocabularioAlvo = "would rather\nI was wondering if\nwould you mind\ncould you possibly\ndeadline\non time\nlaunch\nsplit the difference\ndeal\nupdate"
+                        },
+                        new
+                        {
+                            Id = 39,
+                            AcertoMinimo = 0.80m,
+                            MaximoDePalavrasPorFrase = 22,
+                            MetaDeLinguagem = "Elogiar e criticar com tato. Modais no passado (\"could have been bigger\", \"might have been too light\", \"should have tested\"); suavizadores (a little, a bit, maybe); aceitar uma crítica e propor melhorias.",
+                            MinimoDeHistorias = 2,
+                            Nome = "Dar feedback",
+                            Ordem = 3,
+                            Situacoes = "receber o feedback depois de um lançamento\ndar feedback a um colega com tato\nanalisar o que deu errado num projeto\nelogiar uma apresentação\nplanejar o que fazer diferente",
+                            TemaId = 13,
+                            VocabularioAlvo = "could have\nmight have\nshould have\nfeedback\nreviews\nimprove\nfault\nhard on yourself\ntutorial\ngood job"
+                        },
+                        new
+                        {
+                            Id = 40,
+                            AcertoMinimo = 0.80m,
+                            MaximoDePalavrasPorFrase = 18,
+                            MetaDeLinguagem = "Falar de filmes e livros e recomendar. Orações relativas (who, which, that, where, whose: \"a woman whose father disappears\", \"the film that won the prize\"); gêneros, enredo e atores.",
+                            MinimoDeHistorias = 2,
+                            Nome = "Recomendar",
+                            Ordem = 1,
+                            Situacoes = "escolher o filme do mês do cineclube\nrecomendar um livro a uma amiga\ndescrever o enredo sem contar o final\nfalar de um ator de que gosta\nmontar uma sessão dupla",
+                            TemaId = 14,
+                            VocabularioAlvo = "who\nwhich\nthat\nwhere\nwhose\ncomedy\nplot\nprize\ndirector\nrecommend"
+                        },
+                        new
+                        {
+                            Id = 41,
+                            AcertoMinimo = 0.80m,
+                            MaximoDePalavrasPorFrase = 20,
+                            MetaDeLinguagem = "Criticar o filme depois da sessão. Adjetivos em -ed e -ing (bored/boring, confused/confusing, disappointed/disappointing), intensificadores (absolutely, rather, quite, incredibly, a bit); concordar e discordar sobre gosto.",
+                            MinimoDeHistorias = 2,
+                            Nome = "Criticar",
+                            Ordem = 2,
+                            Situacoes = "criticar o filme depois da sessão\ncomparar o livro com o filme\ndefender um filme de que ninguém gostou\nescrever uma crítica curta\nreclamar de um final apressado",
+                            TemaId = 14,
+                            VocabularioAlvo = "bored\nboring\nconfused\nconfusing\ndisappointing\nfascinating\nexhausted\nabsolutely\nrather\nmoving"
+                        },
+                        new
+                        {
+                            Id = 42,
+                            AcertoMinimo = 0.80m,
+                            MaximoDePalavrasPorFrase = 22,
+                            MetaDeLinguagem = "Deduzir o que aconteceu. Must have, can't have, might have e could have para o passado (\"It must have been the sister\", \"It can't have been him\"); pistas, teorias e finais abertos.",
+                            MinimoDeHistorias = 2,
+                            Nome = "Discutir o final",
+                            Ordem = 3,
+                            Situacoes = "discutir o final de um filme de mistério\nexplicar uma cena confusa\ndescobrir quem é o culpado\ndefender uma teoria sobre o final\nimaginar o que aconteceu depois",
+                            TemaId = 14,
+                            VocabularioAlvo = "must have\nmust have been\ncan't have been\nmight have\ncould have\nclue\nscene\ntheory\nhandwriting\nmystery"
                         });
                 });
 
@@ -845,6 +1001,138 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                             Situacao = "Pronta",
                             TemaId = 10,
                             Titulo = "As regras do Mr. Russo"
+                        },
+                        new
+                        {
+                            Id = 1301,
+                            Conteudo = "{\n  \"titulo\": \"The bridge is closed\",\n  \"tituloPt\": \"A ponte fechada da Maple Heights\",\n  \"situacao\": \"escrever a notícia da ponte fechada\",\n  \"passos\": [\n    { \"tipo\": \"narracao\", \"texto\": \"It's Monday morning at the Heights Gazette. Lia is designing the front page, and Theo has come in early for his kids' column.\" },\n    { \"tipo\": \"fala\", \"falante\": \"editora\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"Big news this morning.\", \"pt\": \"Notícia grande hoje de manhã.\" }, { \"en\": \"The old bridge on Hill Road\", \"pt\": \"A ponte velha da Hill Road\" }, { \"en\": \"was closed last night.\", \"pt\": \"foi fechada ontem à noite.\" }, { \"en\": \"Luckily, nobody was hurt.\", \"pt\": \"Por sorte, ninguém se feriu.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"surpresa\", \"trechos\": [\n      { \"en\": \"Closed?\", \"pt\": \"Fechada?\" }, { \"en\": \"Why was it closed?\", \"pt\": \"Por que ela foi fechada?\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"editora\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"Cracks were found\", \"pt\": \"Foram encontradas rachaduras\" }, { \"en\": \"in the main beam.\", \"pt\": \"na viga principal.\" }, { \"en\": \"Engineers were called in\", \"pt\": \"Os engenheiros foram chamados\" }, { \"en\": \"around midnight.\", \"pt\": \"por volta da meia-noite.\" } ] },\n    { \"tipo\": \"compreensao\", \"termo\": \"was closed\", \"pergunta\": \"Why was the old bridge closed?\",\n      \"opcoes\": [\"Cracks were found in the main beam.\", \"It was damaged by a truck.\", \"It is being painted.\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"theo\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"I've got a headline:\", \"pt\": \"Eu tenho uma manchete:\" }, { \"en\": \"Old Bridge Closed\", \"pt\": \"Ponte Velha Fechada\" }, { \"en\": \"After Cracks Found!\", \"pt\": \"Após Rachaduras Encontradas!\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"editora\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Not bad, Theo.\", \"pt\": \"Nada mal, Theo.\" }, { \"en\": \"Short headlines\", \"pt\": \"Manchetes curtas\" }, { \"en\": \"are read by more people.\", \"pt\": \"são lidas por mais gente.\" } ] },\n    { \"tipo\": \"suaVez\", \"termo\": \"be repaired\", \"pergunta\": \"Lia wants to know about the repairs. What should she ask Nora?\",\n      \"opcoes\": [\"When will the bridge be repaired?\", \"Who painted the bridge last year?\", \"Can I walk across the bridge today?\"], \"correta\": 0,\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"confusa\", \"trechos\": [\n        { \"en\": \"When will the bridge\", \"pt\": \"Quando a ponte vai\" }, { \"en\": \"be repaired?\", \"pt\": \"ser consertada?\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"editora\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"The work is being planned\", \"pt\": \"A obra está sendo planejada\" }, { \"en\": \"right now.\", \"pt\": \"neste momento.\" }, { \"en\": \"The city says the bridge\", \"pt\": \"A prefeitura diz que a ponte\" }, { \"en\": \"will be reopened in two weeks.\", \"pt\": \"vai ser reaberta em duas semanas.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"theo\", \"emocao\": \"surpresa\", \"trechos\": [\n      { \"en\": \"Two weeks?\", \"pt\": \"Duas semanas?\" }, { \"en\": \"My school bus\", \"pt\": \"Meu ônibus da escola\" }, { \"en\": \"goes over that bridge\", \"pt\": \"passa por aquela ponte\" }, { \"en\": \"every day!\", \"pt\": \"todo dia!\" } ] },\n    { \"tipo\": \"escuta\", \"termo\": \"will be reopened\", \"falante\": \"editora\", \"audio\": \"The work is being planned right now. The city says the bridge will be reopened in two weeks.\",\n      \"pergunta\": \"Listen. What did Nora say about the repairs?\", \"opcoes\": [\"The work is being planned right now. The city says the bridge will be reopened in two weeks.\", \"The work is being done right now. The city says the bridge will be reopened in three weeks.\", \"The work was planned last month. The city says the bridge will be closed for two weeks.\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"So the school buses\", \"pt\": \"Então os ônibus escolares\" }, { \"en\": \"are being sent another way.\", \"pt\": \"estão sendo mandados por outro caminho.\" }, { \"en\": \"That's a story too.\", \"pt\": \"Isso também é uma notícia.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"editora\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Good thinking, Lia.\", \"pt\": \"Bem pensado, Lia.\" }, { \"en\": \"So where should\", \"pt\": \"Então onde deveria\" }, { \"en\": \"the bridge story go?\", \"pt\": \"entrar a matéria da ponte?\" } ] },\n    { \"tipo\": \"completar\", \"termo\": \"front page\", \"pergunta\": \"Nora asks where the story should go. Complete Lia's answer:\",\n      \"textoAntes\": \"Let's put it on the\", \"textoDepois\": \".\", \"respostas\": [\"front page\"], \"dica\": \"It is the first page of the newspaper.\",\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"feliz\", \"trechos\": [\n        { \"en\": \"Let's put it\", \"pt\": \"Vamos colocar\" }, { \"en\": \"on the front page.\", \"pt\": \"na primeira página.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"theo\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"And my headline\", \"pt\": \"E a minha manchete\" }, { \"en\": \"goes above it,\", \"pt\": \"vai em cima dela,\" }, { \"en\": \"right?\", \"pt\": \"né?\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"editora\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Only if every fact is checked twice,\", \"pt\": \"Só se cada fato for conferido duas vezes,\" }, { \"en\": \"Theo.\", \"pt\": \"Theo.\" }, { \"en\": \"Now let's get this paper printed!\", \"pt\": \"Agora vamos mandar imprimir este jornal!\" } ] }\n  ],\n  \"vocabulario\": [\n    { \"en\": \"was closed\", \"pt\": \"foi fechada\", \"reforco\": false },\n    { \"en\": \"be repaired\", \"pt\": \"ser consertada\", \"reforco\": false },\n    { \"en\": \"will be reopened\", \"pt\": \"vai ser reaberta\", \"reforco\": false },\n    { \"en\": \"front page\", \"pt\": \"primeira página\", \"reforco\": false },\n    { \"en\": \"headline\", \"pt\": \"manchete\", \"reforco\": false },\n    { \"en\": \"cracks\", \"pt\": \"rachaduras\", \"reforco\": false }\n  ]\n}",
+                            CriadaEm = new DateTime(2026, 12, 9, 12, 0, 0, 0, DateTimeKind.Utc),
+                            DegrauId = 31,
+                            Origem = "Base",
+                            Situacao = "Pronta",
+                            TemaId = 11,
+                            Titulo = "A ponte fechada da Maple Heights"
+                        },
+                        new
+                        {
+                            Id = 1302,
+                            Conteudo = "{\n  \"titulo\": \"What the witness said\",\n  \"tituloPt\": \"O que a testemunha disse\",\n  \"situacao\": \"relatar o que a testemunha disse\",\n  \"passos\": [\n    { \"tipo\": \"narracao\", \"texto\": \"Lia and Theo come back from Hill Road with their notes. Nora wants to know exactly what the bus driver told them about the bridge.\" },\n    { \"tipo\": \"fala\", \"falante\": \"editora\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"Welcome back.\", \"pt\": \"Bem-vindos de volta.\" }, { \"en\": \"So,\", \"pt\": \"E aí,\" }, { \"en\": \"what did the bus driver say?\", \"pt\": \"o que o motorista do ônibus disse?\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"He said that he had heard\", \"pt\": \"Ele disse que tinha ouvido\" }, { \"en\": \"a loud noise\", \"pt\": \"um barulho alto\" }, { \"en\": \"on Sunday night.\", \"pt\": \"no domingo à noite.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"theo\", \"emocao\": \"surpresa\", \"trechos\": [\n      { \"en\": \"And he told us\", \"pt\": \"E ele contou pra gente\" }, { \"en\": \"he had seen a crack\", \"pt\": \"que tinha visto uma rachadura\" }, { \"en\": \"the week before!\", \"pt\": \"na semana anterior!\" } ] },\n    { \"tipo\": \"compreensao\", \"termo\": \"told us\", \"pergunta\": \"What did the driver say he had seen?\",\n      \"opcoes\": [\"A crack in the bridge, a week earlier.\", \"A truck on the bridge on Sunday.\", \"A police car near the school.\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"editora\", \"emocao\": \"confusa\", \"trechos\": [\n      { \"en\": \"Wait.\", \"pt\": \"Espera.\" }, { \"en\": \"Did he report the crack\", \"pt\": \"Ele avisou da rachadura\" }, { \"en\": \"to the city?\", \"pt\": \"à prefeitura?\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"He said he had called them twice,\", \"pt\": \"Ele disse que tinha ligado para eles duas vezes,\" }, { \"en\": \"but nobody had answered.\", \"pt\": \"mas ninguém tinha atendido.\" } ] },\n    { \"tipo\": \"suaVez\", \"termo\": \"asked whether\", \"pergunta\": \"Nora wants to know if Lia asked about the city's answer. What should Lia say?\",\n      \"opcoes\": [\"I asked him whether they had ever called back.\", \"I asked him to drive more slowly.\", \"I said that the bridge looked nice.\"], \"correta\": 0,\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n        { \"en\": \"I asked him whether\", \"pt\": \"Eu perguntei a ele se\" }, { \"en\": \"they had ever called back.\", \"pt\": \"eles chegaram a retornar a ligação.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"theo\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"And he said no!\", \"pt\": \"E ele disse que não!\" }, { \"en\": \"He said they never\", \"pt\": \"Ele disse que eles nunca\" }, { \"en\": \"called him back.\", \"pt\": \"retornaram a ligação.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"editora\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"That's a strong quote.\", \"pt\": \"Essa é uma citação forte.\" }, { \"en\": \"But is he willing to be named\", \"pt\": \"Mas ele aceita ter o nome citado\" }, { \"en\": \"in the article?\", \"pt\": \"na matéria?\" } ] },\n    { \"tipo\": \"escuta\", \"termo\": \"had seen\", \"falante\": \"theo\", \"audio\": \"And he told us he had seen a crack the week before!\",\n      \"pergunta\": \"Listen. What did Theo say about the driver?\", \"opcoes\": [\"And he told us he had seen a crack the week before!\", \"And he told us he had seen a truck the week before!\", \"And he told us he had fixed a crack the day before!\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Yes.\", \"pt\": \"Sim.\" }, { \"en\": \"He told me\", \"pt\": \"Ele me disse\" }, { \"en\": \"he wanted people to know the truth.\", \"pt\": \"que queria que as pessoas soubessem a verdade.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"editora\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Great.\", \"pt\": \"Ótimo.\" }, { \"en\": \"Then write it up\", \"pt\": \"Então escreva a matéria\" }, { \"en\": \"and send it to me by four.\", \"pt\": \"e me mande até as quatro.\" } ] },\n    { \"tipo\": \"completar\", \"termo\": \"said that\", \"pergunta\": \"Theo asks how the story should begin. Complete Lia's suggestion:\",\n      \"textoAntes\": \"Start with: the driver\", \"textoDepois\": \" the city had ignored him.\", \"respostas\": [\"said that\", \"said\"], \"dica\": \"It is how a reporter repeats someone's words.\",\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n        { \"en\": \"Start with:\", \"pt\": \"Comece com:\" }, { \"en\": \"the driver said that\", \"pt\": \"o motorista disse que\" }, { \"en\": \"the city had ignored him.\", \"pt\": \"a prefeitura o tinha ignorado.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"theo\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Can I write\", \"pt\": \"Posso escrever\" }, { \"en\": \"the headline again?\", \"pt\": \"a manchete de novo?\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"editora\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"You can, Theo.\", \"pt\": \"Pode, Theo.\" }, { \"en\": \"But this time,\", \"pt\": \"Mas desta vez,\" }, { \"en\": \"check every quote with Lia first.\", \"pt\": \"confira cada citação com a Lia antes.\" } ] }\n  ],\n  \"vocabulario\": [\n    { \"en\": \"told us\", \"pt\": \"contou pra gente\", \"reforco\": false },\n    { \"en\": \"asked whether\", \"pt\": \"perguntou se\", \"reforco\": false },\n    { \"en\": \"had seen\", \"pt\": \"tinha visto\", \"reforco\": false },\n    { \"en\": \"said that\", \"pt\": \"disse que\", \"reforco\": false },\n    { \"en\": \"quote\", \"pt\": \"citação\", \"reforco\": false },\n    { \"en\": \"write it up\", \"pt\": \"redigir a matéria\", \"reforco\": false }\n  ]\n}",
+                            CriadaEm = new DateTime(2026, 12, 9, 12, 0, 0, 0, DateTimeKind.Utc),
+                            DegrauId = 32,
+                            Origem = "Base",
+                            Situacao = "Pronta",
+                            TemaId = 11,
+                            Titulo = "O que a testemunha disse"
+                        },
+                        new
+                        {
+                            Id = 1303,
+                            Conteudo = "{\n  \"titulo\": \"Before the deadline\",\n  \"tituloPt\": \"Antes do fechamento da edição\",\n  \"situacao\": \"decidir se a matéria sai hoje\",\n  \"passos\": [\n    { \"tipo\": \"narracao\", \"texto\": \"It's almost nine at night at the Heights Gazette. The bridge story is ready, but Nora still hasn't decided whether to publish it.\" },\n    { \"tipo\": \"fala\", \"falante\": \"editora\", \"emocao\": \"confusa\", \"trechos\": [\n      { \"en\": \"The city called an hour ago.\", \"pt\": \"A prefeitura ligou faz uma hora.\" }, { \"en\": \"They say the repairs had already started\", \"pt\": \"Eles dizem que o conserto já tinha começado\" }, { \"en\": \"before we wrote the story.\", \"pt\": \"antes de escrevermos a matéria.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"surpresa\", \"trechos\": [\n      { \"en\": \"Really?\", \"pt\": \"Sério?\" }, { \"en\": \"However, when we visited on Monday,\", \"pt\": \"Mas, quando fomos lá na segunda,\" }, { \"en\": \"nobody had touched the bridge.\", \"pt\": \"ninguém tinha mexido na ponte.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"theo\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"I took a photo!\", \"pt\": \"Eu tirei uma foto!\" }, { \"en\": \"By the time we got there,\", \"pt\": \"Quando a gente chegou,\" }, { \"en\": \"the workers had gone home.\", \"pt\": \"os operários já tinham ido para casa.\" } ] },\n    { \"tipo\": \"compreensao\", \"termo\": \"had already started\", \"pergunta\": \"What does the city say about the repairs?\",\n      \"opcoes\": [\"They had started before the story was written.\", \"They will start next month.\", \"They were cancelled after the accident.\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"editora\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"Although the photo helps,\", \"pt\": \"Embora a foto ajude,\" }, { \"en\": \"it doesn't prove much.\", \"pt\": \"ela não prova muita coisa.\" }, { \"en\": \"We need a second source.\", \"pt\": \"Precisamos de uma segunda fonte.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"The bus driver had kept\", \"pt\": \"O motorista do ônibus tinha guardado\" }, { \"en\": \"his messages to the city.\", \"pt\": \"as mensagens dele para a prefeitura.\" }, { \"en\": \"He sent me the dates\", \"pt\": \"Ele me mandou as datas\" }, { \"en\": \"this afternoon.\", \"pt\": \"hoje à tarde.\" } ] },\n    { \"tipo\": \"suaVez\", \"termo\": \"therefore\", \"pergunta\": \"Lia thinks the story is now complete. What should she say?\",\n      \"opcoes\": [\"Therefore, I think we can publish it tonight.\", \"Therefore, the bridge was very pretty.\", \"Although it's late, I'm hungry.\"], \"correta\": 0,\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"feliz\", \"trechos\": [\n        { \"en\": \"Therefore,\", \"pt\": \"Portanto,\" }, { \"en\": \"I think we can publish it\", \"pt\": \"acho que podemos publicar\" }, { \"en\": \"tonight.\", \"pt\": \"hoje à noite.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"editora\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"Maybe.\", \"pt\": \"Talvez.\" }, { \"en\": \"Despite the new dates,\", \"pt\": \"Apesar das datas novas,\" }, { \"en\": \"I want the city's answer\", \"pt\": \"eu quero a resposta da prefeitura\" }, { \"en\": \"in the article too.\", \"pt\": \"na matéria também.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"theo\", \"emocao\": \"confusa\", \"trechos\": [\n      { \"en\": \"But that will make\", \"pt\": \"Mas isso vai deixar\" }, { \"en\": \"the story so long!\", \"pt\": \"a matéria enorme!\" } ] },\n    { \"tipo\": \"escuta\", \"termo\": \"second source\", \"falante\": \"editora\", \"audio\": \"Although the photo helps, it doesn't prove much. We need a second source.\",\n      \"pergunta\": \"Listen. What did Nora say about the photo?\", \"opcoes\": [\"Although the photo helps, it doesn't prove much. We need a second source.\", \"Although the photo helps, it doesn't show much. We need a better source.\", \"Because the photo helps, it proves a lot. We need a second photo.\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"Theo has a point.\", \"pt\": \"O Theo tem razão.\" }, { \"en\": \"Let's cut the part about the bus route\", \"pt\": \"Vamos cortar a parte da rota do ônibus\" }, { \"en\": \"and keep both sides.\", \"pt\": \"e manter os dois lados.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"editora\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Fair enough.\", \"pt\": \"Justo.\" }, { \"en\": \"I'll edit it now.\", \"pt\": \"Vou editar agora.\" }, { \"en\": \"We have twenty minutes\", \"pt\": \"Temos vinte minutos\" }, { \"en\": \"before the deadline.\", \"pt\": \"antes do fechamento.\" } ] },\n    { \"tipo\": \"completar\", \"termo\": \"fact-check\", \"pergunta\": \"Lia offers to help Nora before the paper is printed. Complete her line:\",\n      \"textoAntes\": \"I'll\", \"textoDepois\": \" the names and dates one more time.\", \"respostas\": [\"fact-check\", \"check\", \"double-check\"], \"dica\": \"It means to make sure that every detail is true.\",\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n        { \"en\": \"I'll fact-check\", \"pt\": \"Eu vou checar\" }, { \"en\": \"the names and dates\", \"pt\": \"os nomes e as datas\" }, { \"en\": \"one more time.\", \"pt\": \"mais uma vez.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"theo\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"And I'll tell Grandma\", \"pt\": \"E eu vou falar pra vovó\" }, { \"en\": \"to buy two copies tomorrow!\", \"pt\": \"comprar dois exemplares amanhã!\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"editora\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Good.\", \"pt\": \"Ótimo.\" }, { \"en\": \"By tomorrow morning,\", \"pt\": \"Até amanhã de manhã,\" }, { \"en\": \"the whole neighborhood will have read it.\", \"pt\": \"o bairro inteiro vai ter lido.\" } ] }\n  ],\n  \"vocabulario\": [\n    { \"en\": \"had already started\", \"pt\": \"já tinha começado\", \"reforco\": false },\n    { \"en\": \"therefore\", \"pt\": \"portanto\", \"reforco\": false },\n    { \"en\": \"second source\", \"pt\": \"segunda fonte\", \"reforco\": false },\n    { \"en\": \"fact-check\", \"pt\": \"checar os fatos\", \"reforco\": false },\n    { \"en\": \"although\", \"pt\": \"embora\", \"reforco\": false },\n    { \"en\": \"despite\", \"pt\": \"apesar de\", \"reforco\": false }\n  ]\n}",
+                            CriadaEm = new DateTime(2026, 12, 9, 12, 0, 0, 0, DateTimeKind.Utc),
+                            DegrauId = 33,
+                            Origem = "Base",
+                            Situacao = "Pronta",
+                            TemaId = 11,
+                            Titulo = "Antes do fechamento da edição"
+                        },
+                        new
+                        {
+                            Id = 1304,
+                            Conteudo = "{\n  \"titulo\": \"New benches for the square?\",\n  \"tituloPt\": \"Bancos novos na praça?\",\n  \"situacao\": \"opinar sobre os bancos novos da praça\",\n  \"passos\": [\n    { \"tipo\": \"narracao\", \"texto\": \"The Maple Heights residents' association meets in the community hall. Tonight, Mr. Okafor wants opinions on new benches for the square.\" },\n    { \"tipo\": \"fala\", \"falante\": \"presidente\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Good evening, everyone.\", \"pt\": \"Boa noite a todos.\" }, { \"en\": \"The city has offered us money\", \"pt\": \"A prefeitura nos ofereceu dinheiro\" }, { \"en\": \"for the square.\", \"pt\": \"para a praça.\" }, { \"en\": \"Should we spend it on new benches?\", \"pt\": \"Devemos gastá-lo em bancos novos?\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"chefe\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"I'd say yes.\", \"pt\": \"Eu diria que sim.\" }, { \"en\": \"The old benches are broken,\", \"pt\": \"Os bancos velhos estão quebrados,\" }, { \"en\": \"and older neighbors need\", \"pt\": \"e os vizinhos mais velhos precisam de\" }, { \"en\": \"a place to rest.\", \"pt\": \"um lugar para descansar.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"confusa\", \"trechos\": [\n      { \"en\": \"I agree with Mrs. Carter,\", \"pt\": \"Eu concordo com a Mrs. Carter,\" }, { \"en\": \"but what about some trees too?\", \"pt\": \"mas e umas árvores também?\" }, { \"en\": \"The square gets really hot.\", \"pt\": \"A praça fica muito quente.\" } ] },\n    { \"tipo\": \"compreensao\", \"termo\": \"I'd say\", \"pergunta\": \"What does Mrs. Carter think about the new benches?\",\n      \"opcoes\": [\"She thinks they are a good idea.\", \"She thinks they are too expensive.\", \"She hasn't decided yet.\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"presidente\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"Trees are lovely, Lia.\", \"pt\": \"Árvores são lindas, Lia.\" }, { \"en\": \"However,\", \"pt\": \"Mas\" }, { \"en\": \"the money only covers one project.\", \"pt\": \"o dinheiro só cobre um projeto.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"chefe\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"As far as I'm concerned,\", \"pt\": \"Na minha opinião,\" }, { \"en\": \"benches come first.\", \"pt\": \"os bancos vêm primeiro.\" }, { \"en\": \"Trees take years to give shade.\", \"pt\": \"Árvores levam anos para dar sombra.\" } ] },\n    { \"tipo\": \"suaVez\", \"termo\": \"I see your point\", \"pergunta\": \"Lia doesn't fully agree with Mrs. Carter. What should she say?\",\n      \"opcoes\": [\"I see your point, but shade matters too.\", \"I'm sorry, I don't have a bench.\", \"Yes, the trees are already very tall.\"], \"correta\": 0,\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n        { \"en\": \"I see your point,\", \"pt\": \"Entendo o seu ponto,\" }, { \"en\": \"but shade matters too.\", \"pt\": \"mas a sombra também importa.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"presidente\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"What if we put the benches\", \"pt\": \"E se a gente puser os bancos\" }, { \"en\": \"under the old oak tree?\", \"pt\": \"embaixo do carvalho velho?\" }, { \"en\": \"That way, people get both.\", \"pt\": \"Assim, as pessoas ganham as duas coisas.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"chefe\", \"emocao\": \"surpresa\", \"trechos\": [\n      { \"en\": \"Now that's a smart idea.\", \"pt\": \"Essa sim é uma ideia esperta.\" }, { \"en\": \"I completely agree.\", \"pt\": \"Concordo totalmente.\" } ] },\n    { \"tipo\": \"escuta\", \"termo\": \"covers\", \"falante\": \"presidente\", \"audio\": \"Trees are lovely, Lia. However, the money only covers one project.\",\n      \"pergunta\": \"Listen. What did Mr. Okafor say about the money?\", \"opcoes\": [\"Trees are lovely, Lia. However, the money only covers one project.\", \"Trees are lovely, Lia. However, the money only covers two projects.\", \"Trees are lonely, Lia. However, the city only covers one project.\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"I'd go with that.\", \"pt\": \"Eu topo.\" }, { \"en\": \"Can we vote on it tonight?\", \"pt\": \"Podemos votar hoje à noite?\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"presidente\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"Of course.\", \"pt\": \"Claro.\" }, { \"en\": \"First,\", \"pt\": \"Primeiro,\" }, { \"en\": \"does anyone disagree with the plan?\", \"pt\": \"alguém discorda do plano?\" } ] },\n    { \"tipo\": \"completar\", \"termo\": \"disagree\", \"pergunta\": \"Nobody says anything against the plan. Complete Lia's comment:\",\n      \"textoAntes\": \"It looks like nobody\", \"textoDepois\": \"!\", \"respostas\": [\"disagrees\"], \"dica\": \"It is the opposite of \\\"agrees\\\".\",\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"feliz\", \"trechos\": [\n        { \"en\": \"It looks like\", \"pt\": \"Parece que\" }, { \"en\": \"nobody disagrees!\", \"pt\": \"ninguém discorda!\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"chefe\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Then it's settled.\", \"pt\": \"Então está decidido.\" }, { \"en\": \"New benches under the oak tree!\", \"pt\": \"Bancos novos embaixo do carvalho!\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"presidente\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Thank you all.\", \"pt\": \"Obrigado a todos.\" }, { \"en\": \"I'll write to the city\", \"pt\": \"Vou escrever para a prefeitura\" }, { \"en\": \"first thing tomorrow.\", \"pt\": \"amanhã logo cedo.\" } ] }\n  ],\n  \"vocabulario\": [\n    { \"en\": \"I'd say\", \"pt\": \"eu diria\", \"reforco\": false },\n    { \"en\": \"I see your point\", \"pt\": \"entendo o seu ponto\", \"reforco\": false },\n    { \"en\": \"covers\", \"pt\": \"cobre\", \"reforco\": false },\n    { \"en\": \"disagree\", \"pt\": \"discordar\", \"reforco\": false },\n    { \"en\": \"as far as I'm concerned\", \"pt\": \"na minha opinião\", \"reforco\": false },\n    { \"en\": \"shade\", \"pt\": \"sombra\", \"reforco\": false }\n  ]\n}",
+                            CriadaEm = new DateTime(2026, 12, 9, 12, 0, 0, 0, DateTimeKind.Utc),
+                            DegrauId = 34,
+                            Origem = "Base",
+                            Situacao = "Pronta",
+                            TemaId = 12,
+                            Titulo = "Bancos novos na praça?"
+                        },
+                        new
+                        {
+                            Id = 1305,
+                            Conteudo = "{\n  \"titulo\": \"If the street were for walking\",\n  \"tituloPt\": \"Se a rua fosse só de pedestres\",\n  \"situacao\": \"defender a rua só para pedestres no fim de semana\",\n  \"passos\": [\n    { \"tipo\": \"narracao\", \"texto\": \"At this week's meeting, Mr. Okafor presents a bold plan: closing Hill Street to cars on weekends. Mrs. Carter isn't convinced, but Lia likes the idea.\" },\n    { \"tipo\": \"fala\", \"falante\": \"presidente\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"If Hill Street were closed to cars on weekends,\", \"pt\": \"Se a Hill Street fosse fechada para carros nos fins de semana,\" }, { \"en\": \"families could walk and shop safely.\", \"pt\": \"as famílias poderiam passear e fazer compras com segurança.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"chefe\", \"emocao\": \"confusa\", \"trechos\": [\n      { \"en\": \"But if the street were closed,\", \"pt\": \"Mas se a rua fosse fechada,\" }, { \"en\": \"where would the delivery trucks go?\", \"pt\": \"para onde iriam os caminhões de entrega?\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"They could deliver early,\", \"pt\": \"Eles poderiam entregar cedo,\" }, { \"en\": \"before ten.\", \"pt\": \"antes das dez.\" }, { \"en\": \"Many cities do that already.\", \"pt\": \"Muitas cidades já fazem isso.\" } ] },\n    { \"tipo\": \"compreensao\", \"termo\": \"were closed\", \"pergunta\": \"What is Mrs. Carter worried about?\",\n      \"opcoes\": [\"Where the delivery trucks would go.\", \"How much the plan would cost.\", \"Who would clean the street.\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"presidente\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Exactly, Lia.\", \"pt\": \"Exatamente, Lia.\" }, { \"en\": \"Trucks would be allowed in\", \"pt\": \"Os caminhões poderiam entrar\" }, { \"en\": \"as long as they left by ten.\", \"pt\": \"desde que saíssem até as dez.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"chefe\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"I wouldn't support it\", \"pt\": \"Eu não apoiaria\" }, { \"en\": \"unless the shop owners agree too.\", \"pt\": \"a não ser que os donos das lojas concordem também.\" }, { \"en\": \"It's their business, after all.\", \"pt\": \"O negócio é deles, afinal.\" } ] },\n    { \"tipo\": \"suaVez\", \"termo\": \"unless\", \"pergunta\": \"Lia wants to answer Mrs. Carter's concern. What should she say?\",\n      \"opcoes\": [\"If the shops sold more, I think they'd agree.\", \"If it rained, I would stay home.\", \"The shops are closed on Sundays.\"], \"correta\": 0,\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n        { \"en\": \"If the shops sold more,\", \"pt\": \"Se as lojas vendessem mais,\" }, { \"en\": \"I think they'd agree.\", \"pt\": \"acho que eles concordariam.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"presidente\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"That's a good point.\", \"pt\": \"Bem lembrado.\" }, { \"en\": \"The bakery on the corner\", \"pt\": \"A padaria da esquina\" }, { \"en\": \"doubled its sales\", \"pt\": \"dobrou as vendas\" }, { \"en\": \"during the street festival.\", \"pt\": \"durante a festa de rua.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"chefe\", \"emocao\": \"surpresa\", \"trechos\": [\n      { \"en\": \"Did it really?\", \"pt\": \"Sério mesmo?\" }, { \"en\": \"I didn't know that.\", \"pt\": \"Eu não sabia disso.\" } ] },\n    { \"tipo\": \"escuta\", \"termo\": \"wouldn't support\", \"falante\": \"chefe\", \"audio\": \"I wouldn't support it unless the shop owners agree too. It's their business, after all.\",\n      \"pergunta\": \"Listen. What did Mrs. Carter say about the shop owners?\", \"opcoes\": [\"I wouldn't support it unless the shop owners agree too. It's their business, after all.\", \"I would support it unless the shop owners disagree. It's their decision, after all.\", \"I wouldn't support it if the shop owners agree too. It's their street, after all.\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"So what if we tried it\", \"pt\": \"Então e se a gente testasse\" }, { \"en\": \"for one month first?\", \"pt\": \"por um mês primeiro?\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"chefe\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"All right.\", \"pt\": \"Está bem.\" }, { \"en\": \"I'd agree to a trial month,\", \"pt\": \"Eu concordaria com um mês de teste,\" }, { \"en\": \"but only with the shop owners' support.\", \"pt\": \"mas só com o apoio dos donos das lojas.\" } ] },\n    { \"tipo\": \"completar\", \"termo\": \"as long as\", \"pergunta\": \"Lia sums up Mrs. Carter's opinion. Complete her line:\",\n      \"textoAntes\": \"So Mrs. Carter agrees,\", \"textoDepois\": \" the shop owners say yes.\", \"respostas\": [\"as long as\", \"if\"], \"dica\": \"It means \\\"only if\\\".\",\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"feliz\", \"trechos\": [\n        { \"en\": \"So Mrs. Carter agrees,\", \"pt\": \"Então a Mrs. Carter concorda,\" }, { \"en\": \"as long as the shop owners\", \"pt\": \"desde que os donos das lojas\" }, { \"en\": \"say yes.\", \"pt\": \"digam sim.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"presidente\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Then I'll talk to the shop owners\", \"pt\": \"Então vou conversar com os donos das lojas\" }, { \"en\": \"this week.\", \"pt\": \"esta semana.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"chefe\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"And if they said yes,\", \"pt\": \"E se eles dissessem sim,\" }, { \"en\": \"I'd be the first one\", \"pt\": \"eu seria a primeira\" }, { \"en\": \"walking down Hill Street!\", \"pt\": \"a descer a Hill Street a pé!\" } ] }\n  ],\n  \"vocabulario\": [\n    { \"en\": \"were closed\", \"pt\": \"fosse fechada\", \"reforco\": false },\n    { \"en\": \"unless\", \"pt\": \"a não ser que\", \"reforco\": false },\n    { \"en\": \"wouldn't support\", \"pt\": \"não apoiaria\", \"reforco\": false },\n    { \"en\": \"as long as\", \"pt\": \"desde que\", \"reforco\": false },\n    { \"en\": \"trial month\", \"pt\": \"mês de teste\", \"reforco\": false },\n    { \"en\": \"delivery trucks\", \"pt\": \"caminhões de entrega\", \"reforco\": false }\n  ]\n}",
+                            CriadaEm = new DateTime(2026, 12, 9, 12, 0, 0, 0, DateTimeKind.Utc),
+                            DegrauId = 35,
+                            Origem = "Base",
+                            Situacao = "Pronta",
+                            TemaId = 12,
+                            Titulo = "Se a rua fosse só de pedestres"
+                        },
+                        new
+                        {
+                            Id = 1306,
+                            Conteudo = "{\n  \"titulo\": \"We should have voted first\",\n  \"tituloPt\": \"Devíamos ter votado antes\",\n  \"situacao\": \"chegar a um acordo depois do mês de teste\",\n  \"passos\": [\n    { \"tipo\": \"narracao\", \"texto\": \"The trial month on Hill Street is over. Some neighbors loved it, others complained about the noise, and Mr. Okafor has called an emergency meeting.\" },\n    { \"tipo\": \"fala\", \"falante\": \"presidente\", \"emocao\": \"triste\", \"trechos\": [\n      { \"en\": \"I'll be honest.\", \"pt\": \"Vou ser sincero.\" }, { \"en\": \"We should have asked everyone\", \"pt\": \"Devíamos ter perguntado a todo mundo\" }, { \"en\": \"before we started the trial.\", \"pt\": \"antes de começar o teste.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"chefe\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"If we had voted first,\", \"pt\": \"Se tivéssemos votado antes,\" }, { \"en\": \"half of these complaints\", \"pt\": \"metade dessas reclamações\" }, { \"en\": \"would never have happened.\", \"pt\": \"nunca teria acontecido.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"Maybe.\", \"pt\": \"Talvez.\" }, { \"en\": \"But the shops did really well,\", \"pt\": \"Mas as lojas foram muito bem,\" }, { \"en\": \"and kids played in the street\", \"pt\": \"e as crianças brincaram na rua\" }, { \"en\": \"every weekend.\", \"pt\": \"todo fim de semana.\" } ] },\n    { \"tipo\": \"compreensao\", \"termo\": \"should have asked\", \"pergunta\": \"What does Mr. Okafor think the association did wrong?\",\n      \"opcoes\": [\"It didn't ask everyone before the trial.\", \"It closed the street for too long.\", \"It didn't invite the shop owners.\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"presidente\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"Both sides are right.\", \"pt\": \"Os dois lados têm razão.\" }, { \"en\": \"So let's find something\", \"pt\": \"Então vamos achar algo\" }, { \"en\": \"everyone can live with.\", \"pt\": \"com que todo mundo consiga conviver.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"chefe\", \"emocao\": \"confusa\", \"trechos\": [\n      { \"en\": \"What if we closed the street\", \"pt\": \"E se a gente fechasse a rua\" }, { \"en\": \"only on Sundays?\", \"pt\": \"só aos domingos?\" }, { \"en\": \"Saturday nights were the noisy ones.\", \"pt\": \"As noites de sábado é que foram barulhentas.\" } ] },\n    { \"tipo\": \"suaVez\", \"termo\": \"meet halfway\", \"pergunta\": \"Lia likes Mrs. Carter's idea. What should she say?\",\n      \"opcoes\": [\"That sounds fair. Let's meet halfway.\", \"That's not fair. I'm leaving.\", \"Let's close the street every night.\"], \"correta\": 0,\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"feliz\", \"trechos\": [\n        { \"en\": \"That sounds fair.\", \"pt\": \"Parece justo.\" }, { \"en\": \"Let's meet halfway.\", \"pt\": \"Vamos ceder cada um um pouco.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"presidente\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Good.\", \"pt\": \"Ótimo.\" }, { \"en\": \"If we had thought of this earlier,\", \"pt\": \"Se tivéssemos pensado nisso antes,\" }, { \"en\": \"we would have saved\", \"pt\": \"teríamos evitado\" }, { \"en\": \"a lot of arguments.\", \"pt\": \"muita discussão.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"chefe\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Well,\", \"pt\": \"Bom,\" }, { \"en\": \"we've learned our lesson.\", \"pt\": \"aprendemos a lição.\" }, { \"en\": \"Next time, we vote first.\", \"pt\": \"Da próxima vez, votamos primeiro.\" } ] },\n    { \"tipo\": \"escuta\", \"termo\": \"live with\", \"falante\": \"presidente\", \"audio\": \"Both sides are right. So let's find something everyone can live with.\",\n      \"pergunta\": \"Listen. What did Mr. Okafor say about the two groups?\", \"opcoes\": [\"Both sides are right. So let's find something everyone can live with.\", \"Both sides are wrong. So let's find something everyone can agree with.\", \"Both sides are right. So let's find somewhere everyone can live.\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"Should we write the decision down\", \"pt\": \"Devemos registrar a decisão por escrito\" }, { \"en\": \"and send it to every building?\", \"pt\": \"e mandar para todos os prédios?\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"presidente\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"Yes.\", \"pt\": \"Sim.\" }, { \"en\": \"And this time,\", \"pt\": \"E desta vez,\" }, { \"en\": \"we'll put it to a vote first.\", \"pt\": \"vamos colocar em votação primeiro.\" } ] },\n    { \"tipo\": \"completar\", \"termo\": \"compromise\", \"pergunta\": \"Lia describes the Sunday plan. Complete her line:\",\n      \"textoAntes\": \"It's not perfect, but it's a good\", \"textoDepois\": \".\", \"respostas\": [\"compromise\", \"deal\"], \"dica\": \"It is a deal where each side gives up a little.\",\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"feliz\", \"trechos\": [\n        { \"en\": \"It's not perfect,\", \"pt\": \"Não é perfeito,\" }, { \"en\": \"but it's a good compromise.\", \"pt\": \"mas é um bom meio-termo.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"chefe\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Agreed.\", \"pt\": \"De acordo.\" }, { \"en\": \"All in favor,\", \"pt\": \"Quem for a favor,\" }, { \"en\": \"raise your hands!\", \"pt\": \"levante a mão!\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"presidente\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"That's everyone.\", \"pt\": \"Todo mundo.\" }, { \"en\": \"The Sunday street is official!\", \"pt\": \"A rua de domingo é oficial!\" } ] }\n  ],\n  \"vocabulario\": [\n    { \"en\": \"should have asked\", \"pt\": \"devíamos ter perguntado\", \"reforco\": false },\n    { \"en\": \"meet halfway\", \"pt\": \"ceder cada um um pouco\", \"reforco\": false },\n    { \"en\": \"live with\", \"pt\": \"conviver com\", \"reforco\": false },\n    { \"en\": \"compromise\", \"pt\": \"meio-termo\", \"reforco\": false },\n    { \"en\": \"would have saved\", \"pt\": \"teria evitado\", \"reforco\": false },\n    { \"en\": \"complaints\", \"pt\": \"reclamações\", \"reforco\": false }\n  ]\n}",
+                            CriadaEm = new DateTime(2026, 12, 9, 12, 0, 0, 0, DateTimeKind.Utc),
+                            DegrauId = 36,
+                            Origem = "Base",
+                            Situacao = "Pronta",
+                            TemaId = 12,
+                            Titulo = "Devíamos ter votado antes"
+                        },
+                        new
+                        {
+                            Id = 1307,
+                            Conteudo = "{\n  \"titulo\": \"Three months of testing\",\n  \"tituloPt\": \"Três meses testando o app\",\n  \"situacao\": \"apresentar os resultados do app\",\n  \"passos\": [\n    { \"tipo\": \"narracao\", \"texto\": \"In a glass office on the top floor of Heights Tower, Lia and Oliver present three months of work on their recipe app to Kenji, the project manager.\" },\n    { \"tipo\": \"fala\", \"falante\": \"gerente\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"Okay, team.\", \"pt\": \"Muito bem, equipe.\" }, { \"en\": \"Show me what you've been working on.\", \"pt\": \"Me mostrem no que vocês estão trabalhando.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"oliver\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"We've been testing the app\", \"pt\": \"Estamos testando o app\" }, { \"en\": \"with forty home cooks\", \"pt\": \"com quarenta cozinheiros amadores\" }, { \"en\": \"since September.\", \"pt\": \"desde setembro.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"And downloads have been growing\", \"pt\": \"E os downloads vêm crescendo\" }, { \"en\": \"every week.\", \"pt\": \"toda semana.\" }, { \"en\": \"We have almost two thousand users now.\", \"pt\": \"Agora temos quase dois mil usuários.\" } ] },\n    { \"tipo\": \"compreensao\", \"termo\": \"have been growing\", \"pergunta\": \"What has been happening to the downloads?\",\n      \"opcoes\": [\"They have been growing every week.\", \"They have been falling since September.\", \"They stopped last week.\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"gerente\", \"emocao\": \"surpresa\", \"trechos\": [\n      { \"en\": \"Two thousand?\", \"pt\": \"Dois mil?\" }, { \"en\": \"That's impressive.\", \"pt\": \"Impressionante.\" }, { \"en\": \"What have users been saying?\", \"pt\": \"O que os usuários têm dito?\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"oliver\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"Mostly good things.\", \"pt\": \"Na maioria, coisas boas.\" }, { \"en\": \"But some of them have been asking\", \"pt\": \"Mas alguns têm pedido\" }, { \"en\": \"for a shopping list feature.\", \"pt\": \"uma função de lista de compras.\" } ] },\n    { \"tipo\": \"suaVez\", \"termo\": \"we've been designing\", \"pergunta\": \"Lia wants to show that the team already has a plan. What should she say?\",\n      \"opcoes\": [\"We've been designing it for two weeks.\", \"We've been sleeping in the office.\", \"We haven't opened the app since May.\"], \"correta\": 0,\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"feliz\", \"trechos\": [\n        { \"en\": \"We've been designing it\", \"pt\": \"Estamos desenhando essa função\" }, { \"en\": \"for two weeks.\", \"pt\": \"há duas semanas.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"gerente\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Good.\", \"pt\": \"Ótimo.\" }, { \"en\": \"I like that you've been listening\", \"pt\": \"Gosto de ver que vocês têm escutado\" }, { \"en\": \"to the users.\", \"pt\": \"os usuários.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"oliver\", \"emocao\": \"confusa\", \"trechos\": [\n      { \"en\": \"The problem is\", \"pt\": \"O problema é que\" }, { \"en\": \"the app has been crashing\", \"pt\": \"o app vem travando\" }, { \"en\": \"on older phones.\", \"pt\": \"nos celulares mais antigos.\" } ] },\n    { \"tipo\": \"escuta\", \"termo\": \"feature\", \"falante\": \"oliver\", \"audio\": \"Mostly good things. But some of them have been asking for a shopping list feature.\",\n      \"pergunta\": \"Listen. What did Oliver say about the users?\", \"opcoes\": [\"Mostly good things. But some of them have been asking for a shopping list feature.\", \"Mostly bad things. But some of them have been asking for a shopping cart feature.\", \"Mostly good things. But most of them have been asking for a recipe list feature.\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"Our developer has been fixing it\", \"pt\": \"Nosso desenvolvedor está corrigindo isso\" }, { \"en\": \"since Monday.\", \"pt\": \"desde segunda.\" }, { \"en\": \"It should be ready by Friday.\", \"pt\": \"Deve ficar pronto até sexta.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"gerente\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"All right.\", \"pt\": \"Tudo bem.\" }, { \"en\": \"Before we finish,\", \"pt\": \"Antes de terminarmos,\" }, { \"en\": \"give me one last summary.\", \"pt\": \"me deem um último resumo.\" } ] },\n    { \"tipo\": \"completar\", \"termo\": \"have been cooking\", \"pergunta\": \"Kenji asks for one last summary. Complete Lia's line:\",\n      \"textoAntes\": \"So far, users have been\", \"textoDepois\": \" at home more often.\", \"respostas\": [\"cooking\"], \"dica\": \"Think of what people do in the kitchen.\",\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"feliz\", \"trechos\": [\n        { \"en\": \"So far,\", \"pt\": \"Até agora,\" }, { \"en\": \"users have been cooking\", \"pt\": \"os usuários têm cozinhado\" }, { \"en\": \"at home more often.\", \"pt\": \"em casa com mais frequência.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"oliver\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"And that's exactly\", \"pt\": \"E é exatamente por isso\" }, { \"en\": \"why we started this app.\", \"pt\": \"que começamos este app.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"gerente\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Great presentation, both of you.\", \"pt\": \"Ótima apresentação, vocês dois.\" }, { \"en\": \"Let's meet again next month.\", \"pt\": \"Vamos nos reunir de novo no mês que vem.\" } ] }\n  ],\n  \"vocabulario\": [\n    { \"en\": \"have been growing\", \"pt\": \"vêm crescendo\", \"reforco\": false },\n    { \"en\": \"we've been designing\", \"pt\": \"estamos desenhando\", \"reforco\": false },\n    { \"en\": \"feature\", \"pt\": \"função\", \"reforco\": false },\n    { \"en\": \"have been cooking\", \"pt\": \"têm cozinhado\", \"reforco\": false },\n    { \"en\": \"crashing\", \"pt\": \"travando\", \"reforco\": false },\n    { \"en\": \"so far\", \"pt\": \"até agora\", \"reforco\": false }\n  ]\n}",
+                            CriadaEm = new DateTime(2026, 12, 9, 12, 0, 0, 0, DateTimeKind.Utc),
+                            DegrauId = 37,
+                            Origem = "Base",
+                            Situacao = "Pronta",
+                            TemaId = 13,
+                            Titulo = "Três meses testando o app"
+                        },
+                        new
+                        {
+                            Id = 1308,
+                            Conteudo = "{\n  \"titulo\": \"One more week, please\",\n  \"tituloPt\": \"Mais uma semana, por favor\",\n  \"situacao\": \"negociar o prazo do lançamento\",\n  \"passos\": [\n    { \"tipo\": \"narracao\", \"texto\": \"The shopping list feature is late. Lia and Oliver need more time, but Kenji already has a launch date on the calendar.\" },\n    { \"tipo\": \"fala\", \"falante\": \"gerente\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"So,\", \"pt\": \"Então,\" }, { \"en\": \"is the shopping list ready\", \"pt\": \"a lista de compras está pronta\" }, { \"en\": \"for Friday's launch?\", \"pt\": \"para o lançamento de sexta?\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"oliver\", \"emocao\": \"triste\", \"trechos\": [\n      { \"en\": \"Not quite.\", \"pt\": \"Ainda não.\" }, { \"en\": \"The design is done,\", \"pt\": \"O design está pronto,\" }, { \"en\": \"but the testing has taken longer\", \"pt\": \"mas os testes demoraram mais\" }, { \"en\": \"than we expected.\", \"pt\": \"do que esperávamos.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"I was wondering if\", \"pt\": \"Eu queria saber se\" }, { \"en\": \"we could have one more week.\", \"pt\": \"a gente poderia ter mais uma semana.\" } ] },\n    { \"tipo\": \"compreensao\", \"termo\": \"I was wondering if\", \"pergunta\": \"What does Lia ask Kenji for?\",\n      \"opcoes\": [\"One more week to finish.\", \"A bigger office.\", \"A new developer for the team.\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"gerente\", \"emocao\": \"confusa\", \"trechos\": [\n      { \"en\": \"One week is a lot.\", \"pt\": \"Uma semana é muito.\" }, { \"en\": \"I'd rather launch something small on time\", \"pt\": \"Prefiro lançar algo pequeno no prazo\" }, { \"en\": \"than nothing at all.\", \"pt\": \"do que nada.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"oliver\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"Would you mind if we launched\", \"pt\": \"Você se importaria se a gente lançasse\" }, { \"en\": \"without the list, then?\", \"pt\": \"sem a lista, então?\" }, { \"en\": \"We'd add it the week after.\", \"pt\": \"A gente acrescentaria na semana seguinte.\" } ] },\n    { \"tipo\": \"suaVez\", \"termo\": \"would rather\", \"pergunta\": \"Lia doesn't like Oliver's idea. What should she say?\",\n      \"opcoes\": [\"I'd rather wait than launch something broken.\", \"I'd rather go home early today.\", \"I don't mind, the list is perfect.\"], \"correta\": 0,\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n        { \"en\": \"I'd rather wait\", \"pt\": \"Eu prefiro esperar\" }, { \"en\": \"than launch something broken.\", \"pt\": \"a lançar algo com defeito.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"gerente\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"I understand.\", \"pt\": \"Entendo.\" }, { \"en\": \"Could you possibly finish it\", \"pt\": \"Vocês conseguiriam terminar\" }, { \"en\": \"in three days instead of seven?\", \"pt\": \"em três dias em vez de sete?\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"oliver\", \"emocao\": \"surpresa\", \"trechos\": [\n      { \"en\": \"Three days?\", \"pt\": \"Três dias?\" }, { \"en\": \"That would mean\", \"pt\": \"Isso significaria\" }, { \"en\": \"working all weekend.\", \"pt\": \"trabalhar o fim de semana inteiro.\" } ] },\n    { \"tipo\": \"escuta\", \"termo\": \"on time\", \"falante\": \"gerente\", \"audio\": \"One week is a lot. I'd rather launch something small on time than nothing at all.\",\n      \"pergunta\": \"Listen. What did Kenji say about the launch?\", \"opcoes\": [\"One week is a lot. I'd rather launch something small on time than nothing at all.\", \"One week is too much. I'd rather launch something big on time than nothing at all.\", \"One week is a lot. I'd rather launch nothing on time than something small.\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"Would it be possible\", \"pt\": \"Seria possível\" }, { \"en\": \"to split the difference?\", \"pt\": \"dividir a diferença?\" }, { \"en\": \"Five days, and no weekend work.\", \"pt\": \"Cinco dias, e sem trabalho no fim de semana.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"gerente\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Five days, then.\", \"pt\": \"Cinco dias, então.\" }, { \"en\": \"But I'd appreciate a short update\", \"pt\": \"Mas eu gostaria de uma atualização rápida\" }, { \"en\": \"every evening.\", \"pt\": \"toda noite.\" } ] },\n    { \"tipo\": \"completar\", \"termo\": \"deal\", \"pergunta\": \"Lia accepts Kenji's conditions. Complete her answer:\",\n      \"textoAntes\": \"That's a\", \"textoDepois\": \". You'll get an update every evening.\", \"respostas\": [\"deal\"], \"dica\": \"It means that both sides accept the plan.\",\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"feliz\", \"trechos\": [\n        { \"en\": \"That's a deal.\", \"pt\": \"Fechado.\" }, { \"en\": \"You'll get an update\", \"pt\": \"Você vai receber uma atualização\" }, { \"en\": \"every evening.\", \"pt\": \"toda noite.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"oliver\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Thanks, Kenji.\", \"pt\": \"Valeu, Kenji.\" }, { \"en\": \"I'd rather work late on weekdays\", \"pt\": \"Prefiro trabalhar até tarde durante a semana\" }, { \"en\": \"than lose my Sundays.\", \"pt\": \"a perder meus domingos.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"gerente\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Fair enough.\", \"pt\": \"Justo.\" }, { \"en\": \"Now go and make that list perfect.\", \"pt\": \"Agora vão lá deixar essa lista perfeita.\" } ] }\n  ],\n  \"vocabulario\": [\n    { \"en\": \"I was wondering if\", \"pt\": \"eu queria saber se\", \"reforco\": false },\n    { \"en\": \"would rather\", \"pt\": \"preferiria\", \"reforco\": false },\n    { \"en\": \"on time\", \"pt\": \"no prazo\", \"reforco\": false },\n    { \"en\": \"deal\", \"pt\": \"acordo fechado\", \"reforco\": false },\n    { \"en\": \"would you mind\", \"pt\": \"você se importaria\", \"reforco\": false },\n    { \"en\": \"split the difference\", \"pt\": \"dividir a diferença\", \"reforco\": false }\n  ]\n}",
+                            CriadaEm = new DateTime(2026, 12, 9, 12, 0, 0, 0, DateTimeKind.Utc),
+                            DegrauId = 38,
+                            Origem = "Base",
+                            Situacao = "Pronta",
+                            TemaId = 13,
+                            Titulo = "Mais uma semana, por favor"
+                        },
+                        new
+                        {
+                            Id = 1309,
+                            Conteudo = "{\n  \"titulo\": \"It could have been better\",\n  \"tituloPt\": \"Poderia ter sido melhor\",\n  \"situacao\": \"receber o feedback depois do lançamento\",\n  \"passos\": [\n    { \"tipo\": \"narracao\", \"texto\": \"The shopping list was launched last week. Kenji has read the user reviews and wants to talk about what went well and what didn't.\" },\n    { \"tipo\": \"fala\", \"falante\": \"gerente\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"First, the good news:\", \"pt\": \"Primeiro, a boa notícia:\" }, { \"en\": \"users love the new shopping list.\", \"pt\": \"os usuários adoram a lista de compras nova.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"oliver\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"I knew they would!\", \"pt\": \"Eu sabia que eles iam adorar!\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"gerente\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"However,\", \"pt\": \"Mas\" }, { \"en\": \"a few reviews mention the menu.\", \"pt\": \"algumas avaliações falam do menu.\" }, { \"en\": \"Some users couldn't find the list at all.\", \"pt\": \"Alguns usuários nem conseguiram achar a lista.\" } ] },\n    { \"tipo\": \"compreensao\", \"termo\": \"reviews\", \"pergunta\": \"What problem do some reviews mention?\",\n      \"opcoes\": [\"Some users couldn't find the list.\", \"The app was too expensive.\", \"The recipes were too long.\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"triste\", \"trechos\": [\n      { \"en\": \"That's my fault.\", \"pt\": \"A culpa é minha.\" }, { \"en\": \"I should have tested the menu\", \"pt\": \"Eu devia ter testado o menu\" }, { \"en\": \"with more people.\", \"pt\": \"com mais gente.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"gerente\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Don't be too hard on yourself.\", \"pt\": \"Não seja tão dura consigo mesma.\" }, { \"en\": \"You did great work,\", \"pt\": \"Você fez um ótimo trabalho,\" }, { \"en\": \"but the button could have been bigger.\", \"pt\": \"mas o botão podia ter sido maior.\" } ] },\n    { \"tipo\": \"suaVez\", \"termo\": \"might have\", \"pergunta\": \"Lia is thinking about why users missed the button. What should she say?\",\n      \"opcoes\": [\"The color might have been too light.\", \"The users might have been on vacation.\", \"The button was eaten by the cat.\"], \"correta\": 0,\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"confusa\", \"trechos\": [\n        { \"en\": \"The color might have been\", \"pt\": \"A cor pode ter sido\" }, { \"en\": \"too light.\", \"pt\": \"clara demais.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"oliver\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"Or we could have added\", \"pt\": \"Ou a gente podia ter colocado\" }, { \"en\": \"a short tutorial\", \"pt\": \"um tutorial curto\" }, { \"en\": \"the first time the app opens.\", \"pt\": \"na primeira vez que o app abre.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"gerente\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Exactly.\", \"pt\": \"Exatamente.\" }, { \"en\": \"That's the kind of thinking\", \"pt\": \"Esse é o tipo de raciocínio\" }, { \"en\": \"I like to hear.\", \"pt\": \"que eu gosto de ouvir.\" } ] },\n    { \"tipo\": \"escuta\", \"termo\": \"could have been\", \"falante\": \"gerente\", \"audio\": \"Don't be too hard on yourself. You did great work, but the button could have been bigger.\",\n      \"pergunta\": \"Listen. What did Kenji say to Lia?\", \"opcoes\": [\"Don't be too hard on yourself. You did great work, but the button could have been bigger.\", \"Don't be too hard on yourself. You did good work, but the button could have been brighter.\", \"Don't be so hard on Oliver. You did great work, but the menu could have been bigger.\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"Thanks, Kenji.\", \"pt\": \"Obrigada, Kenji.\" }, { \"en\": \"Next time,\", \"pt\": \"Da próxima vez,\" }, { \"en\": \"I'll ask for feedback earlier.\", \"pt\": \"vou pedir opinião mais cedo.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"gerente\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"Good.\", \"pt\": \"Ótimo.\" }, { \"en\": \"And one more thing:\", \"pt\": \"E mais uma coisa:\" }, { \"en\": \"the launch email might have been\", \"pt\": \"o e-mail do lançamento talvez tenha sido\" }, { \"en\": \"a little too long.\", \"pt\": \"um pouco longo demais.\" } ] },\n    { \"tipo\": \"completar\", \"termo\": \"should have\", \"pergunta\": \"Lia agrees about the email. Complete her line:\",\n      \"textoAntes\": \"You're right. We\", \"textoDepois\": \" kept it shorter.\", \"respostas\": [\"should have\"], \"dica\": \"It is used for a mistake in the past.\",\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n        { \"en\": \"You're right.\", \"pt\": \"Você tem razão.\" }, { \"en\": \"We should have kept it shorter.\", \"pt\": \"A gente devia ter feito mais curto.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"oliver\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"In my defense,\", \"pt\": \"Em minha defesa,\" }, { \"en\": \"I only wrote half of it!\", \"pt\": \"eu só escrevi metade!\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"gerente\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Ha!\", \"pt\": \"Ha!\" }, { \"en\": \"Well, it could have been worse.\", \"pt\": \"Bom, podia ter sido pior.\" }, { \"en\": \"Good job, both of you.\", \"pt\": \"Bom trabalho, vocês dois.\" } ] }\n  ],\n  \"vocabulario\": [\n    { \"en\": \"reviews\", \"pt\": \"avaliações\", \"reforco\": false },\n    { \"en\": \"might have\", \"pt\": \"pode ter\", \"reforco\": false },\n    { \"en\": \"could have been\", \"pt\": \"podia ter sido\", \"reforco\": false },\n    { \"en\": \"should have\", \"pt\": \"devia ter\", \"reforco\": false },\n    { \"en\": \"tutorial\", \"pt\": \"tutorial\", \"reforco\": false },\n    { \"en\": \"too hard on yourself\", \"pt\": \"duro demais consigo mesmo\", \"reforco\": false }\n  ]\n}",
+                            CriadaEm = new DateTime(2026, 12, 9, 12, 0, 0, 0, DateTimeKind.Utc),
+                            DegrauId = 39,
+                            Origem = "Base",
+                            Situacao = "Pronta",
+                            TemaId = 13,
+                            Titulo = "Poderia ter sido melhor"
+                        },
+                        new
+                        {
+                            Id = 1310,
+                            Conteudo = "{\n  \"titulo\": \"The film Ruby chose\",\n  \"tituloPt\": \"O filme que a Ruby escolheu\",\n  \"situacao\": \"escolher o filme do mês\",\n  \"passos\": [\n    { \"tipo\": \"narracao\", \"texto\": \"It's Friday night at the Heights Cinema Club. Ruby, who chooses the films, is picking this month's movie, and Lia and Priya have come to help.\" },\n    { \"tipo\": \"fala\", \"falante\": \"programadora\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Welcome, you two!\", \"pt\": \"Bem-vindas, vocês duas!\" }, { \"en\": \"I need a film\", \"pt\": \"Preciso de um filme\" }, { \"en\": \"that everyone will enjoy.\", \"pt\": \"que todo mundo vá curtir.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"priya\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"What about the one\", \"pt\": \"Que tal aquele\" }, { \"en\": \"that won the prize in Toronto?\", \"pt\": \"que ganhou o prêmio em Toronto?\" }, { \"en\": \"The one about the lighthouse?\", \"pt\": \"Aquele do farol?\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"programadora\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"You mean The Last Light.\", \"pt\": \"Você quer dizer The Last Light.\" }, { \"en\": \"It's about a woman\", \"pt\": \"É sobre uma mulher\" }, { \"en\": \"whose father disappears at sea.\", \"pt\": \"cujo pai desaparece no mar.\" } ] },\n    { \"tipo\": \"compreensao\", \"termo\": \"whose\", \"pergunta\": \"What is The Last Light about?\",\n      \"opcoes\": [\"A woman whose father disappears at sea.\", \"A lighthouse that is sold to a hotel.\", \"A man who wins a prize in Toronto.\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"confusa\", \"trechos\": [\n      { \"en\": \"Is it sad?\", \"pt\": \"É triste?\" }, { \"en\": \"I'd rather show something\", \"pt\": \"Eu preferiria passar algo\" }, { \"en\": \"that makes people laugh.\", \"pt\": \"que faça as pessoas rirem.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"priya\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"It's a little sad,\", \"pt\": \"É um pouco triste,\" }, { \"en\": \"but the ending is the part\", \"pt\": \"mas o final é a parte\" }, { \"en\": \"which everyone talks about.\", \"pt\": \"de que todo mundo fala.\" } ] },\n    { \"tipo\": \"suaVez\", \"termo\": \"who\", \"pergunta\": \"Lia remembers another film. What should she say?\",\n      \"opcoes\": [\"I know a comedy about a chef who opens a tiny restaurant.\", \"I know a restaurant where the food is cold.\", \"I don't watch films at night.\"], \"correta\": 0,\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"feliz\", \"trechos\": [\n        { \"en\": \"I know a comedy\", \"pt\": \"Eu conheço uma comédia\" }, { \"en\": \"about a chef who opens\", \"pt\": \"sobre um chef que abre\" }, { \"en\": \"a tiny restaurant.\", \"pt\": \"um restaurante minúsculo.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"programadora\", \"emocao\": \"surpresa\", \"trechos\": [\n      { \"en\": \"Oh, Little Kitchen!\", \"pt\": \"Ah, Little Kitchen!\" }, { \"en\": \"That's the film\", \"pt\": \"Esse é o filme\" }, { \"en\": \"which made me cry with laughter.\", \"pt\": \"que me fez chorar de rir.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"priya\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Oliver would love it.\", \"pt\": \"O Oliver ia adorar.\" }, { \"en\": \"He's the friend who cooks\", \"pt\": \"Ele é o amigo que cozinha\" }, { \"en\": \"for the whole building.\", \"pt\": \"para o prédio inteiro.\" } ] },\n    { \"tipo\": \"escuta\", \"termo\": \"disappears\", \"falante\": \"programadora\", \"audio\": \"You mean The Last Light. It's about a woman whose father disappears at sea.\",\n      \"pergunta\": \"Listen. What did Ruby say about the film?\", \"opcoes\": [\"You mean The Last Light. It's about a woman whose father disappears at sea.\", \"You mean The Lost Light. It's about a woman whose brother disappears at sea.\", \"You mean The Last Night. It's about a girl whose father works at sea.\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Why not show both?\", \"pt\": \"Por que não passar os dois?\" }, { \"en\": \"The comedy first,\", \"pt\": \"A comédia primeiro,\" }, { \"en\": \"and the sad one next week.\", \"pt\": \"e o triste na semana que vem.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"programadora\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"I like that.\", \"pt\": \"Gostei.\" }, { \"en\": \"And the café where we buy popcorn\", \"pt\": \"E o café onde a gente compra pipoca\" }, { \"en\": \"can make a special menu.\", \"pt\": \"pode fazer um cardápio especial.\" } ] },\n    { \"tipo\": \"completar\", \"termo\": \"where\", \"pergunta\": \"Lia suggests a place for the poster. Complete her line:\",\n      \"textoAntes\": \"Let's put the poster at the station,\", \"textoDepois\": \" everyone can see it.\", \"respostas\": [\"where\"], \"dica\": \"It introduces a place.\",\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"feliz\", \"trechos\": [\n        { \"en\": \"Let's put the poster\", \"pt\": \"Vamos colocar o cartaz\" }, { \"en\": \"at the station,\", \"pt\": \"na estação,\" }, { \"en\": \"where everyone can see it.\", \"pt\": \"onde todo mundo pode ver.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"priya\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Perfect.\", \"pt\": \"Perfeito.\" }, { \"en\": \"I'll bring the nurses\", \"pt\": \"Vou trazer as enfermeiras\" }, { \"en\": \"who work with me at the clinic.\", \"pt\": \"que trabalham comigo na clínica.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"programadora\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Then it's decided.\", \"pt\": \"Então está decidido.\" }, { \"en\": \"Little Kitchen,\", \"pt\": \"Little Kitchen,\" }, { \"en\": \"next Friday at eight!\", \"pt\": \"sexta que vem, às oito!\" } ] }\n  ],\n  \"vocabulario\": [\n    { \"en\": \"whose\", \"pt\": \"cujo\", \"reforco\": false },\n    { \"en\": \"who\", \"pt\": \"que (para pessoas)\", \"reforco\": false },\n    { \"en\": \"disappears\", \"pt\": \"desaparece\", \"reforco\": false },\n    { \"en\": \"where\", \"pt\": \"onde\", \"reforco\": false },\n    { \"en\": \"which\", \"pt\": \"que (para coisas)\", \"reforco\": false },\n    { \"en\": \"lighthouse\", \"pt\": \"farol\", \"reforco\": false }\n  ]\n}",
+                            CriadaEm = new DateTime(2026, 12, 9, 12, 0, 0, 0, DateTimeKind.Utc),
+                            DegrauId = 40,
+                            Origem = "Base",
+                            Situacao = "Pronta",
+                            TemaId = 14,
+                            Titulo = "O filme que a Ruby escolheu"
+                        },
+                        new
+                        {
+                            Id = 1311,
+                            Conteudo = "{\n  \"titulo\": \"Boring or fascinating?\",\n  \"tituloPt\": \"Chato ou fascinante?\",\n  \"situacao\": \"criticar o filme depois da sessão\",\n  \"passos\": [\n    { \"tipo\": \"narracao\", \"texto\": \"The lights come on after a long, slow film about a mountain village. Ruby looks thrilled, but Priya seems rather tired.\" },\n    { \"tipo\": \"fala\", \"falante\": \"programadora\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Well?\", \"pt\": \"E aí?\" }, { \"en\": \"Wasn't that absolutely fascinating?\", \"pt\": \"Não foi absolutamente fascinante?\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"priya\", \"emocao\": \"triste\", \"trechos\": [\n      { \"en\": \"Honestly,\", \"pt\": \"Sinceramente,\" }, { \"en\": \"I was a bit bored.\", \"pt\": \"eu fiquei um pouco entediada.\" }, { \"en\": \"Nothing happened for the first hour.\", \"pt\": \"Nada aconteceu na primeira hora.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"confusa\", \"trechos\": [\n      { \"en\": \"I wasn't bored,\", \"pt\": \"Eu não fiquei entediada,\" }, { \"en\": \"but I was really confused\", \"pt\": \"mas fiquei bem confusa\" }, { \"en\": \"by the ending.\", \"pt\": \"com o final.\" } ] },\n    { \"tipo\": \"compreensao\", \"termo\": \"bored\", \"pergunta\": \"How did Priya feel during the film?\",\n      \"opcoes\": [\"She was a bit bored.\", \"She was very excited.\", \"She was frightened.\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"programadora\", \"emocao\": \"surpresa\", \"trechos\": [\n      { \"en\": \"Confused?\", \"pt\": \"Confusa?\" }, { \"en\": \"I thought the ending was quite clear.\", \"pt\": \"Achei o final bem claro.\" }, { \"en\": \"The old man finally goes home.\", \"pt\": \"O velho finalmente volta para casa.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"priya\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"The photography was amazing,\", \"pt\": \"A fotografia era incrível,\" }, { \"en\": \"I'll admit.\", \"pt\": \"admito.\" }, { \"en\": \"But the story was rather disappointing.\", \"pt\": \"Mas a história foi bem decepcionante.\" } ] },\n    { \"tipo\": \"suaVez\", \"termo\": \"boring\", \"pergunta\": \"Lia wants to be fair to both friends. What should she say?\",\n      \"opcoes\": [\"It wasn't boring, but it was a bit too long.\", \"It was bored, but it was a bit too long.\", \"It was the shortest film ever.\"], \"correta\": 0,\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n        { \"en\": \"It wasn't boring,\", \"pt\": \"Não foi chato,\" }, { \"en\": \"but it was a bit too long.\", \"pt\": \"mas foi um pouco longo demais.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"programadora\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"Too long?\", \"pt\": \"Longo demais?\" }, { \"en\": \"Slow films are supposed to be relaxing.\", \"pt\": \"Filmes lentos são para ser relaxantes.\" }, { \"en\": \"The audience is meant to feel the time.\", \"pt\": \"O público é para sentir o tempo passar.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"priya\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Well, I felt it.\", \"pt\": \"Bom, eu senti.\" }, { \"en\": \"Every single minute of it!\", \"pt\": \"Cada minutinho!\" } ] },\n    { \"tipo\": \"escuta\", \"termo\": \"disappointing\", \"falante\": \"priya\", \"audio\": \"The photography was amazing, I'll admit. But the story was rather disappointing.\",\n      \"pergunta\": \"Listen. What did Priya say about the film?\", \"opcoes\": [\"The photography was amazing, I'll admit. But the story was rather disappointing.\", \"The photography was amazing, I'll admit. But the story was rather disappointed.\", \"The photography was amusing, I'll admit. But the story was really disappointing.\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"To be fair,\", \"pt\": \"Para ser justa,\" }, { \"en\": \"the music was incredibly moving.\", \"pt\": \"a música era incrivelmente comovente.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"programadora\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Thank you!\", \"pt\": \"Obrigada!\" }, { \"en\": \"Finally,\", \"pt\": \"Finalmente,\" }, { \"en\": \"someone who was paying attention.\", \"pt\": \"alguém que estava prestando atenção.\" } ] },\n    { \"tipo\": \"completar\", \"termo\": \"exhausted\", \"pergunta\": \"Lia stands up and stretches. Complete her line:\",\n      \"textoAntes\": \"Now I'm\", \"textoDepois\": \". Let's get something to eat.\", \"respostas\": [\"exhausted\", \"tired\"], \"dica\": \"It is a stronger word for \\\"very tired\\\".\",\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"feliz\", \"trechos\": [\n        { \"en\": \"Now I'm exhausted.\", \"pt\": \"Agora estou exausta.\" }, { \"en\": \"Let's get something to eat.\", \"pt\": \"Vamos comer alguma coisa.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"priya\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"That's the most exciting idea\", \"pt\": \"Essa é a ideia mais empolgante\" }, { \"en\": \"I've heard all night!\", \"pt\": \"que ouvi a noite toda!\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"programadora\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Fine, fine.\", \"pt\": \"Tá bom, tá bom.\" }, { \"en\": \"Next month,\", \"pt\": \"No mês que vem,\" }, { \"en\": \"I'll choose something a little faster.\", \"pt\": \"escolho algo um pouco mais rápido.\" } ] }\n  ],\n  \"vocabulario\": [\n    { \"en\": \"bored\", \"pt\": \"entediado\", \"reforco\": false },\n    { \"en\": \"boring\", \"pt\": \"chato\", \"reforco\": false },\n    { \"en\": \"disappointing\", \"pt\": \"decepcionante\", \"reforco\": false },\n    { \"en\": \"exhausted\", \"pt\": \"exausto\", \"reforco\": false },\n    { \"en\": \"fascinating\", \"pt\": \"fascinante\", \"reforco\": false },\n    { \"en\": \"rather\", \"pt\": \"bem, bastante\", \"reforco\": false }\n  ]\n}",
+                            CriadaEm = new DateTime(2026, 12, 9, 12, 0, 0, 0, DateTimeKind.Utc),
+                            DegrauId = 41,
+                            Origem = "Base",
+                            Situacao = "Pronta",
+                            TemaId = 14,
+                            Titulo = "Chato ou fascinante?"
+                        },
+                        new
+                        {
+                            Id = 1312,
+                            Conteudo = "{\n  \"titulo\": \"Who left the letter?\",\n  \"tituloPt\": \"Quem deixou a carta?\",\n  \"situacao\": \"discutir o final de um filme de mistério\",\n  \"passos\": [\n    { \"tipo\": \"narracao\", \"texto\": \"The club has just watched a mystery film. In the last scene, a letter appears on the detective's desk, and nobody sees who left it there.\" },\n    { \"tipo\": \"fala\", \"falante\": \"programadora\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"So,\", \"pt\": \"Então,\" }, { \"en\": \"who left the letter?\", \"pt\": \"quem deixou a carta?\" }, { \"en\": \"That's tonight's question.\", \"pt\": \"Essa é a pergunta da noite.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"priya\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"It must have been the sister.\", \"pt\": \"Deve ter sido a irmã.\" }, { \"en\": \"She was the only one\", \"pt\": \"Ela era a única\" }, { \"en\": \"with a key to the office.\", \"pt\": \"com a chave do escritório.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"confusa\", \"trechos\": [\n      { \"en\": \"It can't have been the sister.\", \"pt\": \"Não pode ter sido a irmã.\" }, { \"en\": \"She was on a train to Chicago\", \"pt\": \"Ela estava num trem para Chicago\" }, { \"en\": \"during the whole last scene.\", \"pt\": \"durante a última cena inteira.\" } ] },\n    { \"tipo\": \"compreensao\", \"termo\": \"can't have been\", \"pergunta\": \"Why does Lia think the sister didn't leave the letter?\",\n      \"opcoes\": [\"The sister was on a train to Chicago.\", \"The sister didn't have a key.\", \"The sister was talking to the detective.\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"programadora\", \"emocao\": \"surpresa\", \"trechos\": [\n      { \"en\": \"Good point, Lia.\", \"pt\": \"Bem observado, Lia.\" }, { \"en\": \"So someone else\", \"pt\": \"Então outra pessoa\" }, { \"en\": \"must have had a key.\", \"pt\": \"deve ter tido uma chave.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"priya\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"The cleaner might have done it.\", \"pt\": \"O faxineiro pode ter feito isso.\" }, { \"en\": \"He was in the building\", \"pt\": \"Ele estava no prédio\" }, { \"en\": \"late every night.\", \"pt\": \"até tarde toda noite.\" } ] },\n    { \"tipo\": \"suaVez\", \"termo\": \"must have\", \"pergunta\": \"Lia remembers a detail about the handwriting. What should she say?\",\n      \"opcoes\": [\"The handwriting looked old, so the father must have written it.\", \"The handwriting was green, so the letter is a cake.\", \"I can't read, so I didn't see the letter.\"], \"correta\": 0,\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"surpresa\", \"trechos\": [\n        { \"en\": \"The handwriting looked old,\", \"pt\": \"A letra parecia antiga,\" }, { \"en\": \"so the father\", \"pt\": \"então o pai\" }, { \"en\": \"must have written it.\", \"pt\": \"deve ter escrito a carta.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"programadora\", \"emocao\": \"surpresa\", \"trechos\": [\n      { \"en\": \"The father?\", \"pt\": \"O pai?\" }, { \"en\": \"But he disappeared\", \"pt\": \"Mas ele desapareceu\" }, { \"en\": \"in the first scene!\", \"pt\": \"na primeira cena!\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"priya\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Exactly!\", \"pt\": \"Exatamente!\" }, { \"en\": \"He might have been hiding\", \"pt\": \"Ele pode ter ficado escondido\" }, { \"en\": \"in the building the whole time.\", \"pt\": \"no prédio o tempo todo.\" } ] },\n    { \"tipo\": \"escuta\", \"termo\": \"must have been\", \"falante\": \"priya\", \"audio\": \"It must have been the sister. She was the only one with a key to the office.\",\n      \"pergunta\": \"Listen. What did Priya say first about the letter?\", \"opcoes\": [\"It must have been the sister. She was the only one with a key to the office.\", \"It might have been the sister. She was the only one with a key to the house.\", \"It must have been the cleaner. He was the only one with a key to the office.\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"That would explain\", \"pt\": \"Isso explicaria\" }, { \"en\": \"the open window in the last scene.\", \"pt\": \"a janela aberta na última cena.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"programadora\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"I love this.\", \"pt\": \"Adoro isso.\" }, { \"en\": \"The director never answers the question,\", \"pt\": \"O diretor nunca responde à pergunta,\" }, { \"en\": \"so we'll never know for sure.\", \"pt\": \"então nunca vamos saber com certeza.\" } ] },\n    { \"tipo\": \"completar\", \"termo\": \"might have\", \"pergunta\": \"Lia doesn't want to give up her theory. Complete her line:\",\n      \"textoAntes\": \"Well, the director\", \"textoDepois\": \" left a clue in the music.\", \"respostas\": [\"might have\", \"may have\", \"could have\"], \"dica\": \"It shows that something was possible in the past.\",\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n        { \"en\": \"Well,\", \"pt\": \"Bom,\" }, { \"en\": \"the director might have left\", \"pt\": \"o diretor pode ter deixado\" }, { \"en\": \"a clue in the music.\", \"pt\": \"uma pista na música.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"priya\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Then we have to\", \"pt\": \"Então a gente tem que\" }, { \"en\": \"watch it again!\", \"pt\": \"assistir de novo!\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"programadora\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Same time next week?\", \"pt\": \"Mesmo horário semana que vem?\" }, { \"en\": \"I'll bring the popcorn.\", \"pt\": \"Eu trago a pipoca.\" } ] }\n  ],\n  \"vocabulario\": [\n    { \"en\": \"can't have been\", \"pt\": \"não pode ter sido\", \"reforco\": false },\n    { \"en\": \"must have\", \"pt\": \"deve ter\", \"reforco\": false },\n    { \"en\": \"must have been\", \"pt\": \"deve ter sido\", \"reforco\": false },\n    { \"en\": \"might have\", \"pt\": \"pode ter\", \"reforco\": false },\n    { \"en\": \"handwriting\", \"pt\": \"letra (caligrafia)\", \"reforco\": false },\n    { \"en\": \"clue\", \"pt\": \"pista\", \"reforco\": false }\n  ]\n}",
+                            CriadaEm = new DateTime(2026, 12, 9, 12, 0, 0, 0, DateTimeKind.Utc),
+                            DegrauId = 42,
+                            Origem = "Base",
+                            Situacao = "Pronta",
+                            TemaId = 14,
+                            Titulo = "Quem deixou a carta?"
                         });
                 });
 
@@ -869,6 +1157,9 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                     b.Property<bool>("DevagarSoDepoisDeOuvir")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("EscutaFalaInteira")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("EscutaFraseInteira")
                         .HasColumnType("bit");
 
@@ -877,6 +1168,9 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
 
                     b.Property<int>("MinimoDeFalas")
                         .HasColumnType("int");
+
+                    b.Property<bool>("NarracaoEmIngles")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Nome")
                         .IsRequired()
@@ -897,6 +1191,9 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                     b.Property<bool>("TraducaoEscondida")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("TraducaoSoNoResumo")
+                        .HasColumnType("bit");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Codigo")
@@ -911,14 +1208,17 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                             Bairro = "Maple Street",
                             Codigo = "A2",
                             DevagarSoDepoisDeOuvir = false,
+                            EscutaFalaInteira = false,
                             EscutaFraseInteira = false,
                             MaximoDeFalas = 14,
                             MinimoDeFalas = 8,
+                            NarracaoEmIngles = false,
                             Nome = "Básico",
                             Ordem = 2,
                             PerguntasEmIngles = false,
                             Regras = "Tempos verbais: presente simples e contínuo, passado simples, going to, can/could, would like.\nFrases curtas: o limite de palavras por frase é o do degrau (10, 12 e 14 nos degraus 1, 2 e 3).\nVocabulário do cotidiano, mais o vocabulário-alvo do degrau.",
-                            TraducaoEscondida = false
+                            TraducaoEscondida = false,
+                            TraducaoSoNoResumo = false
                         },
                         new
                         {
@@ -926,14 +1226,17 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                             Bairro = "Maple Avenue",
                             Codigo = "B1",
                             DevagarSoDepoisDeOuvir = false,
+                            EscutaFalaInteira = false,
                             EscutaFraseInteira = true,
                             MaximoDeFalas = 16,
                             MinimoDeFalas = 10,
+                            NarracaoEmIngles = false,
                             Nome = "Intermediário",
                             Ordem = 3,
                             PerguntasEmIngles = true,
                             Regras = "Tempos verbais do A2, mais present perfect (I've lived..., Have you ever...?), past continuous (I was walking when...), will e going to, condicionais do 1º e do 2º tipo (If it rains, we'll...; If I were you, I'd...) e should/must/have to.\nFrases: o limite de palavras por frase é o do degrau (14, 16 e 18 nos degraus 1, 2 e 3).\nOpinião e narração: os personagens dão opiniões e as justificam (I think..., In my opinion..., because...) e contam o que aconteceu.\nVocabulário do cotidiano, de viagem, trabalho, saúde e moradia, mais o vocabulário-alvo do degrau.",
-                            TraducaoEscondida = true
+                            TraducaoEscondida = true,
+                            TraducaoSoNoResumo = false
                         },
                         new
                         {
@@ -941,14 +1244,35 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                             Bairro = "Maple Heights",
                             Codigo = "B2",
                             DevagarSoDepoisDeOuvir = true,
+                            EscutaFalaInteira = true,
                             EscutaFraseInteira = true,
                             MaximoDeFalas = 18,
-                            MinimoDeFalas = 10,
+                            MinimoDeFalas = 12,
+                            NarracaoEmIngles = true,
                             Nome = "Intermediário superior",
                             Ordem = 4,
                             PerguntasEmIngles = true,
-                            Regras = "A definir na entrega 18.",
-                            TraducaoEscondida = true
+                            Regras = "Tempos e estruturas do B1, mais voz passiva (presente, passado e contínua: is being built, was closed), reported speech (She said that..., He told me..., They asked whether...), past perfect (had already...), present perfect continuous (We've been testing...), condicionais do 2º e do 3º tipo (If we had voted, we would have...), modais no passado (should have, could have, might have, must have, can't have), would rather, pedidos indiretos (I was wondering if..., Would you mind...?) e orações relativas (who, which, that, where, whose).\nFrases: o limite de palavras por frase é o do degrau (18, 20 e 22 nos degraus 1, 2 e 3).\nArgumentar, relatar e negociar: os personagens defendem opiniões com razões, concordam e discordam com tato, contam o que outros disseram e cedem para chegar a um acordo; conectivos (however, although, despite, therefore, unless).\nVocabulário de notícias, vida comunitária, trabalho e cinema, mais o vocabulário-alvo do degrau.",
+                            TraducaoEscondida = true,
+                            TraducaoSoNoResumo = true
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Bairro = "Maple Park",
+                            Codigo = "C1",
+                            DevagarSoDepoisDeOuvir = true,
+                            EscutaFalaInteira = true,
+                            EscutaFraseInteira = true,
+                            MaximoDeFalas = 18,
+                            MinimoDeFalas = 12,
+                            NarracaoEmIngles = true,
+                            Nome = "Avançado",
+                            Ordem = 5,
+                            PerguntasEmIngles = true,
+                            Regras = "A definir.",
+                            TraducaoEscondida = true,
+                            TraducaoSoNoResumo = true
                         });
                 });
 
@@ -1182,6 +1506,46 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                             Nome = "Mr. Russo",
                             Personalidade = "Proprietário do prédio da Maple Avenue. Falante, orgulhoso do imóvel e cheio de regras.",
                             Voz = "am_liam"
+                        },
+                        new
+                        {
+                            Id = 17,
+                            Codigo = "editora",
+                            Figurante = true,
+                            JeitoDeFalar = "Frases curtas de redação: \"Who said that?\", \"Check it twice.\", \"We go to print at nine.\"; pede fontes e datas.",
+                            Nome = "Nora",
+                            Personalidade = "Editora da Heights Gazette há vinte anos. Rápida, exigente com os fatos e generosa com quem aprende.",
+                            Voz = "af_river"
+                        },
+                        new
+                        {
+                            Id = 18,
+                            Codigo = "presidente",
+                            Figurante = true,
+                            JeitoDeFalar = "Conduz a reunião com cortesia: \"Let's hear both sides.\", \"Does anyone disagree?\"; resume o que cada um disse.",
+                            Nome = "Mr. Okafor",
+                            Personalidade = "Presidente da associação de moradores da Maple Heights. Diplomata, paciente e bem-humorado; morou anos em Londres.",
+                            Voz = "bm_george"
+                        },
+                        new
+                        {
+                            Id = 19,
+                            Codigo = "gerente",
+                            Figurante = true,
+                            JeitoDeFalar = "Objetivo e educado: \"What's the status?\", \"Could you possibly...?\"; elogia antes de criticar.",
+                            Nome = "Kenji",
+                            Personalidade = "Gerente de projeto da Heights Tower. Organizado, calmo e direto; gosta de números e de prazos cumpridos.",
+                            Voz = "am_echo"
+                        },
+                        new
+                        {
+                            Id = 20,
+                            Codigo = "programadora",
+                            Figurante = true,
+                            JeitoDeFalar = "Exagera de propósito (\"absolutely fascinating\", \"utterly brilliant\"); adora perguntar \"So, what did you think?\".",
+                            Nome = "Ruby",
+                            Personalidade = "Programadora do Heights Cinema Club. Apaixonada por cinema, entusiasmada e teimosa nas opiniões.",
+                            Voz = "af_alloy"
                         });
                 });
 
@@ -1394,6 +1758,46 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                             NivelId = 2,
                             Nome = "Alugar apartamento",
                             Ordem = 10
+                        },
+                        new
+                        {
+                            Id = 11,
+                            Cenario = "A redação da Heights Gazette, o jornal do bairro, na Maple Heights. A Lia faz o design das páginas e ajuda nas matérias; o Theo, neto da Grace, escreve a coluna das crianças. Nora é a editora, exigente com os fatos.",
+                            Codigo = "jornal",
+                            Descricao = "Manchetes, entrevistas e o fechamento da edição na Heights Gazette.",
+                            NivelId = 3,
+                            Nome = "Redação do jornal",
+                            Ordem = 11
+                        },
+                        new
+                        {
+                            Id = 12,
+                            Cenario = "O salão da associação de moradores da Maple Heights, onde os vizinhos decidem o que fazer com a praça e as ruas. A Mrs. Carter, ex-chefe da Lia, mora na Heights e tem opinião sobre tudo. Mr. Okafor é o presidente da associação.",
+                            Codigo = "assembleia",
+                            Descricao = "Opinar, argumentar e chegar a um acordo nas reuniões da associação.",
+                            NivelId = 3,
+                            Nome = "Associação de moradores",
+                            Ordem = 12
+                        },
+                        new
+                        {
+                            Id = 13,
+                            Cenario = "Um escritório de vidro na Heights Tower. A Lia e o Oliver tocam juntos um app de receitas (ela faz o design, ele as receitas); Kenji é o gerente de projeto que acompanha prazos, números e lançamentos.",
+                            Codigo = "escritorio",
+                            Descricao = "Apresentar resultados, negociar prazos e dar feedback num escritório da Heights Tower.",
+                            NivelId = 3,
+                            Nome = "Escritório",
+                            Ordem = 13
+                        },
+                        new
+                        {
+                            Id = 14,
+                            Cenario = "O Heights Cinema Club, um cinema de rua com marquise de letras na Maple Heights. A Lia e a Priya, cinéfila nas folgas da residência, vão às sessões de sexta; Ruby é a programadora que escolhe os filmes e adora uma discussão.",
+                            Codigo = "cineclube",
+                            Descricao = "Recomendar, criticar e discutir finais de filmes no cineclube da Maple Heights.",
+                            NivelId = 3,
+                            Nome = "Cineclube",
+                            Ordem = 14
                         });
                 });
 
@@ -1587,6 +1991,78 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                         {
                             TemaId = 10,
                             PersonagemId = 16,
+                            Protagonista = false
+                        },
+                        new
+                        {
+                            TemaId = 11,
+                            PersonagemId = 1,
+                            Protagonista = true
+                        },
+                        new
+                        {
+                            TemaId = 11,
+                            PersonagemId = 4,
+                            Protagonista = false
+                        },
+                        new
+                        {
+                            TemaId = 11,
+                            PersonagemId = 17,
+                            Protagonista = false
+                        },
+                        new
+                        {
+                            TemaId = 12,
+                            PersonagemId = 1,
+                            Protagonista = true
+                        },
+                        new
+                        {
+                            TemaId = 12,
+                            PersonagemId = 10,
+                            Protagonista = false
+                        },
+                        new
+                        {
+                            TemaId = 12,
+                            PersonagemId = 18,
+                            Protagonista = false
+                        },
+                        new
+                        {
+                            TemaId = 13,
+                            PersonagemId = 1,
+                            Protagonista = true
+                        },
+                        new
+                        {
+                            TemaId = 13,
+                            PersonagemId = 2,
+                            Protagonista = false
+                        },
+                        new
+                        {
+                            TemaId = 13,
+                            PersonagemId = 19,
+                            Protagonista = false
+                        },
+                        new
+                        {
+                            TemaId = 14,
+                            PersonagemId = 1,
+                            Protagonista = true
+                        },
+                        new
+                        {
+                            TemaId = 14,
+                            PersonagemId = 5,
+                            Protagonista = false
+                        },
+                        new
+                        {
+                            TemaId = 14,
+                            PersonagemId = 20,
                             Protagonista = false
                         });
                 });

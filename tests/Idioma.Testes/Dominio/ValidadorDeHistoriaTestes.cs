@@ -595,4 +595,66 @@ public class ValidadorDeHistoriaTestes
         Assert.StartsWith("Passo 0:", erro);
         Assert.Contains("em português", erro);
     }
+
+    // Regra 19 (entrega 20): nenhum texto cita outro protagonista pelo nome.
+    private static readonly ContextoDaValidacao ContextoDoNoah = new(["noah", "marcus"], "noah", [], OutrosProtagonistas: ["Lia"]);
+
+    private static readonly ConteudoDaHistoria BaseDoNoah = SerializacaoDaHistoria.Ler(HistoriaBaseDoCafe.JsonDoNoah);
+
+    [Fact]
+    public void A_versao_do_Noah_do_cafe_passa_com_o_Noah_como_protagonista()
+    {
+        Assert.Empty(ValidadorDeHistoria.Validar(BaseDoNoah, ContextoDoNoah));
+    }
+
+    [Fact]
+    public void A_versao_da_Lia_reprova_quando_o_protagonista_pedido_e_o_Noah()
+    {
+        var erros = ValidadorDeHistoria.Validar(Base, ContextoDoNoah with { OutrosProtagonistas = [] });
+
+        Assert.Contains(erros, erro => erro.Contains("'lia'"));
+    }
+
+    [Fact]
+    public void Narracao_que_cita_outro_protagonista_reprova()
+    {
+        var passos = BaseDoNoah.Passos.ToList();
+        passos[0] = new PassoDeNarracao("O Noah e a Lia entram no café da esquina.");
+
+        var erros = ValidadorDeHistoria.Validar(BaseDoNoah with { Passos = passos }, ContextoDoNoah);
+
+        var erro = Assert.Single(erros);
+        Assert.StartsWith("Passo 0:", erro);
+        Assert.Contains("Lia", erro);
+    }
+
+    [Fact]
+    public void Fala_ou_traducao_que_cita_outro_protagonista_reprova()
+    {
+        var passos = BaseDoNoah.Passos.ToList();
+        var fala = (PassoDeFala)passos[1];
+        passos[1] = fala with { Trechos = [new Trecho("Good morning, Lia!", "Bom dia, Lia!")] };
+
+        var erros = ValidadorDeHistoria.Validar(BaseDoNoah with { Passos = passos }, ContextoDoNoah);
+
+        Assert.Contains(erros, erro => erro.StartsWith("Passo 1:") && erro.Contains("Lia"));
+    }
+
+    [Fact]
+    public void Titulo_que_cita_outro_protagonista_reprova()
+    {
+        var erros = ValidadorDeHistoria.Validar(BaseDoNoah with { TituloPt = "O café da Lia" }, ContextoDoNoah);
+
+        Assert.Contains(erros, erro => erro.StartsWith("História:") && erro.Contains("Lia"));
+    }
+
+    [Fact]
+    public void Nome_do_outro_protagonista_dentro_de_outra_palavra_nao_reprova()
+    {
+        var passos = BaseDoNoah.Passos.ToList();
+        passos[0] = new PassoDeNarracao("O Noah entra no café da esquina e pede uma camélia de chocolate.");
+
+        Assert.Empty(ValidadorDeHistoria.Validar(BaseDoNoah with { Passos = passos }, ContextoDoNoah with { OutrosProtagonistas = ["Lia", "Camé"] }));
+    }
 }
+

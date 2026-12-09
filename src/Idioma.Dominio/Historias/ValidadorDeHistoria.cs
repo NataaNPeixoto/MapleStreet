@@ -4,13 +4,16 @@ namespace Idioma.Dominio.Historias;
 
 /// O que a história precisa respeitar além da própria forma: quem participa, o que reforçar, o limite de palavras
 /// do degrau e as regras do nível (`Regras`; nulo = as do A2).
-/// `Participantes` e `Protagonista` são códigos de personagem (ex. `lia`).
+/// `Participantes` e `Protagonista` são códigos de personagem (ex. `lia`): os participantes são o elenco **desta** história
+/// (o protagonista dela e os demais do tema, sem o outro protagonista). `OutrosProtagonistas` são os **nomes** (ex. "Lia")
+/// dos protagonistas que não estão nesta história: nenhum texto pode citá-los (regra 19, entrega 20).
 public sealed record ContextoDaValidacao(
     IReadOnlyCollection<string> Participantes,
     string Protagonista,
     IReadOnlyCollection<string> PalavrasDeReforco,
     int MaximoDePalavrasPorFrase = ValidadorDeHistoria.MaximoDePalavrasPorFrasePadrao,
-    RegrasDaHistoria? Regras = null)
+    RegrasDaHistoria? Regras = null,
+    IReadOnlyCollection<string>? OutrosProtagonistas = null)
 {
     public RegrasDaHistoria RegrasDoNivel => Regras ?? RegrasDaHistoria.A2;
 }
@@ -65,7 +68,60 @@ public static partial class ValidadorDeHistoria
 
         ValidarVocabulario(conteudo.Vocabulario ?? [], erros);
         ValidarReforco(passos, contexto, erros);
+        ValidarOutrosProtagonistas(conteudo, contexto, erros);
         return erros;
+    }
+
+    /// Todo texto de um passo (narração, falas e traduções, perguntas, opções, dicas, áudio, completar), sem os códigos.
+    public static IEnumerable<string> TextosDo(Passo passo)
+    {
+        IEnumerable<string?> textos = passo switch
+        {
+            PassoDeNarracao narracao => [narracao.Texto],
+            PassoDeFala fala => TextosDa(fala.Trechos),
+            PassoDeCompreensao compreensao => [compreensao.Termo, compreensao.Pergunta, .. compreensao.Opcoes ?? []],
+            PassoSuaVez suaVez => [suaVez.Termo, suaVez.Pergunta, .. suaVez.Opcoes ?? [], .. TextosDa(suaVez.FalaSeguinte?.Trechos)],
+            PassoDeEscuta escuta => [escuta.Termo, escuta.Audio, escuta.Pergunta, .. escuta.Opcoes ?? []],
+            PassoDeCompletar completar =>
+            [
+                completar.Termo, completar.Pergunta, completar.TextoAntes, completar.TextoDepois, completar.Dica,
+                .. completar.Respostas ?? [], .. TextosDa(completar.FalaSeguinte?.Trechos),
+            ],
+            _ => [],
+        };
+        return textos.OfType<string>();
+    }
+
+    private static IEnumerable<string?> TextosDa(IReadOnlyList<Trecho>? trechos)
+        => (trechos ?? []).Where(trecho => trecho is not null).SelectMany(trecho => new[] { trecho.En, trecho.Pt });
+
+    /// Regra 19 (entrega 20): uma história é de um protagonista só; nenhum texto cita pelo nome outro protagonista
+    /// (uma história do Noah não fala da Lia). Nome inteiro, com maiúscula (o "lia" do verbo ler não conta).
+    private static void ValidarOutrosProtagonistas(ConteudoDaHistoria conteudo, ContextoDaValidacao contexto, List<string> erros)
+    {
+        var nomes = (contexto.OutrosProtagonistas ?? []).Where(nome => !Vazio(nome)).ToList();
+        if (nomes.Count == 0)
+        {
+            return;
+        }
+
+        void Conferir(string prefixo, IEnumerable<string?> textos)
+        {
+            var lista = textos.OfType<string>().ToList();
+            foreach (var nome in nomes.Where(nome => lista.Any(texto => Regex.IsMatch(texto, $@"(?<![\p{{L}}\p{{N}}]){Regex.Escape(nome.Trim())}(?![\p{{L}}\p{{N}}])"))))
+            {
+                erros.Add($"{prefixo} cita '{nome.Trim()}', que é outro protagonista; o protagonista desta história é '{contexto.Protagonista}' e só ele aparece nela.");
+            }
+        }
+
+        Conferir("História:", [conteudo.Titulo, conteudo.TituloPt, conteudo.Situacao]);
+        var passos = conteudo.Passos ?? [];
+        for (var indice = 0; indice < passos.Count; indice++)
+        {
+            Conferir($"Passo {indice}:", TextosDo(passos[indice]));
+        }
+
+        Conferir("Vocabulário:", (conteudo.Vocabulario ?? []).Where(termo => termo is not null).SelectMany(termo => new[] { termo.En, termo.Pt }));
     }
 
     // Regra 1.

@@ -12,7 +12,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Idioma.Testes.Api;
 
-/// Subida do A2 para o B1 de ponta a ponta (entrega 17, ADR 018). Cada teste usa uma conta nova (independe da ordem)
+/// Subida do A2 para o B1 (entrega 17, ADR 018) e do B1 para o B2 (entrega 18, ADR 019) de ponta a ponta. Cada teste usa uma conta nova (independe da ordem)
 /// e apaga no fim as histórias geradas que criou, com as tentativas delas.
 [Collection("Api")]
 public sealed class NivelApiTestes(FabricaDaApi fabrica) : IAsyncLifetime
@@ -23,6 +23,8 @@ public sealed class NivelApiTestes(FabricaDaApi fabrica) : IAsyncLifetime
         [new(4, 0, null), new(7, 0, null), new(10, 0, null), new(13, null, "key card")]);
 
     private static readonly string[] LugaresDoB1 = ["hotel", "entrevista", "consulta", "apartamento"];
+
+    private static readonly string[] LugaresDoB2 = ["jornal", "assembleia", "escritorio", "cineclube"];
 
     private readonly List<int> usuarios = [];
 
@@ -108,8 +110,10 @@ public sealed class NivelApiTestes(FabricaDaApi fabrica) : IAsyncLifetime
         Assert.Equal(["A2:Maple Street:False:True", "B1:Maple Avenue:True:False"],
             inicio.GetProperty("niveis").EnumerateArray().Select(n =>
                 $"{n.GetProperty("codigo").GetString()}:{n.GetProperty("bairro").GetString()}:{n.GetProperty("atual").GetBoolean()}:{n.GetProperty("concluido").GetBoolean()}"));
+        // O B2 já tem lugares (entrega 18): não está "em breve", só ainda não liberado.
         var proximo = inicio.GetProperty("proximoNivel");
-        Assert.Equal(("B2", false, true), (proximo.GetProperty("codigo").GetString(), proximo.GetProperty("liberado").GetBoolean(), proximo.GetProperty("emBreve").GetBoolean()));
+        Assert.Equal(("B2", "Maple Heights", false, false),
+            (proximo.GetProperty("codigo").GetString(), proximo.GetProperty("bairro").GetString(), proximo.GetProperty("liberado").GetBoolean(), proximo.GetProperty("emBreve").GetBoolean()));
         Assert.Equal("hotel", inicio.GetProperty("continuar").GetProperty("codigoDoTema").GetString());
 
         // A história do hotel: a base 1201, com perguntas em inglês e a ajuda do B1.
@@ -128,10 +132,81 @@ public sealed class NivelApiTestes(FabricaDaApi fabrica) : IAsyncLifetime
         var cafe = await cliente.GetFromJsonAsync<JsonElement>("/api/temas/cafe/proxima-historia");
         Assert.False(cafe.GetProperty("ajuda").GetProperty("perguntasEmIngles").GetBoolean());
 
-        // Do B1 não se pula para o B2 (sem lugares ainda).
+        // Do B1 incompleto não se sobe para o B2; os lugares do B2 continuam barrados.
+        var deNovo = await cliente.PostAsync("/api/nivel/avancar", null);
+        Assert.Equal(HttpStatusCode.Conflict, deNovo.StatusCode);
+        Assert.Equal(AvancarNivel.NivelIncompleto, (await deNovo.Content.ReadFromJsonAsync<ProblemDetails>())!.Detail);
+        Assert.Equal(HttpStatusCode.Forbidden, (await cliente.GetAsync("/api/temas/jornal/proxima-historia")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await cliente.GetAsync("/api/historias/1301")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Concluir_o_B1_e_avancar_leva_a_Maple_Heights_com_a_ajuda_do_B2_e_o_C1_em_breve()
+    {
+        var (cliente, usuarioId) = await NovaConta();
+        foreach (var temaId in new[] { 1, 2, 3, 4, 5, 6 })
+        {
+            await ConcluirLugar(usuarioId, temaId);
+        }
+
+        Assert.Equal(HttpStatusCode.OK, (await cliente.PostAsync("/api/nivel/avancar", null)).StatusCode);
+        foreach (var temaId in new[] { 7, 8, 9, 10 })
+        {
+            await ConcluirLugar(usuarioId, temaId);
+        }
+
+        var noB1 = await cliente.GetFromJsonAsync<JsonElement>("/api/inicio");
+        var convite = noB1.GetProperty("proximoNivel");
+        Assert.Equal(("B2", "Maple Heights", true, false),
+            (convite.GetProperty("codigo").GetString(), convite.GetProperty("bairro").GetString(), convite.GetProperty("liberado").GetBoolean(), convite.GetProperty("emBreve").GetBoolean()));
+
+        var avancar = await cliente.PostAsync("/api/nivel/avancar", null);
+        Assert.Equal(HttpStatusCode.OK, avancar.StatusCode);
+        Assert.Equal(new NivelAvancadoDto("B2", "Intermediário superior", "Maple Heights"), await avancar.Content.ReadFromJsonAsync<NivelAvancadoDto>());
+        Assert.Contains(fabrica.FilaDeReserva.TemasRepostos, pedido => pedido.UsuarioId == usuarioId && pedido.Temas.SequenceEqual(LugaresDoB2));
+
+        // A Maple Heights: 4 lugares com 3 degraus cada, a ajuda do B2, o seletor com os três bairros e o C1 em breve.
+        var inicio = await cliente.GetFromJsonAsync<JsonElement>("/api/inicio");
+        var nivel = inicio.GetProperty("nivel");
+        Assert.Equal(("B2", "Maple Heights", true, 0, 4),
+            (nivel.GetProperty("codigo").GetString(), nivel.GetProperty("bairro").GetString(), nivel.GetProperty("atual").GetBoolean(),
+             nivel.GetProperty("temasConcluidos").GetInt32(), nivel.GetProperty("totalDeTemas").GetInt32()));
+        AssertAjudaDoB2(nivel.GetProperty("ajuda"));
+        Assert.Equal("B2", inicio.GetProperty("nivelAtual").GetString());
+        Assert.Equal(LugaresDoB2, inicio.GetProperty("temas").EnumerateArray().Select(t => t.GetProperty("codigo").GetString()));
+        Assert.All(inicio.GetProperty("temas").EnumerateArray(), tema =>
+        {
+            Assert.Equal(3, tema.GetProperty("degraus").GetArrayLength());
+            Assert.True(tema.GetProperty("temHistoria").GetBoolean());
+        });
+        Assert.Equal(["A2:True", "B1:True", "B2:False"],
+            inicio.GetProperty("niveis").EnumerateArray().Select(n => $"{n.GetProperty("codigo").GetString()}:{n.GetProperty("concluido").GetBoolean()}"));
+        var proximo = inicio.GetProperty("proximoNivel");
+        Assert.Equal(("C1", "Maple Park", false, true),
+            (proximo.GetProperty("codigo").GetString(), proximo.GetProperty("bairro").GetString(), proximo.GetProperty("liberado").GetBoolean(), proximo.GetProperty("emBreve").GetBoolean()));
+
+        // A história do jornal: a base 1301, com a ajuda do B2, narração em inglês e o elenco da redação.
+        var historia = await cliente.GetFromJsonAsync<JsonElement>("/api/temas/jornal/proxima-historia");
+        Assert.Equal(1301, historia.GetProperty("id").GetInt32());
+        Assert.Equal("Maple Heights", historia.GetProperty("nivel").GetProperty("bairro").GetString());
+        AssertAjudaDoB2(historia.GetProperty("ajuda"));
+        Assert.Equal(["lia", "theo", "editora"], historia.GetProperty("personagens").EnumerateArray().Select(p => p.GetProperty("codigo").GetString()));
+        Assert.StartsWith("It's Monday morning", historia.GetProperty("conteudo").GetProperty("passos")[0].GetProperty("texto").GetString());
+
+        // O B1 continua aberto, com a ajuda dele.
+        var hotel = await cliente.GetFromJsonAsync<JsonElement>("/api/temas/hotel/proxima-historia");
+        Assert.False(hotel.GetProperty("ajuda").GetProperty("traducaoSoNoResumo").GetBoolean());
+
+        // Do B2 não se pula para o C1 (sem lugares ainda).
         var deNovo = await cliente.PostAsync("/api/nivel/avancar", null);
         Assert.Equal(HttpStatusCode.Conflict, deNovo.StatusCode);
         Assert.Equal(AvancarNivel.SemProximoNivel, (await deNovo.Content.ReadFromJsonAsync<ProblemDetails>())!.Detail);
+    }
+
+    private static void AssertAjudaDoB2(JsonElement ajuda)
+    {
+        string[] campos = ["perguntasEmIngles", "traducaoEscondida", "devagarSoDepoisDeOuvir", "escutaFraseInteira", "traducaoSoNoResumo", "escutaFalaInteira", "narracaoEmIngles"];
+        Assert.All(campos, campo => Assert.True(ajuda.GetProperty(campo).GetBoolean(), campo));
     }
 
     /// Grava, direto no banco, 2 histórias com tudo certo em cada degrau do lugar: a base do degrau e uma gerada

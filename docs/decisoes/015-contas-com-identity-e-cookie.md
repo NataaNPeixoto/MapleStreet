@@ -30,7 +30,7 @@ Atomicidade: se duas contas tentarem herdar ao mesmo tempo, o **índice único e
 
 ### Sessão por cookie
 
-- `SignInManager` (Infraestrutura, em `ServicoDeContas`) grava e apaga o cookie; a API registra só o cookie da aplicação (`AddApplicationCookie`, sem login externo nem 2FA).
+- `SignInManager` (Infraestrutura, em `ServicoDeContas`) grava e apaga o cookie; a API usa só o cookie da aplicação (sem login externo nem 2FA), mas registra os esquemas do Identity todos (`AddIdentityCookies`): ao derrubar uma sessão cujo carimbo de segurança não confere, o Identity encerra também os cookies externo e de 2FA, e sem esses esquemas a resposta era `500` em vez de `401`.
 - Cookie `idioma.sessao`: `HttpOnly`, `SameSite=Strict` (o front fala com a API pela mesma origem, pelo proxy do Vite — e isso já protege contra CSRF), `Secure` conforme a requisição (`SameAsRequest`: o app roda em HTTP no computador e pela rede local), expiração deslizante de 30 dias. `lembrar: true` → cookie persistente (30 dias); senão, cookie de sessão do navegador. O cadastro abre uma sessão do navegador.
 - O cookie leva as claims padrão do Identity (id da conta, nome de usuário, carimbo de segurança) e a claim própria **`idioma.usuario`** (id do `Usuario`), acrescentada por `FabricaDeClaimsDaConta`. `UsuarioDaSessao` (API, no lugar de `UsuarioUnico`) lê o `Id` dessa claim e o `Nome` do nome de usuário.
 - As chaves que cifram o cookie são as do Data Protection padrão (no Windows, no perfil do usuário): sobrevivem a reinícios da API.

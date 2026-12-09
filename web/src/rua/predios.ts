@@ -24,6 +24,8 @@ export function montarDefinicoesDaRua(): string {
     <pattern id="ms-toldo-cafe" width="28" height="60" patternUnits="userSpaceOnUse"><rect width="14" height="60" fill="#FFF1DC"/><rect x="14" width="14" height="60" fill="#C8432E"/></pattern>
     <pattern id="ms-toldo-bistro" width="32" height="60" patternUnits="userSpaceOnUse"><rect width="16" height="60" fill="#F3E3C3"/><rect x="16" width="16" height="60" fill="#7C2234"/></pattern>
     <pattern id="ms-toldo-farm" width="24" height="60" patternUnits="userSpaceOnUse"><rect width="12" height="60" fill="#FFFFFF"/><rect x="12" width="12" height="60" fill="#1E8A72"/></pattern>
+    <pattern id="ms-toldo-mercado" width="30" height="60" patternUnits="userSpaceOnUse"><rect width="15" height="60" fill="#F7F1DC"/><rect x="15" width="15" height="60" fill="#5C7F1E"/></pattern>
+    <pattern id="ms-pedra" width="48" height="24" patternUnits="userSpaceOnUse"><path d="M0 23h48M0 11.5h48M24 0v11.5M0 11.5v12M48 11.5v12" stroke="#000" stroke-opacity=".1" stroke-width="1.5" fill="none"/></pattern>
     <pattern id="ms-toldo-generico" width="26" height="60" patternUnits="userSpaceOnUse"><rect width="13" height="60" fill="#FFF4DD"/><rect x="13" width="13" height="60" fill="#E8A42A"/></pattern>
     <pattern id="ms-lona" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="16" height="16" fill="#F2B33D"/><rect width="8" height="16" fill="#E8A42A"/></pattern>
     <pattern id="ms-zebra" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="20" height="20" fill="#F7F1E4"/><rect width="10" height="20" fill="#D8452E"/></pattern>
@@ -183,6 +185,90 @@ export function predioEstudio(): DesenhoDePredio {
   return { w: 340, topo: -16, base, luz: luzes.join('') };
 }
 
+/** Um caixote de feira com frutas empilhadas (maçãs, laranjas, peras...), visto de frente; `x` é a ponta esquerda. */
+function caixote(x: number, y: number, frutas: string[]): string {
+  const pilha = [[10, 0], [26, 0], [42, 0], [18, -12], [34, -12]]
+    .map(([dx, dy], i) => `<circle cx="${x + dx + 4}" cy="${y + dy - 2}" r="9" fill="${frutas[i % frutas.length]}"/><circle cx="${x + dx + 1}" cy="${y + dy - 5}" r="2.5" fill="#fff" opacity=".45"/>`).join('');
+  return `<g class="caixote">${pilha}
+      <rect x="${x}" y="${y}" width="60" height="40" rx="2" fill="#C58A4E"/>
+      <path d="M${x} ${y + 13}h60M${x} ${y + 26}h60" stroke="#8B5A2B" stroke-width="3"/>
+      <path d="M${x + 4} ${y}v40M${x + 56} ${y}v40" stroke="#9C6A38" stroke-width="5"/></g>`;
+}
+
+export function predioMercado(): DesenhoDePredio {
+  const luzes: string[] = [];
+  const base = `
+    <path d="M150 106q30-26 60 0z" fill="#4F6A19"/><circle cx="180" cy="96" r="6" fill="#E2B64C"/>
+    <rect x="24" y="104" width="312" height="24" rx="3" fill="#5C7F1E"/>
+    <rect x="16" y="126" width="328" height="434" fill="#E3C79A"/><rect x="16" y="126" width="328" height="434" fill="url(#ms-tijolos)"/>
+    <rect x="8" y="122" width="344" height="16" rx="3" fill="#4F6A19"/>
+    ${[40, 146, 252].map((x, i) => janelaReta(x, 158, 68, 76, i !== 1, luzes, '#FFF7E6', i === 2 ? '#E8A42A' : null)).join('')}
+    ${floreira(36, 250, 76, ['#E5534B', '#F2B33D'])}${floreira(248, 250, 76, ['#FF8FA8', '#F2B33D'])}
+    <rect x="28" y="266" width="304" height="58" rx="10" fill="#F7F1DC" stroke="#4F6A19" stroke-width="5"/>
+    <circle cx="62" cy="295" r="14" fill="#D2504A"/><path d="M62 281q4-8 10-8" stroke="#4F6A19" stroke-width="3" fill="none"/><path d="M64 279q8-6 14 0q-8 4-14 0z" fill="#6B8E23"/>
+    <text x="194" y="306" text-anchor="middle" font-family="Shrikhand, cursive" font-size="31" fill="#4F6A19">Fresh Market</text>
+    <g class="toldo"><path d="M22 336h316l12 28H10z" fill="url(#ms-toldo-mercado)"/>${vieira(10, 364, 340, 12, 'ms-toldo-mercado')}</g>
+    <rect x="28" y="384" width="186" height="162" fill="#4F6A19"/><rect x="36" y="392" width="170" height="146" class="vidro"/>
+    <g opacity=".9"><path d="M36 438h170M36 482h170" stroke="#4F6A19" stroke-width="4"/>
+      ${[48, 72, 96, 120, 144, 168, 188].map((x, i) => `<rect x="${x}" y="${416 - (i % 3) * 4}" width="16" height="${22 + (i % 3) * 4}" rx="3" fill="${['#E5534B', '#F2B33D', '#5B8FD9', '#F7F1DC', '#6B8E23', '#E8A42A', '#B79BDB'][i]}"/>`).join('')}
+      ${[52, 84, 116, 148, 180].map((x, i) => `<rect x="${x}" y="456" width="24" height="26" rx="4" fill="${['#C8432E', '#F7F1DC', '#E8A42A', '#5C7F1E', '#F2B8C6'][i]}"/>`).join('')}</g>
+    <rect x="36" y="392" width="170" height="146" fill="url(#ms-reflexo)"/>
+    <rect x="228" y="380" width="100" height="180" fill="#4F6A19"/>
+    <rect class="vao" x="236" y="388" width="84" height="172"/>
+    <rect class="claridade" x="236" y="388" width="84" height="172" fill="url(#ms-luz-quente)"/>
+    <g class="porta"><rect x="236" y="388" width="84" height="172" fill="#7A5230"/><rect x="246" y="400" width="64" height="76" rx="3" class="vidro"/><rect x="246" y="400" width="64" height="76" fill="url(#ms-reflexo)"/>
+      <rect x="252" y="486" width="52" height="16" rx="3" fill="#F7F1DC"/><path d="M260 494h36" stroke="#5C7F1E" stroke-width="4" stroke-linecap="round"/>
+      <rect x="246" y="510" width="64" height="42" rx="3" fill="none" stroke="#4E3220" stroke-width="3"/><circle cx="310" cy="492" r="4" fill="#F2B33D"/></g>
+    <rect x="222" y="552" width="112" height="8" fill="#9C8A78"/>
+    ${caixote(20, 506, ['#D2504A', '#E5534B', '#C8432E'])}${caixote(86, 506, ['#F29B3B', '#F2B33D', '#E8A42A'])}${caixote(152, 506, ['#9BC24A', '#B5CF5A', '#7FAE3A'])}
+    <rect x="56" y="490" width="44" height="22" rx="3" fill="#2A1F17"/><path d="M64 501h28" stroke="#F4EBD6" stroke-width="3" stroke-linecap="round"/>`;
+  luzes.push('<rect x="36" y="392" width="170" height="146" fill="url(#ms-luz-quente)" opacity=".5"/><rect x="246" y="400" width="64" height="76" fill="url(#ms-luz-quente)"/><rect x="28" y="266" width="304" height="58" rx="10" fill="#FFF3C4" opacity=".35"/>');
+  return { w: 360, topo: 90, base, luz: luzes.join('') };
+}
+
+export function predioEstacao(): DesenhoDePredio {
+  const luzes: string[] = [];
+  const marcas = Array.from({ length: 12 }, (_, i) => {
+    const a = (i / 12) * Math.PI * 2;
+    const [r1, r2] = i % 3 === 0 ? [24, 31] : [27, 31];
+    return `<path d="M${(200 + Math.sin(a) * r1).toFixed(1)} ${(96 - Math.cos(a) * r1).toFixed(1)}L${(200 + Math.sin(a) * r2).toFixed(1)} ${(96 - Math.cos(a) * r2).toFixed(1)}" stroke="#3E2A5A" stroke-width="${i % 3 === 0 ? 4 : 2.5}" stroke-linecap="round"/>`;
+  }).join('');
+  const arco = (x: number) => {
+    const d = `M${x} 470V300a45 45 0 0 1 90 0v170z`;
+    luzes.push(`<path d="${d}" fill="url(#ms-luz-quente)"/><path d="M${x + 45} 256v214M${x} 340h90M${x} 400h90" stroke="#B5762A" stroke-opacity=".5" stroke-width="4"/>`);
+    return `<path d="M${x - 8} 478V300a53 53 0 0 1 106 0v178z" fill="#8C7B63"/><path d="${d}" class="vidro"/><path d="${d}" fill="url(#ms-reflexo)"/>
+      <path d="M${x + 45} 256v214M${x} 340h90M${x} 400h90" stroke="#3E2A5A" stroke-width="4"/>
+      <rect x="${x - 12}" y="470" width="114" height="10" rx="2" fill="#B8A98F"/>`;
+  };
+  const base = `
+    <path d="M150 40L200 -12L250 40z" fill="#5A3F7E"/><path d="M200 -12v-14" stroke="#3E2A5A" stroke-width="4"/><circle cx="200" cy="-28" r="5" fill="#E2B64C"/>
+    <rect x="156" y="38" width="88" height="124" fill="#D8CDB8"/><rect x="156" y="38" width="88" height="124" fill="url(#ms-pedra)"/>
+    <rect x="150" y="36" width="100" height="10" rx="2" fill="#8C7B63"/>
+    <g class="relogio"><circle cx="200" cy="96" r="38" fill="#3E2A5A"/><circle cx="200" cy="96" r="33" fill="#FFF8E7"/>${marcas}
+      <path d="M200 96L188 80" stroke="#2A1F17" stroke-width="5" stroke-linecap="round"/><path d="M200 96L218 74" stroke="#2A1F17" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="200" cy="96" r="4" fill="#C8432E"/></g>
+    <rect x="14" y="150" width="372" height="410" fill="#D8CDB8"/><rect x="14" y="150" width="372" height="410" fill="url(#ms-pedra)"/>
+    <rect x="6" y="140" width="388" height="18" rx="3" fill="#6E5F4C"/>
+    ${Array.from({ length: 19 }, (_, i) => `<rect x="${14 + i * 20}" y="158" width="10" height="8" fill="#6E5F4C"/>`).join('')}
+    <rect x="70" y="180" width="260" height="44" rx="6" fill="#3E2A5A"/><rect x="76" y="186" width="248" height="32" rx="4" fill="none" stroke="#E2B64C" stroke-width="2"/>
+    <text x="200" y="211" text-anchor="middle" font-family="Schibsted Grotesk, sans-serif" font-weight="900" font-size="24" letter-spacing="7" fill="#F4EBD6">STATION</text>
+    ${arco(32)}${arco(278)}
+    <path d="M128 560V364a72 72 0 0 1 144 0v196z" fill="#5A3F7E"/>
+    <path class="vao" d="M140 560V366a60 60 0 0 1 120 0v194z"/>
+    <path class="claridade" d="M140 560V366a60 60 0 0 1 120 0v194z" fill="url(#ms-luz-quente)"/>
+    <path d="M140 366a60 60 0 0 1 120 0z" class="vidro"/><path d="M200 306v60M158 324l42 42M242 324l-42 42" stroke="#5A3F7E" stroke-width="4"/>
+    <g class="porta-desliza e"><rect x="140" y="370" width="60" height="190" class="vidro" stroke="#3E2A5A" stroke-width="3"/><rect x="140" y="370" width="60" height="190" fill="url(#ms-reflexo)"/><path d="M192 450v34" stroke="#3E2A5A" stroke-width="4" stroke-linecap="round"/></g>
+    <g class="porta-desliza d"><rect x="200" y="370" width="60" height="190" class="vidro" stroke="#3E2A5A" stroke-width="3"/><rect x="200" y="370" width="60" height="190" fill="url(#ms-reflexo)"/><path d="M208 450v34" stroke="#3E2A5A" stroke-width="4" stroke-linecap="round"/></g>
+    <rect x="14" y="528" width="114" height="32" fill="#B8A98F"/><rect x="272" y="528" width="114" height="32" fill="#B8A98F"/>
+    <rect x="118" y="548" width="164" height="12" fill="#9C8A78"/>
+    <g class="gancho"><g class="placa-trem"><path d="M346 166v12M376 166v12" stroke="#2A1F17" stroke-width="2.5"/>
+      <rect x="338" y="176" width="46" height="40" rx="7" fill="#2F5DA8" stroke="#F4EBD6" stroke-width="3"/>
+      <rect x="345" y="183" width="32" height="21" rx="5" fill="#F4EBD6"/><rect x="349" y="187" width="10" height="7" rx="2" fill="#2F5DA8"/><rect x="363" y="187" width="10" height="7" rx="2" fill="#2F5DA8"/>
+      <circle cx="353" cy="208" r="3.5" fill="#F4EBD6"/><circle cx="369" cy="208" r="3.5" fill="#F4EBD6"/></g></g>`;
+  luzes.push('<circle cx="200" cy="96" r="35" fill="none" stroke="#FFE7A6" stroke-width="5"/><rect x="70" y="180" width="260" height="44" rx="6" fill="#E2B64C" opacity=".25"/><path d="M140 366a60 60 0 0 1 120 0z" fill="url(#ms-luz-quente)"/>');
+  return { w: 400, topo: -34, base, luz: luzes.join('') };
+}
+
 /** Loja genérica, para um tema que ainda não tem fachada própria: placa sem texto, toldo mostarda, vitrine e porta. */
 export function predioGenerico(): DesenhoDePredio {
   const luzes: string[] = [];
@@ -259,6 +345,8 @@ const PREDIOS_DOS_TEMAS: Readonly<Record<string, () => DesenhoDePredio>> = {
   restaurante: predioBistro,
   saude: predioFarmacia,
   trabalho: predioEstudio,
+  mercado: predioMercado,
+  estacao: predioEstacao,
 };
 
 /** A fachada do tema, ou a loja genérica quando o tema não tem fachada própria (ex.: um tema futuro do B1). */

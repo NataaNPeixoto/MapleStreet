@@ -20,8 +20,8 @@ describe('montarApresentacao', () => {
     expect(document.querySelector('.botao-conta')).toBeNull();
   });
 
-  it('monta a rua decorativa com as quatro lojas, a obra e os vizinhos do kit', () => {
-    expect(document.querySelectorAll('.predio-tema')).toHaveLength(4);
+  it('monta a rua decorativa com as seis lojas, a obra e os vizinhos do kit', () => {
+    expect(document.querySelectorAll('.predio-tema')).toHaveLength(6);
     expect(document.querySelector('.predio-obra')).not.toBeNull();
     expect(document.querySelector('button.predio')).toBeNull();
     expect(document.querySelector('.cena .rolagem')!.getAttribute('aria-label')).toContain('Maple Street');

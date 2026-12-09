@@ -51,10 +51,36 @@ const LOJAS: Readonly<Record<string, Loja>> = {
       noite: 'Só as luzes de plantão continuam acesas no terceiro andar.',
     },
   },
+  mercado: {
+    cor: '#5C7F1E', corDoTexto: '#4A6618', entrar: 'Entrar no mercado',
+    voz: {
+      manha: 'Os caixotes de fruta acabaram de chegar. A Rosa já abriu o caixa.',
+      tarde: 'A Grace está no corredor três, procurando o fermento de sempre.',
+      entardecer: 'Pão do fim do dia pela metade do preço — a Rosa avisa quem passa.',
+      noite: 'Últimas compras: a Rosa fecha o caixa daqui a pouco.',
+    },
+  },
+  estacao: {
+    cor: '#5A3F7E', corDoTexto: '#5A3F7E', entrar: 'Entrar na estação',
+    voz: {
+      manha: 'O trem das dez sai da plataforma dois. O Frank já abriu o guichê.',
+      tarde: 'O Theo conta os trens da janela. O Frank sabe todos os horários de cor.',
+      entardecer: 'O relógio da torre acendeu. Último trem para o centro às sete.',
+      noite: 'Plataforma quase vazia: o Frank espera o último trem da noite.',
+    },
+  },
 };
 
 const GENERICA: Loja = { cor: '#8C6A4F', corDoTexto: '#6E5340', entrar: 'Entrar', voz: null };
 
 export function lojaDoTema(codigo: string): Loja {
   return Object.hasOwn(LOJAS, codigo) ? LOJAS[codigo] : GENERICA;
+}
+
+/** Lugares cujo nome pede "da" ("da Saúde e farmácia", "da Estação"); os demais usam "do" ("do Café", "do Mercado"). */
+const LUGARES_FEMININOS = new Set(['saude', 'estacao']);
+
+/** "do Café", "da Saúde e farmácia", "da Estação". */
+export function doLugar(tema: { codigo: string; nome: string }): string {
+  return `${LUGARES_FEMININOS.has(tema.codigo) ? 'da' : 'do'} ${tema.nome}`;
 }

@@ -50,6 +50,8 @@ const FALAS: Record<string, Record<Hora, string>> = {
   garcom: { manha: 'Open at six!', tarde: 'Table for two?', entardecer: 'Come on in!', noite: 'Table for one?' },
   farmaceutico: { manha: 'Good morning!', tarde: 'How are you?', entardecer: 'Take care!', noite: 'Open late!' },
   chefe: { manha: 'Meeting at nine!', tarde: 'Busy day!', entardecer: 'Good work!', noite: 'Go home!' },
+  caixa: { manha: 'Fresh fruit!', tarde: 'Need a bag?', entardecer: 'Bread on sale!', noite: 'Closing soon!' },
+  bilheteiro: { manha: 'Next train: 10:15!', tarde: 'Tickets, please!', entardecer: 'Last train at seven!', noite: 'All aboard!' },
   colega: { manha: 'Morning!', tarde: 'Coffee break?', entardecer: 'See you!', noite: 'Long day...' },
   priya: { manha: 'Busy day!', tarde: 'Coffee break?', entardecer: 'Almost done!', noite: 'Still working...' },
   oliver: { manha: 'Morning!', tarde: 'Nice day, huh?', entardecer: 'See you tomorrow!', noite: 'Good night!' },

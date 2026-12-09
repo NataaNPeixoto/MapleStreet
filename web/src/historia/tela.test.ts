@@ -178,10 +178,12 @@ describe('TelaDaHistoria: barra do topo', () => {
 });
 
 describe('doTema', () => {
-  it('usa "da" para a Saúde e "do" para os demais', async () => {
+  it('usa "da" para a Saúde e a Estação e "do" para os demais', async () => {
     const { doTema } = await import('./aviso');
     expect(doTema({ codigo: 'cafe', nome: 'Café', totalDeDegraus: 3 })).toBe('do Café');
     expect(doTema({ codigo: 'saude', nome: 'Saúde e farmácia', totalDeDegraus: 3 })).toBe('da Saúde e farmácia');
+    expect(doTema({ codigo: 'mercado', nome: 'Mercado', totalDeDegraus: 3 })).toBe('do Mercado');
+    expect(doTema({ codigo: 'estacao', nome: 'Estação', totalDeDegraus: 3 })).toBe('da Estação');
   });
 });
 

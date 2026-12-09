@@ -10,9 +10,9 @@ import { montarMarca, NOME_DO_PRODUTO } from '../visual/marca';
 export const CADASTRO = `${PAGINAS.entrar}?modo=cadastro`;
 export const ENTRAR = `${PAGINAS.entrar}?modo=entrar`;
 
-/** Os quatro lugares do A2, na ordem da rua, e quem fica diante de cada um (a página é pública: sem API). */
-const TEMAS_DA_VITRINE = ['cafe', 'restaurante', 'saude', 'trabalho'];
-const FIGURANTES: Record<string, string[]> = { cafe: ['marcus'], restaurante: ['garcom'], saude: ['farmaceutico'], trabalho: ['chefe'] };
+/** Os seis lugares do A2, na ordem da rua, e quem fica diante de cada um (a página é pública: sem API). */
+export const TEMAS_DA_VITRINE = ['cafe', 'restaurante', 'saude', 'trabalho', 'mercado', 'estacao'];
+const FIGURANTES: Record<string, string[]> = { cafe: ['marcus'], restaurante: ['garcom'], saude: ['farmaceutico'], trabalho: ['chefe'], mercado: ['caixa'], estacao: ['bilheteiro'] };
 
 export const VIZINHOS: readonly { codigo: string; nome: string; frase: string }[] = [
   { codigo: 'lia', nome: 'Lia', frase: 'curiosa, pede sempre o mesmo café' },

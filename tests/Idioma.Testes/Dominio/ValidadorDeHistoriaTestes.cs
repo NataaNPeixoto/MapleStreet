@@ -385,4 +385,124 @@ public class ValidadorDeHistoriaTestes
         // As traduções das falas ("O que você gostaria de beber?") continuam livres: é o personagem falando.
         Assert.Empty(Validar(Base));
     }
+
+    // Regras do nível (entrega 17): o B1 pergunta em inglês, escuta a frase inteira e aceita de 10 a 16 falas.
+    private static readonly RegrasDaHistoria RegrasDoB1 = new(PerguntasEmIngles: true, EscutaFraseInteira: true, MinimoDeFalas: 10, MaximoDeFalas: 16);
+
+    private static readonly ContextoDaValidacao ContextoDoB1 = Contexto with { Regras = RegrasDoB1 };
+
+    /// A história-base do café com as perguntas, as opções da compreensão e a dica em inglês e a escuta da frase inteira.
+    private static ConteudoDaHistoria BaseEmIngles()
+    {
+        var passos = Base.Passos.ToList();
+        passos[Compreensao] = Passo<PassoDeCompreensao>(Compreensao) with
+        {
+            Pergunta = "Why does Marcus welcome Lia to the neighborhood?",
+            Opcoes = ["She just moved here.", "She is the new barista.", "It is her birthday."],
+        };
+        passos[SuaVez] = Passo<PassoSuaVez>(SuaVez) with { Pergunta = "What should Lia say?" };
+        passos[Escuta] = Passo<PassoDeEscuta>(Escuta) with
+        {
+            Audio = "Try our cinnamon latte.",
+            Pergunta = "Listen and choose what Marcus said.",
+            Opcoes = ["Try our cinnamon latte.", "Try our chocolate milk.", "Try our lemon tea."],
+            Correta = 0,
+        };
+        passos[Completar] = Passo<PassoDeCompletar>(Completar) with
+        {
+            Pergunta = "Lia hands Marcus the money. Complete her line:",
+            Dica = "She is giving him the money.",
+        };
+        return Base with { Passos = passos };
+    }
+
+    [Fact]
+    public void Regra_16_no_B1_perguntas_opcoes_e_dica_em_ingles_passam()
+    {
+        Assert.Empty(Validar(BaseEmIngles(), ContextoDoB1));
+    }
+
+    [Fact]
+    public void Regra_16_no_B1_pergunta_em_portugues_reprova()
+    {
+        var erros = Validar(Base, ContextoDoB1 with { Regras = RegrasDoB1 with { EscutaFraseInteira = false } });
+
+        Assert.Contains(erros, erro => erro.StartsWith($"Passo {Compreensao}:") && erro.Contains("em inglês"));
+        Assert.Contains(erros, erro => erro.StartsWith($"Passo {SuaVez}:") && erro.Contains("em inglês"));
+        Assert.Contains(erros, erro => erro.StartsWith($"Passo {Escuta}:") && erro.Contains("em inglês"));
+        Assert.Contains(erros, erro => erro.StartsWith($"Passo {Completar}:") && erro.Contains("em inglês"));
+    }
+
+    [Fact]
+    public void Regra_16_no_A2_pergunta_em_ingles_reprova()
+    {
+        var erros = Validar(BaseEmIngles(), Contexto with { Regras = RegrasDaHistoria.A2 });
+
+        Assert.Contains(erros, erro => erro.StartsWith($"Passo {Compreensao}:") && erro.Contains("em português"));
+        Assert.Contains(erros, erro => erro.StartsWith($"Passo {Completar}:") && erro.Contains("em português"));
+    }
+
+    [Fact]
+    public void Regra_16_opcoes_da_compreensao_seguem_o_idioma_do_nivel()
+    {
+        var compreensao = Passo<PassoDeCompreensao>(Compreensao) with { Opcoes = ["She just moved here.", "She is the new barista.", "It is her birthday."] };
+
+        var erros = Validar(Trocar(Compreensao, compreensao));
+
+        var erro = Assert.Single(erros);
+        Assert.StartsWith($"Passo {Compreensao}:", erro);
+        Assert.Contains("opções", erro);
+    }
+
+    [Fact]
+    public void Regra_16_texto_entre_aspas_nao_conta()
+    {
+        var completar = Passo<PassoDeCompletar>(Completar) with { Dica = "A Lia diz \"here you are\" ao entregar o dinheiro, como quem diz \"what do you need\"." };
+
+        Assert.Empty(Validar(Trocar(Completar, completar)));
+    }
+
+    [Fact]
+    public void Regra_17_pergunta_em_ingles_com_you_mistura_o_aluno_com_a_personagem()
+    {
+        var conteudo = BaseEmIngles();
+        var passos = conteudo.Passos.ToList();
+        passos[SuaVez] = ((PassoSuaVez)passos[SuaVez]) with { Pergunta = "What do you think Lia should say?" };
+
+        var erros = Validar(conteudo with { Passos = passos }, ContextoDoB1);
+
+        var erro = Assert.Single(erros);
+        Assert.StartsWith($"Passo {SuaVez}:", erro);
+        Assert.Contains("terceira pessoa", erro);
+    }
+
+    [Fact]
+    public void Regra_9_no_B1_a_escuta_e_uma_frase_inteira()
+    {
+        var conteudo = BaseEmIngles();
+        var passos = conteudo.Passos.ToList();
+        passos[Escuta] = ((PassoDeEscuta)passos[Escuta]) with { Audio = "cinnamon latte", Opcoes = ["cinnamon latte", "chocolate milk", "lemon tea"] };
+
+        var erros = Validar(conteudo with { Passos = passos }, ContextoDoB1);
+
+        var erro = Assert.Single(erros);
+        Assert.StartsWith($"Passo {Escuta}:", erro);
+        Assert.Contains("frase inteira", erro);
+    }
+
+    [Theory]
+    [InlineData(10, 16, true)]
+    [InlineData(11, 16, false)]
+    [InlineData(8, 9, false)]
+    public void Regra_4_a_quantidade_de_falas_e_a_do_nivel(int minimo, int maximo, bool valida)
+    {
+        // A história-base do café tem 10 falas.
+        var erros = Validar(Base, Contexto with { Regras = RegrasDaHistoria.A2 with { MinimoDeFalas = minimo, MaximoDeFalas = maximo } });
+
+        Assert.Equal(valida, erros.Count == 0);
+        if (!valida)
+        {
+            Assert.Contains($"de {minimo} a {maximo}", Assert.Single(erros));
+        }
+    }
 }

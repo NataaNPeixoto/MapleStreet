@@ -2,6 +2,7 @@ using Idioma.Aplicacao.Audios;
 using Idioma.Aplicacao.Comum;
 using Idioma.Aplicacao.Geracao;
 using Idioma.Aplicacao.Historias;
+using Idioma.Aplicacao.Niveis;
 using Idioma.Aplicacao.Progresso;
 using Idioma.Dominio.Entidades;
 using Idioma.Dominio.Historias;
@@ -13,11 +14,13 @@ namespace Idioma.Aplicacao.Reserva;
 /// descarta a gerada pronta de um degrau já concluído e, se ainda não há uma gerada
 /// pronta, gera uma (com as palavras de reforço) e, aprovada, sintetiza de antemão o áudio de cada fala
 /// em velocidade normal. Se já há, só completa os áudios que faltarem (os que já existem vêm do cache).
+/// Um lugar de nível que o usuário ainda não alcançou não é reposto (`ForaDoNivel`).
 public sealed class ReporReserva(
     ObterProgressoDoTema obterProgresso,
     IRepositorioDeHistorias historias,
     GerarHistoria gerarHistoria,
     PrepararAudio prepararAudio,
+    AcessoAoNivel acessoAoNivel,
     ILogger<ReporReserva> log)
 {
     /// Repassa `GeracaoIndisponivel` (quem chama decide se tenta de novo mais tarde).
@@ -26,6 +29,10 @@ public sealed class ReporReserva(
         var progresso = await obterProgresso.Executar(usuarioId, codigoDoTema, cancelamento);
         var degrau = progresso?.Progresso.EmJogo?.Degrau
                      ?? throw new ErroDeValidacao($"O tema '{codigoDoTema}' não existe ou não tem degraus.");
+        if (!await acessoAoNivel.Alcancou(usuarioId, progresso.Tema, cancelamento))
+        {
+            return new ResultadoDaReposicao(SituacaoDaReposicao.ForaDoNivel, null, 0, 0);
+        }
 
         // A reserva de um degrau já concluído não será mais oferecida: sai do caminho antes de olhar a do degrau em jogo.
         var descartadas = await historias.DescartarGeradasProntasForaDoDegrau(usuarioId, progresso.Tema.Id, degrau.Id, cancelamento);

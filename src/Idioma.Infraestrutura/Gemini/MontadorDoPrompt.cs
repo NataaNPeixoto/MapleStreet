@@ -16,6 +16,29 @@ public static class MontadorDoPrompt
     {
         var protagonista = pedido.Participantes.Single(p => p.Protagonista);
         var maximo = pedido.Degrau.MaximoDePalavrasPorFrase;
+        var regras = pedido.Regras;
+        var minimoDeFalas = regras.MinimoDeFalas;
+        var maximoDeFalas = regras.MaximoDeFalas;
+        var lingua = regras.PerguntasEmIngles ? "simple English" : "Portuguese";
+        var exemploDePergunta = regras.PerguntasEmIngles ? $"What should {protagonista.Nome} say?" : $"O que a {protagonista.Nome} deveria responder?";
+        var escuta = regras.EscutaFraseInteira
+            ? "\"audio\" is ONE WHOLE SENTENCE (from its first word to its final \".\", \"!\" or \"?\") copied EXACTLY (same words, same order) from an earlier \"fala\" of that same character, never just a piece of it; \"pergunta\" in " + lingua + "; \"opcoes\" are 3 English sentences of similar length that differ in one or two words, and the correct one is exactly the \"audio\" text."
+            : "\"audio\" is 2 to 5 words copied EXACTLY (same words, same order) from an earlier \"fala\" of that same character; \"pergunta\" in " + lingua + "; \"opcoes\" are 3 short English options of similar length, and the correct one is exactly the \"audio\" text.";
+        var dica = regras.PerguntasEmIngles
+            ? "\"dica\" is a hint in simple English that does not contain the answer."
+            : "\"dica\" is a hint in Portuguese that does not give the answer away in English.";
+        var idiomas = regras.PerguntasEmIngles
+            ? "- The narration, \"tituloPt\", \"situacao\" and every \"pt\" are in Brazilian Portuguese. Questions (\"pergunta\"), comprehension options and hints (\"dica\") are in simple, clear English for a " + pedido.Nivel + " learner. Dialogue, \"suaVez\" and \"escuta\" options are in English."
+            : "- Questions, comprehension options, hints, the narration and every \"pt\" are in Brazilian Portuguese; dialogue, \"suaVez\" and \"escuta\" options are in English.";
+        var terceiraPessoa = regras.PerguntasEmIngles
+            ? $"- Every \"pergunta\" and every \"dica\" talks ABOUT the characters in the third person, by name (\"What does Sofia offer {protagonista.Nome}?\", \"What should {protagonista.Nome} say?\"). Never use \"you\"/\"your\" in them and never mix the learner with the protagonist. Right: \"Sofia asks if {protagonista.Nome} needs help. What should she answer?\". Wrong: \"Sofia asks if you need help. What should {protagonista.Nome} answer?\". (\"you\" is fine inside a character's line.) The Portuguese narration also talks about the characters by name (\"a {protagonista.Nome}\") and never uses \"você\"."
+            : $"- The narration, every \"pergunta\" and every \"dica\" talk ABOUT the characters in the third person, by name, with the article as in natural Brazilian Portuguese (\"a Lia\", \"o Marcus\"). Never use \"você\"/\"vocês\" in them and never mix the learner with the protagonist. Right: \"O Marcus pergunta se a Lia quer algo para comer. O que ela deveria responder?\". Wrong: \"Marcus pergunta se você quer algo para comer. O que a Lia deveria responder?\". (\"você\" is fine inside the \"pt\" translation of a character's line.) Questions must be clear, complete sentences that a Brazilian reads without effort.";
+        var semSegundaPessoa = regras.PerguntasEmIngles
+            ? "no \"you\" in questions or hints and no \"você\" in the narration; questions, comprehension options and hints in English"
+            : "no \"você\" in the narration, questions or hints; questions, comprehension options and hints in Portuguese";
+        var audioConferido = regras.EscutaFraseInteira
+            ? "\"audio\" is a whole sentence said word for word in an earlier \"fala\" of the same \"falante\""
+            : "\"audio\" appears word for word in an earlier \"fala\" of the same \"falante\"";
         return $$"""
             You write short interactive stories for a Brazilian adult learning English at level {{pedido.Nivel}} (CEFR).
             The learner plays as {{protagonista.Nome}} (code "{{protagonista.Codigo}}"). Return ONLY one JSON object that follows the response schema.
@@ -31,31 +54,31 @@ public static class MontadorDoPrompt
             2. "passos" ends with a "fala".
             3. Exactly 4 interactions, one of each type: "compreensao", "suaVez", "escuta", "completar".
             4. Two interactions are NEVER next to each other: always put at least one "fala" between them. Put at least one "fala" before the first interaction.
-            5. Between 8 and 14 spoken lines in total, counting every "fala" step plus the "falaSeguinte" of "suaVez" and "completar". Aim for 10 to 12.
+            5. Between {{minimoDeFalas}} and {{maximoDeFalas}} spoken lines in total, counting every "fala" step plus the "falaSeguinte" of "suaVez" and "completar". Aim for {{minimoDeFalas + 2}} to {{maximoDeFalas - 2}}.
             6. "falante" is always one of the participant codes given in the request. Use only the participants given.
             7. Safe layout to follow (14 steps, 11 spoken lines): narracao, fala, fala, compreensao, fala, fala, suaVez, fala, fala, escuta, fala, fala, completar, fala. You may add or remove a "fala", but keep rules 1 to 5.
 
             STEP TYPES
             - "fala": "falante", "emocao" (neutra, feliz, triste, confusa, surpresa) and "trechos". The "emocao" of every line must match what is said: pick the emotion the character would actually feel saying that line, never default to "neutra" when the words clearly carry a different emotion. "trechos" splits the English line into short chunks of 1 to 4 words, in order; each chunk has "en" and a natural Brazilian Portuguese translation of that chunk in "pt". Joining all "en" with spaces must give the full line.
-            - "compreensao": a question in Portuguese ("pergunta") about something that just happened in the story; "opcoes" are 3 answers in Portuguese, only one correct; "correta" is the 0-based index of the correct one; "termo" is the English word or expression the question is about.
-            - "suaVez": the learner chooses what {{protagonista.Nome}} says next. "pergunta" in Portuguese (e.g. "O que a {{protagonista.Nome}} deveria responder?"); "opcoes" are 3 short English lines, only one makes sense in the situation; "falaSeguinte" is {{protagonista.Nome}}'s line ("falante": "{{protagonista.Codigo}}") and the "en" chunks of "falaSeguinte", joined with spaces, must be EXACTLY the correct option (same words, same punctuation).
-            - "escuta": the learner hears a few words again and picks what they heard. "falante" is the character who said them; "audio" is 2 to 5 words copied EXACTLY (same words, same order) from an earlier "fala" of that same character; "pergunta" in Portuguese; "opcoes" are 3 short English options of similar length, and the correct one is exactly the "audio" text.
-            - "completar": the learner completes {{protagonista.Nome}}'s next line (never another character's line: choose a moment when {{protagonista.Nome}} speaks). "pergunta" in Portuguese; "textoAntes" + " " + "respostas"[0] + "textoDepois" must be EXACTLY the English text of "falaSeguinte" ("textoDepois" usually starts with punctuation, e.g. "." or "?", or with a space and more words). "respostas" lists the accepted answers for the blank only (1 to 3 words each; first one is the main answer): the blank words are NOT part of "textoAntes" or "textoDepois". Right: "textoAntes": "Here you", "respostas": ["are"], "textoDepois": "." and "falaSeguinte" says "Here you are.". Wrong: "textoAntes": "It is to go", "respostas": ["to go"] (this gives "It is to go to go"). "dica" is a hint in Portuguese that does not give the answer away in English. "falaSeguinte" is {{protagonista.Nome}}'s line ("falante": "{{protagonista.Codigo}}").
+            - "compreensao": a question in {{lingua}} ("pergunta") about something that just happened in the story; "opcoes" are 3 answers in {{lingua}}, only one correct; "correta" is the 0-based index of the correct one; "termo" is the English word or expression the question is about.
+            - "suaVez": the learner chooses what {{protagonista.Nome}} says next. "pergunta" in {{lingua}} (e.g. "{{exemploDePergunta}}"); "opcoes" are 3 short English lines, only one makes sense in the situation; "falaSeguinte" is {{protagonista.Nome}}'s line ("falante": "{{protagonista.Codigo}}") and the "en" chunks of "falaSeguinte", joined with spaces, must be EXACTLY the correct option (same words, same punctuation).
+            - "escuta": the learner hears part of an earlier line again and picks what they heard. "falante" is the character who said it; {{escuta}}
+            - "completar": the learner completes {{protagonista.Nome}}'s next line (never another character's line: choose a moment when {{protagonista.Nome}} speaks). "pergunta" in {{lingua}}; "textoAntes" + " " + "respostas"[0] + "textoDepois" must be EXACTLY the English text of "falaSeguinte" ("textoDepois" usually starts with punctuation, e.g. "." or "?", or with a space and more words). "respostas" lists the accepted answers for the blank only (1 to 3 words each; first one is the main answer): the blank words are NOT part of "textoAntes" or "textoDepois". Right: "textoAntes": "Here you", "respostas": ["are"], "textoDepois": "." and "falaSeguinte" says "Here you are.". Wrong: "textoAntes": "It is to go", "respostas": ["to go"] (this gives "It is to go to go"). {{dica}} "falaSeguinte" is {{protagonista.Nome}}'s line ("falante": "{{protagonista.Codigo}}").
             - "termo" of every interaction is a short English word or expression (max 100 characters) that appears in the story.
             - "vocabulario": 3 to 6 key English words or expressions from the story with the Portuguese meaning, including the "termo" of every interaction; "reforco" is true only for words from the reinforcement list.
 
             CONTENT
             - "titulo" in English and "tituloPt" in Portuguese (max 120 characters each). "situacao" is a short Portuguese label for the situation (e.g. "pedir um muffin para viagem").
-            - Questions, comprehension options, hints, the narration and every "pt" are in Brazilian Portuguese; dialogue, "suaVez" and "escuta" options are in English.
-            - The narration, every "pergunta" and every "dica" talk ABOUT the characters in the third person, by name, with the article as in natural Brazilian Portuguese ("a Lia", "o Marcus"). Never use "você"/"vocês" in them and never mix the learner with the protagonist. Right: "O Marcus pergunta se a Lia quer algo para comer. O que ela deveria responder?". Wrong: "Marcus pergunta se você quer algo para comer. O que a Lia deveria responder?". ("você" is fine inside the "pt" translation of a character's line.) Questions must be clear, complete sentences that a Brazilian reads without effort.
+            {{idiomas}}
+            {{terceiraPessoa}}
             - Each character keeps their personality and way of speaking. Friendly, everyday situations, appropriate for all ages.
             - Write a NEW situation: do not repeat the recent situations listed in the request.
             - REINFORCEMENT WORDS ARE REQUIRED: when the request lists reinforcement words (words the learner keeps getting wrong), use at least half of them (ideally all), word for word in the English lines of the dialogue ("fala" or "falaSeguinte"), not only in questions or options. When possible, make a reinforcement word the "termo" of an interaction and list it in "vocabulario" with "reforco": true.
 
-            BEFORE ANSWERING, CHECK: no two interactions in a row; exactly one of each interaction type; 8 to 14 spoken lines; "falaSeguinte" of "suaVez" equals the correct option; "textoAntes" + " " + "respostas"[0] + "textoDepois" equals "falaSeguinte" of "completar"; both "falaSeguinte" have "falante": "{{protagonista.Codigo}}"; "audio" appears word for word in an earlier "fala" of the same "falante"; no "você" in the narration, questions or hints.
+            BEFORE ANSWERING, CHECK: no two interactions in a row; exactly one of each interaction type; {{minimoDeFalas}} to {{maximoDeFalas}} spoken lines; "falaSeguinte" of "suaVez" equals the correct option; "textoAntes" + " " + "respostas"[0] + "textoDepois" equals "falaSeguinte" of "completar"; both "falaSeguinte" have "falante": "{{protagonista.Codigo}}"; {{audioConferido}}; {{semSegundaPessoa}}.
 
             FORMAT EXAMPLE (only the format: write a different situation, with different lines)
-            {{ExemploDeFormato()}}
+            {{ExemploDeFormato(regras)}}
             """;
     }
 
@@ -103,7 +126,8 @@ public static class MontadorDoPrompt
         - an English line that a native American speaker would not naturally say;
         - a Portuguese translation ("pt", "tituloPt", "vocabulario") that is wrong or changes the meaning;
         - a question whose correct option is ambiguous, or that has more than one correct option, or whose "correta" points to a wrong answer;
-        - a Portuguese question, hint or narration that is confusing, unnatural for a Brazilian, or mixes persons (e.g. "você" for a character, or "você" and "a Lia" for the same person);
+        - a question, hint or narration that is confusing or unnatural, or that mixes persons ("você"/"you" for a character, or "você"/"you" and "Lia" for the same person);
+        - a question, comprehension option or hint written in the wrong language for this level: they must be in {{(pedido.Regras.PerguntasEmIngles ? "simple English" : "Brazilian Portuguese")}} (the narration is always in Brazilian Portuguese);
         - content that is inappropriate for all ages.
         Use "gravidade": "sugestao" for everything else (style, word choice, small improvements). Do not report matters of taste as "erro".
         Write "descricao" in Brazilian Portuguese, short and specific (quote the text you mean).
@@ -142,9 +166,11 @@ public static class MontadorDoPrompt
         texto.AppendLine();
     }
 
-    /// A história-base do café compactada (uma linha), só como exemplo de formato.
-    private static string ExemploDeFormato()
-        => JsonSerializer.Serialize(JsonDocument.Parse(HistoriaBaseDoCafe.Json).RootElement, OpcoesLegiveis);
+    /// Uma história-base compactada (uma linha), só como exemplo de formato: a do café no A2; com perguntas em inglês
+    /// e escuta da frase inteira (B1), a do hotel, que já segue essas regras.
+    private static string ExemploDeFormato(RegrasDaHistoria regras)
+        => JsonSerializer.Serialize(
+            JsonDocument.Parse(regras.PerguntasEmIngles ? HistoriaBaseDoHotel.Json : HistoriaBaseDoCafe.Json).RootElement, OpcoesLegiveis);
 
     /// Sem escapar acentos (`é` em vez de `é`): o modelo lê o português como texto.
     private static readonly JsonSerializerOptions OpcoesLegiveis = new(SerializacaoDaHistoria.Opcoes)

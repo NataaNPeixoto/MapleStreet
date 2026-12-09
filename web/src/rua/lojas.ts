@@ -1,10 +1,10 @@
 import type { Hora } from '../visual/hora';
 
 /**
- * Registro das lojas da Maple Street por código de tema (ADR 016): a cor da loja (sombra do cartão e trilho de
+ * Registro das lojas da Maple Street (A2) e da Maple Avenue (B1) por código de tema (ADR 016 e 018): a cor da loja (sombra do cartão e trilho de
  * progresso), a cor do texto da faixa (AA sobre o cartão claro), o nome do lugar no botão ("Entrar no café") e a
  * "voz" da loja — uma frase por hora do dia, na terceira pessoa quando fala dos moradores.
- * Um tema sem registro (ex.: um tema futuro do B1) usa a loja genérica e a descrição do próprio tema.
+ * Um tema sem registro (ex.: um tema de um nível futuro) usa a loja genérica e a descrição do próprio tema.
  */
 export interface Loja {
   cor: string;
@@ -69,6 +69,43 @@ const LOJAS: Readonly<Record<string, Loja>> = {
       noite: 'Plataforma quase vazia: o Frank espera o último trem da noite.',
     },
   },
+  // ---------- Maple Avenue (B1) ----------
+  hotel: {
+    cor: '#7A2333', corDoTexto: '#7A2333', entrar: 'Entrar no hotel',
+    voz: {
+      manha: 'Café da manhã no saguão. A Sofia já separou as chaves dos quartos de hoje.',
+      tarde: 'Malas chegando pela marquise: a Grace conta histórias de voo para quem espera o check-in.',
+      entardecer: 'As lâmpadas da marquise acenderam. O porteiro já trocou de luvas.',
+      noite: 'Recepção 24 horas: a Sofia continua no balcão, com um sorriso de plantão.',
+    },
+  },
+  entrevista: {
+    cor: '#2C6E8F', corDoTexto: '#245C78', entrar: 'Entrar na agência',
+    voz: {
+      manha: 'O Marcus entregou os cafés da agência. O Mr. Hayes já está na sala de reunião.',
+      tarde: 'Post-its por toda parte: a Avenue Creative está no meio de uma campanha.',
+      entardecer: 'Última entrevista do dia. Respira fundo: o Mr. Hayes gosta de boas histórias.',
+      noite: 'A vitrine colorida ficou acesa. Alguém ainda está desenhando no terceiro andar.',
+    },
+  },
+  consulta: {
+    cor: '#2F7FB5', corDoTexto: '#22618C', entrar: 'Entrar na clínica',
+    voz: {
+      manha: 'Sala de espera tranquila. A Dana chama o próximo paciente pelo nome.',
+      tarde: 'A Priya passou correndo entre um plantão e outro — e ainda acenou.',
+      entardecer: 'Últimas consultas da tarde. A cruz azul já acendeu na fachada.',
+      noite: 'Plantão noturno: a Dana confere as fichas com uma xícara de chá.',
+    },
+  },
+  apartamento: {
+    cor: '#A8483A', corDoTexto: '#8E3A2E', entrar: 'Visitar o apartamento',
+    voz: {
+      manha: 'Placa de “FOR RENT” balançando. O Mr. Russo já está na escadinha, pronto para conversar.',
+      tarde: 'O Oliver mediu a sala duas vezes. O Mr. Russo jura que cabe um sofá maior.',
+      entardecer: 'A luz do fim de tarde entra pela varanda do terceiro andar.',
+      noite: 'O Mr. Russo acendeu a luz da entrada: “Pode vir, eu mostro tudo!”',
+    },
+  },
 };
 
 const GENERICA: Loja = { cor: '#8C6A4F', corDoTexto: '#6E5340', entrar: 'Entrar', voz: null };
@@ -77,10 +114,14 @@ export function lojaDoTema(codigo: string): Loja {
   return Object.hasOwn(LOJAS, codigo) ? LOJAS[codigo] : GENERICA;
 }
 
-/** Lugares cujo nome pede "da" ("da Saúde e farmácia", "da Estação"); os demais usam "do" ("do Café", "do Mercado"). */
-const LUGARES_FEMININOS = new Set(['saude', 'estacao']);
+/** Lugares cujo nome pede "da" ("da Saúde e farmácia", "da Entrevista de emprego"); os demais usam "do" ("do Café"). */
+const LUGARES_FEMININOS = new Set(['saude', 'estacao', 'entrevista', 'consulta']);
 
-/** "do Café", "da Saúde e farmácia", "da Estação". */
+/** Lugares cujo nome de tema não cabe depois de "do/da" ("do Alugar apartamento"): o texto inteiro, pronto. */
+const LUGARES_COM_NOME_PROPRIO: Readonly<Record<string, string>> = { apartamento: 'do Apartamento' };
+
+/** "do Café", "da Saúde e farmácia", "da Estação", "da Consulta médica", "do Apartamento". */
 export function doLugar(tema: { codigo: string; nome: string }): string {
+  if (Object.hasOwn(LUGARES_COM_NOME_PROPRIO, tema.codigo)) return LUGARES_COM_NOME_PROPRIO[tema.codigo];
   return `${LUGARES_FEMININOS.has(tema.codigo) ? 'da' : 'do'} ${tema.nome}`;
 }

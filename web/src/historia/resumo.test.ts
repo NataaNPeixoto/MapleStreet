@@ -20,6 +20,8 @@ function historia(codigo = 'cafe', nome = 'Café'): Historia {
       titulo: 'The first coffee', tituloPt: 'O primeiro café', situacao: '', passos,
       vocabulario: [{ en: 'latte', pt: 'café com leite', reforco: false }, { en: 'how much', pt: 'quanto custa', reforco: false }],
     },
+    nivel: { codigo: 'A2', nome: 'Básico', bairro: 'Maple Street' },
+    ajuda: { perguntasEmIngles: false, traducaoEscondida: false, devagarSoDepoisDeOuvir: false, escutaFraseInteira: false },
     jaJogada: false, novaEmPreparo: false,
   };
 }
@@ -184,5 +186,17 @@ describe('montarResumo', () => {
   it('põe a dupla da história (protagonista e quem atende) para acenar', () => {
     const codigos = [...montarResumo(dados()).querySelectorAll<SVGElement>('.resumo-dupla svg[data-personagem]')].map(svg => svg.dataset.personagem);
     expect(codigos).toEqual(['lia', 'marcus']);
+  });
+});
+
+describe('cupom das lojas da Maple Avenue (B1)', () => {
+  it('hotel, agência, clínica e apartamento têm nome, título e carimbo próprios', () => {
+    expect(cupomDaLoja('hotel', 'Hotel')).toEqual({ loja: 'Avenue Hotel', titulo: ['Check-in', 'feito!'], carimbo: 'VIP' });
+    expect(cupomDaLoja('entrevista', 'Entrevista de emprego').titulo).toEqual(['Entrevista', 'encerrada!']);
+    expect(cupomDaLoja('consulta', 'Consulta médica').titulo).toEqual(['Consulta', 'encerrada!']);
+    expect(cupomDaLoja('apartamento', 'Alugar apartamento').titulo).toEqual(['Contrato', 'assinado!']);
+    const resumo = montarResumo({ ...dados(), historia: historia('hotel', 'Hotel') });
+    expect(resumo.querySelector('h1')!.textContent).toBe('Check-in feito!');
+    expect(resumo.querySelector('.cupom-loja')!.textContent).toBe('Avenue Hotel');
   });
 });

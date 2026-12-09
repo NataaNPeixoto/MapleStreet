@@ -119,3 +119,73 @@ describe('rosto dos avatares', () => {
     expect(recorteDoRosto(0.84)).toBe('108.6 121.9 142.8 142.8');
   });
 });
+
+describe('Maple Avenue (B1)', () => {
+  const QUATRO = ['hotel', 'entrevista', 'consulta', 'apartamento'];
+  const avenida = comporRua(QUATRO, { estado: 'obra', codigo: 'B2', bairro: 'Maple Heights' }, 'avenida');
+
+  it('as quatro fachadas têm desenho próprio: marquise e porteiro no hotel, agência de vidro, clínica fosca, FOR RENT e escadinha', () => {
+    for (const codigo of QUATRO) expect(temPredioProprio(codigo), codigo).toBe(true);
+    expect(predioDoTema('hotel').base).toContain('AVENUE HOTEL');
+    expect(predioDoTema('hotel').base).toContain('class="porteiro"');
+    expect(predioDoTema('hotel').base).toContain('class="bandeira"');
+    expect(predioDoTema('entrevista').base).toContain('avenue creative');
+    expect(predioDoTema('consulta').base).toContain('CLINIC');
+    expect(predioDoTema('consulta').base).toContain('url(#ms-fosco)');
+    expect(predioDoTema('apartamento').base).toContain('RENT');
+    expect(predioDoTema('apartamento').base).toContain('class="porta"');
+  });
+
+  it('as fachadas da avenida também respeitam as 20 unidades de letra e abrem a porta (vão e claridade)', () => {
+    for (const codigo of QUATRO) {
+      const { base } = predioDoTema(codigo);
+      for (const m of base.matchAll(/font-size="([\d.]+)"/g)) expect(Number(m[1]), codigo).toBeGreaterThanOrEqual(20);
+      expect(base, codigo).toContain('class="claridade"');
+    }
+  });
+
+  it('a avenida usa sobrados de tijolo nas casas e guarda o estilo e o lote do fim', () => {
+    expect(avenida.estilo).toBe('avenida');
+    expect(avenida.lote).toEqual({ estado: 'obra', codigo: 'B2', bairro: 'Maple Heights' });
+    const casa = avenida.lugares.find(l => l.tipo === 'casa')!;
+    expect(casa.desenho.base).toContain('url(#ms-tijolos)');
+    expect(comporRua(QUATRO, null).lugares.find(l => l.tipo === 'casa')!.desenho.base).not.toContain('url(#ms-tijolos)');
+    expect(avenida.lugares.find(l => l.id === 'obra')!.desenho.base).toContain('>B2<');
+  });
+
+  it('o lote aberto vira o portal do bairro com o caminhão de mudança; a esquina, o portal sem caminhão', () => {
+    const aberto = comporRua(['cafe'], { estado: 'aberto', codigo: 'B1', bairro: 'Maple Avenue' }).lugares.find(l => l.id === 'obra')!;
+    expect(aberto.desenho.base).toContain('MAPLE AVENUE');
+    expect(aberto.desenho.base).toContain('class="caminhao"');
+    expect(aberto.desenho.base).not.toContain('EM BREVE');
+    const esquina = comporRua(['cafe'], { estado: 'esquina', codigo: 'B1', bairro: 'Maple Avenue' }).lugares.find(l => l.id === 'obra')!;
+    expect(esquina.desenho.base).toContain('MAPLE AVENUE');
+    expect(esquina.desenho.base).not.toContain('class="caminhao"');
+    expect(comporRua(['cafe'], { estado: 'aberto', codigo: '<x>', bairro: '<b>' }).lugares.at(-3)!.desenho.base).not.toContain('<b>');
+  });
+
+  it('na calçada da avenida, árvores verdes e banca de jornal no lugar das árvores de outono e dos bancos', () => {
+    const tipos = objetosDaFrente(avenida).map(o => o.tipo);
+    expect(tipos).toContain('arvoreVerde');
+    expect(tipos).toContain('banca');
+    expect(tipos).not.toContain('arvore');
+    expect(tipos).not.toContain('banco');
+  });
+
+  it('os figurantes novos ficam diante das próprias fachadas, com os vizinhos fixos e o Marcus passeando', () => {
+    const moradores = moradoresDaRua(avenida, {
+      hotel: ['lia', 'grace', 'recepcionista'], entrevista: ['lia', 'marcus', 'entrevistador'],
+      consulta: ['lia', 'priya', 'enfermeira'], apartamento: ['lia', 'oliver', 'proprietario'],
+    });
+    const codigos = moradores.map(m => m.codigo);
+    expect(codigos).toEqual(expect.arrayContaining(['recepcionista', 'entrevistador', 'enfermeira', 'proprietario', 'oliver', 'grace', 'marcus', 'theo']));
+    expect(new Set(codigos).size).toBe(codigos.length);
+    for (const [codigo, lugar] of [['recepcionista', 'hotel'], ['entrevistador', 'entrevista'], ['enfermeira', 'consulta'], ['proprietario', 'apartamento']]) {
+      const loja = avenida.lugares.find(l => l.id === lugar)!;
+      const morador = moradores.find(m => m.codigo === codigo)!;
+      expect(morador.x, codigo).toBeGreaterThanOrEqual(loja.x - 70);
+      expect(morador.x, codigo).toBeLessThan(loja.x + loja.w);
+      expect(falaDoMorador(codigo, 'manha')).not.toBe(falaDoMorador('alguem', 'manha'));
+    }
+  });
+});

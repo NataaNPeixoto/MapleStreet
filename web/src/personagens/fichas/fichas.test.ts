@@ -3,9 +3,10 @@ import { montarMarcacaoDoPersonagem } from '../marcacao';
 import { ELENCO, obterFicha } from './index';
 
 describe('fichas do elenco', () => {
-  it('tem os seis personagens fixos e os seis figurantes com os mesmos códigos do banco', () => {
+  it('tem os seis personagens fixos e os figurantes do A2 e do B1 com os mesmos códigos do banco', () => {
     expect(ELENCO.map(ficha => ficha.codigo)).toEqual([
       'lia', 'oliver', 'grace', 'theo', 'priya', 'marcus', 'garcom', 'farmaceutico', 'colega', 'chefe', 'caixa', 'bilheteiro',
+      'recepcionista', 'entrevistador', 'enfermeira', 'proprietario',
     ]);
   });
 
@@ -38,6 +39,12 @@ describe('fichas do elenco', () => {
     expect(obterFicha('farmaceutico')?.camadas.sobreRosto).toBeDefined();
     expect(obterFicha('chefe')?.camadas.sobreRosto).toBeDefined();
     expect(obterFicha('colega')?.camadas.brincos).toBeDefined();
+    expect(obterFicha('recepcionista')?.nome).toBe('Sofia');
+    expect(obterFicha('entrevistador')?.nome).toBe('Mr. Hayes');
+    expect(obterFicha('entrevistador')?.camadas.sobreRosto).toContain('circle');
+    expect(obterFicha('enfermeira')?.nome).toBe('Dana');
+    expect(obterFicha('proprietario')?.nome).toBe('Mr. Russo');
+    expect(obterFicha('proprietario')?.expressoesProprias?.neutra?.boca).toBe('sorrisoTorto');
     expect(obterFicha('ninguem')).toBeUndefined();
   });
 });

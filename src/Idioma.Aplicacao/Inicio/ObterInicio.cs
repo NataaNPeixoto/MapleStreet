@@ -9,6 +9,8 @@ using Idioma.Dominio.Progresso;
 
 namespace Idioma.Aplicacao.Inicio;
 
+/// A tela inicial: o nível exibido (o atual ou um anterior, para revisitar), os lugares dele com os degraus, o seletor
+/// de bairro e o próximo nível. Um nível acima do atual lança `NivelNaoAlcancado`.
 public sealed class ObterInicio(
     IRepositorioDeUsuarios usuarios,
     IRepositorioDeTentativas tentativas,
@@ -17,12 +19,28 @@ public sealed class ObterInicio(
     IRepositorioDeNiveis niveis,
     IEstadoDaReserva estadoDaReserva)
 {
-    public async Task<InicioDto?> Executar(int usuarioId, CancellationToken cancelamento = default)
+    /// `codigoDoNivel` nulo = o nível atual. Nulo se o usuário não existir, não tiver nível ou o código não existir.
+    public async Task<InicioDto?> Executar(int usuarioId, string? codigoDoNivel = null, CancellationToken cancelamento = default)
     {
-        var usuario = await usuarios.ObterComNivelETemas(usuarioId, cancelamento);
+        var usuario = await usuarios.ObterComNivelAtual(usuarioId, cancelamento);
         if (usuario?.NivelAtual is null)
         {
             return null;
+        }
+
+        var todos = await niveis.ListarComTemas(cancelamento);
+        var atual = todos.FirstOrDefault(nivel => nivel.Id == usuario.NivelAtual.Id);
+        var exibido = codigoDoNivel is null
+            ? atual
+            : todos.FirstOrDefault(nivel => string.Equals(nivel.Codigo, codigoDoNivel.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (atual is null || exibido is null)
+        {
+            return null;
+        }
+
+        if (!RegrasDeProgresso.NivelAlcancado(exibido, atual))
+        {
+            throw new NivelNaoAlcancado(exibido.Codigo);
         }
 
         var tentativasDoUsuario = await tentativas.ListarDoUsuario(usuarioId, cancelamento);
@@ -36,29 +54,38 @@ public sealed class ObterInicio(
             .GroupBy(h => h.DegrauId)
             .ToDictionary(grupo => grupo.Key, grupo => grupo.OrderBy(h => h.Id).First());
 
-        var temas = usuario.NivelAtual.Temas
-            .OrderBy(tema => tema.Ordem)
-            .Select(tema =>
+        var temas = ProgressoDosLugares.Do(exibido, tentativasDoUsuario)
+            .Select(lugar =>
             {
-                var progresso = RegrasDeProgresso.CalcularProgressoDoTema(
-                    tema.Degraus, tentativasDoUsuario.Where(t => t.Historia?.TemaId == tema.Id));
-                var degrauEmJogo = progresso.EmJogo?.Degrau;
+                var degrauEmJogo = lugar.Progresso.EmJogo?.Degrau;
                 var gerada = degrauEmJogo is null ? null : geradasProntas.GetValueOrDefault(degrauEmJogo.Id);
                 var historia = gerada ?? (degrauEmJogo is null ? null : basesProntas.GetValueOrDefault(degrauEmJogo.Id));
                 // Com uma gerada pronta, a próxima já é nova: não há o que avisar.
-                var preparando = degrauEmJogo is not null && gerada is null && estadoDaReserva.EstaPreparando(usuarioId, tema.Codigo);
-                return new TemaNoInicio(tema, progresso, historia, preparando);
+                var preparando = degrauEmJogo is not null && gerada is null && estadoDaReserva.EstaPreparando(usuarioId, lugar.Tema.Codigo);
+                return new TemaNoInicio(lugar.Tema, lugar.Progresso, historia, preparando);
             })
             .ToList();
 
-        var seguinte = await niveis.ObterSeguinte(usuario.NivelAtual.Ordem, cancelamento);
+        var seletor = todos
+            .Where(nivel => nivel.Ordem <= atual.Ordem && nivel.Temas.Count > 0)
+            .Select(nivel => new NivelDoSeletorDto(
+                nivel.Codigo, nivel.Nome, nivel.Bairro, nivel.Id == atual.Id,
+                RegrasDeProgresso.NivelConcluido(ProgressoDosLugares.Do(nivel, tentativasDoUsuario).Select(lugar => lugar.Progresso))))
+            .ToList();
+
+        var seguinte = todos.Where(nivel => nivel.Ordem > atual.Ordem).MinBy(nivel => nivel.Ordem);
         var proximoNivel = seguinte is null
             ? null
-            : new ProximoNivelDto(seguinte.Codigo, seguinte.Nome, RegrasDeProgresso.NivelConcluido(temas.Select(t => t.Progresso)));
+            : new ProximoNivelDto(
+                seguinte.Codigo,
+                seguinte.Nome,
+                RegrasDeProgresso.NivelConcluido(ProgressoDosLugares.Do(atual, tentativasDoUsuario).Select(lugar => lugar.Progresso)),
+                seguinte.Bairro,
+                EmBreve: seguinte.Temas.Count == 0);
 
         return new InicioDto(
             new UsuarioDto(usuario.Nome),
-            new NivelDto(usuario.NivelAtual.Codigo, usuario.NivelAtual.Nome, temas.Count(t => t.Progresso.Concluido), temas.Count),
+            new NivelDto(exibido.Codigo, exibido.Nome, temas.Count(t => t.Progresso.Concluido), temas.Count, exibido.Bairro, exibido.Id == atual.Id, AjudaDto.De(exibido)),
             tentativasDoUsuario.Sum(t => t.XpGanho),
             palavrasDoUsuario.Count(p => p.PrecisaDeReforco),
             EscolherContinuar(temas, tentativasDoUsuario),
@@ -81,7 +108,9 @@ public sealed class ObterInicio(
                     degrau == t.Progresso.Atual,
                     t.Progresso.Bloqueado(degrau))).ToList(),
                 t.Progresso.Atual?.Degrau.Ordem)).ToList(),
-            proximoNivel);
+            proximoNivel,
+            atual.Codigo,
+            seletor);
     }
 
     private sealed record TemaNoInicio(Tema Tema, ProgressoDoTema Progresso, Historia? Historia, bool Preparando);

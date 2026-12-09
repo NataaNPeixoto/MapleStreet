@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
 import type { Fala } from '../api/tipos';
-import { cabemEmTresColunas, montarCarimbo, montarFala, montarInteracao, montarNarracao } from './elementos';
+import { cabemEmTresColunas, dicaDaAbertura, montarAbertura, montarCarimbo, montarFala, montarInteracao, montarNarracao } from './elementos';
 import { textoDaFala, type Interacao } from './motor';
 import { planejarPalavras } from './voz';
 
@@ -206,5 +206,62 @@ describe('idioma das falas e opções', () => {
     const suaVez: Interacao = { tipo: 'suaVez', termo: 't', pergunta: 'O que a Lia diz?', opcoes: ['Hi!', 'Bye!'], correta: 0, falaSeguinte: fala };
     expect(montarInteracao(suaVez, () => {}).elemento.querySelector('.opcao-texto')?.getAttribute('lang')).toBe('en');
     expect(montarInteracao(compreensao, () => {}).elemento.querySelector('.opcao-texto')?.hasAttribute('lang')).toBe(false);
+  });
+});
+
+describe('ajuda do nível (B1, ADR 018)', () => {
+  it('com a tradução escondida, os trechos não trazem tradução nem foco; "ver tradução" revela e esconde a fala inteira', () => {
+    const montada = montarFala(fala, 'Marcus', 'direita', { traducaoEscondida: true });
+    const trechos = [...montada.elemento.querySelectorAll<HTMLElement>('.trecho')];
+    expect(trechos.every(trecho => trecho.dataset.traducao === undefined && !trecho.hasAttribute('tabindex') && !trecho.hasAttribute('aria-describedby'))).toBe(true);
+    expect(montada.elemento.querySelector('.sr-only')).toBeNull();
+
+    const botao = montada.elemento.querySelector<HTMLButtonElement>('.botao-traducao')!;
+    const traducao = montada.elemento.querySelector<HTMLElement>(`#${botao.getAttribute('aria-controls')}`)!;
+    expect(botao.textContent).toBe('ver tradução');
+    expect(botao.getAttribute('aria-expanded')).toBe('false');
+    expect(traducao.hidden).toBe(true);
+    expect(traducao.textContent).toBe('Experimente o nosso latte');
+    expect(traducao.lang).toBe('pt-BR');
+
+    botao.click();
+    expect(traducao.hidden).toBe(false);
+    expect(botao.getAttribute('aria-expanded')).toBe('true');
+    expect(botao.textContent).toBe('esconder tradução');
+    botao.click();
+    expect(traducao.hidden).toBe(true);
+
+    // o destaque da palavra dita continua funcionando
+    montada.marcarPalavraDita(0);
+    expect(montada.elemento.querySelectorAll('.trecho.dito')).toHaveLength(1);
+  });
+
+  it('sem a tradução escondida (A2), a fala não tem o botão "ver tradução"', () => {
+    expect(montarFala(fala, 'Marcus', 'direita').elemento.querySelector('.botao-traducao')).toBeNull();
+  });
+
+  it('a dica da abertura explica a ajuda do nível', () => {
+    expect(dicaDaAbertura()).toContain('Toque nas palavras sublinhadas');
+    expect(dicaDaAbertura({ traducaoEscondida: true, devagarSoDepoisDeOuvir: false })).toContain('ver tradução');
+    expect(dicaDaAbertura({ traducaoEscondida: true, devagarSoDepoisDeOuvir: true })).toContain('O Devagar libera depois de ouvir');
+    const abertura = montarAbertura('Três noites', 'Hotel', 'Maple Avenue');
+    expect(abertura.querySelector('.abertura-rotulo')!.textContent).toBe('Maple Avenue · Hotel');
+  });
+
+  it('com perguntas em inglês, a pergunta, as opções da compreensão e a dica levam lang="en"', () => {
+    const ajuda = { perguntasEmIngles: true, escutaFraseInteira: true };
+    const montada = montarInteracao({ ...compreensao, pergunta: 'Why did Lia call?' }, () => {}, undefined, ajuda);
+    expect(montada.elemento.querySelector('h3')!.lang).toBe('en');
+    expect([...montada.elemento.querySelectorAll<HTMLElement>('.opcao-texto')].every(opcao => opcao.lang === 'en')).toBe(true);
+    expect(montarInteracao({ ...completar, dica: 'Something you give.' }, () => {}, undefined, ajuda).elemento.querySelector<HTMLElement>('.dica')!.lang).toBe('en');
+    // no A2, a compreensão continua em português
+    expect(montarInteracao(compreensao, () => {}).elemento.querySelector<HTMLElement>('.opcao-texto')!.lang).toBe('');
+  });
+
+  it('na escuta da frase inteira, as opções vão uma por linha mesmo curtas', () => {
+    const escuta: Interacao = { tipo: 'escuta', termo: 't', pergunta: 'What did Sofia say?', opcoes: ['Hi.', 'Bye.', 'Yes.'], correta: 0, falante: 'recepcionista', audio: 'Hi.' };
+    const opcoes = montarInteracao(escuta, () => {}, () => {}, { perguntasEmIngles: true, escutaFraseInteira: true }).elemento.querySelector('.opcoes')!;
+    expect(opcoes.classList.contains('opcoes-frases')).toBe(true);
+    expect(opcoes.classList.contains('opcoes-tres')).toBe(false);
   });
 });

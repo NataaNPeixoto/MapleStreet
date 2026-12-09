@@ -6,10 +6,15 @@ namespace Idioma.Infraestrutura.Dados;
 
 public sealed class RepositorioDeNiveis(IdiomaDbContext banco) : IRepositorioDeNiveis
 {
-    public Task<Nivel?> ObterSeguinte(int ordem, CancellationToken cancelamento)
-        => banco.Niveis
+    public async Task<IReadOnlyList<Nivel>> ListarComTemas(CancellationToken cancelamento)
+        => await banco.Niveis
             .AsNoTracking()
-            .Where(n => n.Ordem > ordem)
+            .Include(n => n.Temas)
+                .ThenInclude(t => t.Degraus)
+            .Include(n => n.Temas)
+                .ThenInclude(t => t.Personagens)
+                    .ThenInclude(p => p.Personagem)
+            .AsSplitQuery()
             .OrderBy(n => n.Ordem)
-            .FirstOrDefaultAsync(cancelamento);
+            .ToListAsync(cancelamento);
 }

@@ -82,9 +82,22 @@ Com isso o A2 fica com **6 lugares, 18 degraus e 36 histórias** para concluir.
 
 Quando todos os lugares do nível estão concluídos, o cartão do próximo nível fica "liberado" e o usuário pode **entrar no próximo nível**: `Usuario.NivelAtual` passa a ser o novo. Os lugares de níveis anteriores continuam abertos para rever.
 
+> Feito na entrega 17 (backend e front — convite "A Maple Avenue abriu!", mudança animada e seletor de bairro): `POST /api/nivel/avancar` (sempre o nível imediatamente seguinte; `409` sem os lugares concluídos), `GET /api/inicio?nivel=` para revisitar um nível anterior e o seletor `niveis`; lugares de níveis não alcançados respondem `403`.
+
 ### 4.2 B1 — Maple Avenue
 
 Uma nova parte do bairro, com 4 lugares e 3 degraus cada: **hotel/viagem**, **entrevista de emprego**, **consulta médica**, **alugar um apartamento**. Linguagem: *present perfect*, *past continuous*, *will/going to*, condicionais de 1º e 2º tipo, *should/must/have to*. Frases de até **18** palavras; histórias um pouco mais longas, com opinião e narração.
+
+> Feito no backend na entrega 17 (seed e 12 histórias-base 1201–1212):
+>
+> | Lugar | Elenco | 1 (14 palavras) | 2 (16) | 3 (18) |
+> |---|---|---|---|---|
+> | Hotel | Lia, Grace, Sofia (recepcionista) | Check-in | Reclamar | Passeios |
+> | Entrevista de emprego | Lia, Marcus, Mr. Hayes (entrevistador) | Preparar | A entrevista | A proposta |
+> | Consulta médica | Lia, Priya, Dana (enfermeira) | Sintomas | O que aconteceu | O tratamento |
+> | Alugar apartamento | Lia, Oliver, Mr. Russo (proprietário) | Visitar | Decidir | O contrato |
+>
+> Histórias do B1: de 10 a 16 falas (A2: 8 a 14).
 
 ### 4.3 A ajuda diminui com o nível
 
@@ -94,6 +107,8 @@ Uma nova parte do bairro, com 4 lugares e 3 degraus cada: **hotel/viagem**, **en
 | Tradução dos trechos | ao tocar | escondida (botão "ver tradução") | só no resumo |
 | "Devagar" | sempre | sempre | só depois de ouvir uma vez |
 | Escuta | 2–5 palavras | frase inteira | fala inteira |
+
+> Entrega 17: a ajuda vem do nível (colunas de `Niveis`) e vai ao front como `ajuda` no início e em cada história; o validador e o prompt usam a mesma regra (idioma das perguntas, escuta da frase inteira, quantidade de falas). A narração continua em português no B1. Ver [ADR 018](../decisoes/018-niveis-e-recuo-da-ajuda.md).
 
 ### 4.4 B2
 
@@ -105,7 +120,7 @@ Esboço: outra parte da cidade, temas de opinião, trabalho e notícias. Detalha
 |---|---|---|
 | 15 | **Degraus**: modelo, progresso e desbloqueio, meta no prompt e no validador, reserva por degrau, telas, 8 histórias-base | Concluir 2 histórias do degrau 1 do café abre o degrau 2, e a próxima história gerada segue a meta do degrau 2 |
 | 16 | **Mercado e Estação** no A2 — feita em 2026-12-08 (ver [ADR 017](../decisoes/017-degraus-dentro-dos-lugares.md), "Lugares do A2") | Os 6 lugares do A2 jogáveis, cada um com 3 degraus |
-| 17 | **B1**: subida de nível, Maple Avenue, regras do B1, recuo da ajuda | Concluir o A2 leva ao B1, com perguntas em inglês e tradução escondida |
+| 17 | **B1**: subida de nível, Maple Avenue, regras do B1, recuo da ajuda — **backend feito em 2026-12-09** (ver [ADR 018](../decisoes/018-niveis-e-recuo-da-ajuda.md) e o [plano](../planos/2026-12-08-entrega-17-b1.md), com o contrato da API); front a fazer | Concluir o A2 leva ao B1, com perguntas em inglês e tradução escondida |
 | 18 | **B2** | Depois do B1 |
 
 ## 6. Testes

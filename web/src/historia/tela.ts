@@ -1,5 +1,5 @@
 import { obterInicio, registrarTentativa } from '../api/cliente';
-import type { Emocao, Fala, Historia, RespostaEnviada } from '../api/tipos';
+import type { Ajuda, Emocao, Fala, Historia, RespostaEnviada } from '../api/tipos';
 import { rotuloDoDegrau } from '../util/degraus';
 import { escaparHtml } from '../util/html';
 import { ICONES } from '../util/icones';
@@ -19,6 +19,9 @@ type EstadoDoRodape = 'neutro' | 'acertou' | 'errou';
 
 /** Cliques no botão principal logo depois de ele mudar de papel são ignorados (ex.: o 2º clique de um duplo clique em "Verificar" pularia o resultado). */
 const MS_DE_PROTECAO_DO_BOTAO = 350;
+
+/** A ajuda de sempre (A2): para uma história sem `ajuda` (resposta antiga), nada muda. */
+const AJUDA_COMPLETA: Ajuda = { perguntasEmIngles: false, traducaoEscondida: false, devagarSoDepoisDeOuvir: false, escutaFraseInteira: false };
 
 export interface OpcoesDaTela {
   /** Aberta pelo tema (não pelo Histórico): avisa antes de começar se a história já foi jogada. */
@@ -52,6 +55,11 @@ export class TelaDaHistoria {
   private readonly opcoes: OpcoesDaTela;
   private avisoAberto = false;
   private resumoAberto = false;
+  /** A ajuda do nível da história (ADR 018): tradução escondida, Devagar só depois de ouvir, escuta da frase inteira. */
+  private readonly ajuda: Ajuda;
+  private readonly botaoDevagar: HTMLButtonElement;
+  /** Com `devagarSoDepoisDeOuvir`: o Devagar fica travado até a fala (ou o áudio da escuta) tocar uma vez. */
+  private devagarTravado = false;
 
   constructor(raiz: HTMLElement, historia: Historia, opcoes: OpcoesDaTela = {}) {
     // O Palco mede os pontos de giro dos personagens a partir do SVG já renderizado:
@@ -62,6 +70,7 @@ export class TelaDaHistoria {
     this.historia = historia;
     this.raiz = raiz;
     this.opcoes = opcoes;
+    this.ajuda = historia.ajuda ?? AJUDA_COMPLETA;
     this.motor = new MotorDaHistoria(historia.conteudo);
     raiz.classList.add('tela-historia');
     raiz.innerHTML = `
@@ -72,6 +81,7 @@ export class TelaDaHistoria {
           <div class="progresso" role="progressbar" aria-label="Progresso da história" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
         </div>
         <button type="button" class="botao-devagar" aria-pressed="false">${ICONES.devagar}Devagar</button>
+        <span class="sr-only" id="dica-devagar">Ouça a fala uma vez para liberar o Devagar.</span>
       </header>
       <section class="palco" aria-label="Cena: ${escaparHtml(descreverCena(historia))}"></section>
       <main class="historico" aria-live="polite"></main>
@@ -96,11 +106,13 @@ export class TelaDaHistoria {
       if (this.botaoPrincipal.disabled || performance.now() - this.momentoDaUltimaTroca < MS_DE_PROTECAO_DO_BOTAO) return;
       this.aoClicarNoPrincipal();
     });
-    const botaoDevagar = raiz.querySelector<HTMLButtonElement>('.botao-devagar')!;
-    botaoDevagar.addEventListener('click', () => {
+    this.botaoDevagar = raiz.querySelector<HTMLButtonElement>('.botao-devagar')!;
+    this.botaoDevagar.addEventListener('click', () => {
+      if (this.devagarTravado) return;
       this.lento = !this.lento;
-      botaoDevagar.setAttribute('aria-pressed', String(this.lento));
+      this.botaoDevagar.setAttribute('aria-pressed', String(this.lento));
     });
+    this.travarDevagar();
     // Enter aciona o botão principal (inclusive de dentro do campo do "Completar"); botões e links mantêm o próprio Enter.
     // Página de uma tela só: os ouvintes em `document` vivem tanto quanto a página.
     document.addEventListener('keydown', evento => {
@@ -114,7 +126,7 @@ export class TelaDaHistoria {
 
   iniciar(): void {
     this.precarregarAudios();
-    this.historico.append(montarAbertura(this.historia.conteudo.tituloPt, this.historia.tema.nome));
+    this.historico.append(montarAbertura(this.historia.conteudo.tituloPt, this.historia.tema.nome, this.historia.nivel?.bairro, this.ajuda));
     this.definirRodape('neutro', 'Começar', true);
     this.aoClicarNoPrincipal = () => this.proximo();
     this.atualizarProgresso();
@@ -178,14 +190,33 @@ export class TelaDaHistoria {
   private encenar(fala: Fala): Promise<void> {
     const participante = this.historia.personagens.find(p => p.codigo === fala.falante);
     const lado: LadoDaFala = participante?.protagonista ? 'esquerda' : 'direita';
-    const montada = montarFala(fala, participante?.nome ?? fala.falante, lado);
+    const montada = montarFala(fala, participante?.nome ?? fala.falante, lado, { traducaoEscondida: this.ajuda.traducaoEscondida });
     const dizer = () => this.falar(fala.falante, textoDaFala(fala), fala.emocao, montada.marcarPalavraDita);
     montada.botaoOuvir.addEventListener('click', () => void dizer());
     this.falaAtual?.classList.remove('fala-atual');
     montada.elemento.classList.add('fala-atual');
     this.falaAtual = montada.elemento;
     this.adicionar(montada.elemento);
-    return dizer();
+    // Fala nova: o Devagar (se a ajuda pedir) volta a travar até ela tocar uma vez inteira.
+    this.travarDevagar();
+    return dizer().then(() => this.destravarDevagar());
+  }
+
+  /** Trava o Devagar (só com `devagarSoDepoisDeOuvir`): o botão fica `aria-disabled` e a fala toca na velocidade normal. */
+  private travarDevagar(): void {
+    if (!this.ajuda.devagarSoDepoisDeOuvir) return;
+    this.devagarTravado = true;
+    this.botaoDevagar.setAttribute('aria-disabled', 'true');
+    this.botaoDevagar.setAttribute('aria-describedby', 'dica-devagar');
+    this.botaoDevagar.title = 'Ouça a fala uma vez para liberar o Devagar';
+  }
+
+  private destravarDevagar(): void {
+    if (!this.devagarTravado) return;
+    this.devagarTravado = false;
+    this.botaoDevagar.removeAttribute('aria-disabled');
+    this.botaoDevagar.removeAttribute('aria-describedby');
+    this.botaoDevagar.removeAttribute('title');
   }
 
   private async falar(codigo: string, texto: string, emocao?: Emocao, aoMudarDePalavra?: (posicao: number) => void): Promise<void> {
@@ -194,7 +225,7 @@ export class TelaDaHistoria {
     this.palco.marcarFalante(codigo);
     this.falasEmAndamento++;
     try {
-      await this.narrador.falar(personagem, texto, { lento: this.lento, codigoDoFalante: codigo, aoMudarDePalavra });
+      await this.narrador.falar(personagem, texto, { lento: this.lento && !this.devagarTravado, codigoDoFalante: codigo, aoMudarDePalavra });
     } finally {
       // Uma fala interrompida por outra (ex.: "ouvir de novo") termina depois que a nova já começou:
       // só desmarca o falante e avisa o silêncio quando nenhuma fala segue em andamento.
@@ -228,11 +259,16 @@ export class TelaDaHistoria {
 
   private mostrarInteracao(interacao: Interacao): void {
     this.definirRodape('neutro', 'Verificar', false);
-    const ouvir = interacao.tipo === 'escuta' ? () => void this.falar(interacao.falante, interacao.audio) : undefined;
+    // Na escuta, o Devagar (se a ajuda pedir) espera o áudio tocar uma vez.
+    if (interacao.tipo === 'escuta') this.travarDevagar();
+    const ouvir = interacao.tipo === 'escuta'
+      ? () => { void this.falar(interacao.falante, interacao.audio).then(() => this.destravarDevagar()); }
+      : undefined;
     const montada: InteracaoMontada = montarInteracao(
       interacao,
       () => { this.botaoPrincipal.disabled = montada.obterResposta() === null; },
       ouvir,
+      this.ajuda,
     );
     this.adicionar(montada.elemento);
     montada.focar();
@@ -295,7 +331,7 @@ export class TelaDaHistoria {
         respostas,
       });
       // O cartão fidelidade usa o XP total da conta, se a tela inicial responder; senão, só o XP desta história.
-      const xpTotal = await Promise.resolve().then(obterInicio).then(inicio => inicio.xpTotal, () => null);
+      const xpTotal = await Promise.resolve().then(() => obterInicio()).then(inicio => inicio.xpTotal, () => null);
       this.definirRodape('acertou', 'Voltar ao início', true, 'História concluída!');
       this.aoClicarNoPrincipal = () => { window.location.href = '/'; };
       this.mostrarResumo({
@@ -384,7 +420,8 @@ export class TelaDaHistoria {
       this.traducao.classList.add('visivel');
     };
     const esconder = () => this.traducao.classList.remove('visivel');
-    const trechoDoEvento = (evento: Event) => (evento.target as HTMLElement).closest<HTMLElement>('.trecho');
+    // Só os trechos com tradução (com a tradução escondida do B1, os trechos não têm `data-traducao`).
+    const trechoDoEvento = (evento: Event) => (evento.target as HTMLElement).closest<HTMLElement>('.trecho[data-traducao]');
     this.historico.addEventListener('mouseover', evento => { const trecho = trechoDoEvento(evento); if (trecho) mostrar(trecho); });
     this.historico.addEventListener('mouseout', evento => { if (trechoDoEvento(evento)) esconder(); });
     this.historico.addEventListener('click', evento => { const trecho = trechoDoEvento(evento); if (trecho) mostrar(trecho); });

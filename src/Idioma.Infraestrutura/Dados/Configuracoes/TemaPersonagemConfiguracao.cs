@@ -31,6 +31,20 @@ public sealed class TemaPersonagemConfiguracao : IEntityTypeConfiguration<TemaPe
             new { TemaId = 5, PersonagemId = 11, Protagonista = false },
             new { TemaId = 6, PersonagemId = 1, Protagonista = true },
             new { TemaId = 6, PersonagemId = 4, Protagonista = false },
-            new { TemaId = 6, PersonagemId = 12, Protagonista = false });
+            new { TemaId = 6, PersonagemId = 12, Protagonista = false },
+            // Maple Avenue (B1). Hotel: Lia, Grace e Sofia. Entrevista: Lia, Marcus e Mr. Hayes.
+            // Consulta: Lia, Priya e Dana. Apartamento: Lia, Oliver e Mr. Russo.
+            new { TemaId = 7, PersonagemId = 1, Protagonista = true },
+            new { TemaId = 7, PersonagemId = 3, Protagonista = false },
+            new { TemaId = 7, PersonagemId = 13, Protagonista = false },
+            new { TemaId = 8, PersonagemId = 1, Protagonista = true },
+            new { TemaId = 8, PersonagemId = 6, Protagonista = false },
+            new { TemaId = 8, PersonagemId = 14, Protagonista = false },
+            new { TemaId = 9, PersonagemId = 1, Protagonista = true },
+            new { TemaId = 9, PersonagemId = 5, Protagonista = false },
+            new { TemaId = 9, PersonagemId = 15, Protagonista = false },
+            new { TemaId = 10, PersonagemId = 1, Protagonista = true },
+            new { TemaId = 10, PersonagemId = 2, Protagonista = false },
+            new { TemaId = 10, PersonagemId = 16, Protagonista = false });
     }
 }

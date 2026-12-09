@@ -2,13 +2,18 @@ using System.Text.RegularExpressions;
 
 namespace Idioma.Dominio.Historias;
 
-/// O que a história precisa respeitar além da própria forma: quem participa e o que reforçar.
+/// O que a história precisa respeitar além da própria forma: quem participa, o que reforçar, o limite de palavras
+/// do degrau e as regras do nível (`Regras`; nulo = as do A2).
 /// `Participantes` e `Protagonista` são códigos de personagem (ex. `lia`).
 public sealed record ContextoDaValidacao(
     IReadOnlyCollection<string> Participantes,
     string Protagonista,
     IReadOnlyCollection<string> PalavrasDeReforco,
-    int MaximoDePalavrasPorFrase = ValidadorDeHistoria.MaximoDePalavrasPorFrasePadrao);
+    int MaximoDePalavrasPorFrase = ValidadorDeHistoria.MaximoDePalavrasPorFrasePadrao,
+    RegrasDaHistoria? Regras = null)
+{
+    public RegrasDaHistoria RegrasDoNivel => Regras ?? RegrasDaHistoria.A2;
+}
 
 /// Regras da spec §7.3 (itens 1 a 4) que uma história gerada precisa cumprir para ser jogável.
 /// Devolve uma mensagem em português por problema, citando o passo (índice em `passos`):
@@ -19,6 +24,7 @@ public static partial class ValidadorDeHistoria
     public const int TamanhoMaximoDoTermo = 100;
     public const int TamanhoMaximoDaTraducao = 200;
     public const int TamanhoMaximoDaNarracao = 300;
+    /// Quantidade de falas do A2; cada nível tem a sua (`RegrasDaHistoria`).
     public const int MinimoDeFalas = 8;
     public const int MaximoDeFalas = 14;
     public const int MinimoDeOpcoes = 2;
@@ -50,7 +56,7 @@ public static partial class ValidadorDeHistoria
         ValidarCabecalho(conteudo, erros);
         ValidarEstrutura(passos, erros);
         ValidarInteracoes(passos, erros);
-        ValidarQuantidadeDeFalas(passos, erros);
+        ValidarQuantidadeDeFalas(passos, contexto.RegrasDoNivel, erros);
 
         for (var indice = 0; indice < passos.Count; indice++)
         {
@@ -121,12 +127,12 @@ public static partial class ValidadorDeHistoria
     }
 
     // Regra 4.
-    private static void ValidarQuantidadeDeFalas(IReadOnlyList<Passo> passos, List<string> erros)
+    private static void ValidarQuantidadeDeFalas(IReadOnlyList<Passo> passos, RegrasDaHistoria regras, List<string> erros)
     {
         var falas = passos.Count(passo => FalaDo(passo) is not null);
-        if (falas is < MinimoDeFalas or > MaximoDeFalas)
+        if (falas < regras.MinimoDeFalas || falas > regras.MaximoDeFalas)
         {
-            erros.Add($"Falas: a história tem {falas} falas (passos 'fala' mais as falaSeguinte); precisa ter de {MinimoDeFalas} a {MaximoDeFalas}.");
+            erros.Add($"Falas: a história tem {falas} falas (passos 'fala' mais as falaSeguinte); precisa ter de {regras.MinimoDeFalas} a {regras.MaximoDeFalas}.");
         }
     }
 
@@ -136,6 +142,7 @@ public static partial class ValidadorDeHistoria
         var prefixo = $"Passo {indice}:";
 
         ValidarTerceiraPessoa(passo, prefixo, erros);
+        ValidarIdiomaDasPerguntas(passo, prefixo, contexto.RegrasDoNivel, erros);
 
         switch (passo)
         {
@@ -168,7 +175,7 @@ public static partial class ValidadorDeHistoria
                 ValidarTermo(escuta.Termo, prefixo, erros);
                 ValidarFalante(escuta.Falante, prefixo, "a escuta", contexto, erros);
                 var opcoesDaEscutaValidas = ValidarOpcoes(escuta.Pergunta, escuta.Opcoes, escuta.Correta, prefixo, erros);
-                ValidarAudio(passos, indice, escuta, prefixo, erros);
+                ValidarAudio(passos, indice, escuta, prefixo, contexto.RegrasDoNivel, erros);
                 // A opção certa é o que o aluno ouve: precisa ser o próprio `audio`.
                 if (opcoesDaEscutaValidas && !Vazio(escuta.Audio)
                     && VerificadorDeRespostas.Normalizar(escuta.Opcoes[escuta.Correta]) != VerificadorDeRespostas.Normalizar(escuta.Audio))
@@ -213,6 +220,44 @@ public static partial class ValidadorDeHistoria
 
     [GeneratedRegex(@"\bvoc[êe]s?\b", RegexOptions.IgnoreCase)]
     private static partial Regex SegundaPessoa();
+
+    /// Regras 16 e 17 (entrega 17): perguntas, opções da compreensão e dicas na língua do nível (português no A2,
+    /// inglês do B1 em diante), contadas fora de aspas; e, em inglês, sem "you": a terceira pessoa vale nas duas línguas.
+    private static void ValidarIdiomaDasPerguntas(Passo passo, string prefixo, RegrasDaHistoria regras, List<string> erros)
+    {
+        (string Descricao, string? Texto)[] textos = passo switch
+        {
+            PassoDeCompreensao compreensao => [("a pergunta", compreensao.Pergunta), ("as opções", compreensao.Opcoes is null ? null : string.Join(" / ", compreensao.Opcoes))],
+            PassoSuaVez suaVez => [("a pergunta", suaVez.Pergunta)],
+            PassoDeEscuta escuta => [("a pergunta", escuta.Pergunta)],
+            PassoDeCompletar completar => [("a pergunta", completar.Pergunta), ("a dica", completar.Dica)],
+            _ => [],
+        };
+        foreach (var (descricao, texto) in textos)
+        {
+            if (texto is null || Vazio(texto))
+            {
+                continue;
+            }
+
+            if (regras.PerguntasEmIngles && IdiomaDoTexto.PareceMaisPortugues(texto))
+            {
+                erros.Add($"{prefixo} {descricao} (\"{texto}\") parece estar em português; neste nível perguntas, opções da compreensão e dicas são em inglês.");
+            }
+            else if (!regras.PerguntasEmIngles && IdiomaDoTexto.PareceMaisIngles(texto))
+            {
+                erros.Add($"{prefixo} {descricao} (\"{texto}\") parece estar em inglês; neste nível perguntas, opções da compreensão e dicas são em português.");
+            }
+
+            if (descricao != "as opções" && SegundaPessoaEmIngles().IsMatch(IdiomaDoTexto.SemAspas(texto)))
+            {
+                erros.Add($"{prefixo} {descricao} (\"{texto}\") usa \"you\"; fale dos personagens pelo nome, em terceira pessoa (ex.: \"What should Lia say?\").");
+            }
+        }
+    }
+
+    [GeneratedRegex(@"\b(you|your|yours|yourself|yourselves)\b", RegexOptions.IgnoreCase)]
+    private static partial Regex SegundaPessoaEmIngles();
 
     // Regras 5 e 6.
     private static void ValidarFala(string falante, IReadOnlyList<Trecho>? trechos, string prefixo, string descricao, ContextoDaValidacao contexto, List<string> erros)
@@ -303,7 +348,8 @@ public static partial class ValidadorDeHistoria
         => ValidarTexto(termo, TamanhoMaximoDoTermo, $"{prefixo} termo", erros);
 
     // Regra 9.
-    private static void ValidarAudio(IReadOnlyList<Passo> passos, int indice, PassoDeEscuta escuta, string prefixo, List<string> erros)
+    /// No nível com `EscutaFraseInteira`, o `audio` precisa ser uma frase inteira (entre `.`, `!` e `?`) dessa fala.
+    private static void ValidarAudio(IReadOnlyList<Passo> passos, int indice, PassoDeEscuta escuta, string prefixo, RegrasDaHistoria regras, List<string> erros)
     {
         var audio = VerificadorDeRespostas.Normalizar(escuta.Audio ?? "");
         if (audio.Length == 0)
@@ -319,6 +365,20 @@ public static partial class ValidadorDeHistoria
         if (!ditoAntes)
         {
             erros.Add($"{prefixo} o audio \"{escuta.Audio}\" precisa ser um trecho dito antes, numa fala de '{escuta.Falante}'.");
+            return;
+        }
+
+        if (regras.EscutaFraseInteira)
+        {
+            var fraseInteira = passos.Take(indice)
+                .Select(FalaDo)
+                .Where(fala => fala is not null && fala.Value.Falante == escuta.Falante)
+                .SelectMany(fala => Frases(TextoEmIngles(fala!.Value.Trechos)))
+                .Any(frase => VerificadorDeRespostas.Normalizar(frase) == audio);
+            if (!fraseInteira)
+            {
+                erros.Add($"{prefixo} o audio \"{escuta.Audio}\" precisa ser uma frase inteira (do começo ao ponto final) de uma fala anterior de '{escuta.Falante}', não só um pedaço dela.");
+            }
         }
     }
 

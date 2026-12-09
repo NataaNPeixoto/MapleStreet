@@ -4,7 +4,8 @@ vi.mock('../util/navegar', () => ({ irPara: vi.fn(), PAGINAS: { inicio: '/', boa
 
 import { irPara } from '../util/navegar';
 import {
-  consultarSessao, criarConta, entrar, exigirSessao, interpretarAcesso, obterHistorico, obterInicio, registrarTentativa,
+  avancarNivel, consultarSessao, criarConta, entrar, exigirSessao, interpretarAcesso, NivelNaoAlcancadoErro, obterHistoria, obterHistorico,
+  obterInicio, obterProximaHistoria, registrarTentativa,
   sair, SemSessaoErro,
 } from './cliente';
 
@@ -148,5 +149,50 @@ describe('sair', () => {
 
     await expect(sair()).resolves.toBeUndefined();
     expect(irPara).toHaveBeenCalledWith('/bem-vindo.html');
+  });
+});
+
+describe('níveis (ADR 018)', () => {
+  it('obterInicio pede o nível exibido no ?nivel= e traduz o 403 em NivelNaoAlcancadoErro', async () => {
+    fetchFalso.mockResolvedValueOnce(resposta(200, { nivelAtual: 'B1' })).mockResolvedValueOnce(resposta(403));
+
+    await expect(obterInicio('A2')).resolves.toEqual({ nivelAtual: 'B1' });
+    expect(fetchFalso).toHaveBeenCalledWith('/api/inicio?nivel=A2', undefined);
+    await expect(obterInicio('B2')).rejects.toBeInstanceOf(NivelNaoAlcancadoErro);
+  });
+
+  it('sem nível, obterInicio pede o início do nível atual', async () => {
+    fetchFalso.mockResolvedValue(resposta(200, {}));
+
+    await obterInicio();
+    expect(fetchFalso).toHaveBeenCalledWith('/api/inicio', undefined);
+  });
+
+  it('avancarNivel devolve o nível novo no 200', async () => {
+    fetchFalso.mockResolvedValue(resposta(200, { codigo: 'B1', nome: 'Intermediário', bairro: 'Maple Avenue' }));
+
+    await expect(avancarNivel()).resolves.toEqual({ ok: true, nivel: { codigo: 'B1', nome: 'Intermediário', bairro: 'Maple Avenue' } });
+    expect(fetchFalso).toHaveBeenCalledWith('/api/nivel/avancar', { method: 'POST' });
+  });
+
+  it('avancarNivel devolve o detail do 409 como mensagem', async () => {
+    fetchFalso.mockResolvedValue(resposta(409, { detail: 'Conclua todos os lugares do nível atual para avançar.' }));
+
+    await expect(avancarNivel()).resolves.toEqual({ ok: false, mensagem: 'Conclua todos os lugares do nível atual para avançar.' });
+  });
+
+  it('avancarNivel sem rede ou sem detail devolve uma mensagem geral; o 401 continua indo para a apresentação', async () => {
+    fetchFalso.mockRejectedValueOnce(new TypeError('Failed to fetch')).mockResolvedValueOnce(resposta(500)).mockResolvedValueOnce(resposta(401));
+
+    await expect(avancarNivel()).resolves.toMatchObject({ ok: false, mensagem: expect.stringContaining('conexão') });
+    await expect(avancarNivel()).resolves.toEqual({ ok: false, mensagem: 'O servidor respondeu 500. Tente de novo.' });
+    await expect(avancarNivel()).rejects.toBeInstanceOf(SemSessaoErro);
+  });
+
+  it('história de um lugar de nível não alcançado (403) vira NivelNaoAlcancadoErro', async () => {
+    fetchFalso.mockResolvedValue(resposta(403));
+
+    await expect(obterProximaHistoria('hotel')).rejects.toBeInstanceOf(NivelNaoAlcancadoErro);
+    await expect(obterHistoria(1201)).rejects.toThrow('ainda não alcançou');
   });
 });

@@ -8,6 +8,8 @@ public enum SituacaoDaReposicao
     Gerada,
     /// As tentativas de geração foram todas reprovadas; a reserva continua vazia.
     Reprovada,
+    /// O lugar é de um nível que o usuário ainda não alcançou: nada é gerado.
+    ForaDoNivel,
 }
 
 /// `AudiosPreparados`: falas com áudio pronto no cache (geradas agora ou já existentes).

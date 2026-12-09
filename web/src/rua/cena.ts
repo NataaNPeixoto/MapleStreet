@@ -24,6 +24,8 @@ export interface OpcoesDaCena {
   rotular?: (lugar: LugarNaRua) => RotuloDoLugar | null;
   /** HTML posto sobre o céu (topo e saudação da rua). */
   sobreOCeu?: string;
+  /** "A Maple Avenue": o nome da rua no rótulo da rolagem (padrão: "A Maple Street"). */
+  nomeDaRua?: string;
   /** Descrição da cena decorativa (apresentação), lida no lugar das lojas. */
   descricao?: string;
 }
@@ -52,14 +54,14 @@ function sorteio(semente: number): () => number {
   return () => (s = (s * 16807) % 2147483647) / 2147483647;
 }
 
-/** Prédios do fundo (silhuetas com janelas) e a serra distante com torres. */
-export function montarFundos(largura: number): { distante: string; fundo: string } {
+/** Prédios do fundo (silhuetas com janelas) e a serra distante com torres; `alto` (a avenida) sobe os prédios do fundo. */
+export function montarFundos(largura: number, alto = false): { distante: string; fundo: string } {
   const aleatorio = sorteio(7);
   let fundo = '';
   let x0 = -40;
   while (x0 < largura + 200) {
     const w = 110 + aleatorio() * 120;
-    const h = 300 + aleatorio() * 220;
+    const h = alto ? 400 + aleatorio() * 150 : 300 + aleatorio() * 220;
     fundo += `<rect class="f-predio" x="${x0.toFixed(0)}" y="${(560 - h).toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}"/>`;
     if (aleatorio() > 0.6) fundo += `<rect class="f-predio" x="${(x0 + w * 0.3).toFixed(0)}" y="${(560 - h - 40).toFixed(0)}" width="${(w * 0.2).toFixed(0)}" height="40"/>`;
     for (let yy = 560 - h + 26; yy < 520; yy += 44) {
@@ -90,6 +92,16 @@ const OBJETOS: Readonly<Record<TipoDeObjeto, string>> = {
     <rect x="80" y="446" width="72" height="14" rx="3" fill="#8B7A66"/></svg>`,
   banco: '<svg viewBox="0 0 200 110"><rect x="10" y="20" width="180" height="14" rx="4" fill="#C9803F"/><rect x="10" y="40" width="180" height="14" rx="4" fill="#B5702F"/><rect x="6" y="62" width="188" height="14" rx="4" fill="#C9803F"/><path d="M24 20v90M176 20v90" stroke="#22303A" stroke-width="8"/></svg>',
   cavalete: '<svg viewBox="0 0 90 140"><path d="M10 140L30 4h30l20 136" fill="#8B4A2B"/><rect x="18" y="14" width="54" height="80" rx="4" fill="#2A1F17"/><path d="M28 32h34M28 48h26M28 64h30M28 80h20" stroke="#F4EBD6" stroke-width="4" stroke-linecap="round" opacity=".85"/><circle cx="60" cy="48" r="5" fill="#F2B33D"/></svg>',
+  arvoreVerde: `<svg viewBox="0 0 240 480"><path d="M114 480V300q-6-34-34-52M124 320q12-34 42-48" stroke="#5A3A24" stroke-width="16" fill="none" stroke-linecap="round"/><rect x="108" y="300" width="20" height="180" fill="#5A3A24"/>
+    <g class="folhas"><circle cx="120" cy="150" r="98" fill="#4C7A3C"/><circle cx="54" cy="214" r="60" fill="#5E8C4A"/><circle cx="190" cy="204" r="64" fill="#3F6B33"/><circle cx="92" cy="92" r="54" fill="#6FA055"/><circle cx="166" cy="104" r="50" fill="#5E8C4A"/><circle cx="128" cy="244" r="50" fill="#7FAE5A"/><circle cx="76" cy="148" r="8" fill="#E8C25A"/><circle cx="170" cy="168" r="7" fill="#E8C25A"/></g>
+    <rect x="70" y="462" width="96" height="18" rx="2" fill="#2E3238"/><path d="M80 462v18M96 462v18M112 462v18M128 462v18M144 462v18M156 462v18" stroke="#4A5058" stroke-width="3"/></svg>`,
+  banca: `<svg viewBox="0 0 180 190"><path d="M4 40L90 6l86 34z" fill="#1F5A47"/><rect x="10" y="38" width="160" height="22" fill="#2E6B57"/>
+    <text x="90" y="58" text-anchor="middle" font-family="Schibsted Grotesk, sans-serif" font-weight="900" font-size="22" letter-spacing="3" fill="#F4EAD2">NEWS</text>
+    <rect x="16" y="60" width="148" height="122" fill="#2E6B57"/><rect x="24" y="68" width="132" height="70" fill="#F4EFE4"/>
+    ${[[28, '#E8504A'], [52, '#F2B33D'], [76, '#3B5BA9'], [100, '#2FA39A'], [124, '#B23A48']].map(([x, cor]) => `<rect x="${x}" y="74" width="20" height="28" fill="${cor}"/><rect x="${Number(x) + 3}" y="78" width="14" height="5" fill="#FFFFFF" opacity=".8"/>`).join('')}
+    ${[[30, '#F7F1DC'], [62, '#E8A42A'], [94, '#F7F1DC'], [126, '#5B8FD9']].map(([x, cor]) => `<rect x="${x}" y="106" width="26" height="26" fill="${cor}"/><path d="M${Number(x) + 4} ${116}h18M${Number(x) + 4} ${122}h12" stroke="#2A1F17" stroke-opacity=".45" stroke-width="2.5"/>`).join('')}
+    <rect x="16" y="138" width="148" height="10" fill="#1F5A47"/><path d="M24 156h132M24 168h132" stroke="#1F5A47" stroke-width="3"/>
+    <rect x="12" y="180" width="156" height="10" rx="2" fill="#2A1F17"/></svg>`,
 };
 
 function montarFrente(rua: Rua): string {
@@ -113,10 +125,11 @@ function montarLugar(lugar: LugarNaRua, opcoes: OpcoesDaCena): string {
 
 /** O HTML da cena inteira. `moradores` vêm de `moradoresDaRua`. */
 export function montarCena(rua: Rua, moradores: MoradorNaRua[], opcoes: OpcoesDaCena): string {
-  const { distante, fundo } = montarFundos(rua.largura);
+  const { distante, fundo } = montarFundos(rua.largura, rua.estilo === 'avenida');
+  const nome = opcoes.nomeDaRua ?? 'A Maple Street';
   const rolagem = opcoes.interativa
-    ? `<div class="rolagem" tabindex="0" role="region" aria-label="A Maple Street. Role para os lados para ver todos os lugares.">`
-    : `<div class="rolagem" role="img" aria-label="${opcoes.descricao ?? 'A Maple Street'}">`;
+    ? `<div class="rolagem" tabindex="0" role="region" aria-label="${nome}. Role para os lados para ver todos os lugares.">`
+    : `<div class="rolagem" role="img" aria-label="${opcoes.descricao ?? nome}">`;
   return `
     <div class="cena${opcoes.interativa ? '' : ' cena-decorativa'}" style="--larg-mundo:${rua.largura}">
       ${montarCeu()}

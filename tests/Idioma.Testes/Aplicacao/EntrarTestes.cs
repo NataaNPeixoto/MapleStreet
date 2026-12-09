@@ -7,7 +7,7 @@ public class EntrarTestes
     private readonly ServicoDeContasFalso contas = new();
     private readonly FilaDeReservaFalsa reserva = new();
 
-    private Entrar Criar() => new(contas, reserva);
+    private Entrar Criar() => new(contas, reserva, new UsuariosNoNivel(CriarContaTestes.NivelComLugares()));
 
     [Theory]
     [InlineData(true)]

@@ -1,6 +1,6 @@
 import { irPara, PAGINAS } from '../util/navegar';
 import type {
-  AudioPreparado, DadosDeCadastro, DadosDeEntrada, ErrosDeAcesso, Historia, Historico, Inicio, NovaTentativa,
+  AudioPreparado, DadosDeCadastro, DadosDeEntrada, ErrosDeAcesso, Historia, Historico, Inicio, NivelAvancado, NovaTentativa,
   ResultadoDaTentativa, ResultadoDoAcesso, Sessao,
 } from './tipos';
 
@@ -119,8 +119,40 @@ export async function sair(): Promise<void> {
 
 // ---------- app ----------
 
-export async function obterInicio(): Promise<Inicio> {
-  return lerJson<Inicio>(await chamar('/api/inicio'), 'buscar o início');
+/** A API respondeu 403: o lugar (ou o bairro pedido) é de um nível que o usuário ainda não alcançou. */
+export class NivelNaoAlcancadoErro extends Error {
+  constructor(mensagem = 'Este lugar fica num bairro que você ainda não alcançou') {
+    super(mensagem);
+  }
+}
+
+/** O início do nível atual ou, com `nivel` (código), de um nível anterior (revisitar o bairro). */
+export async function obterInicio(nivel?: string): Promise<Inicio> {
+  const endereco = nivel ? `/api/inicio?nivel=${encodeURIComponent(nivel)}` : '/api/inicio';
+  const resposta = await chamar(endereco);
+  if (resposta.status === 403) throw new NivelNaoAlcancadoErro('Esse bairro ainda não abriu para você');
+  if (resposta.status === 404 && nivel) throw new NivelNaoAlcancadoErro('Esse bairro não existe');
+  return lerJson<Inicio>(resposta, 'buscar o início');
+}
+
+export type ResultadoDoAvanco = { ok: true; nivel: NivelAvancado } | { ok: false; mensagem: string };
+
+/**
+ * Entra no próximo nível (`POST /api/nivel/avancar`). `409` (lugares por concluir ou nenhum nível seguinte) e outras
+ * falhas voltam como mensagem para a tela, com o `detail` da API quando houver.
+ */
+export async function avancarNivel(): Promise<ResultadoDoAvanco> {
+  let resposta: Response;
+  try {
+    resposta = await chamar('/api/nivel/avancar', { method: 'POST' });
+  } catch (erro) {
+    if (erro instanceof SemSessaoErro) throw erro;
+    return { ok: false, mensagem: 'Não foi possível falar com o servidor. Confira a conexão e tente de novo.' };
+  }
+  if (resposta.ok) return { ok: true, nivel: (await resposta.json()) as NivelAvancado };
+  const corpo = await resposta.json().catch(() => null) as { detail?: unknown } | null;
+  const detalhe = typeof corpo?.detail === 'string' && corpo.detail ? corpo.detail : null;
+  return { ok: false, mensagem: detalhe ?? `O servidor respondeu ${resposta.status}. Tente de novo.` };
 }
 
 export async function obterProximaHistoria(codigoDoTema: string): Promise<Historia> {
@@ -128,6 +160,7 @@ export async function obterProximaHistoria(codigoDoTema: string): Promise<Histor
   if (resposta.status === 404) {
     throw new Error('Ainda não há história pronta para este tema');
   }
+  if (resposta.status === 403) throw new NivelNaoAlcancadoErro();
   return lerJson<Historia>(resposta, 'buscar a história');
 }
 
@@ -136,6 +169,7 @@ export async function obterHistoria(id: number): Promise<Historia> {
   if (resposta.status === 404) {
     throw new Error('Esta história não existe mais');
   }
+  if (resposta.status === 403) throw new NivelNaoAlcancadoErro();
   return lerJson<Historia>(resposta, 'buscar a história');
 }
 

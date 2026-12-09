@@ -1,3 +1,4 @@
+using Idioma.Aplicacao.Niveis;
 using Idioma.Aplicacao.Comum;
 using Idioma.Aplicacao.Progresso;
 using Idioma.Aplicacao.Tentativas;
@@ -27,13 +28,13 @@ public class RegistrarTentativaTestes
 
     private RegistrarTentativa CriarCaso(int? donoDaHistoria = null) => CriarCaso(new HistoriasFalsas(CriarHistoria(donoDaHistoria)));
 
-    private RegistrarTentativa CriarCaso(HistoriasFalsas historias) => new(historias, tentativas, palavras, unidade, fila, new RelogioFixo(Agora));
+    private RegistrarTentativa CriarCaso(HistoriasFalsas historias) => new(historias, tentativas, palavras, unidade, fila, new AcessoAoNivel(new UsuariosNoNivel(NiveisDeTeste.A2())), new RelogioFixo(Agora));
 
     private static Historia CriarHistoria(int? dono, OrigemDaHistoria origem = OrigemDaHistoria.Base, SituacaoDaHistoria situacao = SituacaoDaHistoria.Pronta)
         => new()
         {
             Id = 5, UsuarioId = dono, Origem = origem, Situacao = situacao, Conteudo = SerializacaoDaHistoria.Escrever(Conteudo),
-            Tema = new Tema { Id = 1, Codigo = "cafe" },
+            Tema = new Tema { Id = 1, Codigo = "cafe", Nivel = NiveisDeTeste.A2() },
         };
 
     private static NovaTentativaDto Respostas(int? opcao, string? texto) => new(
@@ -174,7 +175,7 @@ public class RegistrarTentativaTestes
     /// O café com 3 degraus (ids 1 a 3) e duas histórias-base em cada um: ids 11 e 12 (degrau 1), 21 e 22, 31 e 32.
     private static HistoriasFalsas CafeComDegraus()
     {
-        var tema = new Tema { Id = 1, Codigo = "cafe" };
+        var tema = new Tema { Id = 1, Codigo = "cafe", Nivel = NiveisDeTeste.A2() };
         var degraus = DegrausDeTeste.Para(tema, primeiroId: 1);
         return new HistoriasFalsas(degraus.SelectMany(degrau => new[] { 1, 2 }.Select(n => new Historia
         {

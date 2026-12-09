@@ -48,6 +48,8 @@ body.pagina-historia { background: var(--pagina); }
 }
 .botao-devagar .icone { width: 16px; height: 16px; }
 .botao-devagar[aria-pressed="true"] { background: var(--texto); border-color: var(--texto); color: var(--pagina); }
+/* Devagar travado até a fala tocar uma vez (ajuda do nível): fica à vista, mas apagado e tracejado */
+.botao-devagar[aria-disabled="true"] { opacity: .5; border-style: dashed; cursor: not-allowed; }
 
 /* ---------- palco: o interior da loja com os atores ---------- */
 .palco {
@@ -184,6 +186,73 @@ html[data-hora="entardecer"] .estrelas-janela { opacity: .3; }
 .palco-estacao .ator[data-lugar="ponta"] { bottom: min(8cqh, 3.6cqw); }
 .palco-estacao .ator[data-lugar="meio"] { z-index: 3; }
 
+/* ---------- Maple Avenue (B1): interiores em cenarios-avenida.ts ---------- */
+
+/* hotel: papel de parede creme, lambri bordô e carpete; quadro de chaves, relógios do mundo e lustre; o balcão de
+   mármore só na frente da Sofia */
+.palco-hotel { background: #F4E9D8; }
+.palco-hotel .interior {
+  background:
+    linear-gradient(transparent 0 48%, #7A2333 48% 64%, #C9A043 64% 65%, #4A1320 65% 66%, transparent 66%),
+    repeating-linear-gradient(45deg, #5E1A27 0 10px, #6E2232 10px 20px) bottom / 100% 34% no-repeat,
+    radial-gradient(circle at 12px 12px, rgba(201, 160, 67, .18) 3px, transparent 3.5px) 0 0 / 24px 24px,
+    #F4E9D8;
+}
+.palco-hotel .peca-janela { left: 4cqw; top: 6cqh; width: min(19cqw, 42cqh); }
+.palco-hotel .peca-chaves { right: 4cqw; top: 8cqh; width: min(25cqw, 44cqh); }
+.palco-hotel .peca-relogios { left: 50%; translate: -50% 0; top: 9cqh; width: min(24cqw, 40cqh); }
+.palco-hotel .peca-lustre { left: 30%; top: 0; width: min(10cqw, 18cqh); }
+.cenario-recepcao { right: 0; width: 34%; height: min(20cqh, 9cqw); z-index: 2; }
+.cenario-recepcao-itens { left: 6%; width: min(13cqw, 22cqh); }
+.palco-hotel .ator[data-lugar="ponta"] { bottom: min(8cqh, 3.6cqw); }
+.palco-hotel .ator[data-lugar="meio"] { z-index: 3; }
+
+/* entrevista: sala de reunião da agência — parede clara, piso de cimento, janelão, mural de referências e planta;
+   a mesa comprida na frente de todos */
+.palco-entrevista { background: #F4F1EA; }
+.palco-entrevista .interior { background: linear-gradient(#F4F1EA 0 64%, #2B2D33 64% 66%, #C9C4B8 66% 100%); }
+.palco-entrevista .peca-janelao { left: 3cqw; top: 7cqh; width: min(37cqw, 64cqh); }
+.palco-entrevista .peca-mural { right: 4cqw; top: 8cqh; width: min(24cqw, 42cqh); }
+.palco-entrevista .peca-planta { left: 46%; top: 24cqh; width: min(8cqw, 15cqh); }
+.palco-entrevista .peca-luminaria-1 { left: 28%; }
+.palco-entrevista .peca-luminaria-2 { left: 64%; }
+.cenario-mesa-reuniao { left: 5%; width: 90%; height: min(15cqh, 7cqw); z-index: 4; }
+.cenario-mesa-reuniao-itens { left: 32%; width: min(26cqw, 44cqh); }
+
+/* consulta: consultório azul-claro — janela de vidro fosco, tabela de letras, pôster do coração e armário; a mesa
+   só na frente da Dana */
+.palco-consulta { background: #EAF3F7; }
+.palco-consulta .interior {
+  background:
+    linear-gradient(transparent 0 50%, #CFE3EC 50% 64%, #2F7FB5 64% 66%, #DCE6EA 66% 100%),
+    repeating-linear-gradient(90deg, transparent 0 39px, rgba(47, 127, 181, .07) 39px 40px),
+    #EAF3F7;
+}
+.palco-consulta .peca-janela { left: 4cqw; top: 8cqh; width: min(20cqw, 40cqh); }
+.palco-consulta .peca-tabela { left: 31%; top: 8cqh; width: min(9cqw, 18cqh); }
+.palco-consulta .peca-coracao { right: 23cqw; top: 10cqh; width: min(11cqw, 22cqh); }
+.palco-consulta .peca-armario { right: 4cqw; top: 6cqh; width: min(15cqw, 30cqh); }
+.palco-consulta .peca-luminaria-1 { left: 50%; }
+.cenario-mesa-consultorio { right: 0; width: 34%; height: min(20cqh, 9cqw); z-index: 2; }
+.cenario-consultorio-itens { left: 6%; width: min(14cqw, 24cqh); }
+.palco-consulta .ator[data-lugar="ponta"] { bottom: min(8cqh, 3.6cqw); }
+.palco-consulta .ator[data-lugar="meio"] { z-index: 3; }
+
+/* apartamento: a sala vazia — parede nua com as marcas dos quadros, porta da varanda, lâmpada pelada, a placa de
+   aluguel no chão de tacos e as caixas de mudança no canto, na frente do Mr. Russo */
+.palco-apartamento { background: #EDE4D6; }
+.palco-apartamento .interior {
+  background:
+    linear-gradient(transparent 0 64%, #FFFFFF 64% 66%, transparent 66%),
+    repeating-linear-gradient(90deg, #C9A27C 0 34px, #B98F68 34px 36px, #D2AE88 36px 70px, #B98F68 70px 72px) bottom / 100% 34% no-repeat,
+    #EDE4D6;
+}
+.palco-apartamento .peca-porta-varanda { left: 4cqw; top: 4cqh; width: min(15cqw, 34cqh); }
+.palco-apartamento .peca-marcas { left: 29%; top: 10cqh; width: min(30cqw, 52cqh); }
+.palco-apartamento .peca-placa-aluguel { right: 3cqw; bottom: 30cqh; width: min(10cqw, 19cqh); }
+.palco-apartamento .peca-lampada { left: 52%; top: 0; width: min(6cqw, 11cqh); }
+.cenario-caixas { right: 0; width: 38%; height: min(22cqh, 10cqw); z-index: 2; }
+
 /* loja genérica (tema futuro sem interior próprio) */
 .palco-generico .interior { background: linear-gradient(#F1E4D0 0 64%, #8C6A4F 64% 66%, #C9AE8C 66% 100%); }
 .palco-generico .peca-janela { left: 4cqw; top: 9cqh; width: min(30cqw, 56cqh); }
@@ -224,6 +293,24 @@ html[data-hora="entardecer"] .estrelas-janela { opacity: .3; }
 .trecho:hover { background: #FFE7A3; }
 .trecho.dito { background: #FFD66B; box-shadow: 0 0 0 3px #FFD66B; border-bottom-color: transparent; }
 .trecho:focus-visible { outline-offset: 2px; }
+/* tradução escondida (B1): o trecho só acende quando é dito; a tradução da fala inteira fica atrás do botão */
+.trecho-sem-traducao { border-bottom: 0; cursor: text; }
+.trecho-sem-traducao:hover { background: none; }
+.trecho-sem-traducao.dito { background: #FFD66B; }
+.fala-ajuda { margin-top: 6px; }
+.botao-traducao {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 2px 10px 2px 8px; border-radius: 999px;
+  border: 1.5px dashed color-mix(in srgb, #26170E 35%, transparent); background: transparent; color: #5A3B28;
+  font-family: var(--f-ui); font-size: 12.5px; font-weight: 800; letter-spacing: .02em;
+}
+.botao-traducao .icone { width: 15px; height: 15px; }
+.botao-traducao:hover { border-style: solid; background: rgba(255, 255, 255, .5); }
+.botao-traducao[aria-expanded="true"] { border-style: solid; background: #26170E; color: #FFF6E6; border-color: #26170E; }
+.fala-traducao {
+  margin: 6px 0 0; padding: 7px 10px; border-radius: 12px; background: rgba(38, 23, 14, .07); color: #4A3324;
+  font-size: 14.5px; line-height: 1.4; font-weight: 600; animation: surgir .3s var(--ease-mola) both;
+}
+.fala-traducao[hidden] { display: none; }
 .botao-ouvir {
   flex: none; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--tinta); background: var(--placa-verde); color: #FFFFFF;
   display: grid; place-items: center; box-shadow: 0 3px 0 var(--tinta);
@@ -249,6 +336,9 @@ html[data-hora="noite"] .fala-atual .fala-balao { box-shadow: 0 3px 0 #0B0820, 0
 /* Uma opção por linha. Três colunas só com opções curtas (.opcoes-tres, ver `cabemEmTresColunas`) e caixa larga:
    frases como "A Lia é a nova funcionária do café" quebravam em duas linhas numa coluna de ~220 px no tablet. */
 @container (min-width: 600px) { .opcoes-tres { grid-template-columns: repeat(3, 1fr); } }
+/* Escuta da frase inteira (B1): frases mais longas, sempre uma por linha, com a letra no alto da frase */
+.opcoes-frases .opcao { align-items: flex-start; font-size: 16px; line-height: 1.35; padding-block: 11px; }
+.opcoes-frases .opcao-letra { margin-top: 1px; }
 .opcao {
   display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 9px 14px; text-align: left;
   border-radius: 18px 18px 18px 6px; border: 2px solid var(--linha); background: color-mix(in srgb, var(--cartao) 70%, var(--pagina));
@@ -526,5 +616,5 @@ html[data-hora="noite"] .resumo-cabeca h1 em, html[data-hora="entardecer"] .resu
 
 @media (prefers-reduced-motion: reduce) {
   .historico { scroll-behavior: auto; }
-  .fala, .interacao, .aviso-rejogar-cartao, .cupom, .carimbo, .cupom .pago, .graos i.novo, .resumo-avanco { animation: none; }
+  .fala, .interacao, .aviso-rejogar-cartao, .cupom, .carimbo, .cupom .pago, .graos i.novo, .resumo-avanco, .fala-traducao { animation: none; }
 }

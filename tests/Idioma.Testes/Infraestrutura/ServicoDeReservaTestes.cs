@@ -60,9 +60,13 @@ public sealed class ServicoDeReservaTestes : IAsyncDisposable
         provedor = servicos.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
     }
 
-    private async Task<ServicoDeReserva> Iniciar(params string[] temas)
+    /// `temas` são os lugares do nível atual de cada usuário (lidos do repositório); `filtro` é o `Reserva:Temas`.
+    private async Task<ServicoDeReserva> Iniciar(params string[] temas) => await IniciarComFiltro(temas, []);
+
+    private async Task<ServicoDeReserva> IniciarComFiltro(string[] temas, string[] filtro)
     {
-        var opcoes = new OpcoesDaReserva { AtrasoAoIniciar = TimeSpan.Zero, Temas = [.. temas] };
+        usuarios.TemasDoNivel = temas;
+        var opcoes = new OpcoesDaReserva { AtrasoAoIniciar = TimeSpan.Zero, Temas = [.. filtro] };
         servico = new ServicoDeReserva(provedor.GetRequiredService<IServiceScopeFactory>(), Options.Create(opcoes), relogio, NullLogger<ServicoDeReserva>.Instance);
         await servico.StartAsync(CancellationToken.None);
         return servico;
@@ -119,12 +123,22 @@ public sealed class ServicoDeReservaTestes : IAsyncDisposable
     }
 
     [Fact]
-    public async Task Todos_os_temas_de_um_usuario_sao_os_temas_configurados()
+    public async Task Ao_iniciar_o_filtro_configurado_limita_os_lugares_do_nivel()
+    {
+        await IniciarComFiltro(["cafe", "trabalho"], ["trabalho", "mercado"]);
+        await Esperar(() => geracao.Historias.Count == 1);
+        await Task.Delay(200);
+
+        Assert.Equal([2], geracao.Historias.Select(h => h.TemaId));
+    }
+
+    [Fact]
+    public async Task Enfileirar_os_temas_do_nivel_repoe_cada_um_na_ordem()
     {
         usuarios.Ids = [];
         var reserva = await Iniciar("cafe", "trabalho");
 
-        reserva.EnfileirarTodosOsTemas(3);
+        reserva.EnfileirarTemas(3, ["cafe", "trabalho"]);
         await Esperar(() => geracao.Historias.Count == 2);
 
         Assert.Equal([(3, 1), (3, 2)], geracao.Historias.Select(h => (h.UsuarioId!.Value, h.TemaId)));
@@ -284,10 +298,12 @@ public sealed class ServicoDeReservaTestes : IAsyncDisposable
     }
 
     [Fact]
-    public void Sem_temas_configurados_repoe_os_quatro_temas_do_A2()
+    public void Sem_filtro_repoe_todos_os_lugares_do_nivel_e_com_filtro_so_os_listados()
     {
-        Assert.Equal(["cafe", "restaurante", "saude", "trabalho", "mercado", "estacao"], new OpcoesDaReserva().TemasParaRepor());
-        Assert.Equal(["cafe", "trabalho"], new OpcoesDaReserva { Temas = ["cafe", " trabalho ", "cafe", ""] }.TemasParaRepor());
+        string[] doNivel = ["hotel", "entrevista", "consulta", "apartamento"];
+
+        Assert.Equal(doNivel, new OpcoesDaReserva().TemasParaRepor(doNivel));
+        Assert.Equal(["entrevista", "apartamento"], new OpcoesDaReserva { Temas = ["apartamento", " entrevista ", "cafe", ""] }.TemasParaRepor(doNivel));
     }
 
     private static async Task Esperar(Func<bool> condicao)
@@ -384,15 +400,22 @@ public sealed class ServicoDeReservaTestes : IAsyncDisposable
     }
 
     /// Os usuários com conta, lidos pela reserva ao subir.
+    /// Todos no A2, com os lugares `TemasDoNivel` (os temas da geração falsa vêm sem ordem de nível, então estão alcançados).
     private sealed class UsuariosComConta : IRepositorioDeUsuarios
     {
         public IReadOnlyList<int> Ids { get; set; } = [];
+        public IReadOnlyList<string> TemasDoNivel { get; set; } = [];
         public Exception? Falha { get; set; }
 
         public Task<IReadOnlyList<int>> ListarIdsComConta(CancellationToken cancelamento)
             => Falha is null ? Task.FromResult(Ids) : Task.FromException<IReadOnlyList<int>>(Falha);
 
-        public Task<Usuario?> ObterComNivelETemas(int usuarioId, CancellationToken cancelamento) => throw new NotSupportedException();
+        public Task<IReadOnlyList<string>> ListarTemasDoNivelAtual(int usuarioId, CancellationToken cancelamento) => Task.FromResult(TemasDoNivel);
+
+        public Task<Usuario?> ObterComNivelAtual(int usuarioId, CancellationToken cancelamento)
+            => Task.FromResult<Usuario?>(new Usuario { Id = usuarioId, NivelAtual = NiveisDeTeste.A2() });
+
+        public Task<bool> MudarNivelAtual(int usuarioId, int deNivelId, int paraNivelId, CancellationToken cancelamento) => throw new NotSupportedException();
     }
 
     private sealed class VozNaoPronta : IGeradorDeVoz

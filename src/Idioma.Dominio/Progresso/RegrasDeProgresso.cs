@@ -66,5 +66,13 @@ public static class RegrasDeProgresso
         return lista.Count > 0 && lista.All(lugar => lugar.Concluido);
     }
 
+    /// Um lugar de um nível acima do atual ainda não foi alcançado: não se joga, não se gera e não se mostra.
+    /// Os níveis anteriores continuam abertos.
+    public static bool NivelAlcancado(Nivel doLugar, Nivel atual) => doLugar.Ordem <= atual.Ordem;
+
+    /// Dá para entrar no `seguinte` quando todos os lugares do nível atual estão concluídos e ele já tem lugares.
+    public static bool PodeAvancar(IEnumerable<ProgressoDoTema> lugaresDoAtual, Nivel? seguinte)
+        => seguinte is not null && seguinte.Temas.Count > 0 && NivelConcluido(lugaresDoAtual);
+
     private static decimal Media(IEnumerable<Tentativa> tentativas) => Math.Round(tentativas.Average(t => t.Acerto), 4);
 }

@@ -9,6 +9,7 @@ public sealed class RepositorioDeTemas(IdiomaDbContext banco) : IRepositorioDeTe
     public Task<Tema?> ObterComDegraus(string codigo, CancellationToken cancelamento)
         => banco.Temas
             .AsNoTracking()
+            .Include(t => t.Nivel)
             .Include(t => t.Degraus)
             .Include(t => t.Personagens)
                 .ThenInclude(p => p.Personagem)

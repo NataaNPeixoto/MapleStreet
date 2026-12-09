@@ -56,6 +56,37 @@ public sealed class TemaConfiguracao : IEntityTypeConfiguration<Tema>
                 Descricao = "Bilhetes, plataformas e trens atrasados na estação do bairro.",
                 Cenario = "A estação de trem da Maple Street. A Lia leva o Theo, neto da Grace, para passear no centro da cidade; "
                     + "Frank vende os bilhetes no guichê e sabe todos os horários de cor."
+            },
+            // Entrega 17 (spec 2026-12-07 §4.2): os quatro lugares do B1, na Maple Avenue. Ordem 7 a 10 continua a do A2
+            // (o Histórico ordena os lugares pela Ordem, sem separar por nível).
+            new
+            {
+                Id = 7, NivelId = 2, Codigo = "hotel", Nome = "Hotel", Ordem = 7,
+                Descricao = "Check-in, reclamações e passeios no hotel da Maple Avenue.",
+                Cenario = "O Avenue Hotel, na Maple Avenue. O apartamento da Lia está em pintura e ela passa uns dias no hotel; "
+                    + "a Grace, que já se hospedou em hotéis do mundo inteiro quando era comissária de bordo, vai junto dar palpites. "
+                    + "Sofia é a recepcionista."
+            },
+            new
+            {
+                Id = 8, NivelId = 2, Codigo = "entrevista", Nome = "Entrevista de emprego", Ordem = 8,
+                Descricao = "Preparar, encarar e negociar uma entrevista numa agência da Maple Avenue.",
+                Cenario = "A Avenue Creative, agência de design da Maple Avenue. A Lia se candidata a uma vaga de designer sênior; "
+                    + "o Marcus entrega o café da agência toda manhã e foi quem avisou a Lia da vaga. Mr. Hayes é o diretor de criação."
+            },
+            new
+            {
+                Id = 9, NivelId = 2, Codigo = "consulta", Nome = "Consulta médica", Ordem = 9,
+                Descricao = "Contar sintomas, explicar o que aconteceu e seguir o tratamento na clínica.",
+                Cenario = "A clínica da Maple Avenue, onde a Priya faz a residência. A Lia vai à consulta; "
+                    + "Dana é a enfermeira que faz a triagem e explica o tratamento."
+            },
+            new
+            {
+                Id = 10, NivelId = 2, Codigo = "apartamento", Nome = "Alugar apartamento", Ordem = 10,
+                Descricao = "Visitar, comparar e fechar o aluguel de um apartamento maior.",
+                Cenario = "Um prédio antigo e reformado na Maple Avenue. A Lia e o Oliver procuram um apartamento maior para dividir; "
+                    + "Mr. Russo é o proprietário, orgulhoso do prédio e cheio de regras."
             });
     }
 }

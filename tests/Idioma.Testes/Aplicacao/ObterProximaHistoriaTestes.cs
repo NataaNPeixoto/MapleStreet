@@ -1,4 +1,5 @@
 using Idioma.Aplicacao.Historias;
+using Idioma.Aplicacao.Niveis;
 using Idioma.Aplicacao.Progresso;
 using Idioma.Aplicacao.Reserva;
 using Idioma.Aplicacao.Tentativas;
@@ -23,6 +24,7 @@ public class ObterProximaHistoriaTestes
             Id = 1,
             Codigo = "cafe",
             Nome = "Café",
+            Nivel = NiveisDeTeste.A2(),
             Personagens =
             [
                 new TemaPersonagem { Personagem = new Personagem { Codigo = "marcus", Nome = "Marcus" } },
@@ -42,11 +44,62 @@ public class ObterProximaHistoriaTestes
 
     private readonly TentativasFalsas tentativas = new();
     private readonly FilaDeReservaFalsa reserva = new();
+    private readonly UsuariosNoNivel usuarios = new(NiveisDeTeste.A2());
 
     private ObterProximaHistoria Criar(HistoriasFalsas historias, IFilaDeReserva? fila = null, IEstadoDaReserva? estado = null)
     {
         var temas = new TemasFalsos(historias.Todas.Select(h => h.Tema!).DistinctBy(t => t.Codigo).ToArray());
-        return new(new ObterProgressoDoTema(temas, tentativas), historias, tentativas, estado ?? reserva, fila ?? reserva);
+        return new(new ObterProgressoDoTema(temas, tentativas), historias, tentativas, estado ?? reserva, fila ?? reserva, new AcessoAoNivel(usuarios));
+    }
+
+    /// A mesma história, mas num lugar do B1 (o "hotel").
+    private static Historia NoB1(Historia doCafe)
+    {
+        doCafe.Tema!.Codigo = "hotel";
+        doCafe.Tema.Nivel = NiveisDeTeste.B1();
+        return doCafe;
+    }
+
+    [Fact]
+    public async Task Lugar_de_nivel_nao_alcancado_e_barrado()
+    {
+        var historia = NoB1(CriarHistoriaDoCafe());
+
+        var erro = await Assert.ThrowsAsync<NivelNaoAlcancado>(() => Criar(new HistoriasFalsas(historia)).Executar(1, "hotel"));
+
+        Assert.Equal("B1", erro.CodigoDoNivel);
+        Assert.Empty(reserva.Pedidos);
+    }
+
+    [Fact]
+    public async Task No_nivel_alcancado_a_historia_traz_o_nivel_e_a_ajuda_dele()
+    {
+        usuarios.Nivel = NiveisDeTeste.B1();
+        var historia = NoB1(CriarHistoriaDoCafe());
+
+        var dto = await Criar(new HistoriasFalsas(historia)).Executar(1, "hotel");
+
+        Assert.Equal(new NivelDaHistoriaDto("B1", "Intermediário", "Maple Avenue"), dto!.Nivel);
+        Assert.Equal(new AjudaDto(PerguntasEmIngles: true, TraducaoEscondida: true, DevagarSoDepoisDeOuvir: false, EscutaFraseInteira: true), dto.Ajuda);
+    }
+
+    [Fact]
+    public async Task Um_lugar_do_A2_continua_aberto_no_B1_com_a_ajuda_do_A2()
+    {
+        usuarios.Nivel = NiveisDeTeste.B1();
+
+        var dto = await Criar(new HistoriasFalsas(CriarHistoriaDoCafe())).Executar(1, "cafe");
+
+        Assert.Equal("A2", dto!.Nivel.Codigo);
+        Assert.False(dto.Ajuda.PerguntasEmIngles);
+    }
+
+    [Fact]
+    public async Task Obter_por_id_barra_historia_de_nivel_nao_alcancado()
+    {
+        var historia = NoB1(CriarHistoriaDoCafe());
+
+        await Assert.ThrowsAsync<NivelNaoAlcancado>(() => new ObterHistoria(new HistoriasFalsas(historia), new AcessoAoNivel(usuarios)).Executar(1, 7));
     }
 
     private void Jogou(int usuarioId, int historiaId)
@@ -174,7 +227,7 @@ public class ObterProximaHistoriaTestes
     public async Task Obter_por_id_respeita_o_dono_da_historia()
     {
         var historia = CriarHistoriaDoCafe();
-        var caso = new ObterHistoria(new HistoriasFalsas(historia));
+        var caso = new ObterHistoria(new HistoriasFalsas(historia), new AcessoAoNivel(usuarios));
 
         Assert.Equal(7, (await caso.Executar(1, 7))!.Id);
         historia.UsuarioId = 2;
@@ -211,7 +264,7 @@ public class ObterProximaHistoriaTestes
         var historias = new HistoriasFalsas(CriarHistoriaDoCafe(), CriarGerada(20, 1, DateTime.UtcNow));
         var caso = Criar(historias);
 
-        var registrar = new RegistrarTentativa(historias, new TentativasFalsas(), new PalavrasFalsas(), new UnidadeDeTrabalhoFalsa(), new FilaDeReservaFalsa(), TimeProvider.System);
+        var registrar = new RegistrarTentativa(historias, new TentativasFalsas(), new PalavrasFalsas(), new UnidadeDeTrabalhoFalsa(), new FilaDeReservaFalsa(), new AcessoAoNivel(usuarios), TimeProvider.System);
 
         Assert.Equal(20, (await caso.Executar(1, "cafe"))!.Id);
         await registrar.Executar(1, 20, new NovaTentativaDto(DateTime.UtcNow, []));
@@ -283,7 +336,7 @@ public class ObterProximaHistoriaTestes
     {
         Jogou(1, 7);
 
-        var historia = await new ObterHistoria(new HistoriasFalsas(CriarHistoriaDoCafe())).Executar(1, 7);
+        var historia = await new ObterHistoria(new HistoriasFalsas(CriarHistoriaDoCafe()), new AcessoAoNivel(usuarios)).Executar(1, 7);
 
         Assert.False(historia!.JaJogada);
         Assert.False(historia.NovaEmPreparo);
@@ -296,7 +349,7 @@ public class ObterProximaHistoriaTestes
 
         public void Enfileirar(int usuarioId, string codigoDoTema) => Pedidos++;
 
-        public void EnfileirarTodosOsTemas(int usuarioId) => Pedidos++;
+        public void EnfileirarTemas(int usuarioId, IReadOnlyList<string> codigosDosTemas) => Pedidos++;
 
         public bool EstaPreparando(int usuarioId, string codigoDoTema) => false;
     }

@@ -1,3 +1,4 @@
+using Idioma.Aplicacao.Niveis;
 using Idioma.Aplicacao.Comum;
 using Idioma.Aplicacao.Geracao;
 using Idioma.Dominio.Entidades;
@@ -44,10 +45,39 @@ public class GerarHistoriaTestes
         return cafe;
     }
 
+    private readonly UsuariosNoNivel usuarios = new(NiveisDeTeste.A2());
+
+    [Fact]
+    public async Task Lugar_de_nivel_nao_alcancado_nao_e_gerado()
+    {
+        repositorio.Temas[0].Nivel = NiveisDeTeste.B1();
+        var (caso, gerador) = Criar(new RevisorFalso(), Valido);
+
+        await Assert.ThrowsAsync<Idioma.Aplicacao.Niveis.NivelNaoAlcancado>(() => caso.Executar(1, "cafe"));
+
+        Assert.Empty(gerador.Pedidos);
+        Assert.Empty(repositorio.Registros);
+    }
+
+    [Fact]
+    public async Task O_pedido_leva_as_regras_do_nivel_do_lugar_e_o_validador_as_usa()
+    {
+        repositorio.Temas[0].Nivel = NiveisDeTeste.B1();
+        usuarios.Nivel = NiveisDeTeste.B1();
+        // A história-base do café tem perguntas em português: no B1 ela é reprovada pelo validador.
+        var (caso, gerador) = Criar(new RevisorFalso(), Valido, Valido, Valido);
+
+        var resultado = await caso.Executar(1, "cafe");
+
+        Assert.Equal(new RegrasDaHistoria(PerguntasEmIngles: true, EscutaFraseInteira: true, MinimoDeFalas: 10, MaximoDeFalas: 16), gerador.Pedidos[0].Regras);
+        Assert.False(resultado.Sucesso);
+        Assert.Contains(resultado.Erros, erro => erro.Contains("em inglês"));
+    }
+
     private (GerarHistoria Caso, GeradorFalso Gerador) Criar(RevisorFalso revisor, params object[] respostas)
     {
         var gerador = new GeradorFalso(() => relogio.Avancar(TempoDaIa), respostas);
-        return (new GerarHistoria(repositorio, palavras, tentativas, gerador, revisor, unidade, relogio, NullLogger<GerarHistoria>.Instance), gerador);
+        return (new GerarHistoria(repositorio, palavras, tentativas, gerador, revisor, unidade, new AcessoAoNivel(usuarios), relogio, NullLogger<GerarHistoria>.Instance), gerador);
     }
 
     [Fact]
@@ -256,7 +286,7 @@ public class GerarHistoriaTestes
     {
         var revisor = new RevisorQueFalha(new TimeoutException("Demorou demais."));
         var gerador = new GeradorFalso(null, Valido);
-        var caso = new GerarHistoria(repositorio, palavras, tentativas, gerador, revisor, unidade, relogio, NullLogger<GerarHistoria>.Instance);
+        var caso = new GerarHistoria(repositorio, palavras, tentativas, gerador, revisor, unidade, new AcessoAoNivel(usuarios), relogio, NullLogger<GerarHistoria>.Instance);
 
         await Assert.ThrowsAsync<TimeoutException>(() => caso.Executar(1, "cafe"));
 
@@ -274,7 +304,7 @@ public class GerarHistoriaTestes
             () => { relogio.Avancar(TempoDaIa); if (++chamadas == 2) { cancelador.Cancel(); } },
             NaoEJson,
             new OperationCanceledException(cancelador.Token));
-        var caso = new GerarHistoria(repositorio, palavras, tentativas, gerador, new RevisorFalso(), unidade, relogio, NullLogger<GerarHistoria>.Instance);
+        var caso = new GerarHistoria(repositorio, palavras, tentativas, gerador, new RevisorFalso(), unidade, new AcessoAoNivel(usuarios), relogio, NullLogger<GerarHistoria>.Instance);
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => caso.Executar(1, "cafe", cancelador.Token));
 

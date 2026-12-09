@@ -12,7 +12,8 @@ Desde a entrega 13 ([ADR 015](../decisoes/015-contas-com-identity-e-cookie.md)),
 | `POST /api/sessao` | `Entrar` | Corpo `{ "nomeDeUsuario", "senha", "lembrar" }`. `200` com `{ "nome" }` (o nome como foi cadastrado) e o cookie — persistente por 30 dias com `lembrar: true`, senão de sessão do navegador; `401` ProblemDetails `detail: "Usuário ou senha incorretos."` (também para nome inexistente ou campos vazios); `423` ProblemDetails `detail: "Muitas tentativas. Tente de novo em alguns minutos."` (5 senhas erradas seguidas bloqueiam por 5 minutos, mesmo com a senha certa depois) |
 | `GET /api/sessao` | — | `200` com `{ "nome" }` da sessão aberta; `401` sem sessão |
 | `DELETE /api/sessao` | — (`IServicoDeContas.Sair`) | `204`, apaga o cookie; também `204` sem sessão |
-| `GET /api/inicio` | `ObterInicio` | `200` com `InicioDto`; `404` se o usuário atual não existir ou não tiver nível atual. Desde 2026-12-05, cada tema e o `continuar` trazem `preparandoHistoria`: sem história gerada pronta e com a reserva preparando uma (na fila, gerando ou esperando nova tentativa — ver [ADR 012](../decisoes/012-reserva-em-segundo-plano.md)) |
+| `GET /api/inicio[?nivel=CODIGO]` | `ObterInicio` | `200` com `InicioDto`; `404` se o usuário atual não existir, não tiver nível atual ou o código não existir; `403` se `nivel` for um nível ainda não alcançado (desde a entrega 17: sem `nivel`, o atual; com `nivel`, o atual ou um anterior — ver abaixo). Desde 2026-12-05, cada tema e o `continuar` trazem `preparandoHistoria`: sem história gerada pronta e com a reserva preparando uma (na fila, gerando ou esperando nova tentativa — ver [ADR 012](../decisoes/012-reserva-em-segundo-plano.md)) |
+| `POST /api/nivel/avancar` | `AvancarNivel` | Desde a entrega 17 ([ADR 018](../decisoes/018-niveis-e-recuo-da-ajuda.md)). Sem corpo. `200` com `{ "codigo", "nome", "bairro" }` (`NivelAvancadoDto`) e a reserva dos lugares do nível novo pedida; `409` ProblemDetails com `detail` "Conclua todos os lugares do nível atual para avançar." ou "Não há próximo nível disponível ainda."; `404` se o usuário não tiver nível |
 | `GET /api/temas/{codigo}/proxima-historia` | `ObterProximaHistoria` | `200` com `HistoriaDto` do **degrau em jogo** (desde a entrega 15: o atual ou, com o lugar concluído, o último — ver [ADR 017](../decisoes/017-degraus-dentro-dos-lugares.md)): a gerada `Pronta` mais antiga do usuário nesse degrau, se houver — ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md) —, senão a história-base do degrau; traz `degrau` (`{ ordem, nome }`) e `tema.totalDeDegraus`; `404` se o tema não existir ou o degrau em jogo não tiver nenhuma história pronta. Desde 2026-12-05, traz `jaJogada` (o usuário já terminou esta história) e `novaEmPreparo` (a reserva está preparando uma nova para o tema); já jogada e sem nada em preparo, **enfileira a reposição do tema** nessa chamada (ver [ADR 012](../decisoes/012-reserva-em-segundo-plano.md)) |
 | `GET /api/historias/{id}` | `ObterHistoria` | `200` com `HistoriaDto`; `404` se a história não existir ou pertencer a outro usuário |
 | `POST /api/historias/{id}/tentativas` | `RegistrarTentativa` | `200` com `ResultadoDaTentativaDto`; `400` se as respostas não cobrirem exatamente as interações da história ou alguma resposta for inválida para o seu passo; `404` se a história não existir ou pertencer a outro usuário. Desde a entrega 07, também enfileira a reposição da reserva do tema jogado (`IFilaDeReserva.Enfileirar`), em segundo plano — a resposta não espera por isso (ver [ADR 012](../decisoes/012-reserva-em-segundo-plano.md)) |
@@ -62,6 +63,33 @@ Exemplo de resposta de `/api/inicio`:
 ```
 
 **Degraus (desde a entrega 15, ver [ADR 017](../decisoes/017-degraus-dentro-dos-lugares.md)):** cada tema traz `degraus` (na ordem; `atual` = o primeiro não concluído, no máximo um; `bloqueado` = depois do atual e não concluído; `historiasConcluidas`/`acertoMedio` = histórias distintas jogadas no degrau e a média da última tentativa de cada uma, `null` sem tentativas) e `degrauAtual` (a `ordem` do atual; `null` com o lugar concluído). `concluido` do tema é o **lugar** concluído (os 3 degraus). Os campos `minimoDeHistorias`, `acertoMinimo`, `historiasConcluidas` e `acertoMedio` **saíram do tema** (agora por degrau); para "1/2 · 85%", o front usa `degraus.find(d => d.atual)`. `continuar.degrau` é o degrau em jogo do tema sugerido.
+
+**Níveis (desde a entrega 17, ver [ADR 018](../decisoes/018-niveis-e-recuo-da-ajuda.md)):** a resposta ganhou campos (nada saiu):
+
+```json
+{
+  "nivel": {
+    "codigo": "B1", "nome": "Intermediário", "temasConcluidos": 0, "totalDeTemas": 4,
+    "bairro": "Maple Avenue", "atual": true,
+    "ajuda": { "perguntasEmIngles": true, "traducaoEscondida": true, "devagarSoDepoisDeOuvir": false, "escutaFraseInteira": true }
+  },
+  "nivelAtual": "B1",
+  "niveis": [
+    { "codigo": "A2", "nome": "Básico", "bairro": "Maple Street", "atual": false, "concluido": true },
+    { "codigo": "B1", "nome": "Intermediário", "bairro": "Maple Avenue", "atual": true, "concluido": false }
+  ],
+  "proximoNivel": { "codigo": "B2", "nome": "Intermediário superior", "liberado": false, "bairro": "Maple Heights", "emBreve": true }
+}
+```
+
+`nivel` é o nível **exibido** (`atual` diz se é o nível atual do usuário); `temas` e `continuar` são dele. `nivelAtual` é o código do nível atual; `niveis` é o seletor de bairro (o atual e os anteriores com lugares). `proximoNivel` é sempre relativo ao nível atual: `liberado` = lugares do nível atual todos concluídos, `emBreve` = o seguinte ainda não tem lugares; o front oferece "entrar" (`POST /api/nivel/avancar`) com `liberado && !emBreve`. `xpTotal` e `palavrasParaReforcar` são da conta inteira. `HistoriaDto` (próxima história e pelo id) ganhou `nivel` (`{ codigo, nome, bairro }`) e `ajuda` — do nível **da história**. Um lugar de nível ainda não alcançado responde **`403`** em `proxima-historia`, `GET /api/historias/{id}`, `POST .../tentativas` e `POST /api/temas/{codigo}/historias`.
+
+| Campo de `ajuda` | Falso (A2) | Verdadeiro (B1) |
+|---|---|---|
+| `perguntasEmIngles` | perguntas, opções da compreensão e dicas em português | em inglês (o texto já vem na língua certa) |
+| `traducaoEscondida` | tradução do trecho ao tocar | tradução atrás de um botão "ver tradução" |
+| `devagarSoDepoisDeOuvir` | "Devagar" sempre | "Devagar" só depois de ouvir a fala uma vez (B2) |
+| `escutaFraseInteira` | escuta de 2–5 palavras | escuta da frase inteira |
 
 `continuar` vem `null` quando não há nenhum tema com história ainda não concluído. `proximoNivel` (desde a entrega 08) vem `null` só no último nível; `liberado` fica verdadeiro quando todos os lugares do nível atual estão concluídos — hoje é sempre o B1, sem temas ainda, mostrado na tela inicial como "em breve" (ver [front.md](front.md)).
 
@@ -210,7 +238,7 @@ Em desenvolvimento, o documento OpenAPI fica em `http://localhost:5100/openapi/v
 | `Gemini:TempoLimite` | Tempo máximo de uma chamada ao Gemini (2 min); passou disso, a geração fica indisponível (`503`) |
 | `Gemini:TempoLimiteDoPrincipal` | Tempo máximo de uma chamada ao `Gemini:Modelo` quando há `ModeloReserva` (45 s); passou disso, a mesma chamada vai uma vez para a reserva, com o `TempoLimite` normal |
 | `Reserva:Habilitada` | Desde a entrega 07 ([ADR 012](../decisoes/012-reserva-em-segundo-plano.md)). Padrão `true`; `false` desliga a reserva em segundo plano inteira (nenhuma geração automática) — usado pelos testes de integração (`FabricaDaApi`) |
-| `Reserva:Temas` | Temas cuja reserva é reposta, para cada usuário com conta, ao subir a API, ao criar a conta e ao entrar (desde a entrega 13; antes, só para `Reserva:UsuarioId`, removida); vazio usa o padrão — desde a entrega 16, os 6 lugares do A2 (`["cafe", "restaurante", "saude", "trabalho", "mercado", "estacao"]`; de 08 a 15, os 4 primeiros) |
+| `Reserva:Temas` | Desde a entrega 17, um **filtro** opcional dos lugares repostos ao subir a API, ao criar a conta, ao entrar e ao subir de nível: vazio (padrão) = todos os lugares do nível atual de cada usuário; com códigos, só esses (para poupar cota). Até a entrega 16 era a lista fixa dos lugares do A2 |
 | `Reserva:AtrasoAoIniciar` | Espera antes de atender o primeiro pedido de reserva ao subir (padrão 20 s), para o banco e a voz terminarem de subir |
 
 A API escuta em `http://localhost:5100` (`Properties/launchSettings.json`).

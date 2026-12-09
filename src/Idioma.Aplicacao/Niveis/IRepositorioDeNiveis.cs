@@ -4,6 +4,6 @@ namespace Idioma.Aplicacao.Niveis;
 
 public interface IRepositorioDeNiveis
 {
-    /// O nível de menor `Ordem` acima de `ordem`, sem os temas; nulo se não houver.
-    Task<Nivel?> ObterSeguinte(int ordem, CancellationToken cancelamento);
+    /// Todos os níveis, por `Ordem`, com os temas, os degraus, as participações e o personagem de cada participação.
+    Task<IReadOnlyList<Nivel>> ListarComTemas(CancellationToken cancelamento);
 }

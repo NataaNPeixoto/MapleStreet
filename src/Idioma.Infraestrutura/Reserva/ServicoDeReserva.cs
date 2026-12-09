@@ -14,7 +14,7 @@ public sealed record PedidoDeReserva(int UsuarioId, string CodigoDoTema);
 
 /// Fila em memória da reserva (spec §4.3): atende um pedido por vez, na ordem, cada um num escopo de DI
 /// próprio, chamando `ReporReserva`. Um pedido igual a outro ainda pendente é ignorado.
-/// Ao subir, pede a reposição dos temas configurados de cada usuário com conta (a fila não sobrevive a um
+/// Ao subir, pede a reposição dos lugares do nível atual de cada usuário com conta (a fila não sobrevive a um
 /// reinício; é reconstruída assim).
 /// `GeracaoIndisponivel` (cota, rede, sem chave) reagenda o pedido com espera crescente (1, 5 e 15 min) e depois
 /// desiste até o próximo gatilho; outras falhas são logadas e a fila segue.
@@ -67,10 +67,11 @@ public sealed class ServicoDeReserva(
         Colocar(pedido);
     }
 
-    /// Os temas configurados (`OpcoesDaReserva.TemasParaRepor`), na ordem; ao criar a conta, ao entrar e ao subir.
-    public void EnfileirarTodosOsTemas(int usuarioId)
+    /// Os lugares do nível atual do usuário que passam pelo filtro `Reserva:Temas` (`OpcoesDaReserva.TemasParaRepor`),
+    /// na ordem; ao criar a conta, ao entrar, ao subir de nível e ao subir a API.
+    public void EnfileirarTemas(int usuarioId, IReadOnlyList<string> codigosDosTemas)
     {
-        foreach (var tema in opcoes.Value.TemasParaRepor())
+        foreach (var tema in opcoes.Value.TemasParaRepor(codigosDosTemas))
         {
             Enfileirar(usuarioId, tema);
         }
@@ -88,8 +89,8 @@ public sealed class ServicoDeReserva(
             return;
         }
 
-        log.LogInformation("Reserva: repondo {Temas} de cada usuário com conta daqui a {Segundos:F0} s.",
-            string.Join(", ", configuracao.TemasParaRepor()), configuracao.AtrasoAoIniciar.TotalSeconds);
+        log.LogInformation("Reserva: repondo os lugares do nível atual de cada usuário com conta (filtro: {Filtro}) daqui a {Segundos:F0} s.",
+            configuracao.Temas.Count == 0 ? "nenhum" : string.Join(", ", configuracao.Temas), configuracao.AtrasoAoIniciar.TotalSeconds);
 
         try
         {
@@ -127,11 +128,15 @@ public sealed class ServicoDeReserva(
     /// tentativas e das entradas continuam sendo atendidos.
     private async Task ReporUsuariosComConta(CancellationToken cancelamento)
     {
-        IReadOnlyList<int> usuarios;
+        var temasDosUsuarios = new List<(int UsuarioId, IReadOnlyList<string> Temas)>();
         try
         {
             await using var escopo = escopos.CreateAsyncScope();
-            usuarios = await escopo.ServiceProvider.GetRequiredService<IRepositorioDeUsuarios>().ListarIdsComConta(cancelamento);
+            var repositorio = escopo.ServiceProvider.GetRequiredService<IRepositorioDeUsuarios>();
+            foreach (var usuarioId in await repositorio.ListarIdsComConta(cancelamento))
+            {
+                temasDosUsuarios.Add((usuarioId, await repositorio.ListarTemasDoNivelAtual(usuarioId, cancelamento)));
+            }
         }
         catch (Exception erro) when (erro is not OperationCanceledException)
         {
@@ -139,12 +144,12 @@ public sealed class ServicoDeReserva(
             return;
         }
 
-        foreach (var usuarioId in usuarios)
+        foreach (var (usuarioId, temas) in temasDosUsuarios)
         {
-            EnfileirarTodosOsTemas(usuarioId);
+            EnfileirarTemas(usuarioId, temas);
         }
 
-        log.LogInformation("Reserva: {Quantidade} usuário(s) com conta na fila de reposição.", usuarios.Count);
+        log.LogInformation("Reserva: {Quantidade} usuário(s) com conta na fila de reposição.", temasDosUsuarios.Count);
     }
 
     private void Colocar(PedidoDeReserva pedido)

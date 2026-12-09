@@ -249,7 +249,8 @@ html[data-hora="entardecer"] .estrelas-janela { opacity: .3; }
 }
 .palco-apartamento .peca-porta-varanda { left: 4cqw; top: 4cqh; width: min(15cqw, 34cqh); }
 .palco-apartamento .peca-marcas { left: 29%; top: 10cqh; width: min(30cqw, 52cqh); }
-.palco-apartamento .peca-placa-aluguel { right: 3cqw; bottom: 30cqh; width: min(10cqw, 19cqh); }
+/* pendurada na parede, acima das cabeças: no chão, o Mr. Russo (à direita) cobria a placa */
+.palco-apartamento .peca-placa-aluguel { right: 7cqw; top: 9cqh; width: min(10cqw, 19cqh); }
 .palco-apartamento .peca-lampada { left: 52%; top: 0; width: min(6cqw, 11cqh); }
 .cenario-caixas { right: 0; width: 38%; height: min(22cqh, 10cqw); z-index: 2; }
 

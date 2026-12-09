@@ -150,11 +150,11 @@ const APARTAMENTO = `
       <rect x="6" y="10" width="90" height="70" fill="#FFFFFF" opacity=".35"/><rect x="118" y="0" width="56" height="76" fill="#FFFFFF" opacity=".35"/><rect x="190" y="20" width="66" height="50" fill="#FFFFFF" opacity=".35"/>
       ${[[51, 10], [146, 0], [223, 20]].map(([x, y]) => `<circle cx="${x}" cy="${y + 4}" r="3" fill="#8C7B68"/>`).join('')}
       <path d="M30 120h80" stroke="#8C7B68" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>`)}</span>
-    <span class="peca peca-placa-aluguel">${SVG('0 0 110 120', `
-      <path d="M30 120l14-64M80 120l-14-64" stroke="#8B5A2B" stroke-width="6"/>
-      <rect x="4" y="0" width="102" height="64" rx="6" fill="#FFFDF6" stroke="#C8432E" stroke-width="4"/>
-      <text x="55" y="28" text-anchor="middle" font-family="Schibsted Grotesk, sans-serif" font-weight="900" font-size="22" fill="#C8432E">FOR</text>
-      <text x="55" y="53" text-anchor="middle" font-family="Schibsted Grotesk, sans-serif" font-weight="900" font-size="22" fill="#C8432E">RENT</text>`)}</span>
+    <span class="peca peca-placa-aluguel">${SVG('0 0 110 96', `
+      <path d="M18 34L55 6L92 34" fill="none" stroke="#8B5A2B" stroke-width="2.5"/><circle cx="55" cy="6" r="4" fill="#5A4E44"/>
+      <rect x="4" y="30" width="102" height="64" rx="6" fill="#FFFDF6" stroke="#C8432E" stroke-width="4"/>
+      <text x="55" y="58" text-anchor="middle" font-family="Schibsted Grotesk, sans-serif" font-weight="900" font-size="22" fill="#C8432E">FOR</text>
+      <text x="55" y="83" text-anchor="middle" font-family="Schibsted Grotesk, sans-serif" font-weight="900" font-size="22" fill="#C8432E">RENT</text>`)}</span>
     <span class="peca peca-lampada">${SVG('0 0 80 150', `
       <circle class="lampada-luz" cx="40" cy="110" r="60" fill="url(#pi-claridade)"/>
       <path d="M40 0v86" stroke="#2A1F17" stroke-width="2.5"/><rect x="33" y="84" width="14" height="12" rx="2" fill="#5A4E44"/>

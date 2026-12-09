@@ -111,7 +111,7 @@ Mesmo formato das 12 atuais: narração em pt-BR; 8 a 14 falas (falas + `falaSeg
 - [ ] `palco.test.ts`: `cenarioDoTema('mercado')` → `palco-mercado` com `.peca-prateleiras-mercado` e o móvel `.cenario-caixa` na frente da ponta (Rosa); `estacao` → `palco-estacao` com `.peca-quadro-horarios` e o `.cenario-guiche` na frente do Frank.
 - [ ] `cenarios.ts`: Mercado — parede creme, corredor de prateleiras com frutas, latas e caixas, placa de corredor ("AISLE 3"), luminária; móvel da frente = **caixa** (esteira e registradora) na frente da Rosa. Estação — parede de azulejo, janela em arco para a plataforma com o céu da hora, **quadro de horários** (forma, sem texto pequeno), relógio de parede; móvel da frente = **guichê** (balcão com vidro) na frente do Frank.
 - [ ] `historia.css`: posições das peças em `cqw`/`cqh` como os outros palcos.
-- [ ] `resumo.test.ts`/`resumo.ts`: `mercado` → `{ loja: 'Fresh Market', titulo: ['Compra', 'feita!'], carimbo: 'PAGO' }`; `estacao` → `{ loja: 'Maple St. Station', titulo: ['Bilhete', 'na mão!'], carimbo: 'VÁLIDO' }`.
+- [ ] `resumo.test.ts`/`resumo.ts`: `mercado` → `{ loja: 'Fresh Market', titulo: ['Compra', 'feita!'], carimbo: 'PAGO' }`; `estacao` → `{ loja: 'Maple Station', titulo: ['Bilhete', 'na mão!'], carimbo: 'VÁLIDO' }`.
 - [ ] Testes e build. Commit.
 
 ## Tarefa 8 — Conferência visual (memória curta: uma coisa por vez)

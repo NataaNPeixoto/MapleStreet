@@ -205,8 +205,8 @@ export function predioMercado(): DesenhoDePredio {
     ${[40, 146, 252].map((x, i) => janelaReta(x, 158, 68, 76, i !== 1, luzes, '#FFF7E6', i === 2 ? '#E8A42A' : null)).join('')}
     ${floreira(36, 250, 76, ['#E5534B', '#F2B33D'])}${floreira(248, 250, 76, ['#FF8FA8', '#F2B33D'])}
     <rect x="28" y="266" width="304" height="58" rx="10" fill="#F7F1DC" stroke="#4F6A19" stroke-width="5"/>
-    <circle cx="62" cy="295" r="14" fill="#D2504A"/><path d="M62 281q4-8 10-8" stroke="#4F6A19" stroke-width="3" fill="none"/><path d="M64 279q8-6 14 0q-8 4-14 0z" fill="#6B8E23"/>
-    <text x="194" y="306" text-anchor="middle" font-family="Shrikhand, cursive" font-size="31" fill="#4F6A19">Fresh Market</text>
+    <circle cx="52" cy="297" r="13" fill="#D2504A"/><path d="M52 284q4-8 10-8" stroke="#4F6A19" stroke-width="3" fill="none"/><path d="M54 282q8-6 14 0q-8 4-14 0z" fill="#6B8E23"/>
+    <text x="198" y="306" text-anchor="middle" font-family="Shrikhand, cursive" font-size="31" fill="#4F6A19">Fresh Market</text>
     <g class="toldo"><path d="M22 336h316l12 28H10z" fill="url(#ms-toldo-mercado)"/>${vieira(10, 364, 340, 12, 'ms-toldo-mercado')}</g>
     <rect x="28" y="384" width="186" height="162" fill="#4F6A19"/><rect x="36" y="392" width="170" height="146" class="vidro"/>
     <g opacity=".9"><path d="M36 438h170M36 482h170" stroke="#4F6A19" stroke-width="4"/>
@@ -222,7 +222,7 @@ export function predioMercado(): DesenhoDePredio {
     <rect x="222" y="552" width="112" height="8" fill="#9C8A78"/>
     ${caixote(20, 506, ['#D2504A', '#E5534B', '#C8432E'])}${caixote(86, 506, ['#F29B3B', '#F2B33D', '#E8A42A'])}${caixote(152, 506, ['#9BC24A', '#B5CF5A', '#7FAE3A'])}
     <rect x="56" y="490" width="44" height="22" rx="3" fill="#2A1F17"/><path d="M64 501h28" stroke="#F4EBD6" stroke-width="3" stroke-linecap="round"/>`;
-  luzes.push('<rect x="36" y="392" width="170" height="146" fill="url(#ms-luz-quente)" opacity=".5"/><rect x="246" y="400" width="64" height="76" fill="url(#ms-luz-quente)"/><rect x="28" y="266" width="304" height="58" rx="10" fill="#FFF3C4" opacity=".35"/>');
+  luzes.push('<rect x="36" y="392" width="170" height="146" fill="url(#ms-luz-quente)" opacity=".5"/><rect x="246" y="400" width="64" height="76" fill="url(#ms-luz-quente)"/><rect x="28" y="266" width="304" height="58" rx="10" fill="none" stroke="#FFE7A6" stroke-width="4"/>');
   return { w: 360, topo: 90, base, luz: luzes.join('') };
 }
 
@@ -265,7 +265,7 @@ export function predioEstacao(): DesenhoDePredio {
       <rect x="338" y="176" width="46" height="40" rx="7" fill="#2F5DA8" stroke="#F4EBD6" stroke-width="3"/>
       <rect x="345" y="183" width="32" height="21" rx="5" fill="#F4EBD6"/><rect x="349" y="187" width="10" height="7" rx="2" fill="#2F5DA8"/><rect x="363" y="187" width="10" height="7" rx="2" fill="#2F5DA8"/>
       <circle cx="353" cy="208" r="3.5" fill="#F4EBD6"/><circle cx="369" cy="208" r="3.5" fill="#F4EBD6"/></g></g>`;
-  luzes.push('<circle cx="200" cy="96" r="35" fill="none" stroke="#FFE7A6" stroke-width="5"/><rect x="70" y="180" width="260" height="44" rx="6" fill="#E2B64C" opacity=".25"/><path d="M140 366a60 60 0 0 1 120 0z" fill="url(#ms-luz-quente)"/>');
+  luzes.push('<circle cx="200" cy="96" r="35" fill="none" stroke="#FFE7A6" stroke-width="5"/><rect x="76" y="186" width="248" height="32" rx="4" fill="none" stroke="#FFD66B" stroke-width="3"/><path d="M140 366a60 60 0 0 1 120 0z" fill="url(#ms-luz-quente)"/>');
   return { w: 400, topo: -34, base, luz: luzes.join('') };
 }
 

@@ -397,7 +397,9 @@ html[data-hora="noite"] .resumo-cabeca h1 em, html[data-hora="entardecer"] .resu
   transform: rotate(-1.2deg); animation: imprimir .9s var(--ease-cine) both;
 }
 @keyframes imprimir { from { clip-path: inset(0 0 100% 0); transform: rotate(-1.2deg) translateY(-30px); } to { clip-path: inset(0 0 0 0); } }
-.cupom-loja { text-align: center; font-family: var(--f-placa); font-size: 28px; color: #B4461E; line-height: 1.1; }
+/* O nome da loja fica longe do carimbo (canto de cima à direita): num cupom estreito, um nome longo ("Maple
+   Station", "Fresh Market") quebra em duas linhas em vez de passar por baixo dele. */
+.cupom-loja { text-align: center; font-family: var(--f-placa); font-size: 28px; color: #B4461E; line-height: 1.1; padding-inline: 84px; text-wrap: balance; }
 .cupom-sub { text-align: center; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: #6E4F3A; margin: 6px 0 16px; line-height: 1.5; }
 .cupom hr { border: 0; border-top: 2px dashed #D9C3A6; margin: 14px 0; }
 .cupom-itens { list-style: none; margin: 0; padding: 0; }

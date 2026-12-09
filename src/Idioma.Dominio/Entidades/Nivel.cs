@@ -21,10 +21,17 @@ public class Nivel
     public bool DevagarSoDepoisDeOuvir { get; set; }
     /// A escuta repete uma frase inteira (B1) em vez de um trecho de 2 a 5 palavras (A2).
     public bool EscutaFraseInteira { get; set; }
-    /// Falas por história (passos `fala` mais as `falaSeguinte`): 8–14 no A2, 10–16 no B1.
+    /// Nada de tradução durante a história, nem atrás de botão: só no resumo (B2). Vale sobre `TraducaoEscondida`.
+    public bool TraducaoSoNoResumo { get; set; }
+    /// A escuta repete uma fala inteira, com todas as frases (B2). Vale sobre `EscutaFraseInteira`.
+    public bool EscutaFalaInteira { get; set; }
+    /// A narração da história em inglês (B2) em vez de português (A2 e B1).
+    public bool NarracaoEmIngles { get; set; }
+    /// Falas por história (passos `fala` mais as `falaSeguinte`): 8–14 no A2, 10–16 no B1, 12–18 no B2.
     public int MinimoDeFalas { get; set; } = ValidadorDeHistoria.MinimoDeFalas;
     public int MaximoDeFalas { get; set; } = ValidadorDeHistoria.MaximoDeFalas;
     public List<Tema> Temas { get; set; } = [];
 
-    public RegrasDaHistoria RegrasParaHistorias() => new(PerguntasEmIngles, EscutaFraseInteira, MinimoDeFalas, MaximoDeFalas);
+    public RegrasDaHistoria RegrasParaHistorias()
+        => new(PerguntasEmIngles, EscutaFraseInteira, MinimoDeFalas, MaximoDeFalas, EscutaFalaInteira, NarracaoEmIngles);
 }

@@ -286,7 +286,7 @@ public sealed class ServicoDeReservaTestes : IAsyncDisposable
     [Fact]
     public void Sem_temas_configurados_repoe_os_quatro_temas_do_A2()
     {
-        Assert.Equal(["cafe", "restaurante", "saude", "trabalho"], new OpcoesDaReserva().TemasParaRepor());
+        Assert.Equal(["cafe", "restaurante", "saude", "trabalho", "mercado", "estacao"], new OpcoesDaReserva().TemasParaRepor());
         Assert.Equal(["cafe", "trabalho"], new OpcoesDaReserva { Temas = ["cafe", " trabalho ", "cafe", ""] }.TemasParaRepor());
     }
 

@@ -229,6 +229,84 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                             Situacoes = "marcar uma reunião\ncontar o que fez ontem\ncombinar um prazo\nadiar uma reunião\napresentar o projeto à chefe",
                             TemaId = 4,
                             VocabularioAlvo = "meeting\ndeadline\nfinished\nsent\ngoing to\nby Friday\nschedule\nat three o'clock\nnext week\nyesterday"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            AcertoMinimo = 0.80m,
+                            MaximoDePalavrasPorFrase = 10,
+                            MetaDeLinguagem = "Achar as coisas no mercado. \"Where is...?\" e \"Where are...?\"; \"Is there...?\" e \"Are there...?\"; \"there is / there are\"; lugares simples (aisle 3, on the top shelf, next to, at the back); comida do dia a dia.",
+                            MinimoDeHistorias = 2,
+                            Nome = "Encontrar",
+                            Ordem = 1,
+                            Situacoes = "procurar os itens da lista de compras\nperguntar onde fica o leite e os ovos\nachar a padaria do mercado\nperguntar se tem um produto\nachar as frutas da estação",
+                            TemaId = 5,
+                            VocabularioAlvo = "where is\nwhere are\nthere is\nthere are\naisle\nshelf\nnext to\nat the back\neggs\nbread"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            AcertoMinimo = 0.80m,
+                            MaximoDePalavrasPorFrase = 12,
+                            MetaDeLinguagem = "Falar de quantidades e preços. \"How much...?\" (incontáveis e preço) e \"How many...?\" (contáveis); \"a kilo of\", \"a pound of\", \"a dozen\", \"a bag of\", \"a bottle of\"; \"a few\", \"a little\", \"enough\"; preços (\"three dollars a pound\").",
+                            MinimoDeHistorias = 2,
+                            Nome = "Quantidades",
+                            Ordem = 2,
+                            Situacoes = "comprar ingredientes para uma receita\nperguntar o preço das frutas\npedir uma quantidade no balcão de frios\ncontar quantos itens levar\ncomparar dois tamanhos de pacote",
+                            TemaId = 5,
+                            VocabularioAlvo = "how much\nhow many\na kilo of\na pound of\na dozen\na bag of\na bottle of\na few\na little\nenough"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            AcertoMinimo = 0.80m,
+                            MaximoDePalavrasPorFrase = 14,
+                            MetaDeLinguagem = "Pagar e resolver problemas no caixa. Passado simples (\"I bought...\", \"I paid...\", \"It was...\"); pedidos com \"Can I...?\" (\"Can I pay by card?\", \"Can I exchange this?\"); sacola, recibo, troca e reembolso.",
+                            MinimoDeHistorias = 2,
+                            Nome = "No caixa",
+                            Ordem = 3,
+                            Situacoes = "pagar com cartão ou em dinheiro\ntrocar um produto vencido\no preço passou errado no caixa\npedir uma sacola\ndevolver algo que comprou ontem",
+                            TemaId = 5,
+                            VocabularioAlvo = "checkout\ncan I\npay by card\ncash\nreceipt\nbag\nexchange\nbought\nexpired\nrefund"
+                        },
+                        new
+                        {
+                            Id = 16,
+                            AcertoMinimo = 0.80m,
+                            MaximoDePalavrasPorFrase = 10,
+                            MetaDeLinguagem = "Comprar bilhete e perguntar horários. Horas (\"at ten fifteen\", \"at half past nine\"); \"one-way\" e \"round-trip\" (americano; \"return\" no inglês britânico); \"When's the next train to...?\", \"How much is a ticket?\"; números e preços.",
+                            MinimoDeHistorias = 2,
+                            Nome = "Passagem",
+                            Ordem = 1,
+                            Situacoes = "comprar um bilhete só de ida\ncomprar ida e volta\nperguntar o horário do próximo trem\nperguntar o preço do bilhete\nperguntar a plataforma",
+                            TemaId = 6,
+                            VocabularioAlvo = "ticket\none-way\nround-trip\nnext train\nplatform\nleaves at\nhalf past\nhow much\nschedule\nat ten fifteen"
+                        },
+                        new
+                        {
+                            Id = 17,
+                            AcertoMinimo = 0.80m,
+                            MaximoDePalavrasPorFrase = 12,
+                            MetaDeLinguagem = "Pedir e dar direções na estação e por perto. Imperativo (\"Turn left\", \"Go straight\", \"Take the stairs\"); preposições de lugar (next to, across from, between, behind, in front of); \"How do I get to...?\" e \"Where's...?\".",
+                            MinimoDeHistorias = 2,
+                            Nome = "Direções",
+                            Ordem = 2,
+                            Situacoes = "achar a plataforma certa\nprocurar o banheiro ou a lanchonete\nperguntar como chegar ao museu\nseguir as placas da estação\nexplicar o caminho a outra pessoa",
+                            TemaId = 6,
+                            VocabularioAlvo = "turn left\nturn right\ngo straight\ntake the stairs\nnext to\nacross from\nbetween\nbehind\nexit\nhow do I get to"
+                        },
+                        new
+                        {
+                            Id = 18,
+                            AcertoMinimo = 0.80m,
+                            MaximoDePalavrasPorFrase = 14,
+                            MetaDeLinguagem = "Lidar com atraso e mudar de plano. Passado simples (\"We missed...\", \"It left at...\", \"They said...\"); \"will\" para decisões na hora e previsões (\"I'll call Grace\", \"It will arrive at...\"); \"delayed\", \"canceled\", \"instead\".",
+                            MinimoDeHistorias = 2,
+                            Nome = "Atraso",
+                            Ordem = 3,
+                            Situacoes = "o trem está atrasado\nperder o trem por pouco\no trem foi cancelado\nmudar de plano e pegar outro trem\navisar alguém do atraso",
+                            TemaId = 6,
+                            VocabularioAlvo = "delayed\ncanceled\nmissed\nlate\nwill\ninstead\nannouncement\nwait\nthe next one\non time"
                         });
                 });
 
@@ -413,6 +491,72 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                             Situacao = "Pronta",
                             TemaId = 4,
                             Titulo = "O prazo de sexta"
+                        },
+                        new
+                        {
+                            Id = 1101,
+                            Conteudo = "{\n  \"titulo\": \"Grace's shopping list\",\n  \"tituloPt\": \"A lista da Grace\",\n  \"situacao\": \"procurar os itens da lista de compras\",\n  \"passos\": [\n    { \"tipo\": \"narracao\", \"texto\": \"Sábado de manhã. A Grace convida a Lia para fazer as compras da semana no Fresh Market, o mercadinho da Maple Street.\" },\n    { \"tipo\": \"fala\", \"falante\": \"grace\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Here's my list, dear.\", \"pt\": \"Aqui está a minha lista, querida.\" }, { \"en\": \"Eggs, bread, and apples.\", \"pt\": \"Ovos, pão e maçãs.\" }, { \"en\": \"Can you help me?\", \"pt\": \"Você pode me ajudar?\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Sure!\", \"pt\": \"Claro!\" }, { \"en\": \"But I don't know\", \"pt\": \"Mas eu não conheço\" }, { \"en\": \"this store yet.\", \"pt\": \"esta loja ainda.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"grace\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"The apples are easy.\", \"pt\": \"As maçãs são fáceis.\" }, { \"en\": \"There's a big fruit stand\", \"pt\": \"Tem uma banca de frutas grande\" }, { \"en\": \"at the front.\", \"pt\": \"na frente.\" } ] },\n    { \"tipo\": \"compreensao\", \"termo\": \"at the front\", \"pergunta\": \"Segundo a Grace, onde fica a banca de frutas?\",\n      \"opcoes\": [\"Na frente do mercado\", \"No fundo do mercado\", \"Ao lado do caixa\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"grace\", \"emocao\": \"confusa\", \"trechos\": [\n      { \"en\": \"Hmm,\", \"pt\": \"Hum,\" }, { \"en\": \"I don't see the eggs.\", \"pt\": \"não estou vendo os ovos.\" }, { \"en\": \"Let's ask Rosa.\", \"pt\": \"Vamos perguntar à Rosa.\" } ] },\n    { \"tipo\": \"narracao\", \"texto\": \"No caixa, a Rosa arruma as sacolas e acena para a Grace.\" },\n    { \"tipo\": \"fala\", \"falante\": \"caixa\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Morning, Grace!\", \"pt\": \"Bom dia, Grace!\" }, { \"en\": \"Who's your friend?\", \"pt\": \"Quem é a sua amiga?\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"grace\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"This is Lia.\", \"pt\": \"Esta é a Lia.\" }, { \"en\": \"She's new\", \"pt\": \"Ela é nova\" }, { \"en\": \"on Maple Street.\", \"pt\": \"na Maple Street.\" } ] },\n    { \"tipo\": \"suaVez\", \"termo\": \"where are\", \"pergunta\": \"A Lia quer saber onde ficam os ovos. O que ela deveria perguntar à Rosa?\",\n      \"opcoes\": [\"Excuse me, where are the eggs?\", \"How much are the eggs?\", \"I don't like eggs.\"], \"correta\": 0,\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n        { \"en\": \"Excuse me,\", \"pt\": \"Com licença,\" }, { \"en\": \"where are the eggs?\", \"pt\": \"onde ficam os ovos?\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"caixa\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"They're at the back,\", \"pt\": \"Ficam no fundo,\" }, { \"en\": \"next to the milk.\", \"pt\": \"ao lado do leite.\" }, { \"en\": \"Aisle five.\", \"pt\": \"Corredor cinco.\" } ] },\n    { \"tipo\": \"escuta\", \"termo\": \"next to\", \"falante\": \"caixa\", \"audio\": \"next to the milk\",\n      \"pergunta\": \"Ouça e escolha onde ficam os ovos\", \"opcoes\": [\"next to the bread\", \"next to the milk\", \"next to the door\"], \"correta\": 1 },\n    { \"tipo\": \"fala\", \"falante\": \"caixa\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"The bread is\", \"pt\": \"O pão fica\" }, { \"en\": \"in aisle two,\", \"pt\": \"no corredor dois,\" }, { \"en\": \"on the top shelf.\", \"pt\": \"na prateleira de cima.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"grace\", \"emocao\": \"confusa\", \"trechos\": [\n      { \"en\": \"My memory is terrible.\", \"pt\": \"Minha memória é péssima.\" }, { \"en\": \"Lia, where are\", \"pt\": \"Lia, onde ficam\" }, { \"en\": \"the eggs again?\", \"pt\": \"os ovos mesmo?\" } ] },\n    { \"tipo\": \"completar\", \"termo\": \"at the back\", \"pergunta\": \"A Grace esqueceu onde ficam os ovos. Complete a resposta da Lia:\",\n      \"textoAntes\": \"They're at the\", \"textoDepois\": \", next to the milk.\", \"respostas\": [\"back\"], \"dica\": \"Em português: \\\"no fundo\\\" é \\\"at the ...\\\".\",\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"feliz\", \"trechos\": [\n        { \"en\": \"They're at the back,\", \"pt\": \"Ficam no fundo,\" }, { \"en\": \"next to the milk.\", \"pt\": \"ao lado do leite.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"grace\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Perfect!\", \"pt\": \"Perfeito!\" }, { \"en\": \"When I was young,\", \"pt\": \"Quando eu era jovem,\" }, { \"en\": \"I knew every aisle.\", \"pt\": \"eu sabia todos os corredores.\" } ] }\n  ],\n  \"vocabulario\": [\n    { \"en\": \"at the front\", \"pt\": \"na frente\", \"reforco\": false },\n    { \"en\": \"where are\", \"pt\": \"onde ficam / onde estão\", \"reforco\": false },\n    { \"en\": \"next to\", \"pt\": \"ao lado de\", \"reforco\": false },\n    { \"en\": \"at the back\", \"pt\": \"no fundo\", \"reforco\": false },\n    { \"en\": \"aisle\", \"pt\": \"corredor (do mercado)\", \"reforco\": false },\n    { \"en\": \"shelf\", \"pt\": \"prateleira\", \"reforco\": false }\n  ]\n}",
+                            CriadaEm = new DateTime(2026, 12, 8, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DegrauId = 13,
+                            Origem = "Base",
+                            Situacao = "Pronta",
+                            TemaId = 5,
+                            Titulo = "A lista da Grace"
+                        },
+                        new
+                        {
+                            Id = 1102,
+                            Conteudo = "{\n  \"titulo\": \"Pancakes for four\",\n  \"tituloPt\": \"Panquecas para quatro\",\n  \"situacao\": \"comprar ingredientes para uma receita\",\n  \"passos\": [\n    { \"tipo\": \"narracao\", \"texto\": \"A Grace vai fazer panquecas para o Theo e três amigos dele. Ela e a Lia voltam ao Fresh Market para comprar o que falta.\" },\n    { \"tipo\": \"fala\", \"falante\": \"grace\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Pancakes for four kids!\", \"pt\": \"Panquecas para quatro crianças!\" }, { \"en\": \"We need eggs, milk,\", \"pt\": \"Precisamos de ovos, leite\" }, { \"en\": \"and some blueberries.\", \"pt\": \"e alguns mirtilos.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"How many eggs\", \"pt\": \"De quantos ovos\" }, { \"en\": \"do we need?\", \"pt\": \"a gente precisa?\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"grace\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"Six eggs are enough.\", \"pt\": \"Seis ovos bastam.\" }, { \"en\": \"So,\", \"pt\": \"Então,\" }, { \"en\": \"half a dozen.\", \"pt\": \"meia dúzia.\" } ] },\n    { \"tipo\": \"compreensao\", \"termo\": \"half a dozen\", \"pergunta\": \"Quantos ovos a Grace diz que bastam?\",\n      \"opcoes\": [\"Seis\", \"Doze\", \"Quatro\"], \"correta\": 0 },\n    { \"tipo\": \"narracao\", \"texto\": \"Na banca de frutas, os mirtilos estão sem etiqueta de preço. A Rosa está repondo as caixinhas.\" },\n    { \"tipo\": \"fala\", \"falante\": \"caixa\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Hi again, Lia!\", \"pt\": \"Oi de novo, Lia!\" }, { \"en\": \"Looking for something?\", \"pt\": \"Procurando alguma coisa?\" } ] },\n    { \"tipo\": \"suaVez\", \"termo\": \"how much\", \"pergunta\": \"A Lia quer saber o preço dos mirtilos. O que ela deveria perguntar à Rosa?\",\n      \"opcoes\": [\"How much are the blueberries?\", \"How many blueberries are there?\", \"Where are the blueberries?\"], \"correta\": 0,\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n        { \"en\": \"How much are\", \"pt\": \"Quanto custam\" }, { \"en\": \"the blueberries?\", \"pt\": \"os mirtilos?\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"caixa\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"They're four dollars a box.\", \"pt\": \"Custam quatro dólares a caixinha.\" }, { \"en\": \"Two boxes are\", \"pt\": \"Duas caixinhas saem por\" }, { \"en\": \"seven dollars.\", \"pt\": \"sete dólares.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"grace\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Two boxes, then.\", \"pt\": \"Duas caixinhas, então.\" }, { \"en\": \"The kids eat a lot!\", \"pt\": \"As crianças comem muito!\" } ] },\n    { \"tipo\": \"escuta\", \"termo\": \"four dollars a box\", \"falante\": \"caixa\", \"audio\": \"four dollars a box\",\n      \"pergunta\": \"Ouça e escolha quanto custa uma caixinha de mirtilos\", \"opcoes\": [\"four dollars a box\", \"two dollars a box\", \"four dollars a pound\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"caixa\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"Do you need\", \"pt\": \"Vocês precisam\" }, { \"en\": \"a bag of flour too?\", \"pt\": \"de um pacote de farinha também?\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"confusa\", \"trechos\": [\n      { \"en\": \"Hmm,\", \"pt\": \"Hum,\" }, { \"en\": \"I'm not sure.\", \"pt\": \"não tenho certeza.\" }, { \"en\": \"Grace, how much flour\", \"pt\": \"Grace, quanta farinha\" }, { \"en\": \"do you have?\", \"pt\": \"você tem?\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"grace\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"Only a little.\", \"pt\": \"Só um pouquinho.\" }, { \"en\": \"Let's buy a small bag.\", \"pt\": \"Vamos comprar um pacote pequeno.\" } ] },\n    { \"tipo\": \"completar\", \"termo\": \"a bag of\", \"pergunta\": \"A Grace tem pouca farinha. Complete o pedido da Lia à Rosa:\",\n      \"textoAntes\": \"We need a\", \"textoDepois\": \"of flour, please.\", \"respostas\": [\"bag\"], \"dica\": \"Em português: \\\"um pacote de\\\" é \\\"a ... of\\\".\",\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n        { \"en\": \"We need a bag\", \"pt\": \"Precisamos de um pacote\" }, { \"en\": \"of flour, please.\", \"pt\": \"de farinha, por favor.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"caixa\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Here you go.\", \"pt\": \"Aqui está.\" }, { \"en\": \"Eggs, milk, blueberries, and flour.\", \"pt\": \"Ovos, leite, mirtilos e farinha.\" }, { \"en\": \"Enjoy the pancakes!\", \"pt\": \"Bom proveito com as panquecas!\" } ] }\n  ],\n  \"vocabulario\": [\n    { \"en\": \"how many\", \"pt\": \"quantos\", \"reforco\": false },\n    { \"en\": \"half a dozen\", \"pt\": \"meia dúzia\", \"reforco\": false },\n    { \"en\": \"how much\", \"pt\": \"quanto (custa) / quanto de\", \"reforco\": false },\n    { \"en\": \"four dollars a box\", \"pt\": \"quatro dólares a caixinha\", \"reforco\": false },\n    { \"en\": \"a bag of\", \"pt\": \"um pacote de\", \"reforco\": false },\n    { \"en\": \"enough\", \"pt\": \"suficiente / bastar\", \"reforco\": false }\n  ]\n}",
+                            CriadaEm = new DateTime(2026, 12, 8, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DegrauId = 14,
+                            Origem = "Base",
+                            Situacao = "Pronta",
+                            TemaId = 5,
+                            Titulo = "Panquecas para quatro"
+                        },
+                        new
+                        {
+                            Id = 1103,
+                            Conteudo = "{\n  \"titulo\": \"The expired milk\",\n  \"tituloPt\": \"O leite vencido\",\n  \"situacao\": \"trocar um produto vencido\",\n  \"passos\": [\n    { \"tipo\": \"narracao\", \"texto\": \"Domingo cedo. A Lia abre a geladeira e vê que o leite que comprou ontem está vencido. Ela volta ao Fresh Market com a Grace e o recibo.\" },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"triste\", \"trechos\": [\n      { \"en\": \"Hi, Rosa.\", \"pt\": \"Oi, Rosa.\" }, { \"en\": \"I bought this milk\", \"pt\": \"Eu comprei este leite\" }, { \"en\": \"here yesterday.\", \"pt\": \"aqui ontem.\" }, { \"en\": \"But look,\", \"pt\": \"Mas olha,\" }, { \"en\": \"it expired two days ago.\", \"pt\": \"ele venceu há dois dias.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"caixa\", \"emocao\": \"surpresa\", \"trechos\": [\n      { \"en\": \"Oh no,\", \"pt\": \"Ah, não,\" }, { \"en\": \"I'm so sorry!\", \"pt\": \"sinto muito!\" }, { \"en\": \"Do you have the receipt?\", \"pt\": \"Você está com o recibo?\" } ] },\n    { \"tipo\": \"suaVez\", \"termo\": \"receipt\", \"pergunta\": \"A Rosa pediu o recibo, e a Lia está com ele. O que a Lia deveria responder?\",\n      \"opcoes\": [\"Yes, here's the receipt.\", \"No, I paid by card.\", \"I'd like a bag, please.\"], \"correta\": 0,\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n        { \"en\": \"Yes,\", \"pt\": \"Sim,\" }, { \"en\": \"here's the receipt.\", \"pt\": \"aqui está o recibo.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"caixa\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"Thanks.\", \"pt\": \"Obrigada.\" }, { \"en\": \"You paid three fifty for it.\", \"pt\": \"Você pagou três e cinquenta nele.\" }, { \"en\": \"Do you want a refund\", \"pt\": \"Quer o dinheiro de volta\" }, { \"en\": \"or a new one?\", \"pt\": \"ou um novo?\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"grace\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"When I was young,\", \"pt\": \"Quando eu era jovem,\" }, { \"en\": \"milk came in glass bottles.\", \"pt\": \"o leite vinha em garrafas de vidro.\" }, { \"en\": \"It never expired so fast!\", \"pt\": \"Nunca vencia tão rápido!\" } ] },\n    { \"tipo\": \"compreensao\", \"termo\": \"refund\", \"pergunta\": \"O que a Rosa oferece à Lia?\",\n      \"opcoes\": [\"O dinheiro de volta ou um leite novo\", \"Um desconto na próxima compra\", \"Uma sacola de graça\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"A new one, please.\", \"pt\": \"Um novo, por favor.\" }, { \"en\": \"I need it\", \"pt\": \"Eu preciso dele\" }, { \"en\": \"for my coffee.\", \"pt\": \"para o meu café.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"caixa\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Sure,\", \"pt\": \"Claro,\" }, { \"en\": \"here you go.\", \"pt\": \"aqui está.\" }, { \"en\": \"This one expires next month.\", \"pt\": \"Este vence no mês que vem.\" } ] },\n    { \"tipo\": \"escuta\", \"termo\": \"expires next month\", \"falante\": \"caixa\", \"audio\": \"expires next month\",\n      \"pergunta\": \"Ouça e escolha quando vence o leite novo\", \"opcoes\": [\"expires next week\", \"expires next month\", \"expired last month\"], \"correta\": 1 },\n    { \"tipo\": \"fala\", \"falante\": \"grace\", \"emocao\": \"surpresa\", \"trechos\": [\n      { \"en\": \"And I need this bread.\", \"pt\": \"E eu preciso deste pão.\" }, { \"en\": \"It was only two dollars\", \"pt\": \"Ele custava só dois dólares\" }, { \"en\": \"last week!\", \"pt\": \"semana passada!\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"caixa\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"It's two fifty now.\", \"pt\": \"Agora é dois e cinquenta.\" }, { \"en\": \"Cash or card?\", \"pt\": \"Dinheiro ou cartão?\" } ] },\n    { \"tipo\": \"completar\", \"termo\": \"pay by card\", \"pergunta\": \"A Lia quer pagar o pão da Grace com cartão. Complete a pergunta dela:\",\n      \"textoAntes\": \"Can I pay by\", \"textoDepois\": \"?\", \"respostas\": [\"card\"], \"dica\": \"Em português: \\\"cartão\\\".\",\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n        { \"en\": \"Can I pay\", \"pt\": \"Posso pagar\" }, { \"en\": \"by card?\", \"pt\": \"com cartão?\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"caixa\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Of course.\", \"pt\": \"Claro.\" }, { \"en\": \"Here's your receipt.\", \"pt\": \"Aqui está o seu recibo.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"grace\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Thank you, dear!\", \"pt\": \"Obrigada, querida!\" }, { \"en\": \"Next time,\", \"pt\": \"Da próxima vez,\" }, { \"en\": \"I'll buy you a coffee.\", \"pt\": \"eu te pago um café.\" } ] }\n  ],\n  \"vocabulario\": [\n    { \"en\": \"bought\", \"pt\": \"comprei (passado de buy)\", \"reforco\": false },\n    { \"en\": \"expired\", \"pt\": \"venceu (passou da validade)\", \"reforco\": false },\n    { \"en\": \"receipt\", \"pt\": \"recibo / nota\", \"reforco\": false },\n    { \"en\": \"refund\", \"pt\": \"reembolso, dinheiro de volta\", \"reforco\": false },\n    { \"en\": \"expires next month\", \"pt\": \"vence no mês que vem\", \"reforco\": false },\n    { \"en\": \"pay by card\", \"pt\": \"pagar com cartão\", \"reforco\": false }\n  ]\n}",
+                            CriadaEm = new DateTime(2026, 12, 8, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DegrauId = 15,
+                            Origem = "Base",
+                            Situacao = "Pronta",
+                            TemaId = 5,
+                            Titulo = "O leite vencido"
+                        },
+                        new
+                        {
+                            Id = 1104,
+                            Conteudo = "{\n  \"titulo\": \"Two tickets downtown\",\n  \"tituloPt\": \"Dois bilhetes para o centro\",\n  \"situacao\": \"comprar ida e volta\",\n  \"passos\": [\n    { \"tipo\": \"narracao\", \"texto\": \"Sábado de manhã. A Grace pediu para a Lia levar o Theo ao museu de ciências, no centro. Os dois chegam à estação da Maple Street.\" },\n    { \"tipo\": \"fala\", \"falante\": \"theo\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Can we take the train?\", \"pt\": \"A gente pode ir de trem?\" }, { \"en\": \"I love trains!\", \"pt\": \"Eu adoro trem!\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Yes!\", \"pt\": \"Sim!\" }, { \"en\": \"But first,\", \"pt\": \"Mas primeiro\" }, { \"en\": \"we need tickets.\", \"pt\": \"a gente precisa de bilhetes.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"bilheteiro\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"Good morning.\", \"pt\": \"Bom dia.\" }, { \"en\": \"Where are you going today?\", \"pt\": \"Para onde vocês vão hoje?\" } ] },\n    { \"tipo\": \"suaVez\", \"termo\": \"round-trip\", \"pergunta\": \"A Lia e o Theo vão ao centro e voltam à tarde. O que a Lia deveria pedir ao Frank?\",\n      \"opcoes\": [\"Two round-trip tickets downtown, please.\", \"Two one-way tickets downtown, please.\", \"One coffee to go, please.\"], \"correta\": 0,\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n        { \"en\": \"Two round-trip tickets\", \"pt\": \"Dois bilhetes de ida e volta\" }, { \"en\": \"downtown, please.\", \"pt\": \"para o centro, por favor.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"bilheteiro\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"One adult and one child.\", \"pt\": \"Um adulto e uma criança.\" }, { \"en\": \"That's twelve dollars.\", \"pt\": \"São doze dólares.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"theo\", \"emocao\": \"confusa\", \"trechos\": [\n      { \"en\": \"Why is my ticket\", \"pt\": \"Por que o meu bilhete\" }, { \"en\": \"cheaper?\", \"pt\": \"é mais barato?\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"bilheteiro\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Kids pay half price,\", \"pt\": \"Criança paga meia,\" }, { \"en\": \"young man.\", \"pt\": \"rapazinho.\" } ] },\n    { \"tipo\": \"compreensao\", \"termo\": \"half price\", \"pergunta\": \"Por que o bilhete do Theo é mais barato?\",\n      \"opcoes\": [\"Criança paga metade do preço\", \"O Theo vai só de ida\", \"O trem do Theo é mais lento\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"When's the next train?\", \"pt\": \"Quando sai o próximo trem?\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"bilheteiro\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"The next train leaves\", \"pt\": \"O próximo trem sai\" }, { \"en\": \"at ten fifteen.\", \"pt\": \"às dez e quinze.\" }, { \"en\": \"Platform two.\", \"pt\": \"Plataforma dois.\" } ] },\n    { \"tipo\": \"escuta\", \"termo\": \"at ten fifteen\", \"falante\": \"bilheteiro\", \"audio\": \"at ten fifteen\",\n      \"pergunta\": \"Ouça e escolha a hora do próximo trem\", \"opcoes\": [\"at ten fifty\", \"at two fifteen\", \"at ten fifteen\"], \"correta\": 2 },\n    { \"tipo\": \"fala\", \"falante\": \"theo\", \"emocao\": \"surpresa\", \"trechos\": [\n      { \"en\": \"That's in five minutes!\", \"pt\": \"É daqui a cinco minutos!\" }, { \"en\": \"Can we run?\", \"pt\": \"A gente pode correr?\" } ] },\n    { \"tipo\": \"completar\", \"termo\": \"platform\", \"pergunta\": \"O Theo quer correr. Complete a fala da Lia sobre de onde o trem sai:\",\n      \"textoAntes\": \"Don't run, Theo. Our train is on\", \"textoDepois\": \"two.\", \"respostas\": [\"platform\"], \"dica\": \"Em português: \\\"plataforma\\\".\",\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"feliz\", \"trechos\": [\n        { \"en\": \"Don't run, Theo.\", \"pt\": \"Não corre, Theo.\" }, { \"en\": \"Our train is\", \"pt\": \"O nosso trem está\" }, { \"en\": \"on platform two.\", \"pt\": \"na plataforma dois.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"bilheteiro\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Have fun\", \"pt\": \"Divirtam-se\" }, { \"en\": \"at the museum!\", \"pt\": \"no museu!\" } ] }\n  ],\n  \"vocabulario\": [\n    { \"en\": \"round-trip\", \"pt\": \"ida e volta\", \"reforco\": false },\n    { \"en\": \"one-way\", \"pt\": \"só de ida\", \"reforco\": false },\n    { \"en\": \"half price\", \"pt\": \"metade do preço, meia\", \"reforco\": false },\n    { \"en\": \"next train\", \"pt\": \"próximo trem\", \"reforco\": false },\n    { \"en\": \"at ten fifteen\", \"pt\": \"às dez e quinze\", \"reforco\": false },\n    { \"en\": \"platform\", \"pt\": \"plataforma\", \"reforco\": false }\n  ]\n}",
+                            CriadaEm = new DateTime(2026, 12, 8, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DegrauId = 16,
+                            Origem = "Base",
+                            Situacao = "Pronta",
+                            TemaId = 6,
+                            Titulo = "Dois bilhetes para o centro"
+                        },
+                        new
+                        {
+                            Id = 1105,
+                            Conteudo = "{\n  \"titulo\": \"Which way to platform two?\",\n  \"tituloPt\": \"Onde fica a plataforma?\",\n  \"situacao\": \"achar a plataforma certa\",\n  \"passos\": [\n    { \"tipo\": \"narracao\", \"texto\": \"Na estação da Maple Street, faltam vinte minutos para o trem. O Theo está com fome, e a Lia não sabe onde fica a plataforma dois.\" },\n    { \"tipo\": \"fala\", \"falante\": \"theo\", \"emocao\": \"triste\", \"trechos\": [\n      { \"en\": \"I'm so hungry.\", \"pt\": \"Eu estou com muita fome.\" }, { \"en\": \"Can we get a snack?\", \"pt\": \"A gente pode comprar um lanche?\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"Okay,\", \"pt\": \"Tá bom,\" }, { \"en\": \"but let's find\", \"pt\": \"mas vamos achar\" }, { \"en\": \"our platform first.\", \"pt\": \"a nossa plataforma primeiro.\" } ] },\n    { \"tipo\": \"suaVez\", \"termo\": \"how do I get to\", \"pergunta\": \"A Lia volta ao guichê do Frank. O que ela deveria perguntar?\",\n      \"opcoes\": [\"How do I get to platform two?\", \"How much is a ticket downtown?\", \"When does the museum open?\"], \"correta\": 0,\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n        { \"en\": \"How do I get\", \"pt\": \"Como eu chego\" }, { \"en\": \"to platform two?\", \"pt\": \"à plataforma dois?\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"bilheteiro\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"Go straight\", \"pt\": \"Siga reto\" }, { \"en\": \"and take the stairs.\", \"pt\": \"e pegue a escada.\" }, { \"en\": \"Then turn left.\", \"pt\": \"Depois vire à esquerda.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"bilheteiro\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"Platform two is\", \"pt\": \"A plataforma dois fica\" }, { \"en\": \"next to the newsstand.\", \"pt\": \"ao lado da banca de jornal.\" } ] },\n    { \"tipo\": \"compreensao\", \"termo\": \"next to\", \"pergunta\": \"Segundo o Frank, onde fica a plataforma dois?\",\n      \"opcoes\": [\"Ao lado da banca de jornal\", \"Em frente à saída\", \"Atrás da escada\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"theo\", \"emocao\": \"confusa\", \"trechos\": [\n      { \"en\": \"Where's the snack bar?\", \"pt\": \"Onde fica a lanchonete?\" }, { \"en\": \"I'm really hungry!\", \"pt\": \"Eu estou com muita fome!\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"bilheteiro\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"It's across from the exit,\", \"pt\": \"Fica em frente à saída,\" }, { \"en\": \"young man.\", \"pt\": \"rapazinho.\" }, { \"en\": \"You can't miss it.\", \"pt\": \"Não tem como errar.\" } ] },\n    { \"tipo\": \"escuta\", \"termo\": \"across from\", \"falante\": \"bilheteiro\", \"audio\": \"across from the exit\",\n      \"pergunta\": \"Ouça e escolha onde fica a lanchonete\", \"opcoes\": [\"across from the exit\", \"next to the exit\", \"behind the stairs\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Thank you so much,\", \"pt\": \"Muito obrigada,\" }, { \"en\": \"Frank!\", \"pt\": \"Frank!\" } ] },\n    { \"tipo\": \"narracao\", \"texto\": \"Com um pacote de pretzels na mão, o Theo sobe a escada na frente da Lia.\" },\n    { \"tipo\": \"fala\", \"falante\": \"theo\", \"emocao\": \"surpresa\", \"trechos\": [\n      { \"en\": \"Lia, wait!\", \"pt\": \"Lia, espera!\" }, { \"en\": \"Is it left\", \"pt\": \"É para a esquerda\" }, { \"en\": \"or right?\", \"pt\": \"ou para a direita?\" } ] },\n    { \"tipo\": \"completar\", \"termo\": \"turn left\", \"pergunta\": \"O Theo não lembra o caminho. Complete a resposta da Lia:\",\n      \"textoAntes\": \"Turn\", \"textoDepois\": \". It's next to the newsstand.\", \"respostas\": [\"left\"], \"dica\": \"Em português: \\\"esquerda\\\".\",\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n        { \"en\": \"Turn left.\", \"pt\": \"Vire à esquerda.\" }, { \"en\": \"It's next to\", \"pt\": \"Fica ao lado\" }, { \"en\": \"the newsstand.\", \"pt\": \"da banca de jornal.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"theo\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"There it is!\", \"pt\": \"Ali está!\" }, { \"en\": \"Platform two!\", \"pt\": \"Plataforma dois!\" } ] }\n  ],\n  \"vocabulario\": [\n    { \"en\": \"how do I get to\", \"pt\": \"como eu chego a\", \"reforco\": false },\n    { \"en\": \"go straight\", \"pt\": \"siga reto\", \"reforco\": false },\n    { \"en\": \"take the stairs\", \"pt\": \"pegue a escada\", \"reforco\": false },\n    { \"en\": \"next to\", \"pt\": \"ao lado de\", \"reforco\": false },\n    { \"en\": \"across from\", \"pt\": \"em frente a (do outro lado)\", \"reforco\": false },\n    { \"en\": \"turn left\", \"pt\": \"vire à esquerda\", \"reforco\": false }\n  ]\n}",
+                            CriadaEm = new DateTime(2026, 12, 8, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DegrauId = 17,
+                            Origem = "Base",
+                            Situacao = "Pronta",
+                            TemaId = 6,
+                            Titulo = "Onde fica a plataforma?"
+                        },
+                        new
+                        {
+                            Id = 1106,
+                            Conteudo = "{\n  \"titulo\": \"The late train\",\n  \"tituloPt\": \"O trem atrasado\",\n  \"situacao\": \"o trem está atrasado\",\n  \"passos\": [\n    { \"tipo\": \"narracao\", \"texto\": \"Domingo de manhã. A Lia e o Theo vão de trem ao zoológico. Na plataforma, o painel de horários muda de repente.\" },\n    { \"tipo\": \"fala\", \"falante\": \"theo\", \"emocao\": \"surpresa\", \"trechos\": [\n      { \"en\": \"Lia, look at the sign!\", \"pt\": \"Lia, olha o painel!\" }, { \"en\": \"Why does it say\", \"pt\": \"Por que está escrito\" }, { \"en\": \"delayed?\", \"pt\": \"atrasado?\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"lia\", \"emocao\": \"confusa\", \"trechos\": [\n      { \"en\": \"It means\", \"pt\": \"Quer dizer que\" }, { \"en\": \"the train is late.\", \"pt\": \"o trem está atrasado.\" }, { \"en\": \"Let's ask Frank.\", \"pt\": \"Vamos perguntar ao Frank.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"bilheteiro\", \"emocao\": \"triste\", \"trechos\": [\n      { \"en\": \"I'm sorry.\", \"pt\": \"Sinto muito.\" }, { \"en\": \"The ten o'clock train is delayed.\", \"pt\": \"O trem das dez está atrasado.\" }, { \"en\": \"There was a problem\", \"pt\": \"Houve um problema\" }, { \"en\": \"with the tracks.\", \"pt\": \"nos trilhos.\" } ] },\n    { \"tipo\": \"compreensao\", \"termo\": \"delayed\", \"pergunta\": \"Por que o trem das dez está atrasado?\",\n      \"opcoes\": [\"Houve um problema nos trilhos\", \"O maquinista acordou tarde\", \"Está chovendo muito\"], \"correta\": 0 },\n    { \"tipo\": \"fala\", \"falante\": \"bilheteiro\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"It will arrive\", \"pt\": \"Ele vai chegar\" }, { \"en\": \"at eleven thirty.\", \"pt\": \"às onze e meia.\" }, { \"en\": \"That's ninety minutes late.\", \"pt\": \"São noventa minutos de atraso.\" } ] },\n    { \"tipo\": \"fala\", \"falante\": \"theo\", \"emocao\": \"triste\", \"trechos\": [\n      { \"en\": \"Ninety minutes?\", \"pt\": \"Noventa minutos?\" }, { \"en\": \"Can we take a bus\", \"pt\": \"A gente pode pegar um ônibus\" }, { \"en\": \"instead?\", \"pt\": \"em vez disso?\" } ] },\n    { \"tipo\": \"escuta\", \"termo\": \"at eleven thirty\", \"falante\": \"bilheteiro\", \"audio\": \"at eleven thirty\",\n      \"pergunta\": \"Ouça e escolha a que horas o trem vai chegar\", \"opcoes\": [\"at eleven thirteen\", \"at eleven thirty\", \"at seven thirty\"], \"correta\": 1 },\n    { \"tipo\": \"fala\", \"falante\": \"bilheteiro\", \"emocao\": \"neutra\", \"trechos\": [\n      { \"en\": \"The bus to the zoo\", \"pt\": \"O ônibus para o zoológico\" }, { \"en\": \"left five minutes ago.\", \"pt\": \"saiu há cinco minutos.\" }, { \"en\": \"The next one leaves at ten.\", \"pt\": \"O próximo sai às dez.\" } ] },\n    { \"tipo\": \"suaVez\", \"termo\": \"I'll\", \"pergunta\": \"O próximo ônibus chega ao zoológico antes do trem. O que a Lia decide?\",\n      \"opcoes\": [\"Okay, we'll take the bus. I'll call Grace.\", \"Okay, we took the bus last week.\", \"Okay, the zoo is closed today.\"], \"correta\": 0,\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"feliz\", \"trechos\": [\n        { \"en\": \"Okay,\", \"pt\": \"Tá bom,\" }, { \"en\": \"we'll take the bus.\", \"pt\": \"a gente vai de ônibus.\" }, { \"en\": \"I'll call Grace.\", \"pt\": \"Vou ligar para a Grace.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"theo\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"Yay!\", \"pt\": \"Oba!\" }, { \"en\": \"Can I sit\", \"pt\": \"Posso sentar\" }, { \"en\": \"by the window?\", \"pt\": \"na janela?\" } ] },\n    { \"tipo\": \"narracao\", \"texto\": \"No ponto de ônibus, a Lia liga para a Grace e conta a mudança de plano.\" },\n    { \"tipo\": \"completar\", \"termo\": \"instead\", \"pergunta\": \"Ao telefone, a Lia explica a mudança de plano à Grace. Complete a fala dela:\",\n      \"textoAntes\": \"The train is delayed, so we're taking the bus\", \"textoDepois\": \".\", \"respostas\": [\"instead\"], \"dica\": \"Em português: \\\"em vez disso\\\".\",\n      \"falaSeguinte\": { \"falante\": \"lia\", \"emocao\": \"neutra\", \"trechos\": [\n        { \"en\": \"The train is delayed,\", \"pt\": \"O trem está atrasado,\" }, { \"en\": \"so we're taking the bus\", \"pt\": \"então a gente vai pegar o ônibus\" }, { \"en\": \"instead.\", \"pt\": \"em vez dele.\" } ] } },\n    { \"tipo\": \"fala\", \"falante\": \"theo\", \"emocao\": \"feliz\", \"trechos\": [\n      { \"en\": \"The bus is here!\", \"pt\": \"O ônibus chegou!\" }, { \"en\": \"Bye, Frank!\", \"pt\": \"Tchau, Frank!\" } ] }\n  ],\n  \"vocabulario\": [\n    { \"en\": \"delayed\", \"pt\": \"atrasado\", \"reforco\": false },\n    { \"en\": \"at eleven thirty\", \"pt\": \"às onze e meia\", \"reforco\": false },\n    { \"en\": \"left\", \"pt\": \"saiu (passado de leave)\", \"reforco\": false },\n    { \"en\": \"the next one\", \"pt\": \"o próximo\", \"reforco\": false },\n    { \"en\": \"I'll\", \"pt\": \"eu vou (decisão na hora: I will)\", \"reforco\": false },\n    { \"en\": \"instead\", \"pt\": \"em vez disso\", \"reforco\": false }\n  ]\n}",
+                            CriadaEm = new DateTime(2026, 12, 8, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DegrauId = 18,
+                            Origem = "Base",
+                            Situacao = "Pronta",
+                            TemaId = 6,
+                            Titulo = "O trem atrasado"
                         });
                 });
 
@@ -638,6 +782,26 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                             Nome = "Mrs. Carter",
                             Personalidade = "Chefe do estúdio de design. Exigente, mas justa.",
                             Voz = "af_kore"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            Codigo = "caixa",
+                            Figurante = true,
+                            JeitoDeFalar = "Frases curtas de caixa: \"Do you need a bag?\", \"Cash or card?\"; comenta as compras do cliente.",
+                            Nome = "Rosa",
+                            Personalidade = "Caixa do mercado da Maple Street. Rápida, sorridente e conversadeira com os clientes de sempre.",
+                            Voz = "af_bella"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            Codigo = "bilheteiro",
+                            Figurante = true,
+                            JeitoDeFalar = "Fala devagar e claro; repete horários e plataformas: \"Platform two, at ten fifteen.\".",
+                            Nome = "Frank",
+                            Personalidade = "Bilheteiro da estação há trinta anos. Paciente e calmo; sabe todos os horários de cor.",
+                            Voz = "am_fenrir"
                         });
                 });
 
@@ -790,6 +954,26 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                             NivelId = 1,
                             Nome = "Trabalho",
                             Ordem = 4
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Cenario = "O Fresh Market, mercadinho de frutas e mantimentos da Maple Street. A Lia faz as compras da semana com a Grace, a vizinha que conhece cada corredor; Rosa é a caixa.",
+                            Codigo = "mercado",
+                            Descricao = "Achar, pesar e pagar as compras no mercadinho da Maple Street.",
+                            NivelId = 1,
+                            Nome = "Mercado",
+                            Ordem = 5
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Cenario = "A estação de trem da Maple Street. A Lia leva o Theo, neto da Grace, para passear no centro da cidade; Frank vende os bilhetes no guichê e sabe todos os horários de cor.",
+                            Codigo = "estacao",
+                            Descricao = "Bilhetes, plataformas e trens atrasados na estação do bairro.",
+                            NivelId = 1,
+                            Nome = "Estação",
+                            Ordem = 6
                         });
                 });
 
@@ -875,6 +1059,42 @@ namespace Idioma.Infraestrutura.Dados.Migracoes
                         {
                             TemaId = 4,
                             PersonagemId = 10,
+                            Protagonista = false
+                        },
+                        new
+                        {
+                            TemaId = 5,
+                            PersonagemId = 1,
+                            Protagonista = true
+                        },
+                        new
+                        {
+                            TemaId = 5,
+                            PersonagemId = 3,
+                            Protagonista = false
+                        },
+                        new
+                        {
+                            TemaId = 5,
+                            PersonagemId = 11,
+                            Protagonista = false
+                        },
+                        new
+                        {
+                            TemaId = 6,
+                            PersonagemId = 1,
+                            Protagonista = true
+                        },
+                        new
+                        {
+                            TemaId = 6,
+                            PersonagemId = 4,
+                            Protagonista = false
+                        },
+                        new
+                        {
+                            TemaId = 6,
+                            PersonagemId = 12,
                             Protagonista = false
                         });
                 });

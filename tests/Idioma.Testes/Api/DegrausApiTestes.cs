@@ -157,4 +157,72 @@ public sealed class DegrausApiTestes(FabricaDaApi fabrica) : IAsyncLifetime
             Assert.Equal((tema, ordem), (historia!.Tema.Codigo, historia.Degrau.Ordem));
         }
     }
+
+    [Fact]
+    public async Task Historias_base_do_mercado_e_da_estacao_abrem_pelo_id_com_o_lugar_e_o_degrau()
+    {
+        var (cliente, _) = await NovaConta();
+
+        foreach (var (id, tema, ordem) in new[] { (1101, "mercado", 1), (1102, "mercado", 2), (1103, "mercado", 3), (1104, "estacao", 1), (1105, "estacao", 2), (1106, "estacao", 3) })
+        {
+            var historia = await cliente.GetFromJsonAsync<HistoriaDto>($"/api/historias/{id}");
+            Assert.Equal((tema, ordem, 3), (historia!.Tema.Codigo, historia.Degrau.Ordem, historia.Tema.TotalDeDegraus));
+        }
+
+        var proxima = await cliente.GetFromJsonAsync<HistoriaDto>("/api/temas/estacao/proxima-historia");
+        Assert.Equal((1104, HistoriaBaseDaEstacao.Titulo), (proxima!.Id, proxima.Titulo));
+    }
+
+    [Fact]
+    public async Task O_nivel_A2_so_conclui_e_libera_o_B1_com_os_seis_lugares_concluidos()
+    {
+        var (cliente, usuarioId) = await NovaConta();
+        int[] lugares = [1, 2, 3, 4, 5, 6];
+
+        foreach (var temaId in lugares[..5])
+        {
+            await ConcluirLugar(usuarioId, temaId);
+        }
+
+        var antes = await cliente.GetFromJsonAsync<JsonElement>("/api/inicio");
+        Assert.Equal((5, 6), (antes.GetProperty("nivel").GetProperty("temasConcluidos").GetInt32(), antes.GetProperty("nivel").GetProperty("totalDeTemas").GetInt32()));
+        Assert.False(antes.GetProperty("proximoNivel").GetProperty("liberado").GetBoolean());
+        Assert.Equal("estacao", antes.GetProperty("continuar").GetProperty("codigoDoTema").GetString());
+
+        await ConcluirLugar(usuarioId, 6);
+
+        var depois = await cliente.GetFromJsonAsync<JsonElement>("/api/inicio");
+        Assert.Equal(6, depois.GetProperty("nivel").GetProperty("temasConcluidos").GetInt32());
+        Assert.True(depois.GetProperty("proximoNivel").GetProperty("liberado").GetBoolean());
+    }
+
+    /// Grava, direto no banco, 2 histórias com tudo certo em cada degrau do lugar: a base do degrau e uma gerada
+    /// pronta para o usuário (mesmo conteúdo).
+    private async Task ConcluirLugar(int usuarioId, int temaId)
+    {
+        using var escopo = fabrica.Services.CreateScope();
+        var banco = escopo.ServiceProvider.GetRequiredService<IdiomaDbContext>();
+        var bases = await banco.Historias.Where(h => h.TemaId == temaId && h.Origem == OrigemDaHistoria.Base).ToListAsync();
+        Assert.Equal(3, bases.Count);
+        var quando = new DateTime(2026, 12, 8, 9, 0, 0, DateTimeKind.Utc);
+        foreach (var historiaBase in bases)
+        {
+            var gerada = new Historia
+            {
+                TemaId = temaId, DegrauId = historiaBase.DegrauId, UsuarioId = usuarioId, Origem = OrigemDaHistoria.Gerada,
+                Situacao = SituacaoDaHistoria.Pronta, Titulo = $"Outra de {historiaBase.Titulo}", Conteudo = historiaBase.Conteudo, CriadaEm = quando,
+            };
+            banco.Historias.Add(gerada);
+            await banco.SaveChangesAsync();
+            foreach (var historiaId in new[] { historiaBase.Id, gerada.Id })
+            {
+                banco.Tentativas.Add(new Tentativa
+                {
+                    UsuarioId = usuarioId, HistoriaId = historiaId, IniciadaEm = quando, ConcluidaEm = quando = quando.AddMinutes(1),
+                    Acertos = 4, TotalDeInteracoes = 4, XpGanho = 40,
+                });
+            }
+            await banco.SaveChangesAsync();
+        }
+    }
 }

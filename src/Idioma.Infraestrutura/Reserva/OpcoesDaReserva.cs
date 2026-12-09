@@ -5,9 +5,9 @@ public sealed class OpcoesDaReserva
 {
     public const string Secao = "Reserva";
 
-    /// Temas repostos ao subir quando `Temas` está vazio: os quatro do A2. A fila é sequencial,
+    /// Temas repostos ao subir quando `Temas` está vazio: os seis lugares do A2. A fila é sequencial,
     /// então as reservas são geradas uma de cada vez (respeitando o intervalo entre chamadas ao Gemini).
-    public static readonly IReadOnlyList<string> TemasPadrao = ["cafe", "restaurante", "saude", "trabalho"];
+    public static readonly IReadOnlyList<string> TemasPadrao = ["cafe", "restaurante", "saude", "trabalho", "mercado", "estacao"];
 
     /// Falso nos testes: não gera nada em segundo plano e ignora os pedidos.
     public bool Habilitada { get; set; } = true;

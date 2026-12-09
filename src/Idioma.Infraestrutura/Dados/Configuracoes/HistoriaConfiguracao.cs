@@ -24,6 +24,7 @@ public sealed class HistoriaConfiguracao : IEntityTypeConfiguration<Historia>
 
         var entrega08 = new DateTime(2026, 11, 21, 0, 0, 0, DateTimeKind.Utc);
         var entrega15 = new DateTime(2026, 12, 7, 0, 0, 0, DateTimeKind.Utc);
+        var entrega16 = new DateTime(2026, 12, 8, 0, 0, 0, DateTimeKind.Utc);
         historia.HasData(
             // Degrau 1 de cada lugar (até a entrega 14, a única história-base do tema).
             Base(1, temaId: 1, degrauId: 1, HistoriaBaseDoCafe.Titulo, HistoriaBaseDoCafe.Json, new DateTime(2026, 11, 7, 0, 0, 0, DateTimeKind.Utc)),
@@ -39,7 +40,15 @@ public sealed class HistoriaConfiguracao : IEntityTypeConfiguration<Historia>
             Base(1005, temaId: 3, degrauId: 8, HistoriaBaseDaSaudePosologia.Titulo, HistoriaBaseDaSaudePosologia.Json, entrega15),
             Base(1006, temaId: 3, degrauId: 9, HistoriaBaseDaSaudeRemarcar.Titulo, HistoriaBaseDaSaudeRemarcar.Json, entrega15),
             Base(1007, temaId: 4, degrauId: 11, HistoriaBaseDoTrabalhoPedirAjuda.Titulo, HistoriaBaseDoTrabalhoPedirAjuda.Json, entrega15),
-            Base(1008, temaId: 4, degrauId: 12, HistoriaBaseDoTrabalhoReunioes.Titulo, HistoriaBaseDoTrabalhoReunioes.Json, entrega15));
+            Base(1008, temaId: 4, degrauId: 12, HistoriaBaseDoTrabalhoReunioes.Titulo, HistoriaBaseDoTrabalhoReunioes.Json, entrega15),
+            // Mercado e Estação (entrega 16). Ids a partir de 1101, não 1009: depois da entrega 15 a identidade do banco
+            // real continua de 1009, e as histórias geradas antes desta migration ocupariam esses ids.
+            Base(1101, temaId: 5, degrauId: 13, HistoriaBaseDoMercado.Titulo, HistoriaBaseDoMercado.Json, entrega16),
+            Base(1102, temaId: 5, degrauId: 14, HistoriaBaseDoMercadoQuantidades.Titulo, HistoriaBaseDoMercadoQuantidades.Json, entrega16),
+            Base(1103, temaId: 5, degrauId: 15, HistoriaBaseDoMercadoCaixa.Titulo, HistoriaBaseDoMercadoCaixa.Json, entrega16),
+            Base(1104, temaId: 6, degrauId: 16, HistoriaBaseDaEstacao.Titulo, HistoriaBaseDaEstacao.Json, entrega16),
+            Base(1105, temaId: 6, degrauId: 17, HistoriaBaseDaEstacaoDirecoes.Titulo, HistoriaBaseDaEstacaoDirecoes.Json, entrega16),
+            Base(1106, temaId: 6, degrauId: 18, HistoriaBaseDaEstacaoAtraso.Titulo, HistoriaBaseDaEstacaoAtraso.Json, entrega16));
     }
 
     /// Uma história-base escrita à mão (sem usuário, pronta para jogar). `degrauId` precisa ser um degrau de `temaId`.

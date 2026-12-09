@@ -10,6 +10,8 @@ public class HistoriasBaseTestes
     private static readonly string[] Restaurante = ["lia", "oliver", "garcom"];
     private static readonly string[] Saude = ["lia", "priya", "farmaceutico"];
     private static readonly string[] Trabalho = ["lia", "colega", "chefe"];
+    private static readonly string[] Mercado = ["lia", "grace", "caixa"];
+    private static readonly string[] Estacao = ["lia", "theo", "bilheteiro"];
 
     /// Tema e degrau (só para a mensagem), JSON, participantes reais do tema (seed de `TemasPersonagens`)
     /// e o limite de palavras por frase do degrau (seed de `Degraus`: 10, 12 e 14).
@@ -27,6 +29,12 @@ public class HistoriasBaseTestes
         { "trabalho 1", HistoriaBaseDoTrabalho.Json, Trabalho, 10 },
         { "trabalho 2", HistoriaBaseDoTrabalhoPedirAjuda.Json, Trabalho, 12 },
         { "trabalho 3", HistoriaBaseDoTrabalhoReunioes.Json, Trabalho, 14 },
+        { "mercado 1", HistoriaBaseDoMercado.Json, Mercado, 10 },
+        { "mercado 2", HistoriaBaseDoMercadoQuantidades.Json, Mercado, 12 },
+        { "mercado 3", HistoriaBaseDoMercadoCaixa.Json, Mercado, 14 },
+        { "estacao 1", HistoriaBaseDaEstacao.Json, Estacao, 10 },
+        { "estacao 2", HistoriaBaseDaEstacaoDirecoes.Json, Estacao, 12 },
+        { "estacao 3", HistoriaBaseDaEstacaoAtraso.Json, Estacao, 14 },
     };
 
     [Theory]

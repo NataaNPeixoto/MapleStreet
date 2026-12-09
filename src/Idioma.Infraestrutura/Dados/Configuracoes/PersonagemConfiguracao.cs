@@ -47,6 +47,13 @@ public sealed class PersonagemConfiguracao : IEntityTypeConfiguration<Personagem
                   JeitoDeFalar = "Informal e amigável; oferece ajuda." },
             new { Id = 10, Codigo = "chefe", Nome = "Mrs. Carter", Voz = "af_kore", Figurante = true,
                   Personalidade = "Chefe do estúdio de design. Exigente, mas justa.",
-                  JeitoDeFalar = "Educada e direta; fala de prazos e reuniões." });
+                  JeitoDeFalar = "Educada e direta; fala de prazos e reuniões." },
+            // Entrega 16: figurantes do Mercado e da Estação (vozes americanas ainda não usadas).
+            new { Id = 11, Codigo = "caixa", Nome = "Rosa", Voz = "af_bella", Figurante = true,
+                  Personalidade = "Caixa do mercado da Maple Street. Rápida, sorridente e conversadeira com os clientes de sempre.",
+                  JeitoDeFalar = "Frases curtas de caixa: \"Do you need a bag?\", \"Cash or card?\"; comenta as compras do cliente." },
+            new { Id = 12, Codigo = "bilheteiro", Nome = "Frank", Voz = "am_fenrir", Figurante = true,
+                  Personalidade = "Bilheteiro da estação há trinta anos. Paciente e calmo; sabe todos os horários de cor.",
+                  JeitoDeFalar = "Fala devagar e claro; repete horários e plataformas: \"Platform two, at ten fifteen.\"." });
     }
 }

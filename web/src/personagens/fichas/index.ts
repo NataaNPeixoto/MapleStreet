@@ -12,6 +12,7 @@ import { gerente } from './gerente';
 import { grace } from './grace';
 import { lia } from './lia';
 import { marcus } from './marcus';
+import { noah } from './noah';
 import { oliver } from './oliver';
 import { presidente } from './presidente';
 import { priya } from './priya';
@@ -29,11 +30,11 @@ import { moradora } from './moradora';
 import { socia } from './socia';
 
 /**
- * Os seis personagens fixos e os figurantes da Maple Street (A2), da Maple Avenue (B1) e da Maple Heights (B2), e o
+ * Os dois protagonistas (Lia e Noah, entrega 20, ADR 021), os personagens fixos e os figurantes da Maple Street (A2), da Maple Avenue (B1) e da Maple Heights (B2), e o
  * elenco exclusivo do B1 e do B2 (entrega 19, ADR 020): um personagem novo por lugar, no lugar dos que se repetiam.
  */
 export const ELENCO: FichaDePersonagem[] = [
-  lia, oliver, grace, theo, priya, marcus,
+  lia, noah, oliver, grace, theo, priya, marcus,
   garcom, farmaceutico, colega, chefe, caixa, bilheteiro,
   recepcionista, entrevistador, enfermeira, proprietario,
   editora, presidente, gerente, programadora,

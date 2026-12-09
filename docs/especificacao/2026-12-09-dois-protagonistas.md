@@ -33,6 +33,10 @@ Data: 2026-12-09. Pedido do usuário: "devemos ter dois personagens principais, 
 - Rua, palco, resumo, saudações e textos das lojas usam o protagonista da conta (nada fixo com "Lia" fora das histórias da Lia).
 - A tela de apresentação (`bem-vindo.html`) mostra os dois.
 
+## Nota: feito no backend (2026-12-09)
+
+O backend da entrega 20 está pronto ([plano](../planos/2026-12-09-entrega-20-dois-protagonistas.md), [ADR 021](../decisoes/021-dois-protagonistas.md)): o Noah (Id 29, voz misturada `am_fenrir+am_puck`) é protagonista dos 14 temas; o `Usuario` guarda o protagonista (padrão Lia; contas existentes com a Lia e sem a tela de escolha; contas novas com a escolha pendente); cada história-base tem a versão do Noah (ids 2001–2042, ligadas à da Lia por `HistoriaOriginalId`), e as duas versões contam como a mesma história no progresso; a próxima história, a reserva, a geração (prompt com nome, gênero e pronomes) e o validador (regra 19: nenhum texto cita outro protagonista) seguem o protagonista da conta; `PUT /api/conta/protagonista` escolhe ou troca (descarta a reserva pronta do outro e repõe); `GET /api/inicio` traz `usuario.protagonista`, `usuario.escolheuProtagonista` e `protagonistas`; a `HistoriaDto` traz `protagonista`. Migration `DoisProtagonistas` verificada numa cópia do banco real. Falta o front (§2 telas, §4): ficha do Noah, tela de escolha, menu, rua/palco/textos e apresentação.
+
 ## 5. Entrega
 
 | # | Entrega | Pronto quando |

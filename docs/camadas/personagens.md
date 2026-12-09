@@ -19,9 +19,11 @@ O kit tem 16 fichas (12 até a entrega 16): os 6 personagens fixos (`lia`, `oliv
 - `socia` (Ava, escritório, `bf_emma`): blazer verde-esmeralda sobre blusa preta, colar dourado, tablet com uma receita aberta, rabo de cavalo preto alto (nas `costas`), sapatilhas douradas.
 - `cinefila` (Zoe, cineclube, `bf_lily`): boina ameixa, gola alta preta, broche de ingresso de cinema, óculos escuros na gola, cabelo castanho-escuro comprido e ondulado, calça de veludo mostarda.
 
+**Dois protagonistas (entrega 20, ver [ADR 021](../decisoes/021-dois-protagonistas.md)):** o seed ganhou o **Noah** (Id 29, `noah`, 24 anos, designer recém-chegado à Maple Street — o mesmo papel da Lia, homem), protagonista nos 14 lugares, com a voz **`am_fenrir+am_puck`** (uma mistura 50/50 de duas vozes masculinas americanas do Kokoro, porque as 28 vozes em inglês já estavam em uso; ver o [ADR 010](../decisoes/010-voz-local-com-kokoro.md)). Cada história tem um protagonista só — o da conta, escolhido depois do cadastro e trocado pelo menu —, e a API manda no `personagens` só ele (nunca os dois). Todo personagem do seed ganhou `Genero` (para o prompt). A **ficha `noah` do kit** (visual distinto da Lia e dos 28) é a tarefa 11 do [plano](../planos/2026-12-09-entrega-20-dois-protagonistas.md), feita no front.
+
 ### Elenco por lugar
 
-| Nível | Lugar | Personagens (além da Lia) |
+| Nível | Lugar | Personagens (além do protagonista: a Lia ou o Noah) |
 |---|---|---|
 | A2 | Café | Marcus |
 | A2 | Restaurante | Oliver, Ben (garçom) |
@@ -38,7 +40,7 @@ O kit tem 16 fichas (12 até a entrega 16): os 6 personagens fixos (`lia`, `oliv
 | B2 | Escritório | **Ava** (sócia no app de receitas), Kenji (gerente de projeto) |
 | B2 | Cineclube | **Zoe** (amiga cinéfila), Ruby (programadora do cineclube) |
 
-Em negrito, os personagens da entrega 19. Um teste no seed (`ElencoDosTemasTestes`) garante que nenhum personagem além da protagonista participa de mais de um tema.
+Em negrito, os personagens da entrega 19. Um teste no seed (`ElencoDosTemasTestes`) garante que a Lia e o Noah são os protagonistas de todos os temas, que ninguém mais é protagonista e que nenhum outro personagem participa de mais de um tema (entrega 20).
 
 ## Arquivos
 

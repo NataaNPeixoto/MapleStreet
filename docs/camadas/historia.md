@@ -135,6 +135,10 @@ Os cupons dos lugares do B2: **Heights Gazette** ("Matéria *publicada!*", carim
 
 Os cupons do resumo dos lugares do B1: **Avenue Hotel** ("Check-in *feito!*", carimbo VIP), **Avenue Creative** ("Entrevista *encerrada!*", FEITO), **Avenue Clinic** ("Consulta *encerrada!*", ALTA) e **Apartamento 12** ("Contrato *assinado!*", CHAVE; era FECHADO, que encostava no nome no desktop) — carimbos curtos para não encostar no nome da loja.
 
+## Protagonista da história (entrega 20)
+
+Desde a entrega 20 ([ADR 021](../decisoes/021-dois-protagonistas.md)), a `HistoriaDto` traz `protagonista` (`{ codigo, nome }`: a Lia ou o Noah) e `personagens` com só esse protagonista. As versões do Noah das histórias-base (ids 2001–2042) têm o falante `noah` e os textos no masculino; o áudio do `noah` sai da voz misturada `am_fenrir+am_puck`. O palco, o resumo e os textos da tela pelo protagonista da história são tarefas do front (plano da entrega 20, tarefa 13).
+
 ## Palco (`palco.ts`)
 
 `Palco` recebe os participantes da história já na ordem que a API manda (protagonista, depois os não figurantes, depois os figurantes — `OrdemDoElenco` na Aplicação, ver [aplicacao.md](aplicacao.md)); uma ordenação estável só garante o protagonista primeiro. Valida que todos têm ficha no kit de personagens (se faltar uma, nenhum ator é criado) e monta um `<svg>` por personagem dentro do interior da loja do tema (`cenarioDoTema`, de `cenarios.ts`; tema sem interior próprio → loja genérica, `palco-generico`). O protagonista fica à esquerda e gesticula com o braço direito; os demais ficam à direita (`--posicao` crescente) e gesticulam com o esquerdo.

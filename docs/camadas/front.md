@@ -144,6 +144,10 @@ Com o elenco exclusivo por lugar ([ADR 020](../decisoes/020-elenco-exclusivo-por
 
 Testes (Vitest, entrega 19): `fichas.test.ts` (28 fichas, nomes e camadas dos 8 novos), `composicao.test.ts` (na Avenue e na Heights só o elenco de cada lugar, dois por fachada, dentro dela, com cumprimento próprio) e `elenco.test.ts` (convidado do kit, participante calado fora do palco, história sem mudança quando o elenco bate).
 
+### Dois protagonistas (entrega 20, a fazer no front)
+
+O backend da entrega 20 ([ADR 021](../decisoes/021-dois-protagonistas.md)) já serve o protagonista da conta: `GET /api/inicio` traz `usuario.protagonista`, `usuario.escolheuProtagonista` e `protagonistas`; `PUT /api/conta/protagonista` escolhe ou troca; a `HistoriaDto` traz `protagonista` e `personagens` com um protagonista só (contrato no [plano](../planos/2026-12-09-entrega-20-dois-protagonistas.md)). Ficam para o front (tarefas 10–15 do plano): a ficha do Noah, a tela "Quem vai se mudar para a Maple Street?" depois do cadastro, "Trocar de protagonista" no menu da conta, a rua, o palco, o resumo e os textos pelo protagonista (sem "Lia" fixo) e a apresentação com os dois.
+
 ### Histórico (`historico.html`)
 
 "Seus passeios": topo sobre o papel (marca, hora, atalho "Rua", conta com "Seus passeios" em `aria-current`), o "caderninho" com o placar (histórias, % de acerto somando acertos e interações, XP ganho) e as jogadas de todos os temas, da mais recente para a mais antiga, agrupadas por dia (`rotuloDoDia`: "Hoje", "Ontem", "sáb, 7 nov" ou "07/11/2025", no fuso `America/Sao_Paulo`). Cada jogada: miniatura da fachada, título, "{tema} · 9h05", a etiqueta do degrau na cor da loja ("DEGRAU 2 | Escolher", entrega 15), bolinhas de acerto/erro (`role="img"`, "3 de 4 certas"), nota, XP e **Jogar de novo** (`historia.html?id=<id>`). Sem jogadas, um convite para escolher uma loja na rua.

@@ -63,3 +63,4 @@ Cada classe de `Dados/HistoriasBase/` ganha `JsonDoNoah` ao lado do `Json` da Li
 - A tabela `Historias` dobra a seed de bases (84). A identidade continua de 2043 depois da migration.
 - Trocar de protagonista no meio de um degrau não perde nada: o progresso é da conta e as versões contam juntas; a reserva do outro protagonista é descartada (custa uma geração por lugar do nível atual).
 - Uma história-base nova precisa nascer com a versão de cada protagonista (os testes do seed acusam a falta).
+- **Verificado** (2026-12-09): as 380 sínteses das falas do Noah (190 falas, velocidades 1,0 e 0,75) com a voz misturada no modelo fp32 saíram todas audíveis (~2,2 s em média); numa cópia do banco real (`IdiomaCopia20`), as migrations das entregas 15 a 20 aplicaram juntas sem perder tentativas, respostas, palavras, registros nem contas, a conta existente ficou com a Lia e sem a tela de escolha, e uma conta nova escolheu o Noah e recebeu a base 2001.

@@ -89,43 +89,43 @@
 - [x] Este plano e `docs/decisoes/021-dois-protagonistas.md`; commit.
 
 ## Tarefa 2: Noah no seed e regra do elenco (TDD)
-- [ ] `ElencoDosTemasTestes`: os protagonistas (Lia e Noah) em todos os temas, ninguém mais protagonista; fora os protagonistas, ninguém em mais de um tema. Falha antes do seed.
-- [ ] `Genero` no `Personagem` (enum `Genero`), seed dos 29 com gênero; Noah (Id 29, voz misturada); participações do Noah nos 14 temas.
-- [ ] Cenários dos temas e personalidades sem "Lia" (o protagonista).
+- [x] `ElencoDosTemasTestes`: os protagonistas (Lia e Noah) em todos os temas, ninguém mais protagonista; fora os protagonistas, ninguém em mais de um tema. Falha antes do seed.
+- [x] `Genero` no `Personagem` (enum `Genero`), seed dos 29 com gênero; Noah (Id 29, voz misturada); participações do Noah nos 14 temas.
+- [x] Cenários dos temas e personalidades sem "Lia" (o protagonista).
 
 ## Tarefa 3: voz misturada (TDD)
-- [ ] `GeradorDeVozKokoroTestes`: `ObterVoz("am_fenrir+am_puck")` devolve a média das duas; com pesos; voz inexistente na mistura lança `TextoOuVozInvalidos`; toda voz do seed existe (ou se mistura).
-- [ ] `GeradorDeVozKokoro.ObterVoz` com `KokoroVoiceManager.Mix` e cache das misturas.
-- [ ] Spike: sintetizar as falas do Noah com o modelo fp32 e conferir que nenhuma sai muda.
+- [x] `GeradorDeVozKokoroTestes`: `ObterVoz("am_fenrir+am_puck")` devolve a média das duas; com pesos; voz inexistente na mistura lança `TextoOuVozInvalidos`; toda voz do seed existe (ou se mistura).
+- [x] `GeradorDeVozKokoro.ObterVoz` com `KokoroVoiceManager.Mix` e cache das misturas.
+- [x] Spike: sintetizar as falas do Noah com o modelo fp32 e conferir que nenhuma sai muda.
 
 ## Tarefa 4: modelo (protagonista no usuário e na história) e migration
-- [ ] `Usuario.ProtagonistaId`, `Usuario.EscolhaDeProtagonistaPendente`; `Historia.ProtagonistaId`, `Historia.HistoriaOriginalId`; configurações com padrão 1 (Lia).
-- [ ] `CadastroDeContas`: conta nova (e a que herda o usuário 1) nasce com a escolha pendente.
-- [ ] `dotnet ef migrations add DoisProtagonistas` (sem edição); `has-pending-model-changes` limpo.
+- [x] `Usuario.ProtagonistaId`, `Usuario.EscolhaDeProtagonistaPendente`; `Historia.ProtagonistaId`, `Historia.HistoriaOriginalId`; configurações com padrão 1 (Lia).
+- [x] `CadastroDeContas`: conta nova (e a que herda o usuário 1) nasce com a escolha pendente.
+- [x] `dotnet ef migrations add DoisProtagonistas` (sem edição); `has-pending-model-changes` limpo.
 
 ## Tarefa 5: progresso pela chave da história (TDD)
-- [ ] `RegrasDeProgressoTestes`: as duas versões de uma base contam uma história só.
-- [ ] `RegrasDeProgresso.ChaveDaHistoria`; `IRepositorioDeTentativas.UsuarioJaJogou` pela chave.
+- [x] `RegrasDeProgressoTestes`: as duas versões de uma base contam uma história só.
+- [x] `RegrasDeProgresso.ChaveDaHistoria`; `IRepositorioDeTentativas.UsuarioJaJogou` pela chave.
 
 ## Tarefa 6: versões do Noah das 42 histórias-base
-- [ ] `JsonDoNoah` em cada classe; seed 2001–2042 com `ProtagonistaId = 29` e `HistoriaOriginalId`.
-- [ ] `HistoriasBaseTestes`: as 84 passam no validador (participantes do tema com o protagonista da versão); correspondência (mesmos passos, tipos, respostas certas, falantes com o protagonista trocado, mesmo título); nenhuma marca feminina da Lia na versão do Noah ("Lia", she/her da protagonista, obrigada, bem-vinda, cansada...) com exceções conferidas à mão para outras personagens.
+- [x] `JsonDoNoah` em cada classe; seed 2001–2042 com `ProtagonistaId = 29` e `HistoriaOriginalId`.
+- [x] `HistoriasBaseTestes`: as 84 passam no validador (participantes do tema com o protagonista da versão); correspondência (mesmos passos, tipos, respostas certas, falantes com o protagonista trocado, mesmo título); nenhuma marca feminina da Lia na versão do Noah ("Lia", she/her da protagonista, obrigada, bem-vinda, cansada...) com exceções conferidas à mão para outras personagens.
 
 ## Tarefa 7: próxima história, início, histórico e tentativa pelo protagonista (TDD)
-- [ ] `ObterProximaHistoria`: base e gerada pronta do protagonista da conta; `jaJogada` pela chave.
-- [ ] `ObterInicio`: `usuario.protagonista`, `escolheuProtagonista`, `protagonistas`; elenco dos lugares com o protagonista da conta; título da próxima história da versão certa.
-- [ ] `HistoriaDto.Protagonista`; `personagens` sem o outro protagonista.
-- [ ] Histórico e rejogar: a versão jogada.
+- [x] `ObterProximaHistoria`: base e gerada pronta do protagonista da conta; `jaJogada` pela chave.
+- [x] `ObterInicio`: `usuario.protagonista`, `escolheuProtagonista`, `protagonistas`; elenco dos lugares com o protagonista da conta; título da próxima história da versão certa.
+- [x] `HistoriaDto.Protagonista`; `personagens` sem o outro protagonista.
+- [x] Histórico e rejogar: a versão jogada.
 
 ## Tarefa 8: geração, revisor, reserva e validador pelo protagonista (TDD)
-- [ ] `GerarHistoria`: participantes com o protagonista da conta; `Historia.ProtagonistaId`; contexto com os nomes dos outros protagonistas.
-- [ ] `MontadorDoPrompt`: nome, gênero e pronomes do protagonista (inglês e português) nas regras e exemplos; exemplo de formato na versão do protagonista; revisor confere a concordância.
-- [ ] `ReporReserva`: descarta as geradas prontas de outro protagonista ou de outro degrau.
-- [ ] `ValidadorDeHistoria`, regra 19: nenhum texto cita outro protagonista.
+- [x] `GerarHistoria`: participantes com o protagonista da conta; `Historia.ProtagonistaId`; contexto com os nomes dos outros protagonistas.
+- [x] `MontadorDoPrompt`: nome, gênero e pronomes do protagonista (inglês e português) nas regras e exemplos; exemplo de formato na versão do protagonista; revisor confere a concordância.
+- [x] `ReporReserva`: descarta as geradas prontas de outro protagonista ou de outro degrau.
+- [x] `ValidadorDeHistoria`, regra 19: nenhum texto cita outro protagonista.
 
 ## Tarefa 9: troca de protagonista na API (TDD)
-- [ ] `EscolherProtagonista` (Aplicação) e `PUT /api/conta/protagonista` (204/400/401).
-- [ ] Integração: conta nova escolhe o Noah, recebe o café do Noah, joga, troca para a Lia sem perder progresso e recebe a versão da Lia (a mesma história conta como jogada).
+- [x] `EscolherProtagonista` (Aplicação) e `PUT /api/conta/protagonista` (204/400/401).
+- [x] Integração: conta nova escolhe o Noah, recebe o café do Noah, joga, troca para a Lia sem perder progresso e recebe a versão da Lia (a mesma história conta como jogada).
 
 ## Tarefa 10 (front): tipos e cliente
 - [ ] `api/tipos.ts`: `Inicio.usuario.protagonista`, `Inicio.usuario.escolheuProtagonista`, `Inicio.protagonistas`, `Historia.protagonista` (opcional no tipo, com padrão Lia para respostas antigas).
@@ -150,9 +150,9 @@
 - [ ] Vitest das telas novas e do palco com o Noah; `npm test` e `npm run build`.
 
 ## Tarefa 16: documentação
-- [ ] `docs/camadas/*.md` afetadas, `personagens.md`, ADR 010 (voz misturada), spec (nota "feito"), `docs/README.md`.
+- [x] `docs/camadas/*.md` afetadas, `personagens.md`, ADR 010 (voz misturada), spec (nota "feito"), `docs/README.md` (backend; o front completa as seções dele).
 
 ## Tarefa 17: verificação
-- [ ] `dotnet test -o "$TEMP/idioma-t20"`.
-- [ ] Cópia do banco real (`IdiomaCopia20`, backup COPY_ONLY): API na porta 5198 com `--no-launch-profile`; migration aplicada sem perder dados; a conta existente com a Lia e `escolheuProtagonista: true`; apagar a cópia e o `.bak`.
+- [x] `dotnet test -o "$TEMP/idioma-t20"`: 860 testes verdes (eram 597).
+- [x] Cópia do banco real (`IdiomaCopia20`, backup COPY_ONLY): API na porta 5198 com `--no-launch-profile`; migration aplicada sem perder dados; a conta existente com a Lia e `escolheuProtagonista: true`; apagar a cópia e o `.bak` (ver "Migrations" em [infraestrutura.md](../camadas/infraestrutura.md)).
 - [ ] Front: `npm test --prefix web`, `npm run build --prefix web` e teste no navegador (feito pelo agente do front).

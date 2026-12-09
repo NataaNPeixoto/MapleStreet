@@ -4,8 +4,12 @@ export interface PersonagemResumo {
 }
 
 /**
- * Quanto a tela ajuda numa história do nível (ADR 018). No A2 tudo é falso (a ajuda de sempre); no B1: perguntas em
- * inglês (o texto já vem na língua certa), tradução atrás de um botão e escuta da frase inteira.
+ * Quanto a tela ajuda numa história do nível (ADR 018 e 019). No A2 tudo é falso (a ajuda de sempre); no B1: perguntas
+ * em inglês (o texto já vem na língua certa), tradução atrás de um botão e escuta da frase inteira; no B2, além disso,
+ * tradução só no resumo, "Devagar" só depois de ouvir, escuta da fala inteira e narração em inglês.
+ *
+ * Os campos do B2 são opcionais (uma resposta antiga não os traz) e valem `false` quando ausentes: use `ajudaCompleta`.
+ * Precedência: `traducaoSoNoResumo` sobre `traducaoEscondida`; `escutaFalaInteira` sobre `escutaFraseInteira`.
  */
 export interface Ajuda {
   perguntasEmIngles: boolean;
@@ -13,6 +17,12 @@ export interface Ajuda {
   /** O "Devagar" só destrava depois de a fala tocar uma vez. */
   devagarSoDepoisDeOuvir: boolean;
   escutaFraseInteira: boolean;
+  /** Nenhuma tradução durante a história (nem o "ver tradução"); as falas traduzidas aparecem no resumo. */
+  traducaoSoNoResumo?: boolean;
+  /** O áudio da escuta é uma fala inteira (pode ter duas frases): opções longas, uma por linha. */
+  escutaFalaInteira?: boolean;
+  /** A narração vem em inglês (`lang="en"`). */
+  narracaoEmIngles?: boolean;
 }
 
 /** O nível exibido no início: `bairro` (Maple Street, Maple Avenue), `atual` (é o nível atual do usuário) e a ajuda. */

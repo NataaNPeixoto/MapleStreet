@@ -1,6 +1,6 @@
 import { irPara, PAGINAS } from '../util/navegar';
 import type {
-  AudioPreparado, DadosDeCadastro, DadosDeEntrada, ErrosDeAcesso, Historia, Historico, Inicio, NivelAvancado, NovaTentativa,
+  Ajuda, AudioPreparado, DadosDeCadastro, DadosDeEntrada, ErrosDeAcesso, Historia, Historico, Inicio, NivelAvancado, NovaTentativa,
   ResultadoDaTentativa, ResultadoDoAcesso, Sessao,
 } from './tipos';
 
@@ -153,6 +153,19 @@ export async function avancarNivel(): Promise<ResultadoDoAvanco> {
   const corpo = await resposta.json().catch(() => null) as { detail?: unknown } | null;
   const detalhe = typeof corpo?.detail === 'string' && corpo.detail ? corpo.detail : null;
   return { ok: false, mensagem: detalhe ?? `O servidor respondeu ${resposta.status}. Tente de novo.` };
+}
+
+/** A ajuda do nível com todos os campos: os ausentes (resposta antiga, ou sem `ajuda`) valem `false` — a ajuda de sempre. */
+export function ajudaCompleta(ajuda?: Partial<Ajuda> | null): Required<Ajuda> {
+  return {
+    perguntasEmIngles: ajuda?.perguntasEmIngles ?? false,
+    traducaoEscondida: ajuda?.traducaoEscondida ?? false,
+    devagarSoDepoisDeOuvir: ajuda?.devagarSoDepoisDeOuvir ?? false,
+    escutaFraseInteira: ajuda?.escutaFraseInteira ?? false,
+    traducaoSoNoResumo: ajuda?.traducaoSoNoResumo ?? false,
+    escutaFalaInteira: ajuda?.escutaFalaInteira ?? false,
+    narracaoEmIngles: ajuda?.narracaoEmIngles ?? false,
+  };
 }
 
 export async function obterProximaHistoria(codigoDoTema: string): Promise<Historia> {

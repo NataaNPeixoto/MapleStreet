@@ -1,4 +1,4 @@
-import { obterInicio, registrarTentativa } from '../api/cliente';
+import { ajudaCompleta, obterInicio, registrarTentativa } from '../api/cliente';
 import type { Ajuda, Emocao, Fala, Historia, RespostaEnviada } from '../api/tipos';
 import { rotuloDoDegrau } from '../util/degraus';
 import { escaparHtml } from '../util/html';
@@ -19,9 +19,6 @@ type EstadoDoRodape = 'neutro' | 'acertou' | 'errou';
 
 /** Cliques no botão principal logo depois de ele mudar de papel são ignorados (ex.: o 2º clique de um duplo clique em "Verificar" pularia o resultado). */
 const MS_DE_PROTECAO_DO_BOTAO = 350;
-
-/** A ajuda de sempre (A2): para uma história sem `ajuda` (resposta antiga), nada muda. */
-const AJUDA_COMPLETA: Ajuda = { perguntasEmIngles: false, traducaoEscondida: false, devagarSoDepoisDeOuvir: false, escutaFraseInteira: false };
 
 export interface OpcoesDaTela {
   /** Aberta pelo tema (não pelo Histórico): avisa antes de começar se a história já foi jogada. */
@@ -55,8 +52,11 @@ export class TelaDaHistoria {
   private readonly opcoes: OpcoesDaTela;
   private avisoAberto = false;
   private resumoAberto = false;
-  /** A ajuda do nível da história (ADR 018): tradução escondida, Devagar só depois de ouvir, escuta da frase inteira. */
-  private readonly ajuda: Ajuda;
+  /**
+   * A ajuda do nível da história (ADR 018 e 019): tradução escondida ou só no resumo, Devagar só depois de ouvir,
+   * escuta da frase ou da fala inteira, narração em inglês. Sem `ajuda` (resposta antiga), a ajuda de sempre (A2).
+   */
+  private readonly ajuda: Required<Ajuda>;
   private readonly botaoDevagar: HTMLButtonElement;
   /** Com `devagarSoDepoisDeOuvir`: o Devagar fica travado até a fala (ou o áudio da escuta) tocar uma vez. */
   private devagarTravado = false;
@@ -70,7 +70,7 @@ export class TelaDaHistoria {
     this.historia = historia;
     this.raiz = raiz;
     this.opcoes = opcoes;
-    this.ajuda = historia.ajuda ?? AJUDA_COMPLETA;
+    this.ajuda = ajudaCompleta(historia.ajuda);
     this.motor = new MotorDaHistoria(historia.conteudo);
     raiz.classList.add('tela-historia');
     raiz.innerHTML = `

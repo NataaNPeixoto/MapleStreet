@@ -4,7 +4,7 @@ vi.mock('../util/navegar', () => ({ irPara: vi.fn(), PAGINAS: { inicio: '/', boa
 
 import { irPara } from '../util/navegar';
 import {
-  avancarNivel, consultarSessao, criarConta, entrar, exigirSessao, interpretarAcesso, NivelNaoAlcancadoErro, obterHistoria, obterHistorico,
+  ajudaCompleta, avancarNivel, consultarSessao, criarConta, entrar, exigirSessao, interpretarAcesso, NivelNaoAlcancadoErro, obterHistoria, obterHistorico,
   obterInicio, obterProximaHistoria, registrarTentativa,
   sair, SemSessaoErro,
 } from './cliente';
@@ -194,5 +194,24 @@ describe('níveis (ADR 018)', () => {
 
     await expect(obterProximaHistoria('hotel')).rejects.toBeInstanceOf(NivelNaoAlcancadoErro);
     await expect(obterHistoria(1201)).rejects.toThrow('ainda não alcançou');
+  });
+});
+
+describe('ajuda do B2 (ADR 019)', () => {
+  it('a história do B2 chega com os campos novos da ajuda', async () => {
+    const ajuda = {
+      perguntasEmIngles: true, traducaoEscondida: true, devagarSoDepoisDeOuvir: true, escutaFraseInteira: true,
+      traducaoSoNoResumo: true, escutaFalaInteira: true, narracaoEmIngles: true,
+    };
+    fetchFalso.mockResolvedValue(resposta(200, { id: 1301, ajuda }));
+
+    await expect(obterProximaHistoria('jornal')).resolves.toMatchObject({ id: 1301, ajuda });
+  });
+
+  it('ajudaCompleta trata os campos ausentes (resposta antiga, ou sem ajuda) como falsos', () => {
+    const doB1 = { perguntasEmIngles: true, traducaoEscondida: true, devagarSoDepoisDeOuvir: false, escutaFraseInteira: true };
+    expect(ajudaCompleta(doB1)).toEqual({ ...doB1, traducaoSoNoResumo: false, escutaFalaInteira: false, narracaoEmIngles: false });
+    expect(Object.values(ajudaCompleta(undefined)).every(valor => valor === false)).toBe(true);
+    expect(ajudaCompleta({ ...doB1, narracaoEmIngles: true }).narracaoEmIngles).toBe(true);
   });
 });

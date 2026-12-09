@@ -499,10 +499,10 @@ export function ligarTelaInicial(
       }
     },
   });
-  if (escolhido) {
-    cena.abrir(escolhido);
-    requestAnimationFrame(() => cena.centralizar(escolhido!));
-  }
+  if (escolhido) cena.abrir(escolhido);
+  // Com o próximo bairro aberto, a câmera começa no portal (o caminhão de mudança), que conversa com o convite do balcão.
+  const focoInicial = lote?.estado === 'aberto' ? 'obra' : escolhido;
+  if (focoInicial) requestAnimationFrame(() => cena.centralizar(focoInicial));
   avatares = montarAvatares(cartao);
 
   const vida = new VidaDosMoradores(cena.elemento, relogio, reduzido);

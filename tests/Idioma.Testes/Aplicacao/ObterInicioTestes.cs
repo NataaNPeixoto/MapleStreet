@@ -1,4 +1,5 @@
 using Idioma.Aplicacao.Inicio;
+using Idioma.Aplicacao.Niveis;
 using Idioma.Aplicacao.Progresso;
 using Idioma.Dominio.Entidades;
 using Idioma.Dominio.Historias;
@@ -19,6 +20,7 @@ public class ObterInicioTestes
     private readonly Tema cafe;
     private readonly Tema trabalho;
     private readonly Usuario usuario;
+    private readonly Nivel b1;
     private readonly NiveisFalsos niveis = new();
     private readonly FilaDeReservaFalsa reserva = new();
     private int proximoId = 100;
@@ -37,10 +39,11 @@ public class ObterInicioTestes
         DegrausDeTeste.Para(cafe, primeiroId: 1);
         DegrausDeTeste.Para(trabalho, primeiroId: 4);
 
-        usuario = new Usuario { Id = 1, Nome = "Natan", NivelAtual = new Nivel { Id = 1, Codigo = "A2", Nome = "Básico", Ordem = 2, Temas = [trabalho, cafe] } };
+        usuario = new Usuario { Id = 1, Nome = "Natan", NivelAtual = new Nivel { Id = 1, Codigo = "A2", Nome = "Básico", Ordem = 2, Bairro = "Maple Street", Temas = [trabalho, cafe] } };
+        b1 = NiveisDeTeste.B1();
         niveis.Todos.Add(usuario.NivelAtual);
-        niveis.Todos.Add(new Nivel { Id = 3, Codigo = "C1", Nome = "Avançado", Ordem = 4 });
-        niveis.Todos.Add(new Nivel { Id = 2, Codigo = "B1", Nome = "Intermediário", Ordem = 3 });
+        niveis.Todos.Add(new Nivel { Id = 3, Codigo = "C1", Nome = "Avançado", Ordem = 4, Bairro = "Maple Heights" });
+        niveis.Todos.Add(b1);
         historiaDoCafe = Base(1, cafe, ordem: 1, "O primeiro café");
     }
 
@@ -98,7 +101,9 @@ public class ObterInicioTestes
 
         Assert.NotNull(inicio);
         Assert.Equal((0, 0), (inicio.XpTotal, inicio.PalavrasParaReforcar));
-        Assert.Equal(new NivelDto("A2", "Básico", 0, 2), inicio.Nivel);
+        Assert.Equal(new NivelDto("A2", "Básico", 0, 2, "Maple Street", Atual: true, new AjudaDto(false, false, false, false)), inicio.Nivel);
+        Assert.Equal("A2", inicio.NivelAtual);
+        Assert.Equal([new NivelDoSeletorDto("A2", "Básico", "Maple Street", Atual: true, Concluido: false)], inicio.Niveis);
         Assert.Equal("cafe", inicio.Continuar!.CodigoDoTema);
         Assert.Equal("O primeiro café", inicio.Continuar.TituloDaHistoria);
         Assert.Equal(new DegrauResumoDto(1, "Pedir"), inicio.Continuar.Degrau);
@@ -276,7 +281,7 @@ public class ObterInicioTestes
 
         var inicio = await CriarCaso(outrasHistorias: HistoriaDoTrabalho()).Executar(1);
 
-        Assert.Equal(new ProximoNivelDto("B1", "Intermediário", Liberado: false), inicio!.ProximoNivel);
+        Assert.Equal(new ProximoNivelDto("B1", "Intermediário", Liberado: false, "Maple Avenue", EmBreve: true), inicio!.ProximoNivel);
     }
 
     [Fact]
@@ -287,8 +292,76 @@ public class ObterInicioTestes
 
         var inicio = await CriarCaso(outrasHistorias: HistoriaDoTrabalho()).Executar(1);
 
-        Assert.Equal(new ProximoNivelDto("B1", "Intermediário", Liberado: true), inicio!.ProximoNivel);
+        Assert.Equal(new ProximoNivelDto("B1", "Intermediário", Liberado: true, "Maple Avenue", EmBreve: true), inicio!.ProximoNivel);
         Assert.Equal((2, 2), (inicio.Nivel.TemasConcluidos, inicio.Nivel.TotalDeTemas));
+    }
+
+    /// O B1 com um lugar (o hotel, 3 degraus) e a base do degrau 1.
+    private Historia AbrirOHotel()
+    {
+        var hotel = new Tema { Id = 7, Codigo = "hotel", Nome = "Hotel", Descricao = "Check-in", Ordem = 7, Nivel = b1 };
+        DegrausDeTeste.Para(hotel, primeiroId: 19);
+        b1.Temas = [hotel];
+        return Base(1201, hotel, ordem: 1, "Três noites no Avenue Hotel");
+    }
+
+    [Fact]
+    public async Task Com_o_A2_concluido_e_o_B1_com_lugares_o_proximo_nivel_esta_liberado_e_nao_em_breve()
+    {
+        AbrirOHotel();
+        ConcluiuOLugar(cafe, dia: 5);
+        ConcluiuOLugar(trabalho, dia: 6);
+
+        var inicio = await CriarCaso(outrasHistorias: HistoriaDoTrabalho()).Executar(1);
+
+        Assert.Equal(new ProximoNivelDto("B1", "Intermediário", Liberado: true, "Maple Avenue", EmBreve: false), inicio!.ProximoNivel);
+        Assert.Equal([new NivelDoSeletorDto("A2", "Básico", "Maple Street", Atual: true, Concluido: true)], inicio.Niveis);
+    }
+
+    [Fact]
+    public async Task No_B1_mostra_a_Maple_Avenue_com_a_ajuda_do_B1_e_o_seletor_com_os_dois_bairros()
+    {
+        var baseDoHotel = AbrirOHotel();
+        ConcluiuOLugar(cafe, dia: 5);
+        ConcluiuOLugar(trabalho, dia: 6);
+        usuario.NivelAtual = b1;
+
+        var inicio = await CriarCaso(outrasHistorias: [HistoriaDoTrabalho(), baseDoHotel]).Executar(1);
+
+        Assert.Equal(new NivelDto("B1", "Intermediário", 0, 1, "Maple Avenue", Atual: true, new AjudaDto(true, true, false, true)), inicio!.Nivel);
+        Assert.Equal("B1", inicio.NivelAtual);
+        Assert.Equal(
+            [
+                new NivelDoSeletorDto("A2", "Básico", "Maple Street", Atual: false, Concluido: true),
+                new NivelDoSeletorDto("B1", "Intermediário", "Maple Avenue", Atual: true, Concluido: false),
+            ],
+            inicio.Niveis);
+        Assert.Equal(["hotel"], inicio.Temas.Select(t => t.Codigo));
+        Assert.Equal(("hotel", "Três noites no Avenue Hotel"), (inicio.Continuar!.CodigoDoTema, inicio.Continuar.TituloDaHistoria));
+        Assert.Equal(new ProximoNivelDto("C1", "Avançado", Liberado: false, "Maple Heights", EmBreve: true), inicio.ProximoNivel);
+    }
+
+    [Fact]
+    public async Task No_B1_o_A2_pode_ser_revisitado_pelo_codigo()
+    {
+        AbrirOHotel();
+        usuario.NivelAtual = b1;
+
+        var inicio = await CriarCaso().Executar(1, "a2");
+
+        Assert.Equal(("A2", false), (inicio!.Nivel.Codigo, inicio.Nivel.Atual));
+        Assert.Equal("B1", inicio.NivelAtual);
+        Assert.Equal(["cafe", "trabalho"], inicio.Temas.Select(t => t.Codigo));
+        Assert.Equal("C1", inicio.ProximoNivel!.Codigo);
+    }
+
+    [Fact]
+    public async Task Nivel_ainda_nao_alcancado_e_barrado_e_codigo_inexistente_devolve_nulo()
+    {
+        AbrirOHotel();
+
+        await Assert.ThrowsAsync<NivelNaoAlcancado>(() => CriarCaso().Executar(1, "B1"));
+        Assert.Null(await CriarCaso().Executar(1, "Z9"));
     }
 
     [Fact]

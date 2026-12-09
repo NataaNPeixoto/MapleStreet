@@ -1,3 +1,4 @@
+using Idioma.Aplicacao.Niveis;
 using System.Text.Json.Nodes;
 using Idioma.Aplicacao.Audios;
 using Idioma.Aplicacao.Comum;
@@ -37,14 +38,28 @@ public class ReporReservaTestes
     private readonly VozFalsa voz = new();
     private readonly AudiosFalsos audios = new();
     private readonly TentativasFalsas tentativas = new();
+    private readonly UsuariosNoNivel usuarios = new(NiveisDeTeste.A2());
+
+    [Fact]
+    public async Task Lugar_de_nivel_nao_alcancado_nao_e_reposto()
+    {
+        geracao.Temas[0].Nivel = NiveisDeTeste.B1();
+        var (caso, gerador) = Criar([]);
+
+        var resultado = await caso.Executar(1, "cafe");
+
+        Assert.Equal(new ResultadoDaReposicao(SituacaoDaReposicao.ForaDoNivel, null, 0, 0), resultado);
+        Assert.Empty(gerador.Pedidos);
+    }
 
     private (ReporReserva Caso, GeradorFalso Gerador) Criar(Historia[] existentes, params object[] respostas)
     {
         var gerador = new GeradorFalso(null, respostas);
-        var gerarHistoria = new GerarHistoria(geracao, new PalavrasFalsas(), tentativas, gerador, new RevisorFalso(), new UnidadeDeTrabalhoFalsa(), new RelogioFixo(Agora), NullLogger<GerarHistoria>.Instance);
+        var acesso = new AcessoAoNivel(usuarios);
+        var gerarHistoria = new GerarHistoria(geracao, new PalavrasFalsas(), tentativas, gerador, new RevisorFalso(), new UnidadeDeTrabalhoFalsa(), acesso, new RelogioFixo(Agora), NullLogger<GerarHistoria>.Instance);
         var personagens = new PersonagensFalsos(new Dictionary<string, string?> { ["lia"] = "af_heart", ["marcus"] = "am_michael" });
         var prepararAudio = new PrepararAudio(voz, audios, personagens);
-        var caso = new ReporReserva(new ObterProgressoDoTema(geracao, tentativas), new HistoriasDaGeracao(geracao, existentes), gerarHistoria, prepararAudio, NullLogger<ReporReserva>.Instance);
+        var caso = new ReporReserva(new ObterProgressoDoTema(geracao, tentativas), new HistoriasDaGeracao(geracao, existentes), gerarHistoria, prepararAudio, acesso, NullLogger<ReporReserva>.Instance);
         return (caso, gerador);
     }
 

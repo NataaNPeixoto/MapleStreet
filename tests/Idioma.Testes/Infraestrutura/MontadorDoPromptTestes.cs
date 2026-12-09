@@ -21,7 +21,50 @@ public class MontadorDoPromptTestes
         ],
         ["perguntar uma recomendação"],
         [],
-        []);
+        [],
+        RegrasDaHistoria.A2);
+
+    /// O mesmo pedido com as regras do B1 (perguntas em inglês, escuta da frase inteira, 10 a 16 falas).
+    public static readonly PedidoDeGeracao PedidoDoB1 = Pedido with
+    {
+        Nivel = "B1",
+        Regras = new RegrasDaHistoria(PerguntasEmIngles: true, EscutaFraseInteira: true, MinimoDeFalas: 10, MaximoDeFalas: 16),
+    };
+
+    [Fact]
+    public void No_A2_pede_perguntas_em_portugues_escuta_de_um_trecho_e_8_a_14_falas()
+    {
+        var instrucao = MontadorDoPrompt.InstrucaoDoGerador(Pedido);
+
+        Assert.Contains("a question in Portuguese (\"pergunta\")", instrucao);
+        Assert.Contains("2 to 5 words copied EXACTLY", instrucao);
+        Assert.Contains("never use \"você\"/\"vocês\"", instrucao.Replace("Never", "never"));
+        Assert.Contains("8 to 14 spoken lines", instrucao);
+    }
+
+    [Fact]
+    public void No_B1_pede_perguntas_em_ingles_sem_you_escuta_da_frase_inteira_e_10_a_16_falas_com_o_exemplo_do_hotel()
+    {
+        var instrucao = MontadorDoPrompt.InstrucaoDoGerador(PedidoDoB1);
+
+        Assert.Contains("level B1", instrucao);
+        Assert.Contains("a question in simple English (\"pergunta\")", instrucao);
+        Assert.Contains("\"opcoes\" are 3 answers in simple English", instrucao);
+        Assert.Contains("ONE WHOLE SENTENCE", instrucao);
+        Assert.Contains("Never use \"you\"/\"your\"", instrucao);
+        Assert.Contains("Between 10 and 16 spoken lines", instrucao);
+        Assert.Contains("10 to 16 spoken lines", instrucao);
+        Assert.Contains("hint in simple English", instrucao);
+        Assert.Contains(HistoriaBaseDoHotel.Titulo, instrucao);
+        Assert.DoesNotContain("2 to 5 words copied EXACTLY", instrucao);
+    }
+
+    [Fact]
+    public void No_B1_o_revisor_confere_que_as_perguntas_estao_em_ingles()
+    {
+        Assert.Contains("must be in simple English", MontadorDoPrompt.InstrucaoDoRevisor(PedidoDoB1));
+        Assert.Contains("must be in Brazilian Portuguese", MontadorDoPrompt.InstrucaoDoRevisor(Pedido));
+    }
 
     [Fact]
     public void Instrucao_do_gerador_traz_o_nivel_as_regras_e_o_exemplo_de_formato()

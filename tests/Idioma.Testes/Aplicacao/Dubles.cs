@@ -12,21 +12,80 @@ using Idioma.Dominio.Historias;
 
 namespace Idioma.Testes.Aplicacao;
 
+/// Um usuário em memória (com o nível atual montado pelo teste). `MudarNivelAtual` anota a mudança e, se o teste
+/// deu os níveis (`Niveis`), troca o nível atual do usuário.
 internal sealed class UsuariosFalsos(Usuario? usuario) : IRepositorioDeUsuarios
 {
-    public Task<Usuario?> ObterComNivelETemas(int usuarioId, CancellationToken cancelamento)
+    /// Um usuário 1 no nível dado (para os casos de uso que conferem se o lugar já foi alcançado).
+    public static UsuariosFalsos NoNivel(Nivel nivel, int usuarioId = 1)
+        => new(new Usuario { Id = usuarioId, Nome = "Natan", NivelAtualId = nivel.Id, NivelAtual = nivel });
+
+    public List<(int UsuarioId, int De, int Para)> Mudancas { get; } = [];
+
+    public List<Nivel> Niveis { get; } = [];
+
+    /// Falso simula outro pedido que já subiu o usuário.
+    public bool AceitarMudanca { get; set; } = true;
+
+    public Task<Usuario?> ObterComNivelAtual(int usuarioId, CancellationToken cancelamento)
         => Task.FromResult(usuario?.Id == usuarioId ? usuario : null);
+
+    public Task<IReadOnlyList<string>> ListarTemasDoNivelAtual(int usuarioId, CancellationToken cancelamento)
+        => Task.FromResult<IReadOnlyList<string>>(usuario?.Id == usuarioId && usuario.NivelAtual is not null
+            ? usuario.NivelAtual.Temas.OrderBy(t => t.Ordem).Select(t => t.Codigo).ToList()
+            : []);
+
+    public Task<bool> MudarNivelAtual(int usuarioId, int deNivelId, int paraNivelId, CancellationToken cancelamento)
+    {
+        if (!AceitarMudanca || usuario?.Id != usuarioId)
+        {
+            return Task.FromResult(false);
+        }
+
+        Mudancas.Add((usuarioId, deNivelId, paraNivelId));
+        usuario.NivelAtualId = paraNivelId;
+        usuario.NivelAtual = Niveis.FirstOrDefault(n => n.Id == paraNivelId) ?? usuario.NivelAtual;
+        return Task.FromResult(true);
+    }
 
     public Task<IReadOnlyList<int>> ListarIdsComConta(CancellationToken cancelamento)
         => Task.FromResult<IReadOnlyList<int>>(usuario is null ? [] : [usuario.Id]);
+}
+
+/// Qualquer usuário está no nível dado (para os casos de uso que só conferem se o lugar já foi alcançado).
+internal sealed class UsuariosNoNivel(Nivel nivel) : IRepositorioDeUsuarios
+{
+    public Nivel Nivel { get; set; } = nivel;
+
+    public Task<Usuario?> ObterComNivelAtual(int usuarioId, CancellationToken cancelamento)
+        => Task.FromResult<Usuario?>(new Usuario { Id = usuarioId, Nome = "Natan", NivelAtualId = Nivel.Id, NivelAtual = Nivel });
+
+    public Task<IReadOnlyList<string>> ListarTemasDoNivelAtual(int usuarioId, CancellationToken cancelamento)
+        => Task.FromResult<IReadOnlyList<string>>(Nivel.Temas.OrderBy(t => t.Ordem).Select(t => t.Codigo).ToList());
+
+    public Task<bool> MudarNivelAtual(int usuarioId, int deNivelId, int paraNivelId, CancellationToken cancelamento) => throw new NotSupportedException();
+
+    public Task<IReadOnlyList<int>> ListarIdsComConta(CancellationToken cancelamento) => Task.FromResult<IReadOnlyList<int>>([]);
 }
 
 internal sealed class NiveisFalsos : IRepositorioDeNiveis
 {
     public List<Nivel> Todos { get; } = [];
 
-    public Task<Nivel?> ObterSeguinte(int ordem, CancellationToken cancelamento)
-        => Task.FromResult(Todos.Where(n => n.Ordem > ordem).OrderBy(n => n.Ordem).FirstOrDefault());
+    public Task<IReadOnlyList<Nivel>> ListarComTemas(CancellationToken cancelamento)
+        => Task.FromResult<IReadOnlyList<Nivel>>(Todos.OrderBy(n => n.Ordem).ToList());
+}
+
+/// Níveis de teste: o A2 (ordem 2, ajuda de sempre) e o B1 (ordem 3, perguntas em inglês), como no seed.
+internal static class NiveisDeTeste
+{
+    public static Nivel A2() => new() { Id = 1, Codigo = "A2", Nome = "Básico", Ordem = 2, Bairro = "Maple Street" };
+
+    public static Nivel B1() => new()
+    {
+        Id = 2, Codigo = "B1", Nome = "Intermediário", Ordem = 3, Bairro = "Maple Avenue",
+        PerguntasEmIngles = true, TraducaoEscondida = true, EscutaFraseInteira = true, MinimoDeFalas = 10, MaximoDeFalas = 16,
+    };
 }
 
 /// Histórias em memória. `ObterPorId` não filtra pela situação (os testes montam histórias sem situação).
@@ -253,15 +312,25 @@ public sealed class FilaDeReservaFalsa : IFilaDeReserva, IEstadoDaReserva
 
     private readonly System.Collections.Concurrent.ConcurrentQueue<int> usuariosRepostos = new();
 
-    /// Os usuários com pedido de reposição de todos os temas (ao criar a conta e ao entrar).
+    private readonly System.Collections.Concurrent.ConcurrentQueue<(int UsuarioId, IReadOnlyList<string> Temas)> temasRepostos = new();
+
+    /// Os usuários com pedido de reposição dos lugares do nível (ao criar a conta, ao entrar e ao subir de nível).
     public IReadOnlyList<int> UsuariosRepostos => usuariosRepostos.ToList();
 
-    public void EnfileirarTodosOsTemas(int usuarioId) => usuariosRepostos.Enqueue(usuarioId);
+    /// Os lugares pedidos em cada `EnfileirarTemas`, na ordem.
+    public IReadOnlyList<(int UsuarioId, IReadOnlyList<string> Temas)> TemasRepostos => temasRepostos.ToList();
+
+    public void EnfileirarTemas(int usuarioId, IReadOnlyList<string> codigosDosTemas)
+    {
+        usuariosRepostos.Enqueue(usuarioId);
+        temasRepostos.Enqueue((usuarioId, codigosDosTemas));
+    }
 
     public void Limpar()
     {
         pedidos.Clear();
         usuariosRepostos.Clear();
+        temasRepostos.Clear();
         emPreparo.Clear();
     }
 }

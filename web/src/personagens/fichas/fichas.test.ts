@@ -3,10 +3,11 @@ import { montarMarcacaoDoPersonagem } from '../marcacao';
 import { ELENCO, obterFicha } from './index';
 
 describe('fichas do elenco', () => {
-  it('tem os seis personagens fixos e os figurantes do A2, do B1 e do B2 com os mesmos códigos do banco', () => {
+  it('tem os seis personagens fixos, os figurantes e o elenco exclusivo do B1 e do B2 com os mesmos códigos do banco', () => {
     expect(ELENCO.map(ficha => ficha.codigo)).toEqual([
       'lia', 'oliver', 'grace', 'theo', 'priya', 'marcus', 'garcom', 'farmaceutico', 'colega', 'chefe', 'caixa', 'bilheteiro',
       'recepcionista', 'entrevistador', 'enfermeira', 'proprietario', 'editora', 'presidente', 'gerente', 'programadora',
+      'hospede', 'assistente', 'medico', 'inquilino', 'estagiario', 'moradora', 'socia', 'cinefila',
     ]);
   });
 
@@ -52,6 +53,17 @@ describe('fichas do elenco', () => {
     expect(obterFicha('gerente')?.nome).toBe('Kenji');
     expect(obterFicha('programadora')?.nome).toBe('Ruby');
     expect(obterFicha('programadora')?.camadas.brincos).toBeDefined();
+    expect(obterFicha('hospede')?.nome).toBe('Walter');
+    expect(obterFicha('assistente')?.nome).toBe('Chloe');
+    expect(obterFicha('medico')?.nome).toBe('Dr. Bennett');
+    expect(obterFicha('medico')?.camadas.sobRosto).toBeDefined();
+    expect(obterFicha('inquilino')?.nome).toBe('Leo');
+    expect(obterFicha('inquilino')?.camadas.costas).toBeDefined();
+    expect(obterFicha('estagiario')?.nome).toBe('Sam');
+    expect(obterFicha('moradora')?.nome).toBe('Mrs. Kim');
+    expect(obterFicha('moradora')?.camadas.sobreRosto).toBeDefined();
+    expect(obterFicha('socia')?.nome).toBe('Ava');
+    expect(obterFicha('cinefila')?.nome).toBe('Zoe');
     expect(obterFicha('ninguem')).toBeUndefined();
   });
 });

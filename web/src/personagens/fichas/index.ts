@@ -19,13 +19,26 @@ import { programadora } from './programadora';
 import { proprietario } from './proprietario';
 import { recepcionista } from './recepcionista';
 import { theo } from './theo';
+import { assistente } from './assistente';
+import { cinefila } from './cinefila';
+import { estagiario } from './estagiario';
+import { hospede } from './hospede';
+import { inquilino } from './inquilino';
+import { medico } from './medico';
+import { moradora } from './moradora';
+import { socia } from './socia';
 
-/** Os seis personagens fixos e os figurantes da Maple Street (A2), da Maple Avenue (B1) e da Maple Heights (B2). */
+/**
+ * Os seis personagens fixos e os figurantes da Maple Street (A2), da Maple Avenue (B1) e da Maple Heights (B2), e o
+ * elenco exclusivo do B1 e do B2 (entrega 19, ADR 020): um personagem novo por lugar, no lugar dos que se repetiam.
+ */
 export const ELENCO: FichaDePersonagem[] = [
   lia, oliver, grace, theo, priya, marcus,
   garcom, farmaceutico, colega, chefe, caixa, bilheteiro,
   recepcionista, entrevistador, enfermeira, proprietario,
   editora, presidente, gerente, programadora,
+  hospede, assistente, medico, inquilino,
+  estagiario, moradora, socia, cinefila,
 ];
 
 export function obterFicha(codigo: string): FichaDePersonagem | undefined {

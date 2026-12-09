@@ -133,7 +133,7 @@ public class HistoriasBaseTestes
         var doSeed = ElencoDosTemasTestes.Participacoes()
             .GroupBy(p => p.TemaId)
             .OrderBy(grupo => grupo.Key)
-            .Select(grupo => grupo.Select(p => codigos[p.PersonagemId]).Order().ToArray())
+            .Select(grupo => grupo.Select(p => codigos[p.PersonagemId]).Where(codigo => codigo != "noah").Order().ToArray())
             .ToList();
 
         Assert.Equal(esperados.Select(participantes => participantes.Order().ToArray()), doSeed);

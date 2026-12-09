@@ -10,5 +10,6 @@ public class Personagem
     /// Nome da voz Kokoro, ex. `af_heart`.
     public string? Voz { get; set; }
     public bool Figurante { get; set; }
+    public Genero Genero { get; set; }
     public List<TemaPersonagem> Temas { get; set; } = [];
 }

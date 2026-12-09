@@ -1,6 +1,6 @@
 # 009 — Progresso calculado das tentativas e conferência das respostas no servidor
 
-**Situação:** aceita (2026-11-07)
+**Situação:** aceita (2026-11-07) — desde a entrega 15, o progresso é calculado por degrau, e um degrau concluído continua concluído (ver [ADR 017](017-degraus-dentro-dos-lugares.md))
 
 ## Contexto
 

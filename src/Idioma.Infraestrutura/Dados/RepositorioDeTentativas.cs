@@ -12,6 +12,7 @@ public sealed class RepositorioDeTentativas(IdiomaDbContext banco) : IRepositori
         => await banco.Tentativas
             .AsNoTracking()
             .Include(t => t.Historia!).ThenInclude(h => h.Tema)
+            .Include(t => t.Historia!).ThenInclude(h => h.Degrau)
             .Where(t => t.UsuarioId == usuarioId)
             .OrderByDescending(t => t.ConcluidaEm)
             .ToListAsync(cancelamento);

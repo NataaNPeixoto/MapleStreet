@@ -1,4 +1,5 @@
 using Idioma.Aplicacao.Comum;
+using Idioma.Aplicacao.Progresso;
 using Idioma.Aplicacao.Tentativas;
 using Idioma.Dominio.Entidades;
 using Idioma.Dominio.Historias;
@@ -168,5 +169,96 @@ public class RegistrarTentativaTestes
         Assert.Null(await CriarCaso(donoDaHistoria: 2).Executar(1, 5, Respostas(0, "are")));
 
         Assert.Empty(fila.Pedidos);
+    }
+
+    /// O café com 3 degraus (ids 1 a 3) e duas histórias-base em cada um: ids 11 e 12 (degrau 1), 21 e 22, 31 e 32.
+    private static HistoriasFalsas CafeComDegraus()
+    {
+        var tema = new Tema { Id = 1, Codigo = "cafe" };
+        var degraus = DegrausDeTeste.Para(tema, primeiroId: 1);
+        return new HistoriasFalsas(degraus.SelectMany(degrau => new[] { 1, 2 }.Select(n => new Historia
+        {
+            Id = 10 * degrau.Ordem + n, TemaId = 1, Tema = tema, DegrauId = degrau.Id, Degrau = degrau,
+            Origem = OrigemDaHistoria.Base, Situacao = SituacaoDaHistoria.Pronta, Conteudo = SerializacaoDaHistoria.Escrever(Conteudo),
+        })).ToArray());
+    }
+
+    private void JaJogou(HistoriasFalsas historias, int historiaId, int acertos = 2, int minutosAntes = 60)
+        => tentativas.Todas.Add(new Tentativa
+        {
+            UsuarioId = 1, HistoriaId = historiaId, Historia = historias.Todas.Single(h => h.Id == historiaId),
+            Acertos = acertos, TotalDeInteracoes = 2, ConcluidaEm = Agora.AddMinutes(-minutosAntes),
+        });
+
+    [Fact]
+    public async Task Primeira_historia_do_degrau_nao_conclui_nada()
+    {
+        var resultado = await CriarCaso(CafeComDegraus()).Executar(1, 11, Respostas(0, "are"));
+
+        Assert.Equal((null, null, false), (resultado!.DegrauConcluido, resultado.ProximoDegrau, resultado.LugarConcluido));
+    }
+
+    [Fact]
+    public async Task Segunda_historia_boa_conclui_o_degrau_e_aponta_o_proximo()
+    {
+        var historias = CafeComDegraus();
+        JaJogou(historias, 12);
+
+        var resultado = await CriarCaso(historias).Executar(1, 11, Respostas(0, "are"));
+
+        Assert.Equal(new DegrauResumoDto(1, "Pedir"), resultado!.DegrauConcluido);
+        Assert.Equal(new DegrauResumoDto(2, "Escolher"), resultado.ProximoDegrau);
+        Assert.False(resultado.LugarConcluido);
+    }
+
+    [Fact]
+    public async Task Segunda_historia_com_acerto_baixo_nao_conclui()
+    {
+        var historias = CafeComDegraus();
+        JaJogou(historias, 12);
+
+        var resultado = await CriarCaso(historias).Executar(1, 11, Respostas(1, "is"));
+
+        Assert.Null(resultado!.DegrauConcluido);
+    }
+
+    [Fact]
+    public async Task Rejogar_um_degrau_ja_concluido_nao_avisa_de_novo()
+    {
+        var historias = CafeComDegraus();
+        JaJogou(historias, 11, minutosAntes: 90);
+        JaJogou(historias, 12);
+
+        var resultado = await CriarCaso(historias).Executar(1, 11, Respostas(0, "are"));
+
+        Assert.Equal((null, null, false), (resultado!.DegrauConcluido, resultado.ProximoDegrau, resultado.LugarConcluido));
+    }
+
+    [Fact]
+    public async Task Concluir_o_ultimo_degrau_conclui_o_lugar()
+    {
+        var historias = CafeComDegraus();
+        foreach (var id in new[] { 11, 12, 21, 22, 32 })
+        {
+            JaJogou(historias, id, minutosAntes: 100 - id);
+        }
+
+        var resultado = await CriarCaso(historias).Executar(1, 31, Respostas(0, "are"));
+
+        Assert.Equal(new DegrauResumoDto(3, "Resolver"), resultado!.DegrauConcluido);
+        Assert.Null(resultado.ProximoDegrau);
+        Assert.True(resultado.LugarConcluido);
+    }
+
+    [Fact]
+    public async Task Tentativas_de_outro_usuario_nao_contam_para_o_degrau()
+    {
+        var historias = CafeComDegraus();
+        JaJogou(historias, 12);
+        tentativas.Todas[0].UsuarioId = 2;
+
+        var resultado = await CriarCaso(historias).Executar(1, 11, Respostas(0, "are"));
+
+        Assert.Null(resultado!.DegrauConcluido);
     }
 }

@@ -1,5 +1,6 @@
 import { obterInicio, registrarTentativa } from '../api/cliente';
 import type { Emocao, Fala, Historia, RespostaEnviada } from '../api/tipos';
+import { rotuloDoDegrau } from '../util/degraus';
 import { escaparHtml } from '../util/html';
 import { ICONES } from '../util/icones';
 import { montarAvisoDeRejogar } from './aviso';
@@ -66,7 +67,10 @@ export class TelaDaHistoria {
     raiz.innerHTML = `
       <header class="barra-superior">
         <a class="botao-sair" href="/" aria-label="Sair da história e voltar pra rua">${ICONES.x}</a>
-        <div class="progresso" role="progressbar" aria-label="Progresso da história" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+        <div class="barra-meio">
+          <p class="barra-lugar"><b>${escaparHtml(historia.tema.nome)}</b> · ${escaparHtml(rotuloDoDegrau(historia.degrau, historia.tema.totalDeDegraus))}</p>
+          <div class="progresso" role="progressbar" aria-label="Progresso da história" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+        </div>
         <button type="button" class="botao-devagar" aria-pressed="false">${ICONES.devagar}Devagar</button>
       </header>
       <section class="palco" aria-label="Cena: ${escaparHtml(descreverCena(historia))}"></section>
@@ -297,6 +301,7 @@ export class TelaDaHistoria {
       this.mostrarResumo({
         historia: this.historia, acertos: resultado.acertos, total: resultado.totalDeInteracoes,
         termosErrados: resultado.termosErrados, xpGanho: resultado.xpGanho, xpTotal, hora,
+        avanco: { degrauConcluido: resultado.degrauConcluido, proximoDegrau: resultado.proximoDegrau, lugarConcluido: resultado.lugarConcluido },
       });
     } catch {
       this.definirRodape('errou', 'Tentar de novo', true, 'Não foi possível salvar o resultado.');

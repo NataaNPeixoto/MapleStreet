@@ -13,13 +13,13 @@ Desde a entrega 13 ([ADR 015](../decisoes/015-contas-com-identity-e-cookie.md)),
 | `GET /api/sessao` | — | `200` com `{ "nome" }` da sessão aberta; `401` sem sessão |
 | `DELETE /api/sessao` | — (`IServicoDeContas.Sair`) | `204`, apaga o cookie; também `204` sem sessão |
 | `GET /api/inicio` | `ObterInicio` | `200` com `InicioDto`; `404` se o usuário atual não existir ou não tiver nível atual. Desde 2026-12-05, cada tema e o `continuar` trazem `preparandoHistoria`: sem história gerada pronta e com a reserva preparando uma (na fila, gerando ou esperando nova tentativa — ver [ADR 012](../decisoes/012-reserva-em-segundo-plano.md)) |
-| `GET /api/temas/{codigo}/proxima-historia` | `ObterProximaHistoria` | `200` com `HistoriaDto` (a gerada `Pronta` mais antiga do usuário, se houver — ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md) —, senão a história-base); `404` se o tema não existir ou não tiver nenhuma história pronta. Desde 2026-12-05, traz `jaJogada` (o usuário já terminou esta história) e `novaEmPreparo` (a reserva está preparando uma nova para o tema); já jogada e sem nada em preparo, **enfileira a reposição do tema** nessa chamada (ver [ADR 012](../decisoes/012-reserva-em-segundo-plano.md)) |
+| `GET /api/temas/{codigo}/proxima-historia` | `ObterProximaHistoria` | `200` com `HistoriaDto` do **degrau em jogo** (desde a entrega 15: o atual ou, com o lugar concluído, o último — ver [ADR 017](../decisoes/017-degraus-dentro-dos-lugares.md)): a gerada `Pronta` mais antiga do usuário nesse degrau, se houver — ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md) —, senão a história-base do degrau; traz `degrau` (`{ ordem, nome }`) e `tema.totalDeDegraus`; `404` se o tema não existir ou o degrau em jogo não tiver nenhuma história pronta. Desde 2026-12-05, traz `jaJogada` (o usuário já terminou esta história) e `novaEmPreparo` (a reserva está preparando uma nova para o tema); já jogada e sem nada em preparo, **enfileira a reposição do tema** nessa chamada (ver [ADR 012](../decisoes/012-reserva-em-segundo-plano.md)) |
 | `GET /api/historias/{id}` | `ObterHistoria` | `200` com `HistoriaDto`; `404` se a história não existir ou pertencer a outro usuário |
 | `POST /api/historias/{id}/tentativas` | `RegistrarTentativa` | `200` com `ResultadoDaTentativaDto`; `400` se as respostas não cobrirem exatamente as interações da história ou alguma resposta for inválida para o seu passo; `404` se a história não existir ou pertencer a outro usuário. Desde a entrega 07, também enfileira a reposição da reserva do tema jogado (`IFilaDeReserva.Enfileirar`), em segundo plano — a resposta não espera por isso (ver [ADR 012](../decisoes/012-reserva-em-segundo-plano.md)) |
-| `GET /api/historico` | `ObterHistorico` | `200` com `HistoricoDto` (sempre; sem tentativas, `temas` vem vazio) |
+| `GET /api/historico` | `ObterHistorico` | `200` com `HistoricoDto` (sempre; sem tentativas, `temas` vem vazio); desde a entrega 15, cada jogada traz o `degrau` (`{ ordem, nome }`) |
 | `POST /api/audios` | `PrepararAudio` | `200` com `AudioPreparadoDto`; `400` se o texto estiver vazio/>300 caracteres ou o personagem não tiver voz; `503` se a voz ainda não estiver pronta (modelo baixando ou carregando) |
 | `GET /api/audios/{hash}` | `ObterArquivoDeAudio` | `200` com o WAV (`audio/wav`, aceita `Range`/`206`, `Cache-Control: public, max-age=31536000, immutable`); `404` se o hash for inválido ou o áudio não existir |
-| `POST /api/temas/{codigo}/historias` | `GerarHistoria` | `201` com `ResultadoDaGeracaoDto` e `Location: /api/historias/{id}` se uma das até 3 tentativas aprovar; `422` com o mesmo DTO (`sucesso: false`) se as 3 reprovarem; `404` se o tema não existir; `503` se o Gemini estiver indisponível |
+| `POST /api/temas/{codigo}/historias` | `GerarHistoria` | Gera para o degrau em jogo do usuário no tema (desde a entrega 15). `201` com `ResultadoDaGeracaoDto` e `Location: /api/historias/{id}` se uma das até 3 tentativas aprovar; `422` com o mesmo DTO (`sucesso: false`) se as 3 reprovarem; `404` se o tema não existir; `503` se o Gemini estiver indisponível |
 
 Exemplo de resposta de `/api/inicio`:
 
@@ -37,32 +37,33 @@ Exemplo de resposta de `/api/inicio`:
       { "codigo": "lia", "nome": "Lia" },
       { "codigo": "marcus", "nome": "Marcus" }
     ],
-    "preparandoHistoria": true
+    "preparandoHistoria": true,
+    "degrau": { "ordem": 2, "nome": "Escolher" }
   },
   "temas": [
     {
       "codigo": "cafe", "nome": "Café", "descricao": "Pedidos rápidos e conversa no café da esquina da Maple Street.",
-      "minimoDeHistorias": 3, "acertoMinimo": 0.8,
-      "historiasConcluidas": 1, "acertoMedio": 0.5, "concluido": false, "temHistoria": true,
+      "concluido": false, "temHistoria": true,
       "personagens": [
         { "codigo": "lia", "nome": "Lia" },
         { "codigo": "marcus", "nome": "Marcus" }
       ],
-      "preparandoHistoria": true
-    },
-    {
-      "codigo": "trabalho", "nome": "Trabalho", "descricao": "...",
-      "minimoDeHistorias": 3, "acertoMinimo": 0.8,
-      "historiasConcluidas": 0, "acertoMedio": null, "concluido": false, "temHistoria": false,
-      "personagens": [ { "codigo": "lia", "nome": "Lia" } ],
-      "preparandoHistoria": false
+      "preparandoHistoria": true,
+      "degraus": [
+        { "ordem": 1, "nome": "Pedir", "historiasConcluidas": 3, "minimoDeHistorias": 2, "acertoMedio": 0.9167, "acertoMinimo": 0.8, "concluido": true, "atual": false, "bloqueado": false },
+        { "ordem": 2, "nome": "Escolher", "historiasConcluidas": 0, "minimoDeHistorias": 2, "acertoMedio": null, "acertoMinimo": 0.8, "concluido": false, "atual": true, "bloqueado": false },
+        { "ordem": 3, "nome": "Resolver", "historiasConcluidas": 0, "minimoDeHistorias": 2, "acertoMedio": null, "acertoMinimo": 0.8, "concluido": false, "atual": false, "bloqueado": true }
+      ],
+      "degrauAtual": 2
     }
   ],
   "proximoNivel": { "codigo": "B1", "nome": "Intermediário", "liberado": false }
 }
 ```
 
-`continuar` vem `null` quando não há nenhum tema com história ainda não concluído. `acertoMedio` vem `null` enquanto o tema não tem nenhuma tentativa. `proximoNivel` (desde a entrega 08) vem `null` só no último nível; `liberado` fica verdadeiro quando todos os temas do nível atual estão concluídos — hoje é sempre o B1, sem temas ainda, mostrado na tela inicial como "em breve" (ver [front.md](front.md)).
+**Degraus (desde a entrega 15, ver [ADR 017](../decisoes/017-degraus-dentro-dos-lugares.md)):** cada tema traz `degraus` (na ordem; `atual` = o primeiro não concluído, no máximo um; `bloqueado` = depois do atual e não concluído; `historiasConcluidas`/`acertoMedio` = histórias distintas jogadas no degrau e a média da última tentativa de cada uma, `null` sem tentativas) e `degrauAtual` (a `ordem` do atual; `null` com o lugar concluído). `concluido` do tema é o **lugar** concluído (os 3 degraus). Os campos `minimoDeHistorias`, `acertoMinimo`, `historiasConcluidas` e `acertoMedio` **saíram do tema** (agora por degrau); para "1/2 · 85%", o front usa `degraus.find(d => d.atual)`. `continuar.degrau` é o degrau em jogo do tema sugerido.
+
+`continuar` vem `null` quando não há nenhum tema com história ainda não concluído. `proximoNivel` (desde a entrega 08) vem `null` só no último nível; `liberado` fica verdadeiro quando todos os lugares do nível atual estão concluídos — hoje é sempre o B1, sem temas ainda, mostrado na tela inicial como "em breve" (ver [front.md](front.md)).
 
 Exemplo de corpo de `POST /api/historias/1/tentativas` e da resposta (os índices são os passos de interação da história-base do café — compreensão, sua vez, escuta e completar, na ordem em que aparecem no roteiro):
 
@@ -81,8 +82,13 @@ Exemplo de corpo de `POST /api/historias/1/tentativas` e da resposta (os índice
 
 ```json
 // resposta 200 (ResultadoDaTentativaDto): a resposta do passo 6 (sua vez) errou e a do 11 (completar, "is" não é aceita) também
-{ "acertos": 2, "totalDeInteracoes": 4, "xpGanho": 20, "termosErrados": ["recommend", "here you are"] }
+{
+  "acertos": 2, "totalDeInteracoes": 4, "xpGanho": 20, "termosErrados": ["recommend", "here you are"],
+  "degrauConcluido": null, "proximoDegrau": null, "lugarConcluido": false
+}
 ```
+
+Desde a entrega 15: `degrauConcluido` (`{ ordem, nome }`) vem preenchido só na tentativa que concluiu o degrau da história (não estava concluído antes e está depois); `proximoDegrau`, o seguinte (nulo se não concluiu degrau ou se era o último); `lugarConcluido`, verdadeiro só na tentativa que conclui o último degrau que faltava no lugar. Ex.: a 2ª história boa do degrau 1 do café devolve `"degrauConcluido": { "ordem": 1, "nome": "Pedir" }, "proximoDegrau": { "ordem": 2, "nome": "Escolher" }, "lugarConcluido": false`.
 
 Exemplo de resposta de `GET /api/historico`:
 
@@ -93,7 +99,7 @@ Exemplo de resposta de `GET /api/historico`:
       "codigo": "cafe", "nome": "Café",
       "historias": [
         { "historiaId": 1, "titulo": "O primeiro café na Maple Street", "concluidaEm": "2026-11-07T14:58:12Z",
-          "acertos": 2, "totalDeInteracoes": 3, "xpGanho": 20 }
+          "acertos": 2, "totalDeInteracoes": 3, "xpGanho": 20, "degrau": { "ordem": 1, "nome": "Pedir" } }
       ]
     }
   ]
@@ -131,7 +137,8 @@ Exemplo de resposta de `/api/temas/cafe/proxima-historia` (resumida):
 {
   "id": 1,
   "titulo": "O primeiro café na Maple Street",
-  "tema": { "codigo": "cafe", "nome": "Café" },
+  "tema": { "codigo": "cafe", "nome": "Café", "totalDeDegraus": 3 },
+  "degrau": { "ordem": 1, "nome": "Pedir" },
   "personagens": [
     { "codigo": "lia", "nome": "Lia", "protagonista": true },
     { "codigo": "marcus", "nome": "Marcus", "protagonista": false }

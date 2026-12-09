@@ -2,13 +2,19 @@ namespace Idioma.Aplicacao.Geracao;
 
 public sealed record ParticipanteDoPedido(string Codigo, string Nome, string Personalidade, string JeitoDeFalar, bool Protagonista);
 
-/// Tudo o que a IA recebe para escrever uma história (spec §7.1).
-/// `ErrosDaTentativaAnterior` vem vazio na 1ª tentativa e, nas seguintes, traz o motivo da reprovação.
+/// O degrau para o qual a história é escrita: `Ordem` de `Total` ("Step 2 of 3"), o nome, a meta de linguagem
+/// e o limite de palavras por frase (o mesmo que o validador usa).
+public sealed record DegrauDoPedido(int Ordem, int Total, string Nome, string MetaDeLinguagem, int MaximoDePalavrasPorFrase);
+
+/// Tudo o que a IA recebe para escrever uma história (spec §7.1; degraus na spec 2026-12-07 §2.6).
+/// `Situacoes` e `VocabularioAlvo` são os do degrau. `ErrosDaTentativaAnterior` vem vazio na 1ª tentativa e,
+/// nas seguintes, traz o motivo da reprovação.
 public sealed record PedidoDeGeracao(
     string Nivel,
     string RegrasDoNivel,
     string Tema,
     string Cenario,
+    DegrauDoPedido Degrau,
     IReadOnlyList<string> Situacoes,
     IReadOnlyList<string> VocabularioAlvo,
     IReadOnlyList<ParticipanteDoPedido> Participantes,

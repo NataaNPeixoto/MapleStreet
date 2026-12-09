@@ -3,37 +3,52 @@ using Idioma.Infraestrutura.Dados.HistoriasBase;
 
 namespace Idioma.Testes.Infraestrutura;
 
-/// As histórias-base escritas à mão: fallback permanente de cada tema e exemplo de qualidade para a IA.
+/// As histórias-base escritas à mão: fallback permanente de cada degrau e exemplo de qualidade para a IA.
 public class HistoriasBaseTestes
 {
-    /// Código do tema, JSON da história-base e participantes reais do tema (seed de `TemasPersonagens`).
-    public static TheoryData<string, string, string[]> Historias => new()
+    private static readonly string[] Cafe = ["lia", "marcus"];
+    private static readonly string[] Restaurante = ["lia", "oliver", "garcom"];
+    private static readonly string[] Saude = ["lia", "priya", "farmaceutico"];
+    private static readonly string[] Trabalho = ["lia", "colega", "chefe"];
+
+    /// Tema e degrau (só para a mensagem), JSON, participantes reais do tema (seed de `TemasPersonagens`)
+    /// e o limite de palavras por frase do degrau (seed de `Degraus`: 10, 12 e 14).
+    public static TheoryData<string, string, string[], int> Historias => new()
     {
-        { "cafe", HistoriaBaseDoCafe.Json, ["lia", "marcus"] },
-        { "restaurante", HistoriaBaseDoRestaurante.Json, ["lia", "oliver", "garcom"] },
-        { "saude", HistoriaBaseDaSaude.Json, ["lia", "priya", "farmaceutico"] },
-        { "trabalho", HistoriaBaseDoTrabalho.Json, ["lia", "colega", "chefe"] },
+        { "cafe 1", HistoriaBaseDoCafe.Json, Cafe, 10 },
+        { "cafe 2", HistoriaBaseDoCafeEscolher.Json, Cafe, 12 },
+        { "cafe 3", HistoriaBaseDoCafeResolver.Json, Cafe, 14 },
+        { "restaurante 1", HistoriaBaseDoRestaurante.Json, Restaurante, 10 },
+        { "restaurante 2", HistoriaBaseDoRestauranteOpinar.Json, Restaurante, 12 },
+        { "restaurante 3", HistoriaBaseDoRestauranteReclamar.Json, Restaurante, 14 },
+        { "saude 1", HistoriaBaseDaSaude.Json, Saude, 10 },
+        { "saude 2", HistoriaBaseDaSaudePosologia.Json, Saude, 12 },
+        { "saude 3", HistoriaBaseDaSaudeRemarcar.Json, Saude, 14 },
+        { "trabalho 1", HistoriaBaseDoTrabalho.Json, Trabalho, 10 },
+        { "trabalho 2", HistoriaBaseDoTrabalhoPedirAjuda.Json, Trabalho, 12 },
+        { "trabalho 3", HistoriaBaseDoTrabalhoReunioes.Json, Trabalho, 14 },
     };
 
     [Theory]
     [MemberData(nameof(Historias))]
-    public void Passa_no_validador_com_os_participantes_do_tema(string tema, string json, string[] participantes)
+    public void Passa_no_validador_com_os_participantes_do_tema_e_o_limite_do_degrau(string degrau, string json, string[] participantes, int limite)
     {
         var conteudo = SerializacaoDaHistoria.Ler(json);
 
-        var erros = ValidadorDeHistoria.Validar(conteudo, new ContextoDaValidacao(participantes, "lia", []));
+        var erros = ValidadorDeHistoria.Validar(conteudo, new ContextoDaValidacao(participantes, "lia", [], limite));
 
-        Assert.True(erros.Count == 0, $"{tema}: {string.Join(" | ", erros)}");
+        Assert.True(erros.Count == 0, $"{degrau}: {string.Join(" | ", erros)}");
     }
 
     [Theory]
     [MemberData(nameof(Historias))]
-    public void Todos_os_participantes_falam_e_o_vocabulario_cobre_os_termos_das_interacoes(string tema, string json, string[] participantes)
+    public void Todos_os_participantes_falam_e_o_vocabulario_cobre_os_termos_das_interacoes(string degrau, string json, string[] participantes, int limite)
     {
+        _ = limite;
         var conteudo = SerializacaoDaHistoria.Ler(json);
 
         var falantes = conteudo.Passos.OfType<PassoDeFala>().Select(f => f.Falante).ToHashSet();
-        Assert.True(participantes.All(falantes.Contains), $"{tema}: nem todos os participantes falam.");
+        Assert.True(participantes.All(falantes.Contains), $"{degrau}: nem todos os participantes falam.");
 
         var termos = conteudo.Passos.Select(p => p switch
         {
@@ -49,13 +64,27 @@ public class HistoriasBaseTestes
 
     [Theory]
     [MemberData(nameof(Historias))]
-    public void Volta_igual_depois_de_escrita_e_lida_de_novo(string tema, string json, string[] participantes)
+    public void Volta_igual_depois_de_escrita_e_lida_de_novo(string degrau, string json, string[] participantes, int limite)
     {
-        _ = participantes;
+        _ = (participantes, limite);
         var conteudo = SerializacaoDaHistoria.Ler(json);
 
         var relida = SerializacaoDaHistoria.Ler(SerializacaoDaHistoria.Escrever(conteudo));
 
-        Assert.True(SerializacaoDaHistoria.Escrever(relida) == SerializacaoDaHistoria.Escrever(conteudo), $"{tema}: ida e volta mudou o conteúdo.");
+        Assert.True(SerializacaoDaHistoria.Escrever(relida) == SerializacaoDaHistoria.Escrever(conteudo), $"{degrau}: ida e volta mudou o conteúdo.");
+    }
+
+    [Fact]
+    public void Os_titulos_das_historias_base_sao_distintos()
+    {
+        string[] titulos =
+        [
+            HistoriaBaseDoCafe.Titulo, HistoriaBaseDoCafeEscolher.Titulo, HistoriaBaseDoCafeResolver.Titulo,
+            HistoriaBaseDoRestaurante.Titulo, HistoriaBaseDoRestauranteOpinar.Titulo, HistoriaBaseDoRestauranteReclamar.Titulo,
+            HistoriaBaseDaSaude.Titulo, HistoriaBaseDaSaudePosologia.Titulo, HistoriaBaseDaSaudeRemarcar.Titulo,
+            HistoriaBaseDoTrabalho.Titulo, HistoriaBaseDoTrabalhoPedirAjuda.Titulo, HistoriaBaseDoTrabalhoReunioes.Titulo,
+        ];
+
+        Assert.Equal(titulos.Length, titulos.Distinct().Count());
     }
 }

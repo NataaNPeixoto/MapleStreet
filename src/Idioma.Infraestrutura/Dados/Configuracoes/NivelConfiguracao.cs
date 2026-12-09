@@ -22,8 +22,8 @@ public sealed class NivelConfiguracao : IEntityTypeConfiguration<Nivel>
             Nome = "Básico",
             Ordem = 2,
             Regras = "Tempos verbais: presente simples e contínuo, passado simples, going to, can/could, would like.\n"
-                   + "Frases com no máximo 12 palavras.\n"
-                   + "Vocabulário do cotidiano, mais o vocabulário-alvo do tema."
+                   + "Frases curtas: o limite de palavras por frase é o do degrau (10, 12 e 14 nos degraus 1, 2 e 3).\n"
+                   + "Vocabulário do cotidiano, mais o vocabulário-alvo do degrau."
         },
         // Ainda sem temas: aparece na tela inicial como "em breve" (o conteúdo do B1 vem depois do MVP).
         // Ordem 3 porque o A2 já ocupa a 2 (a 1 fica para um futuro A1).

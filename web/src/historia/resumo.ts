@@ -1,7 +1,8 @@
-import type { Historia, Passo, TermoDoVocabulario } from '../api/tipos';
+import type { Historia, Passo, ResultadoDaTentativa, TermoDoVocabulario } from '../api/tipos';
 import { escaparHtml } from '../util/html';
 import { ICONES } from '../util/icones';
 import { montarMarca } from '../visual/marca';
+import { doTema } from './aviso';
 import { ehInteracao } from './motor';
 
 /**
@@ -108,6 +109,36 @@ export function textoDoResumo(acertos: number, total: number, nomeDeQuemAtende: 
   return `${comeco} O que escapou volta nas próximas histórias — ${quem} não se importa de repetir.`;
 }
 
+/** O que a tentativa fez avançar no lugar (do resultado do servidor). */
+export type AvancoNoLugar = Pick<ResultadoDaTentativa, 'degrauConcluido' | 'proximoDegrau' | 'lugarConcluido'>;
+
+/**
+ * O destaque do resumo quando a tentativa conclui um degrau: "Degrau concluído! Próximo: Escolher"; quando conclui
+ * o lugar inteiro, "Lugar concluído!". Nulo quando nada mudou (ou sem o resultado do servidor).
+ */
+export function textoDoAvanco(avanco: AvancoNoLugar | undefined, nomeDoLugar: string): { titulo: string; texto: string } | null {
+  if (!avanco) return null;
+  if (avanco.lugarConcluido) {
+    return { titulo: 'Lugar concluído!', texto: `Todos os degraus ${nomeDoLugar} estão feitos. Dá pra voltar e rever quando quiser.` };
+  }
+  if (!avanco.degrauConcluido) return null;
+  return {
+    titulo: 'Degrau concluído!',
+    texto: avanco.proximoDegrau ? `Próximo: ${avanco.proximoDegrau.nome}` : `${avanco.degrauConcluido.nome} ficou pra trás.`,
+  };
+}
+
+function montarAvanco(avanco: AvancoNoLugar | undefined, historia: Historia): string {
+  const destaque = textoDoAvanco(avanco, doTema(historia.tema));
+  if (!destaque) return '';
+  const feito = avanco?.degrauConcluido ? `<span class="resumo-avanco-feito">${ICONES.check}${escaparHtml(avanco.degrauConcluido.nome)}</span>` : '';
+  return `
+        <div class="resumo-avanco${avanco?.lugarConcluido ? ' resumo-avanco-lugar' : ''}" role="status">
+          <span class="resumo-avanco-brilho" aria-hidden="true">${ICONES.brilho}</span>
+          <div><strong>${escaparHtml(destaque.titulo)}</strong>${feito}<span class="resumo-avanco-texto">${escaparHtml(destaque.texto)}</span></div>
+        </div>`;
+}
+
 export interface DadosDoResumo {
   historia: Historia;
   acertos: number;
@@ -119,6 +150,8 @@ export interface DadosDoResumo {
   xpTotal?: number | null;
   /** "9h05": hora em que a conta fechou. */
   hora: string;
+  /** Degrau ou lugar concluído nesta tentativa; ausente quando o registro falhou. */
+  avanco?: AvancoNoLugar;
 }
 
 const GRAO = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="12" rx="7.5" ry="10.5" transform="rotate(28 12 12)" fill="#C9803F"/><path d="M9 4.5c4 4-1 10 4.5 15" fill="none" stroke="#2A1F17" stroke-width="2" stroke-linecap="round" transform="rotate(28 12 12)"/></svg>';
@@ -166,6 +199,7 @@ export function montarResumo(dados: DadosDoResumo, aoTentarDeNovo?: () => void):
       <div class="resumo-cabeca">
         <h1 id="resumo-titulo" tabindex="-1">${escaparHtml(cupom.titulo[0])} <em>${escaparHtml(cupom.titulo[1])}</em></h1>
         <p class="resumo-texto">${escaparHtml(textoDoResumo(acertos, total, quemAtende?.nome ?? null))}</p>
+        ${montarAvanco(dados.avanco, historia)}
       </div>
       <div class="resumo-dupla" aria-hidden="true">
         ${protagonista ? `<svg data-personagem="${escaparHtml(protagonista.codigo)}" viewBox="0 40 360 470" preserveAspectRatio="xMidYMax meet"></svg>` : ''}

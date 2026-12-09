@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
 import type { Fala, Historia, Passo } from '../api/tipos';
-import { contarFalas, cupomDaLoja, graosDoCartao, itensDoCupom, montarResumo, palavrasParaLevar, textoDoResumo, type DadosDoResumo } from './resumo';
+import { contarFalas, cupomDaLoja, graosDoCartao, itensDoCupom, montarResumo, palavrasParaLevar, textoDoAvanco, textoDoResumo, type DadosDoResumo } from './resumo';
 
 const fala: Fala = { falante: 'marcus', emocao: 'feliz', trechos: [{ en: 'Hi!', pt: 'Oi!' }] };
 const passos: Passo[] = [
@@ -14,7 +14,7 @@ const passos: Passo[] = [
 
 function historia(codigo = 'cafe', nome = 'Café'): Historia {
   return {
-    id: 42, titulo: 'The first coffee', tema: { codigo, nome },
+    id: 42, titulo: 'The first coffee', tema: { codigo, nome, totalDeDegraus: 3 }, degrau: { ordem: 1, nome: 'Pedir' },
     personagens: [{ codigo: 'lia', nome: 'Lia', protagonista: true }, { codigo: 'marcus', nome: 'Marcus', protagonista: false }],
     conteudo: {
       titulo: 'The first coffee', tituloPt: 'O primeiro café', situacao: '', passos,
@@ -26,6 +26,49 @@ function historia(codigo = 'cafe', nome = 'Café'): Historia {
 
 const dados = (extra: Partial<DadosDoResumo> = {}): DadosDoResumo => ({
   historia: historia(), acertos: 2, total: 3, termosErrados: ['how much'], xpGanho: 40, xpTotal: 140, hora: '9h05', ...extra,
+});
+
+describe('destaque de degrau e lugar concluídos', () => {
+  const nada = { degrauConcluido: null, proximoDegrau: null, lugarConcluido: false };
+  const pedir = { ordem: 1, nome: 'Pedir' };
+  const escolher = { ordem: 2, nome: 'Escolher' };
+
+  it('degrau concluído com um próximo: "Degrau concluído! Próximo: Escolher"', () => {
+    expect(textoDoAvanco({ ...nada, degrauConcluido: pedir, proximoDegrau: escolher }, 'do Café'))
+      .toEqual({ titulo: 'Degrau concluído!', texto: 'Próximo: Escolher' });
+  });
+
+  it('o último degrau conclui o lugar: "Lugar concluído!"', () => {
+    const avanco = { degrauConcluido: { ordem: 3, nome: 'Resolver' }, proximoDegrau: null, lugarConcluido: true };
+    expect(textoDoAvanco(avanco, 'do Café')?.titulo).toBe('Lugar concluído!');
+    expect(textoDoAvanco(avanco, 'do Café')?.texto).toContain('Todos os degraus do Café');
+  });
+
+  it('sem avanço (ou sem o resultado do servidor), nenhum destaque', () => {
+    expect(textoDoAvanco(nada, 'do Café')).toBeNull();
+    expect(textoDoAvanco(undefined, 'do Café')).toBeNull();
+    expect(montarResumo(dados()).querySelector('.resumo-avanco')).toBeNull();
+    expect(montarResumo(dados({ avanco: nada })).querySelector('.resumo-avanco')).toBeNull();
+  });
+
+  it('o resumo mostra o destaque no alto, anunciado, com o degrau feito e o próximo', () => {
+    const resumo = montarResumo(dados({ avanco: { ...nada, degrauConcluido: pedir, proximoDegrau: escolher } }));
+    const destaque = resumo.querySelector<HTMLElement>('.resumo-cabeca .resumo-avanco')!;
+    expect(destaque.getAttribute('role')).toBe('status');
+    expect(destaque.classList.contains('resumo-avanco-lugar')).toBe(false);
+    expect(destaque.querySelector('strong')!.textContent).toBe('Degrau concluído!');
+    expect(destaque.querySelector('.resumo-avanco-feito')!.textContent).toBe('Pedir');
+    expect(destaque.querySelector('.resumo-avanco-texto')!.textContent).toBe('Próximo: Escolher');
+  });
+
+  it('o lugar concluído ganha a plaquinha verde, e o nome do degrau é escapado', () => {
+    const resumo = montarResumo(dados({ avanco: { degrauConcluido: { ordem: 3, nome: '<b>R</b>' }, proximoDegrau: null, lugarConcluido: true } }));
+    const destaque = resumo.querySelector<HTMLElement>('.resumo-avanco')!;
+    expect(destaque.classList.contains('resumo-avanco-lugar')).toBe(true);
+    expect(destaque.querySelector('strong')!.textContent).toBe('Lugar concluído!');
+    expect(destaque.querySelector('b')).toBeNull();
+    expect(destaque.textContent).toContain('<b>R</b>');
+  });
 });
 
 describe('cupom da loja', () => {

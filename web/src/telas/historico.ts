@@ -47,7 +47,7 @@ function montarJogada(jogada: JogadaDoTema): string {
   return `
           <li class="passeio" style="--cor-loja:${lojaDoTema(jogada.codigoDoTema).cor}">
             <div class="mini" aria-hidden="true">${miniaturaDoTema(jogada.codigoDoTema)}</div>
-            <div class="info"><b>${escaparHtml(jogada.titulo)}</b><span>${escaparHtml(jogada.nomeDoTema)} · ${horaDaJogada(new Date(jogada.concluidaEm))}</span></div>
+            <div class="info"><b>${escaparHtml(jogada.titulo)}</b><span>${escaparHtml(jogada.nomeDoTema)} · ${horaDaJogada(new Date(jogada.concluidaEm))}</span><small class="degrau-da-jogada"><span class="degrau-numero">Degrau ${jogada.degrau.ordem}<span class="sr-only">: </span></span>${escaparHtml(jogada.degrau.nome)}</small></div>
             <div class="linha2">
               ${montarAcertos(jogada)}
               <span class="nota">${acerto}%</span>

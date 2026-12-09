@@ -15,14 +15,14 @@ public static class MontadorDoPrompt
     public static string InstrucaoDoGerador(PedidoDeGeracao pedido)
     {
         var protagonista = pedido.Participantes.Single(p => p.Protagonista);
-        const int maximo = ValidadorDeHistoria.MaximoDePalavrasPorFrasePadrao;
+        var maximo = pedido.Degrau.MaximoDePalavrasPorFrase;
         return $$"""
             You write short interactive stories for a Brazilian adult learning English at level {{pedido.Nivel}} (CEFR).
             The learner plays as {{protagonista.Nome}} (code "{{protagonista.Codigo}}"). Return ONLY one JSON object that follows the response schema.
 
             LEVEL {{pedido.Nivel}} RULES
             {{pedido.RegrasDoNivel}}
-            - Every English sentence has at most {{maximo}} words (aim for 4 to 10). Split longer ideas into two sentences.
+            - Every English sentence has at most {{maximo}} words (aim for 4 to {{maximo - 2}}). Split longer ideas into two sentences.
             - Natural, everyday American English (American spelling), the way a native speaker really talks. No slang that an {{pedido.Nivel}} learner would not understand.
             - Sound like a real American speaker: use common contractions ("it's", "I'm", "don't", "that's", "let's") instead of the spelled-out forms, and everyday service idioms where they fit the situation (e.g. "For here or to go?", "Here you go.", "Sounds good."). Avoid stiff, textbook-sounding lines.
 
@@ -64,6 +64,9 @@ public static class MontadorDoPrompt
         var texto = new StringBuilder();
         texto.AppendLine($"Theme: {pedido.Tema}");
         texto.AppendLine($"Setting: {pedido.Cenario}");
+        texto.AppendLine($"Step {pedido.Degrau.Ordem} of {pedido.Degrau.Total}: {pedido.Degrau.Nome}");
+        texto.AppendLine($"Language goal for this step (build the story around it): {pedido.Degrau.MetaDeLinguagem}");
+        texto.AppendLine($"Maximum words per English sentence in this step: {pedido.Degrau.MaximoDePalavrasPorFrase}");
         texto.AppendLine();
         texto.AppendLine("Participants (use these codes in \"falante\"):");
         foreach (var participante in pedido.Participantes)
@@ -110,7 +113,7 @@ public static class MontadorDoPrompt
     {
         var participantes = string.Join("; ", pedido.Participantes.Select(p => $"\"{p.Codigo}\" = {p.Nome}{(p.Protagonista ? " (protagonist)" : "")}"));
         return $"""
-            Level: {pedido.Nivel}
+            Level: {pedido.Nivel} (step {pedido.Degrau.Ordem} of {pedido.Degrau.Total}: {pedido.Degrau.Nome}; language goal: {pedido.Degrau.MetaDeLinguagem})
             Participants: {participantes}
 
             Story:

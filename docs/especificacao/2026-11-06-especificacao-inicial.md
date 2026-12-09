@@ -4,6 +4,8 @@
 **Situação:** em revisão
 **Origem:** brainstorm de 2026-11-05/06 (decisões, protótipos e conceitos visuais)
 
+> **Atualização (2026-12-07):** a progressão dentro de cada lugar (3 degraus com metas de linguagem crescentes), os lugares novos do A2 e os próximos níveis estão em [2026-12-07-progressao-e-niveis.md](2026-12-07-progressao-e-niveis.md); onde houver conflito, vale aquele documento. A partir da entrega 15, o tema deixa de ter situações, vocabulário e metas de conclusão próprios: eles ficam nos degraus (ver [ADR 017](../decisoes/017-degraus-dentro-dos-lugares.md)).
+
 ---
 
 ## 1. Visão geral

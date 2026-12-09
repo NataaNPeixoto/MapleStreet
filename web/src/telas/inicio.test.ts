@@ -1,31 +1,46 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Inicio } from '../api/tipos';
+import type { DegrauDoTema, Inicio } from '../api/tipos';
 import css from './inicio.css?raw';
 import {
-  descreverProgresso, juntarNomes, ligarTelaInicial, montarCartaoDaLoja, montarSaudacao, montarTelaInicial, temaInicial, textoDoRelogio,
+  descreverDegrau, descreverProgresso, juntarNomes, montarDegraus, ligarTelaInicial, montarCartaoDaLoja, montarSaudacao, montarTelaInicial, temaInicial, textoDoRelogio,
 } from './inicio';
 import { RelogioDaRua } from '../visual/hora';
 
 const lia = { codigo: 'lia', nome: 'Lia' };
 const marcus = { codigo: 'marcus', nome: 'Marcus' };
 
+/** Os três degraus de um lugar com o degrau `atual` (nulo: todos concluídos); `extra[i]` ajusta o degrau i + 1. */
+const degraus = (atual: number | null, extra: Partial<DegrauDoTema>[] = []): DegrauDoTema[] =>
+  ['Pedir', 'Escolher', 'Resolver'].map((nome, i) => ({
+    ordem: i + 1, nome, historiasConcluidas: 0, minimoDeHistorias: 2, acertoMedio: null, acertoMinimo: 0.8,
+    concluido: atual === null || i + 1 < atual, atual: i + 1 === atual, bloqueado: atual !== null && i + 1 > atual, ...extra[i],
+  }));
+
 const tema = (codigo: string, extra: Partial<Inicio['temas'][number]> = {}): Inicio['temas'][number] => ({
-  codigo, nome: codigo, descricao: `Descrição ${codigo}`, minimoDeHistorias: 3, acertoMinimo: 0.8,
-  historiasConcluidas: 0, acertoMedio: null, concluido: false, temHistoria: true, personagens: [lia], preparandoHistoria: false, ...extra,
+  codigo, nome: codigo, descricao: `Descrição ${codigo}`, concluido: false, temHistoria: true, personagens: [lia], preparandoHistoria: false,
+  degraus: degraus(1), degrauAtual: 1, ...extra,
 });
+
+const feito = { historiasConcluidas: 2, acertoMedio: 0.9 };
 
 const exemplo: Inicio = {
   usuario: { nome: 'Natan' },
   nivel: { codigo: 'A2', nome: 'Básico', temasConcluidos: 1, totalDeTemas: 4 },
   xpTotal: 120,
   palavrasParaReforcar: 3,
-  continuar: { codigoDoTema: 'cafe', nomeDoTema: 'Café', tituloDaHistoria: 'O primeiro café', personagens: [lia, marcus], preparandoHistoria: false },
+  continuar: {
+    codigoDoTema: 'cafe', nomeDoTema: 'Café', tituloDaHistoria: 'O primeiro café', personagens: [lia, marcus], preparandoHistoria: false,
+    degrau: { ordem: 2, nome: 'Escolher' },
+  },
   temas: [
-    tema('cafe', { nome: 'Café', historiasConcluidas: 2, acertoMedio: 0.85, personagens: [lia, marcus] }),
+    tema('cafe', { nome: 'Café', personagens: [lia, marcus], degrauAtual: 2, degraus: degraus(2, [feito, { historiasConcluidas: 1, acertoMedio: 0.85 }]) }),
     tema('restaurante', { nome: 'Restaurante', temHistoria: false }),
     tema('saude', { nome: 'Saúde e farmácia' }),
-    tema('trabalho', { nome: 'Trabalho', historiasConcluidas: 3, acertoMedio: 0.92, concluido: true }),
+    tema('trabalho', {
+      nome: 'Trabalho', concluido: true, degrauAtual: null,
+      degraus: degraus(null, [{ ...feito, acertoMedio: 0.92 }, { ...feito, acertoMedio: 0.9 }, { ...feito, acertoMedio: 0.94 }]),
+    }),
   ],
   proximoNivel: { codigo: 'B1', nome: 'Intermediário', liberado: false },
 };
@@ -38,8 +53,8 @@ const cartao = () => document.querySelector<HTMLElement>('[data-cartao-loja]')!;
 const loja = (codigo: string) => document.querySelector<HTMLElement>(`.predio[data-lugar="${codigo}"]`)!;
 
 describe('descreverProgresso e juntarNomes', () => {
-  it('cobre os quatro estados do tema', () => {
-    expect(descreverProgresso(exemplo.temas[0])).toBe('2/3 · 85% de acerto');
+  it('cobre os quatro estados do tema (o progresso é o do degrau atual; o concluído, a média dos degraus)', () => {
+    expect(descreverProgresso(exemplo.temas[0])).toBe('1/2 · 85% de acerto');
     expect(descreverProgresso(exemplo.temas[1])).toBe('Em breve');
     expect(descreverProgresso(exemplo.temas[2])).toBe('Nenhuma ainda');
     expect(descreverProgresso(exemplo.temas[3])).toBe('Concluído · 92%');
@@ -75,7 +90,9 @@ describe('montarTelaInicial', () => {
   it('as lojas são botões com o progresso no nome acessível; as casas não', () => {
     montar();
     expect(loja('cafe').tagName).toBe('BUTTON');
-    expect(loja('cafe').getAttribute('aria-label')).toBe('Café: 2/3 · 85% de acerto. Mostrar no balcão');
+    expect(loja('cafe').getAttribute('aria-label')).toBe('Café, Degrau 2 de 3 · Escolher: 1/2 · 85% de acerto. Mostrar no balcão');
+    expect(loja('cafe').querySelector('.tabuleta')!.textContent).toBe('Café · degrau 2/3');
+    expect(loja('trabalho').getAttribute('aria-label')).toBe('Trabalho, Os 3 degraus concluídos: Concluído · 92%. Mostrar no balcão');
     expect(loja('restaurante').getAttribute('aria-label')).toContain('Em breve');
     expect(document.querySelector('.predio-casa')!.tagName).toBe('DIV');
     expect(document.querySelector('.predio-obra')!.getAttribute('aria-label')).toContain('Obra do B1');
@@ -88,8 +105,13 @@ describe('montarTelaInicial', () => {
     expect(c.querySelector('h2')!.textContent).toBe('O primeiro café');
     expect(c.querySelector('a.botao')!.getAttribute('href')).toBe('/historia.html?tema=cafe');
     expect(c.querySelector('a.botao')!.textContent).toContain('Entrar no café');
-    expect(c.querySelector('[role="progressbar"]')!.getAttribute('aria-valuenow')).toBe('67');
-    expect(c.querySelectorAll('.trilho-progresso i.cheio')).toHaveLength(2);
+    const trilho = c.querySelector('.trilho-progresso')!;
+    expect(trilho.getAttribute('aria-label')).toBe('Progresso no degrau Escolher');
+    expect(trilho.getAttribute('aria-valuenow')).toBe('50');
+    expect(trilho.querySelectorAll('i')).toHaveLength(2);
+    expect(trilho.querySelectorAll('i.cheio')).toHaveLength(1);
+    expect(c.querySelector('.progresso-texto')!.textContent).toBe('1/2 · 85% de acerto');
+    expect(c.querySelector('.subida-titulo')!.textContent).toBe('Degrau 2 de 3 · Escolher');
     expect(c.textContent).toContain('Lia e Marcus');
     expect(c.querySelector('[data-avatar="marcus"]')).not.toBeNull();
   });
@@ -132,7 +154,9 @@ describe('montarTelaInicial', () => {
     expect(nivel.textContent).toContain('1 de 4 lugares concluídos.');
     expect(nivel.querySelector('[role="progressbar"]')!.getAttribute('aria-valuenow')).toBe('25');
     expect(nivel.querySelectorAll('.lugares-nivel span')).toHaveLength(4);
-    expect(nivel.innerHTML).toContain('--fracao:67%');
+    // Café: degrau 1 inteiro + metade do 2 = 1,5 de 3 degraus.
+    expect(nivel.innerHTML).toContain('--fracao:50%');
+    expect(nivel.innerHTML).toContain('--fracao:100%');
     expect(nivel.textContent).toContain('120 XP');
     expect(nivel.textContent).toContain('3 palavras para reforçar');
   });
@@ -176,6 +200,67 @@ describe('montarTelaInicial', () => {
     expect(html).toContain('&quot;&gt;&lt;em data-x&gt;');
     expect(html).not.toContain('<u>');
     expect(html).toContain('&lt;b&gt;X&lt;/b&gt;');
+  });
+});
+
+describe('degraus no balcão', () => {
+  const marcadores = (html: string) => {
+    document.body.innerHTML = html;
+    return [...document.querySelectorAll<HTMLElement>('.degraus > li')];
+  };
+
+  it('três marcadores: concluído (✓), atual (número, aria-current) e bloqueado (cadeado), com o estado em texto', () => {
+    const [primeiro, segundo, terceiro] = marcadores(montarDegraus(exemplo.temas[0]));
+    expect(document.querySelector('.degraus')!.getAttribute('aria-label')).toBe('Degraus do Café');
+    expect(primeiro.className).toBe('degrau degrau-concluido');
+    expect(primeiro.textContent).toBe('Degrau 1: Pedir, feito');
+    expect(primeiro.querySelector('.degrau-marca svg')).not.toBeNull();
+    expect(segundo.className).toBe('degrau degrau-atual');
+    expect(segundo.getAttribute('aria-current')).toBe('step');
+    expect(segundo.textContent).toBe('2Degrau 2: Escolher, agora');
+    expect(segundo.querySelector('.degrau-marca')!.getAttribute('aria-hidden')).toBe('true');
+    expect(terceiro.className).toBe('degrau degrau-bloqueado');
+    expect(terceiro.textContent).toBe('Degrau 3: Resolver, fechado');
+    expect(terceiro.querySelector('.degrau-marca svg')).not.toBeNull();
+    expect(document.querySelectorAll('[aria-current]')).toHaveLength(1);
+  });
+
+  it('com o lugar concluído, os três ficam feitos e o título diz isso', () => {
+    const concluido = exemplo.temas[3];
+    expect(marcadores(montarDegraus(concluido)).map(li => li.className)).toEqual(Array(3).fill('degrau degrau-concluido'));
+    expect(document.querySelector('[aria-current]')).toBeNull();
+    expect(descreverDegrau(concluido)).toBe('Os 3 degraus concluídos');
+    expect(montarCartaoDaLoja(concluido, exemplo, 'tarde')).toContain('Os 3 degraus concluídos');
+  });
+
+  it('o selo "Concluído" só com os três degraus: dois feitos ainda não bastam', () => {
+    const quase = tema('cafe', { nome: 'Café', degrauAtual: 3, degraus: degraus(3, [feito, feito, { historiasConcluidas: 1, acertoMedio: 1 }]) });
+    const html = montarCartaoDaLoja(quase, { ...exemplo, continuar: null }, 'manha');
+    expect(html).not.toContain('selo-concluido');
+    expect(html).toContain('Degrau 3 de 3 · Resolver');
+    expect(descreverProgresso(quase)).toBe('1/2 · 100% de acerto');
+  });
+
+  it('um degrau recém-aberto ganha o selo "Degrau novo"; um lugar nunca jogado, "Nova"', () => {
+    const aberto = tema('cafe', { nome: 'Café', degrauAtual: 2, degraus: degraus(2, [feito]) });
+    expect(montarCartaoDaLoja(aberto, exemplo, 'manha')).toContain('<span class="selo selo-nova">Degrau novo</span>');
+    expect(descreverProgresso(aberto)).toBe('Nenhuma ainda');
+    expect(montarCartaoDaLoja(exemplo.temas[2], exemplo, 'manha')).toContain('<span class="selo selo-nova">Nova</span>');
+  });
+
+  it('um lugar em breve não mostra degraus', () => {
+    expect(montarCartaoDaLoja(exemplo.temas[1], exemplo, 'manha')).not.toContain('class="degraus"');
+  });
+
+  it('escapa o nome do degrau', () => {
+    const html = montarCartaoDaLoja(tema('cafe', { degraus: degraus(1, [{ nome: '<i>x</i>' }]) }), exemplo, 'manha');
+    expect(html).not.toContain('<i>x</i>');
+    expect(html).toContain('&lt;i&gt;x&lt;/i&gt;');
+  });
+
+  it('a escadinha tem as cores da noite', () => {
+    expect(css).toMatch(/\.degrau-estado \{/);
+    expect(css).toMatch(/html\[data-hora="noite"\] \.degrau-atual \{/);
   });
 });
 

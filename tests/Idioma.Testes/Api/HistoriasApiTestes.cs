@@ -18,6 +18,8 @@ public class HistoriasApiTestes(FabricaDaApi fabrica)
         var historia = json.RootElement;
         Assert.Equal("O primeiro café na Maple Street", historia.GetProperty("titulo").GetString());
         Assert.Equal("cafe", historia.GetProperty("tema").GetProperty("codigo").GetString());
+        Assert.Equal(3, historia.GetProperty("tema").GetProperty("totalDeDegraus").GetInt32());
+        Assert.Equal((1, "Pedir"), (historia.GetProperty("degrau").GetProperty("ordem").GetInt32(), historia.GetProperty("degrau").GetProperty("nome").GetString()));
         Assert.Equal(
             new[] { "lia", "marcus" },
             historia.GetProperty("personagens").EnumerateArray().Select(p => p.GetProperty("codigo").GetString()!));

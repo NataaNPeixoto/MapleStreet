@@ -1,10 +1,11 @@
-import type { Inicio, ProximoNivel, TemaResumo } from '../api/tipos';
+import type { DegrauDoTema, Inicio, ProximoNivel, TemaResumo } from '../api/tipos';
 import { CenaDaRua, montarCena, type RotuloDoLugar } from '../rua/cena';
 import { comporRua, type LugarNaRua, type Rua } from '../rua/composicao';
 import { lojaDoTema } from '../rua/lojas';
 import { moradoresDaRua, VidaDosMoradores } from '../rua/moradores';
 import { montarDefinicoesDaRua } from '../rua/predios';
 import { escaparHtml } from '../util/html';
+import { rotuloDoDegrau } from '../util/degraus';
 import { ICONES } from '../util/icones';
 import { ligarControles, montarControles } from '../visual/controles';
 import { formatarRelogio, HORAS, type Hora, type ModoDaHora, type RelogioDaRua } from '../visual/hora';
@@ -15,11 +16,35 @@ import type { Personagem } from '../personagens/personagem';
 
 const porcentagem = (valor: number) => `${Math.round(valor * 100)}%`;
 
+/** O degrau atual do lugar (o primeiro não concluído); nulo com o lugar concluído. */
+export function degrauAtual(tema: TemaResumo): DegrauDoTema | null {
+  if (tema.concluido) return null;
+  return tema.degraus.find(degrau => degrau.atual) ?? tema.degraus.find(degrau => degrau.ordem === tema.degrauAtual) ?? null;
+}
+
+/** A média de acerto do lugar: a média das médias dos degraus jogados (nula sem nenhuma). */
+function acertoDoLugar(tema: TemaResumo): number | null {
+  const medias = tema.degraus.map(degrau => degrau.acertoMedio).filter((media): media is number => media !== null);
+  return medias.length ? medias.reduce((soma, media) => soma + media, 0) / medias.length : null;
+}
+
+/** O progresso do degrau atual ("1/2 · 85% de acerto"), ou o estado do lugar (em breve, concluído). */
 export function descreverProgresso(tema: TemaResumo): string {
   if (!tema.temHistoria) return 'Em breve';
-  if (tema.concluido) return `Concluído · ${porcentagem(tema.acertoMedio ?? 1)}`;
-  if (tema.historiasConcluidas === 0) return 'Nenhuma ainda';
-  return `${tema.historiasConcluidas}/${tema.minimoDeHistorias} · ${porcentagem(tema.acertoMedio ?? 0)} de acerto`;
+  const atual = degrauAtual(tema);
+  if (!atual) {
+    const acerto = acertoDoLugar(tema);
+    return acerto === null ? 'Concluído' : `Concluído · ${porcentagem(acerto)}`;
+  }
+  if (atual.historiasConcluidas === 0) return 'Nenhuma ainda';
+  return `${atual.historiasConcluidas}/${atual.minimoDeHistorias} · ${porcentagem(atual.acertoMedio ?? 0)} de acerto`;
+}
+
+/** "Degrau 2 de 3 · Escolher" (o degrau atual) ou, com o lugar concluído, "Os 3 degraus concluídos". */
+export function descreverDegrau(tema: TemaResumo): string {
+  const atual = degrauAtual(tema);
+  if (atual) return rotuloDoDegrau(atual, tema.degraus.length);
+  return tema.degraus.length === 1 ? 'O degrau concluído' : `Os ${tema.degraus.length} degraus concluídos`;
 }
 
 /** "Lia", "Lia e Marcus", "Lia, Maya e Mrs. Carter". */
@@ -28,9 +53,20 @@ export function juntarNomes(nomes: string[]): string {
   return `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}`;
 }
 
-/** Quanto do tema já foi feito (0 a 1): histórias concluídas sobre o mínimo, ou 1 quando concluído. */
+/** Quanto do degrau já foi feito (0 a 1): histórias concluídas sobre o mínimo, ou 1 quando concluído. */
+function fracaoDoDegrau(degrau: DegrauDoTema): number {
+  return degrau.concluido ? 1 : Math.min(1, degrau.historiasConcluidas / Math.max(1, degrau.minimoDeHistorias));
+}
+
+/**
+ * Quanto do lugar já foi feito (0 a 1): cada degrau vale o mesmo. Só chega a 1 com o lugar concluído (um degrau
+ * com o mínimo de histórias mas sem o acerto mínimo ainda não conta como inteiro).
+ */
 export function fracaoDoTema(tema: TemaResumo): number {
-  return tema.concluido ? 1 : Math.min(1, tema.historiasConcluidas / Math.max(1, tema.minimoDeHistorias));
+  if (tema.concluido) return 1;
+  if (tema.degraus.length === 0) return 0;
+  const soma = tema.degraus.reduce((total, degrau) => total + fracaoDoDegrau(degrau), 0);
+  return Math.min(0.99, soma / tema.degraus.length);
 }
 
 /** Aviso discreto de que a reserva está preparando a próxima história do tema (pontos animados). */
@@ -67,16 +103,54 @@ export function textoDoRelogio(modo: ModoDaHora, hora: Hora, agora: Date): strin
 
 // ---------------------------------------------------------------- cartões do balcão
 
+/** "Concluído" só com o lugar inteiro; "Nova" num lugar ainda não jogado; "Degrau novo" quando um degrau acaba de abrir. */
 function montarSelo(tema: TemaResumo): string {
   if (tema.concluido) return `<span class="selo selo-concluido">${ICONES.check}Concluído</span>`;
-  if (tema.temHistoria && tema.historiasConcluidas === 0) return '<span class="selo selo-nova">Nova</span>';
+  if (!tema.temHistoria) return '';
+  if (tema.degraus.every(degrau => degrau.historiasConcluidas === 0)) return '<span class="selo selo-nova">Nova</span>';
+  const atual = degrauAtual(tema);
+  if (atual && atual.ordem > 1 && atual.historiasConcluidas === 0) return '<span class="selo selo-nova">Degrau novo</span>';
   return '';
 }
 
+/** O estado de cada degrau, em texto (os marcadores não dependem só da cor). */
+const ESTADO_DO_DEGRAU = { concluido: 'feito', atual: 'agora', bloqueado: 'fechado' } as const;
+
+function estadoDoDegrau(degrau: DegrauDoTema): keyof typeof ESTADO_DO_DEGRAU {
+  if (degrau.concluido) return 'concluido';
+  return degrau.atual ? 'atual' : 'bloqueado';
+}
+
+/** "do Café", "da Saúde e farmácia". */
+function doLugar(tema: TemaResumo): string {
+  return `${tema.codigo === 'saude' ? 'da' : 'do'} ${tema.nome}`;
+}
+
+/**
+ * A escadinha do lugar: um degrau por etapa, subindo da esquerda para a direita. Cada um traz o estado em texto
+ * ("feito", "agora", "fechado") além do ícone (✓, o número, o cadeado) e da cor; o atual tem `aria-current="step"`.
+ */
+export function montarDegraus(tema: TemaResumo): string {
+  if (tema.degraus.length === 0) return '';
+  const degraus = tema.degraus.map(degrau => {
+    const estado = estadoDoDegrau(degrau);
+    const marca = estado === 'concluido' ? ICONES.check : estado === 'bloqueado' ? ICONES.cadeado : `<b>${degrau.ordem}</b>`;
+    return `<li class="degrau degrau-${estado}"${estado === 'atual' ? ' aria-current="step"' : ''}>`
+      + `<span class="degrau-marca" aria-hidden="true">${marca}</span>`
+      + `<span class="degrau-nome"><span class="sr-only">Degrau ${degrau.ordem}: </span>${escaparHtml(degrau.nome)}</span>`
+      + `<span class="degrau-estado"><span class="sr-only">, </span>${ESTADO_DO_DEGRAU[estado]}</span></li>`;
+  }).join('');
+  return `<ol class="degraus" aria-label="Degraus ${escaparHtml(doLugar(tema))}">${degraus}</ol>`;
+}
+
+/** O trilho do degrau atual: um gomo por história do mínimo; todo cheio com o lugar concluído. */
 function montarTrilho(tema: TemaResumo): string {
-  const total = Math.max(1, tema.minimoDeHistorias);
-  const feitas = tema.concluido ? total : Math.min(total, tema.historiasConcluidas);
-  return `<div class="trilho-progresso" role="progressbar" aria-label="Progresso em ${escaparHtml(tema.nome)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(fracaoDoTema(tema) * 100)}">${Array.from({ length: total }, (_, i) => `<i${i < feitas ? ' class="cheio"' : ''}></i>`).join('')}</div>`;
+  const atual = degrauAtual(tema);
+  const total = Math.max(1, atual?.minimoDeHistorias ?? tema.degraus.at(-1)?.minimoDeHistorias ?? 1);
+  const feitas = atual ? Math.min(total, atual.historiasConcluidas) : total;
+  const valor = atual ? Math.round(fracaoDoDegrau(atual) * 100) : 100;
+  const rotulo = atual ? `Progresso no degrau ${atual.nome}` : `Progresso ${doLugar(tema)}`;
+  return `<div class="trilho-progresso" role="progressbar" aria-label="${escaparHtml(rotulo)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${valor}">${Array.from({ length: total }, (_, i) => `<i${i < feitas ? ' class="cheio"' : ''}></i>`).join('')}</div>`;
 }
 
 function textoDoBotao(tema: TemaResumo): string {
@@ -98,6 +172,10 @@ export function montarCartaoDaLoja(tema: TemaResumo, dados: Inicio, hora: Hora):
         <h2>${escaparHtml(titulo)}</h2>
         <p class="voz">${escaparHtml(voz)}</p>
         ${montarPreparando(tema.temHistoria && (sugerido?.preparandoHistoria || tema.preparandoHistoria))}
+        ${tema.temHistoria && tema.degraus.length ? `<div class="subida">
+          <p class="subida-titulo">${escaparHtml(descreverDegrau(tema))}</p>
+          ${montarDegraus(tema)}
+        </div>` : ''}
         <div class="linha-progresso">${montarTrilho(tema)}<span class="progresso-texto">${escaparHtml(descreverProgresso(tema))}</span></div>
         <div class="linha-acao">
           ${acao}
@@ -166,9 +244,11 @@ function rotularLugar(dados: Inicio): (lugar: LugarNaRua) => RotuloDoLugar | nul
     const tema = dados.temas.find(t => t.codigo === lugar.id);
     if (!tema) return null;
     const preparo = tema.temHistoria && tema.preparandoHistoria ? ', preparando uma história nova' : '';
-    const placar = tema.temHistoria ? `${Math.min(tema.historiasConcluidas, tema.minimoDeHistorias)}/${tema.minimoDeHistorias}` : 'em breve';
+    const atual = degrauAtual(tema);
+    const placar = !tema.temHistoria ? 'em breve' : atual ? `degrau ${atual.ordem}/${tema.degraus.length}` : 'concluído';
+    const degrau = tema.temHistoria && tema.degraus.length ? `, ${descreverDegrau(tema)}` : '';
     return {
-      rotulo: `${escaparHtml(tema.nome)}: ${escaparHtml(descreverProgresso(tema))}${preparo}. Mostrar no balcão`,
+      rotulo: `${escaparHtml(tema.nome)}${escaparHtml(degrau)}: ${escaparHtml(descreverProgresso(tema))}${preparo}. Mostrar no balcão`,
       tabuleta: `${escaparHtml(tema.nome)} · <b>${placar}</b>`,
     };
   };

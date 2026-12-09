@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Historia, Passo } from '../api/tipos';
+import type { Historia, Passo, ResultadoDaTentativa } from '../api/tipos';
 
 // Cada fala do narrador fica pendente até o teste mandar terminar: assim dá para verificar com áudio tocando.
 const falasPendentes: (() => void)[] = [];
@@ -28,12 +28,17 @@ const compreensao: Passo = { tipo: 'compreensao', termo: 'cafe', pergunta: 'Onde
 
 function historiaCom(...passos: Passo[]): Historia {
   return {
-    id: 1, titulo: 'T', tema: { codigo: 'cafe', nome: 'Café' },
+    id: 1, titulo: 'T', tema: { codigo: 'cafe', nome: 'Café', totalDeDegraus: 3 }, degrau: { ordem: 2, nome: 'Escolher' },
     personagens: [{ codigo: 'lia', nome: 'Lia', protagonista: true }, { codigo: 'marcus', nome: 'Marcus', protagonista: false }],
     conteudo: { titulo: 'T', tituloPt: 'T', situacao: '', passos: [...passos, compreensao], vocabulario: [] },
     jaJogada: false, novaEmPreparo: false,
   };
 }
+
+/** O resultado do servidor: sem avanço no lugar, a não ser que `extra` diga. */
+const resultado = (extra: Partial<ResultadoDaTentativa> = {}): ResultadoDaTentativa => ({
+  acertos: 1, totalDeInteracoes: 1, xpGanho: 30, termosErrados: [], degrauConcluido: null, proximoDegrau: null, lugarConcluido: false, ...extra,
+});
 
 let agora = 0;
 const botao = () => document.querySelector<HTMLButtonElement>('.botao-principal')!;
@@ -154,11 +159,29 @@ describe('TelaDaHistoria: aviso antes de rejogar', () => {
   });
 });
 
+describe('TelaDaHistoria: barra do topo', () => {
+  it('mostra o lugar e o degrau da história ("Degrau 2 de 3 · Escolher")', () => {
+    abrir(historiaCom());
+    const lugar = document.querySelector<HTMLElement>('.barra-superior .barra-lugar')!;
+    expect(lugar.textContent).toBe('Café · Degrau 2 de 3 · Escolher');
+    expect(lugar.querySelector('b')!.textContent).toBe('Café');
+    expect(document.querySelector('.barra-meio [role="progressbar"]')).not.toBeNull();
+  });
+
+  it('escapa o nome do lugar e do degrau', () => {
+    const historia = historiaCom();
+    abrir({ ...historia, tema: { ...historia.tema, nome: '<i>C</i>' }, degrau: { ordem: 1, nome: '<u>D</u>' } });
+    const lugar = document.querySelector<HTMLElement>('.barra-lugar')!;
+    expect(lugar.querySelector('i, u')).toBeNull();
+    expect(lugar.textContent).toBe('<i>C</i> · Degrau 1 de 3 · <u>D</u>');
+  });
+});
+
 describe('doTema', () => {
   it('usa "da" para a Saúde e "do" para os demais', async () => {
     const { doTema } = await import('./aviso');
-    expect(doTema({ codigo: 'cafe', nome: 'Café' })).toBe('do Café');
-    expect(doTema({ codigo: 'saude', nome: 'Saúde e farmácia' })).toBe('da Saúde e farmácia');
+    expect(doTema({ codigo: 'cafe', nome: 'Café', totalDeDegraus: 3 })).toBe('do Café');
+    expect(doTema({ codigo: 'saude', nome: 'Saúde e farmácia', totalDeDegraus: 3 })).toBe('da Saúde e farmácia');
   });
 });
 
@@ -223,7 +246,7 @@ describe('TelaDaHistoria: resumo', () => {
   }
 
   it('mostra os números do servidor e o cartão com o XP total, por cima da tela inerte', async () => {
-    vi.mocked(cliente.registrarTentativa).mockResolvedValue({ acertos: 1, totalDeInteracoes: 1, xpGanho: 30, termosErrados: [] });
+    vi.mocked(cliente.registrarTentativa).mockResolvedValue(resultado());
     vi.mocked(cliente.obterInicio).mockResolvedValue({ xpTotal: 230 } as Awaited<ReturnType<typeof cliente.obterInicio>>);
 
     await terminar();
@@ -237,8 +260,27 @@ describe('TelaDaHistoria: resumo', () => {
     expect(resumo.inert).toBe(false);
   });
 
+  it('sem avanço no lugar, o resumo não tem destaque de degrau', async () => {
+    vi.mocked(cliente.registrarTentativa).mockResolvedValue(resultado());
+    vi.mocked(cliente.obterInicio).mockResolvedValue({ xpTotal: 230 } as Awaited<ReturnType<typeof cliente.obterInicio>>);
+    await terminar();
+    expect(document.querySelector('.resumo-avanco')).toBeNull();
+  });
+
+  it('quando a tentativa conclui o degrau, o resumo destaca "Degrau concluído!" e o próximo', async () => {
+    vi.mocked(cliente.registrarTentativa).mockResolvedValue(resultado({
+      degrauConcluido: { ordem: 2, nome: 'Escolher' }, proximoDegrau: { ordem: 3, nome: 'Resolver' },
+    }));
+    vi.mocked(cliente.obterInicio).mockResolvedValue({ xpTotal: 230 } as Awaited<ReturnType<typeof cliente.obterInicio>>);
+    await terminar();
+    const destaque = document.querySelector<HTMLElement>('.resumo .resumo-avanco')!;
+    expect(destaque.getAttribute('role')).toBe('status');
+    expect(destaque.querySelector('strong')!.textContent).toBe('Degrau concluído!');
+    expect(destaque.textContent).toContain('Próximo: Resolver');
+  });
+
   it('sem a tela inicial, o cartão usa só o XP da história', async () => {
-    vi.mocked(cliente.registrarTentativa).mockResolvedValue({ acertos: 1, totalDeInteracoes: 1, xpGanho: 30, termosErrados: [] });
+    vi.mocked(cliente.registrarTentativa).mockResolvedValue(resultado());
     vi.mocked(cliente.obterInicio).mockRejectedValue(new Error('fora do ar'));
 
     await terminar();
@@ -249,7 +291,7 @@ describe('TelaDaHistoria: resumo', () => {
   it('se o registro falha, mostra o placar do motor e "Tentar de novo" troca o resumo sem duplicar', async () => {
     vi.mocked(cliente.registrarTentativa)
       .mockRejectedValueOnce(new Error('rede'))
-      .mockResolvedValueOnce({ acertos: 1, totalDeInteracoes: 1, xpGanho: 30, termosErrados: [] });
+      .mockResolvedValueOnce(resultado());
     vi.mocked(cliente.obterInicio).mockResolvedValue({ xpTotal: 30 } as Awaited<ReturnType<typeof cliente.obterInicio>>);
 
     await terminar();
@@ -267,7 +309,7 @@ describe('TelaDaHistoria: resumo', () => {
   });
 
   it('com o resumo aberto, o Enter não aciona o botão escondido atrás dele', async () => {
-    vi.mocked(cliente.registrarTentativa).mockResolvedValue({ acertos: 1, totalDeInteracoes: 1, xpGanho: 30, termosErrados: [] });
+    vi.mocked(cliente.registrarTentativa).mockResolvedValue(resultado());
     vi.mocked(cliente.obterInicio).mockResolvedValue({ xpTotal: 30 } as Awaited<ReturnType<typeof cliente.obterInicio>>);
     await terminar();
 

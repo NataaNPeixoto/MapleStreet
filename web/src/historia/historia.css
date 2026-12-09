@@ -25,7 +25,7 @@ body.pagina-historia { background: var(--pagina); }
   transition: background-color .8s;
 }
 
-/* ---------- barra do topo: sair, progresso, Devagar ---------- */
+/* ---------- barra do topo: sair, lugar e degrau sobre o progresso, Devagar ---------- */
 .barra-superior { grid-area: barra; display: flex; align-items: center; gap: 12px; padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px; }
 .botao-sair {
   width: 44px; height: 44px; flex: none; border-radius: 14px; border: 2px solid var(--linha); background: var(--cartao);
@@ -33,7 +33,14 @@ body.pagina-historia { background: var(--pagina); }
 }
 .botao-sair .icone { width: 20px; height: 20px; }
 .botao-sair:hover { border-color: var(--texto); }
-.progresso { flex: 1; height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--texto) 12%, transparent); overflow: hidden; }
+.barra-meio { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+/* "Café · Degrau 2 de 3 · Escolher": até duas linhas no celular estreito, sem crescer além da altura dos botões */
+.barra-lugar {
+  margin: 0; font-size: 12px; font-weight: 700; line-height: 1.2; color: var(--suave);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
+}
+.barra-lugar b { font-weight: 800; color: var(--texto); }
+.progresso { flex: none; height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--texto) 12%, transparent); overflow: hidden; }
 .progresso i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--mostarda); transition: width .45s var(--ease-cine); }
 .botao-devagar {
   flex: none; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border-radius: 999px;
@@ -324,6 +331,26 @@ html[data-hora="noite"] .rodape-errou .botao-principal { --b-sombra: #7A3020; }
 .resumo-cabeca h1 em { font-family: var(--f-placa); font-style: normal; color: var(--acento-forte); }
 html[data-hora="noite"] .resumo-cabeca h1 em, html[data-hora="entardecer"] .resumo-cabeca h1 em { color: var(--mostarda); }
 .resumo-texto { margin: 10px 0 0; font-size: 17px; line-height: 1.45; max-width: 38ch; color: var(--ceu-texto-suave); }
+/* o destaque de degrau (ou lugar) concluído: uma plaquinha mostarda pregada torta no céu, em qualquer hora */
+.resumo-avanco {
+  display: inline-flex; align-items: center; gap: 12px; margin-top: 16px; padding: 10px 16px 10px 12px; max-width: 100%;
+  border: 2px solid var(--tinta); border-radius: 16px; background: var(--mostarda); color: var(--tinta);
+  box-shadow: 4px 4px 0 var(--tinta); transform: rotate(-1.2deg); animation: avanco .7s var(--ease-mola) .5s backwards;
+}
+.resumo-avanco > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; }
+.resumo-avanco strong { font-family: var(--f-placa); font-weight: 400; font-size: 22px; line-height: 1.15; }
+.resumo-avanco-feito {
+  display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; background: var(--tinta); color: var(--mostarda);
+  font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+}
+.resumo-avanco-feito .icone { width: 11px; height: 11px; }
+.resumo-avanco-texto { flex-basis: 100%; font-size: 15px; font-weight: 700; line-height: 1.35; }
+.resumo-avanco-brilho { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--papel-claro); border: 2px solid var(--tinta); }
+.resumo-avanco-brilho .icone { width: 22px; height: 22px; color: #C8432E; }
+.resumo-avanco-lugar { background: #8FD6A8; }
+.resumo-avanco-lugar .resumo-avanco-feito { color: #8FD6A8; }
+.resumo-avanco-lugar .resumo-avanco-brilho .icone { color: #1F7A4D; }
+@keyframes avanco { from { opacity: 0; transform: rotate(-8deg) scale(.6); } }
 .resumo-dupla { height: 190px; display: flex; justify-content: center; align-items: flex-end; }
 .resumo-dupla svg { height: 100%; width: auto; aspect-ratio: 360 / 470; overflow: visible; }
 .cupom {
@@ -417,6 +444,9 @@ html[data-hora="noite"] .resumo-cabeca h1 em, html[data-hora="entardecer"] .resu
     padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
   }
   .barra-superior { gap: 10px; padding: calc(5px + env(safe-area-inset-top, 0px)) 12px 5px; }
+  .barra-meio { flex-direction: row; align-items: center; gap: 12px; }
+  .barra-lugar { flex: 0 1 auto; max-width: 50%; -webkit-line-clamp: 1; }
+  .barra-meio .progresso { flex: 1; }
   .botao-sair { width: 36px; height: 36px; border-radius: 12px; }
   .botao-devagar { height: 34px; padding: 0 10px; font-size: 12px; }
   .palco { height: auto; margin: 0 0 10px 10px; border-radius: 22px; }
@@ -449,6 +479,8 @@ html[data-hora="noite"] .resumo-cabeca h1 em, html[data-hora="entardecer"] .resu
   .resumo-envelope { gap: 14px; padding-top: calc(12px + env(safe-area-inset-top, 0px)); }
   .resumo-cabeca h1 { font-size: 36px; }
   .resumo-texto { margin-top: 6px; font-size: 15px; max-width: 60ch; }
+  .resumo-avanco { margin-top: 10px; padding: 7px 14px 7px 10px; }
+  .resumo-avanco strong { font-size: 19px; }
   .resumo-dupla { display: none; }
   .cupom { grid-column: 2; grid-row: 3; }
   .levar { grid-column: 1; grid-row: 3; }
@@ -456,5 +488,5 @@ html[data-hora="noite"] .resumo-cabeca h1 em, html[data-hora="entardecer"] .resu
 
 @media (prefers-reduced-motion: reduce) {
   .historico { scroll-behavior: auto; }
-  .fala, .interacao, .aviso-rejogar-cartao, .cupom, .carimbo, .cupom .pago, .graos i.novo { animation: none; }
+  .fala, .interacao, .aviso-rejogar-cartao, .cupom, .carimbo, .cupom .pago, .graos i.novo, .resumo-avanco { animation: none; }
 }

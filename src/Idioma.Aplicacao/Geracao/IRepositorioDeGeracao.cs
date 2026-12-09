@@ -12,6 +12,6 @@ public interface IRepositorioDeGeracao
     /// A `situacao` das histórias geradas para o usuário no tema, da mais recente para a mais antiga.
     Task<IReadOnlyList<string>> SituacoesRecentes(int usuarioId, int temaId, int quantidade, CancellationToken cancelamento);
 
-    /// Deve carregar o nível, as participações e o personagem de cada participação.
+    /// Deve carregar o nível, os degraus, as participações e o personagem de cada participação.
     Task<Tema?> ObterTemaParaGeracao(string codigo, CancellationToken cancelamento);
 }

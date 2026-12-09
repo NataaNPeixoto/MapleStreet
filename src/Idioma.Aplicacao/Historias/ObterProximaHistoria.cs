@@ -1,12 +1,15 @@
+using Idioma.Aplicacao.Progresso;
 using Idioma.Aplicacao.Reserva;
 using Idioma.Aplicacao.Tentativas;
 
 namespace Idioma.Aplicacao.Historias;
 
-/// A próxima história do tema: a gerada para o usuário que ainda não foi jogada ou, se não houver, a história-base.
+/// A próxima história do tema, sempre do degrau em jogo (o atual ou, com o lugar concluído, o último):
+/// a gerada para o usuário nesse degrau que ainda não foi jogada ou, se não houver, a história-base do degrau.
 /// Diz também se o usuário já a jogou (`JaJogada`) e se a reserva está preparando uma nova (`NovaEmPreparo`).
 /// Já jogada e sem nada em preparo (ex. a reserva desistiu depois de reagendar), pede a reposição do tema.
 public sealed class ObterProximaHistoria(
+    ObterProgressoDoTema obterProgresso,
     IRepositorioDeHistorias repositorio,
     IRepositorioDeTentativas tentativas,
     IEstadoDaReserva estadoDaReserva,
@@ -14,8 +17,15 @@ public sealed class ObterProximaHistoria(
 {
     public async Task<HistoriaDto?> Executar(int usuarioId, string codigoDoTema, CancellationToken cancelamento = default)
     {
-        var historia = await repositorio.ObterGeradaPronta(usuarioId, codigoDoTema, cancelamento)
-                       ?? await repositorio.ObterBaseDoTema(codigoDoTema, cancelamento);
+        var progresso = await obterProgresso.Executar(usuarioId, codigoDoTema, cancelamento);
+        var degrau = progresso?.Progresso.EmJogo?.Degrau;
+        if (degrau is null)
+        {
+            return null;
+        }
+
+        var historia = await repositorio.ObterGeradaPronta(usuarioId, degrau.Id, cancelamento)
+                       ?? await repositorio.ObterBaseDoDegrau(degrau.Id, cancelamento);
         if (historia?.Tema is null)
         {
             return null;

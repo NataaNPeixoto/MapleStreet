@@ -1,5 +1,6 @@
 using Idioma.Aplicacao.Comum;
 using Idioma.Aplicacao.Historias;
+using Idioma.Aplicacao.Progresso;
 using Idioma.Aplicacao.Reserva;
 using Idioma.Dominio.Entidades;
 using Idioma.Dominio.Historias;
@@ -33,6 +34,9 @@ public sealed class RegistrarTentativa(
             .Where(item => VerificadorDeRespostas.EhInteracao(item.passo))
             .ToList();
         ValidarRespostas(nova.Respostas, interacoes);
+
+        // Lidas antes de gravar: a consulta não vê a tentativa nova, e o progresso "antes" é este.
+        var anteriores = await tentativas.ListarDoUsuario(usuarioId, cancelamento);
 
         var agora = relogio.GetUtcNow().UtcDateTime;
         var respostas = interacoes.Select(interacao =>
@@ -81,7 +85,45 @@ public sealed class RegistrarTentativa(
             filaDeReserva.Enfileirar(usuarioId, historia.Tema.Codigo);
         }
 
-        return new ResultadoDaTentativaDto(acertos, respostas.Count, tentativa.XpGanho, termosErrados);
+        var (degrauConcluido, proximoDegrau, lugarConcluido) = AvancoNoLugar(historia, anteriores, tentativa);
+        return new ResultadoDaTentativaDto(acertos, respostas.Count, tentativa.XpGanho, termosErrados, degrauConcluido, proximoDegrau, lugarConcluido);
+    }
+
+    /// Compara o progresso do lugar antes e depois desta tentativa. Exige a história com o degrau e o tema com os degraus.
+    private static (DegrauResumoDto? DegrauConcluido, DegrauResumoDto? ProximoDegrau, bool LugarConcluido) AvancoNoLugar(
+        Historia historia, IReadOnlyList<Tentativa> anteriores, Tentativa nova)
+    {
+        if (historia.Tema is null || historia.Degrau is null)
+        {
+            return (null, null, false);
+        }
+
+        var doTema = anteriores.Where(t => t.Historia?.TemaId == historia.TemaId).ToList();
+        // Uma cópia fora do EF, com a história, só para o cálculo (a nova não pode ganhar navegação: o EF a gravaria).
+        var copia = new Tentativa
+        {
+            Id = int.MaxValue,
+            HistoriaId = nova.HistoriaId,
+            Historia = historia,
+            ConcluidaEm = nova.ConcluidaEm,
+            Acertos = nova.Acertos,
+            TotalDeInteracoes = nova.TotalDeInteracoes,
+        };
+        var antes = RegrasDeProgresso.CalcularProgressoDoTema(historia.Tema.Degraus, doTema);
+        var depois = RegrasDeProgresso.CalcularProgressoDoTema(historia.Tema.Degraus, [.. doTema, copia]);
+
+        var concluidoAntes = antes.Degraus.FirstOrDefault(d => d.Degrau.Id == historia.DegrauId)?.Concluido;
+        var concluidoDepois = depois.Degraus.FirstOrDefault(d => d.Degrau.Id == historia.DegrauId)?.Concluido;
+        if (concluidoAntes is not false || concluidoDepois is not true)
+        {
+            return (null, null, false);
+        }
+
+        var seguinte = historia.Tema.Degraus.Where(d => d.Ordem > historia.Degrau.Ordem).MinBy(d => d.Ordem);
+        return (
+            DegrauResumoDto.De(historia.Degrau),
+            seguinte is null ? null : DegrauResumoDto.De(seguinte),
+            !antes.Concluido && depois.Concluido);
     }
 
     /// O JSON com fuso (`-03:00`) chega como hora local; sem fuso, assume-se que já está em UTC.

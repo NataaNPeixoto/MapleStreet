@@ -2,8 +2,26 @@ using Idioma.Dominio.Entidades;
 
 namespace Idioma.Dominio.Progresso;
 
-/// Progresso de um tema, calculado das tentativas (não há tabela de progresso).
-public sealed record ProgressoDoTema(int HistoriasConcluidas, decimal? AcertoMedio, bool Concluido);
+/// Progresso de um degrau, calculado das tentativas (não há tabela de progresso).
+/// `HistoriasConcluidas` e `AcertoMedio` são os de hoje (última tentativa de cada história);
+/// `Concluido` fica verdadeiro desde a primeira vez em que a regra foi atingida.
+public sealed record ProgressoDoDegrau(Degrau Degrau, int HistoriasConcluidas, decimal? AcertoMedio, bool Concluido);
+
+/// Progresso de um lugar: os degraus em ordem. `Atual` é o primeiro não concluído (nulo com o lugar concluído);
+/// `EmJogo` é o degrau que recebe histórias: o atual ou, com o lugar concluído, o último (para seguir praticando).
+public sealed record ProgressoDoTema(IReadOnlyList<ProgressoDoDegrau> Degraus)
+{
+    public ProgressoDoDegrau? Atual => Degraus.FirstOrDefault(degrau => !degrau.Concluido);
+
+    /// Um lugar sem degraus nunca está concluído (não há o que jogar).
+    public bool Concluido => Degraus.Count > 0 && Atual is null;
+
+    public ProgressoDoDegrau? EmJogo => Atual ?? Degraus.LastOrDefault();
+
+    /// Depois do atual e ainda não concluído.
+    public bool Bloqueado(ProgressoDoDegrau degrau)
+        => !degrau.Concluido && Atual is not null && degrau.Degrau.Ordem > Atual.Degrau.Ordem;
+}
 
 public static class RegrasDeProgresso
 {
@@ -13,18 +31,40 @@ public static class RegrasDeProgresso
     public static int CalcularXp(int acertos) => XpPorHistoria + XpPorAcerto * acertos;
 
     /// Histórias concluídas = histórias distintas jogadas; acerto médio = média da última tentativa de cada uma.
-    public static ProgressoDoTema CalcularProgressoDoTema(IEnumerable<Tentativa> tentativasDoTema, int minimoDeHistorias, decimal acertoMinimo)
+    /// O degrau conclui quando, depois de alguma tentativa (na ordem de `ConcluidaEm`), havia ao menos
+    /// `MinimoDeHistorias` histórias e a média (arredondada a 4 casas) era ≥ `AcertoMinimo`; rejogar mal depois
+    /// não desfaz a conclusão (não rebloqueia o degrau seguinte).
+    public static ProgressoDoDegrau CalcularProgressoDoDegrau(Degrau degrau, IEnumerable<Tentativa> tentativasDoDegrau)
     {
-        var ultimas = tentativasDoTema
-            .GroupBy(tentativa => tentativa.HistoriaId)
-            .Select(grupo => grupo.OrderByDescending(tentativa => tentativa.ConcluidaEm).First())
-            .ToList();
-        if (ultimas.Count == 0)
+        var ultimas = new Dictionary<int, Tentativa>();
+        var alcancou = false;
+        foreach (var tentativa in tentativasDoDegrau.OrderBy(t => t.ConcluidaEm).ThenBy(t => t.Id))
         {
-            return new ProgressoDoTema(0, null, false);
+            ultimas[tentativa.HistoriaId] = tentativa;
+            alcancou |= ultimas.Count >= degrau.MinimoDeHistorias && Media(ultimas.Values) >= degrau.AcertoMinimo;
         }
 
-        var acertoMedio = Math.Round(ultimas.Average(tentativa => tentativa.Acerto), 4);
-        return new ProgressoDoTema(ultimas.Count, acertoMedio, ultimas.Count >= minimoDeHistorias && acertoMedio >= acertoMinimo);
+        return ultimas.Count == 0
+            ? new ProgressoDoDegrau(degrau, 0, null, false)
+            : new ProgressoDoDegrau(degrau, ultimas.Count, Media(ultimas.Values), alcancou);
     }
+
+    /// Cada tentativa conta para o degrau da sua história (`Historia.DegrauId`, que precisa vir carregada).
+    public static ProgressoDoTema CalcularProgressoDoTema(IEnumerable<Degrau> degraus, IEnumerable<Tentativa> tentativasDoTema)
+    {
+        var porDegrau = tentativasDoTema.ToLookup(tentativa => tentativa.Historia?.DegrauId);
+        return new ProgressoDoTema(degraus
+            .OrderBy(degrau => degrau.Ordem)
+            .Select(degrau => CalcularProgressoDoDegrau(degrau, porDegrau[degrau.Id]))
+            .ToList());
+    }
+
+    /// O nível conclui quando todos os lugares dele estão concluídos (e há ao menos um).
+    public static bool NivelConcluido(IEnumerable<ProgressoDoTema> lugares)
+    {
+        var lista = lugares.ToList();
+        return lista.Count > 0 && lista.All(lugar => lugar.Concluido);
+    }
+
+    private static decimal Media(IEnumerable<Tentativa> tentativas) => Math.Round(tentativas.Average(t => t.Acerto), 4);
 }

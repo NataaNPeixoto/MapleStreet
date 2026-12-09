@@ -31,6 +31,37 @@ html[data-hora="noite"] .cartao-loja { border-color: #FFF0D6; }
 html[data-hora="noite"] .cartao-loja .faixa { color: #FFD27A; }
 .cartao-loja h2 { margin: 6px 0; font-size: clamp(23px, 4vw, 32px); line-height: 1.08; text-wrap: balance; overflow-wrap: anywhere; }
 .cartao-loja .voz { margin: 0 0 12px; color: var(--suave); font-size: 15.5px; line-height: 1.45; max-width: 52ch; }
+/* a escadinha do lugar: três degraus que sobem; o estado vai em texto ("feito", "agora", "fechado"), não só na cor */
+.subida { margin: 0 0 12px; }
+.subida-titulo { margin: 0 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--texto); }
+.degraus {
+  list-style: none; margin: 0; padding: 0; max-width: 430px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  gap: 6px; align-items: end; border-bottom: 3px solid var(--linha);
+}
+.degrau {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; min-height: 66px; padding: 7px 9px 8px;
+  border: 2px solid var(--linha); border-bottom: 0; border-radius: 12px 12px 0 0; background: var(--cartao);
+}
+.degrau:nth-child(2) { min-height: 78px; }
+.degrau:nth-child(n+3) { min-height: 90px; }
+.degrau-marca { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; font-size: 13px; }
+.degrau-marca .icone { width: 13px; height: 13px; }
+.degrau-marca b { font-family: var(--f-placa); font-weight: 400; line-height: 1; }
+.degrau-nome { font-size: 13.5px; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; }
+.degrau-estado { margin-top: auto; font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--suave); }
+.degrau-concluido { background: color-mix(in srgb, var(--ok) 9%, var(--cartao)); border-color: color-mix(in srgb, var(--ok) 40%, var(--linha)); }
+.degrau-concluido .degrau-marca { background: var(--ok); color: #FFFFFF; }
+.degrau-concluido .degrau-estado { color: var(--ok); }
+.degrau-atual { position: relative; z-index: 1; background: var(--cor-loja, var(--acento)); border-color: var(--tinta); color: #FFFFFF; box-shadow: 3px -1px 0 var(--tinta); }
+.degrau-atual .degrau-marca { background: #FFFFFF; color: var(--cor-loja, var(--acento)); }
+.degrau-atual .degrau-estado { color: #FFFFFF; }
+.degrau-bloqueado { border-style: dashed; background: transparent; color: var(--suave); }
+.degrau-bloqueado .degrau-marca { background: color-mix(in srgb, var(--texto) 9%, transparent); }
+html[data-hora="noite"] .degrau-concluido .degrau-marca { color: #0C2116; }
+html[data-hora="noite"] .degrau-atual { background: #FFD27A; border-color: #FFF0D6; color: #1E1406; box-shadow: 3px -1px 0 #8A5A0E; }
+html[data-hora="noite"] .degrau-atual .degrau-marca { background: #1E1406; color: #FFD27A; }
+html[data-hora="noite"] .degrau-atual .degrau-estado { color: #1E1406; }
+
 .linha-progresso { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 14px; }
 .trilho-progresso { display: flex; gap: 5px; flex: 1 1 140px; max-width: 280px; }
 .trilho-progresso i { flex: 1; height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--texto) 12%, transparent); }

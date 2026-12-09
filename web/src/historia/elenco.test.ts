@@ -48,4 +48,34 @@ describe('elencoDaHistoria', () => {
 
     expect(elencoDaHistoria(estranha)).toBe(estranha);
   });
+
+  it('uma história do Noah (entrega 20) fica como veio: ele é o protagonista', () => {
+    const doNoah = historia(
+      [{ codigo: 'noah', nome: 'Noah', protagonista: true }, { codigo: 'marcus', nome: 'Marcus', protagonista: false }],
+      [fala('noah'), fala('marcus')],
+    );
+    doNoah.protagonista = { codigo: 'noah', nome: 'Noah' };
+
+    expect(elencoDaHistoria(doNoah)).toBe(doNoah);
+  });
+
+  it('o protagonista da história (historia.protagonista) fica marcado e em primeiro, mesmo se o elenco não o marcar', () => {
+    const semMarca = historia(
+      [{ codigo: 'marcus', nome: 'Marcus', protagonista: false }, { codigo: 'noah', nome: 'Noah', protagonista: false }],
+      [fala('noah'), fala('marcus')],
+    );
+    semMarca.protagonista = { codigo: 'noah', nome: 'Noah' };
+
+    expect(elencoDaHistoria(semMarca).personagens).toEqual([
+      { codigo: 'noah', nome: 'Noah', protagonista: true },
+      { codigo: 'marcus', nome: 'Marcus', protagonista: false },
+    ]);
+  });
+
+  it('o protagonista da história que falta no elenco entra pela ficha do kit', () => {
+    const semEle = historia([{ codigo: 'marcus', nome: 'Marcus', protagonista: false }], [fala('noah'), fala('marcus')]);
+    semEle.protagonista = { codigo: 'noah', nome: 'Noah' };
+
+    expect(elencoDaHistoria(semEle).personagens.map(p => [p.codigo, p.protagonista])).toEqual([['noah', true], ['marcus', false]]);
+  });
 });

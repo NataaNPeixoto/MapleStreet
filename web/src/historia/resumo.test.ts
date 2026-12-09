@@ -187,6 +187,13 @@ describe('montarResumo', () => {
     const codigos = [...montarResumo(dados()).querySelectorAll<SVGElement>('.resumo-dupla svg[data-personagem]')].map(svg => svg.dataset.personagem);
     expect(codigos).toEqual(['lia', 'marcus']);
   });
+
+  it('numa história do Noah, a dupla é o Noah e quem atende (entrega 20)', () => {
+    const doNoah = { ...historia(), protagonista: { codigo: 'noah', nome: 'Noah' }, personagens: [{ codigo: 'noah', nome: 'Noah', protagonista: true }, { codigo: 'marcus', nome: 'Marcus', protagonista: false }] };
+    const resumo = montarResumo(dados({ historia: doNoah }));
+    expect([...resumo.querySelectorAll<SVGElement>('.resumo-dupla svg[data-personagem]')].map(svg => svg.dataset.personagem)).toEqual(['noah', 'marcus']);
+    expect(resumo.textContent).not.toContain('Lia');
+  });
 });
 
 describe('cupom das lojas da Maple Avenue (B1)', () => {

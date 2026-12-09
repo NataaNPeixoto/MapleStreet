@@ -225,6 +225,8 @@ describe('TelaDaHistoria: rodapé depois de verificar', () => {
 
   it('o palco diz o lugar e quem está nele', () => {
     expect(descreverCena(historiaCom())).toBe('Café, com Lia e Marcus');
+    expect(descreverCena({ ...historiaCom(), personagens: [{ codigo: 'noah', nome: 'Noah', protagonista: true }, { codigo: 'marcus', nome: 'Marcus', protagonista: false }] }))
+      .toBe('Café, com Noah e Marcus');
   });
 });
 

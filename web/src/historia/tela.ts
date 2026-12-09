@@ -439,7 +439,7 @@ export class TelaDaHistoria {
   }
 }
 
-/** "Café, com Lia e Marcus": o nome acessível do palco. */
+/** "Café, com Noah e Marcus": o nome acessível do palco (o protagonista da história em primeiro). */
 export function descreverCena(historia: Historia): string {
   const nomes = historia.personagens.map(personagem => personagem.nome);
   const juntos = nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}` : (nomes[0] ?? '');

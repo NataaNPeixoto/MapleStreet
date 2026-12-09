@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { montarFundos } from './cena';
 import { comporRua, estiloDoNivel, MARGEM, objetosDaFrente, ordemDaRua, VAO } from './composicao';
-import { falaDoMorador, moradoresDaRua } from './moradores';
+import { falaDoMorador, LARGURA_DO_MORADOR, moradoresDaRua } from './moradores';
 import { predioDoTema, predioObra, temPredioProprio } from './predios';
 
 const SEIS = ['cafe', 'restaurante', 'saude', 'trabalho', 'mercado', 'estacao'];
@@ -173,21 +173,12 @@ describe('Maple Avenue (B1)', () => {
     expect(tipos).not.toContain('banco');
   });
 
-  it('os figurantes novos ficam diante das próprias fachadas, com os vizinhos fixos e o Marcus passeando', () => {
-    const moradores = moradoresDaRua(avenida, {
-      hotel: ['lia', 'grace', 'recepcionista'], entrevista: ['lia', 'marcus', 'entrevistador'],
-      consulta: ['lia', 'priya', 'enfermeira'], apartamento: ['lia', 'oliver', 'proprietario'],
-    });
-    const codigos = moradores.map(m => m.codigo);
-    expect(codigos).toEqual(expect.arrayContaining(['recepcionista', 'entrevistador', 'enfermeira', 'proprietario', 'oliver', 'grace', 'marcus', 'theo']));
-    expect(new Set(codigos).size).toBe(codigos.length);
-    for (const [codigo, lugar] of [['recepcionista', 'hotel'], ['entrevistador', 'entrevista'], ['enfermeira', 'consulta'], ['proprietario', 'apartamento']]) {
-      const loja = avenida.lugares.find(l => l.id === lugar)!;
-      const morador = moradores.find(m => m.codigo === codigo)!;
-      expect(morador.x, codigo).toBeGreaterThanOrEqual(loja.x - 70);
-      expect(morador.x, codigo).toBeLessThan(loja.x + loja.w);
-      expect(falaDoMorador(codigo, 'manha')).not.toBe(falaDoMorador('alguem', 'manha'));
-    }
+  it('cada loja mostra só o próprio elenco, parado diante da fachada: ninguém de outro lugar nem vizinho do A2', () => {
+    const elenco = {
+      hotel: ['lia', 'hospede', 'recepcionista'], entrevista: ['lia', 'assistente', 'entrevistador'],
+      consulta: ['lia', 'medico', 'enfermeira'], apartamento: ['lia', 'inquilino', 'proprietario'],
+    };
+    conferirElencoNaFachada(avenida, elenco);
   });
 });
 
@@ -242,20 +233,31 @@ describe('Maple Heights (B2)', () => {
     for (const tipo of ['arvore', 'banco', 'arvoreVerde', 'banca']) expect(tipos).not.toContain(tipo);
   });
 
-  it('os figurantes ficam parados diante das próprias fachadas (a Mrs. Carter, vizinha, vai para a casa dela), com o Oliver, a Priya e o Theo', () => {
-    const moradores = moradoresDaRua(heights, {
-      jornal: ['lia', 'theo', 'editora'], assembleia: ['lia', 'presidente', 'chefe'],
-      escritorio: ['lia', 'oliver', 'gerente'], cineclube: ['lia', 'priya', 'programadora'],
-    });
-    const codigos = moradores.map(m => m.codigo);
-    expect(codigos).toEqual(expect.arrayContaining(['editora', 'presidente', 'gerente', 'programadora', 'chefe', 'oliver', 'priya', 'theo']));
-    expect(new Set(codigos).size).toBe(codigos.length);
-    for (const [codigo, lugar] of [['editora', 'jornal'], ['presidente', 'assembleia'], ['gerente', 'escritorio'], ['programadora', 'cineclube']]) {
-      const loja = heights.lugares.find(l => l.id === lugar)!;
-      const morador = moradores.find(m => m.codigo === codigo)!;
-      expect(morador.x, codigo).toBeGreaterThanOrEqual(loja.x - 70);
-      expect(morador.x, codigo).toBeLessThan(loja.x + loja.w);
-      expect(falaDoMorador(codigo, 'noite')).not.toBe(falaDoMorador('alguem', 'noite'));
-    }
+  it('cada fachada da Heights fica com o próprio elenco, parado, sem vizinhos de outro lugar', () => {
+    const elenco = {
+      jornal: ['lia', 'estagiario', 'editora'], assembleia: ['lia', 'moradora', 'presidente'],
+      escritorio: ['lia', 'socia', 'gerente'], cineclube: ['lia', 'cinefila', 'programadora'],
+    };
+    conferirElencoNaFachada(heights, elenco);
   });
 });
+
+/**
+ * Na Avenue e na Heights (ADR 020): na rua só aparecem os personagens dos lugares (sem a Lia), cada um diante da
+ * própria fachada (inteiro dentro dela), dois por loja, e cada um com o próprio cumprimento.
+ */
+function conferirElencoNaFachada(rua: ReturnType<typeof comporRua>, elenco: Record<string, string[]>): void {
+  const moradores = moradoresDaRua(rua, elenco);
+  expect([...moradores.map(m => m.codigo)].sort()).toEqual(Object.values(elenco).flat().filter(c => c !== 'lia').sort());
+  for (const [lugar, participantes] of Object.entries(elenco)) {
+    const loja = rua.lugares.find(l => l.id === lugar)!;
+    const daLoja = moradores.filter(m => participantes.includes(m.codigo));
+    expect(daLoja, lugar).toHaveLength(2);
+    for (const morador of daLoja) {
+      const centro = morador.x + LARGURA_DO_MORADOR / 2;
+      expect(centro, morador.codigo).toBeGreaterThan(loja.x);
+      expect(centro, morador.codigo).toBeLessThan(loja.x + loja.w);
+      expect(falaDoMorador(morador.codigo, 'manha')).not.toBe(falaDoMorador('alguem', 'manha'));
+    }
+  }
+}

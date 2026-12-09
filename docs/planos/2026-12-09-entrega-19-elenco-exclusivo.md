@@ -38,38 +38,38 @@
 ---
 
 ## Tarefa 1: plano e ADR 020
-- [ ] Este plano e `docs/decisoes/020-elenco-exclusivo-por-lugar.md`; commit.
+- [x] Este plano e `docs/decisoes/020-elenco-exclusivo-por-lugar.md`; commit.
 
 ## Tarefa 2: regra do elenco exclusivo (TDD)
-- [ ] Teste `ElencoDosTemasTestes` (lê o seed do modelo do EF, sem banco): a protagonista é a Lia em todos os temas; nenhum outro personagem participa de mais de um tema; todo personagem participa de algum tema. Falha antes do seed.
-- [ ] `HistoriasBaseTestes`: participantes do B1/B2 com os códigos novos + teste de que os participantes de cada tema batem com o seed.
+- [x] Teste `ElencoDosTemasTestes` (lê o seed do modelo do EF, sem banco): a protagonista é a Lia em todos os temas; nenhum outro personagem participa de mais de um tema; todo personagem participa de algum tema. Falha antes do seed.
+- [x] `HistoriasBaseTestes`: participantes do B1/B2 com os códigos novos + teste de que os participantes de cada tema batem com o seed.
 
 ## Tarefa 3: seed
-- [ ] `PersonagemConfiguracao`: Ids 21–28 (personalidade, jeito de falar, voz).
-- [ ] `TemaPersonagemConfiguracao`: troca das 8 participações.
-- [ ] `TemaConfiguracao`: cenários dos temas 7–14 com o elenco novo.
-- [ ] `DegrauConfiguracao`: "discutir prós e contras com o Leo" (29) e "responder às perguntas do médico" (26).
+- [x] `PersonagemConfiguracao`: Ids 21–28 (personalidade, jeito de falar, voz).
+- [x] `TemaPersonagemConfiguracao`: troca das 8 participações.
+- [x] `TemaConfiguracao`: cenários dos temas 7–14 com o elenco novo.
+- [x] `DegrauConfiguracao`: "discutir prós e contras com o Leo" (29) e "responder às perguntas do médico" (26).
 
 ## Tarefa 4: histórias-base 1201–1212 e 1301–1312
-- [ ] Trocar `falante`, nomes, narração, perguntas e dicas; ajustar o conteúdo ao papel novo (Walter viajante, Chloe ensaia a candidata, Dr. Bennett atende, Leo divide o apartamento, Sam estagiário, Mrs. Kim moradora antiga, Ava sócia, Zoe cinéfila). Inglês do nível, títulos em português, terceira pessoa. `HistoriasBaseTestes` verde.
+- [x] Trocar `falante`, nomes, narração, perguntas e dicas; ajustar o conteúdo ao papel novo (Walter viajante, Chloe ensaia a candidata, Dr. Bennett atende, Leo divide o apartamento, Sam estagiário, Mrs. Kim moradora antiga, Ava sócia, Zoe cinéfila). Inglês do nível, títulos em português, terceira pessoa. `HistoriasBaseTestes` verde.
 
 ## Tarefa 5: prompt, revisor e migration
-- [ ] Conferir que o elenco do prompt e do schema vem das participações do tema; ajustar o que estiver fixo com nomes antigos.
-- [ ] `dotnet ef migrations add ElencoExclusivo` (sem edição); `has-pending-model-changes` limpo; `dotnet test`.
+- [x] Conferir que o elenco do prompt e do schema vem das participações do tema; ajustar o que estiver fixo com nomes antigos.
+- [x] `dotnet ef migrations add ElencoExclusivo` (sem edição); `has-pending-model-changes` limpo; `dotnet test`.
 
 ## Tarefa 6: fichas do kit
-- [ ] 8 fichas novas no esqueleto de sempre, nome, pele e manga próprios (teste do kit); todas na vitrine.
+- [x] 8 fichas novas no esqueleto de sempre, nome, pele e manga próprios (teste do kit); todas na vitrine.
 
 ## Tarefa 7: rua e textos
-- [ ] `moradoresDaRua`: Avenue e Heights sem vizinhos fixos; cada loja com os próprios personagens, parados; cumprimentos dos 8.
-- [ ] Textos das lojas por hora e descrições que citavam Grace, Oliver, Priya, Marcus, Theo e Mrs. Carter fora do A2.
+- [x] `moradoresDaRua`: Avenue e Heights sem vizinhos fixos; cada loja com os próprios personagens, parados; cumprimentos dos 8.
+- [x] Textos das lojas por hora e descrições que citavam Grace, Oliver, Priya, Marcus, Theo e Mrs. Carter fora do A2.
 
 ## Tarefa 8: palco pelo elenco da história
-- [ ] `elencoDaHistoria` (front): convidados do kit para falantes fora do tema; participantes que não falam saem do palco. Testes no Vitest.
+- [x] `elencoDaHistoria` (front): convidados do kit para falantes fora do tema; participantes que não falam saem do palco. Testes no Vitest.
 
 ## Tarefa 9: documentação
-- [ ] `docs/camadas/personagens.md`, demais camadas afetadas, spec 2026-12-07 (tabelas de elenco do B1 e do B2, com nota), `docs/README.md`.
+- [x] `docs/camadas/personagens.md`, demais camadas afetadas, spec 2026-12-07 (tabelas de elenco do B1 e do B2, com nota), `docs/README.md`.
 
 ## Tarefa 10: verificação
-- [ ] `dotnet test -o "$TEMP/idioma-t19"`, `npm test --prefix web`, `npm run build --prefix web`.
-- [ ] Cópia do banco real (`IdiomaCopia19`, backup COPY_ONLY): API na porta 5197 com `--no-launch-profile`; migration aplicada sem perder dados; nenhuma história gerada dos temas 7–14 com falante fora do elenco; apagar a cópia e o `.bak`.
+- [x] `dotnet test -o "$TEMP/idioma-t19"`, `npm test --prefix web`, `npm run build --prefix web`.
+- [x] Cópia do banco real (`IdiomaCopia19`, backup COPY_ONLY): API na porta 5197 com `--no-launch-profile`; migration aplicada sem perder dados; nenhuma história gerada dos temas 7–14 com falante fora do elenco; apagar a cópia e o `.bak`.

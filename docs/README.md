@@ -6,6 +6,8 @@ App pessoal para praticar inglês com histórias interativas (modo *Stories*), g
 
 **Desde a entrega 16, o A2 tem 6 lugares** — aos 4 do MVP somam-se o **Mercado** (Grace e a caixa Rosa; degraus Encontrar, Quantidades, No caixa) e a **Estação** (Theo e o bilheteiro Frank; degraus Passagem, Direções, Atraso) —, com 18 degraus, uma história-base escrita à mão por degrau e 12 personagens no kit (6 fixos + 6 figurantes). O B1 só libera com os 6 lugares concluídos.
 
+**Desde a entrega 17 (backend), concluir o A2 leva ao B1 — a Maple Avenue** ([ADR 018](decisoes/018-niveis-e-recuo-da-ajuda.md)): `POST /api/nivel/avancar` sobe o aluno de nível; os lugares do A2 continuam abertos (`GET /api/inicio?nivel=A2`). O B1 tem 4 lugares — **Hotel** (Grace e a recepcionista Sofia), **Entrevista de emprego** (Marcus e Mr. Hayes), **Consulta médica** (Priya e a enfermeira Dana) e **Alugar apartamento** (Oliver e o proprietário Mr. Russo) —, 12 degraus (frases até 14/16/18 palavras) e 12 histórias-base. A ajuda diminui: perguntas em inglês, tradução escondida, escuta da frase inteira e histórias de 10 a 16 falas. O front da Maple Avenue vem numa próxima etapa.
+
 ## Como rodar
 
 Pré-requisitos e configuração: [guias/configurar-ambiente.md](guias/configurar-ambiente.md).

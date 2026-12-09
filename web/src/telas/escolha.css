@@ -87,7 +87,7 @@ html[data-hora="noite"] .escolha-opcao { box-shadow: 6px 6px 0 var(--mostarda), 
   .escolha-opcoes { gap: 10px; }
   .escolha-opcao { padding: 0 10px 12px; }
   .escolha-figura { margin-inline: -10px; }
-  .escolha-opcao .botao { font-size: 13.5px; gap: 6px; padding-inline: 8px; }
+  .escolha-opcao .botao { font-size: 13.5px; gap: 6px; padding-inline: 8px; white-space: normal; line-height: 1.15; text-align: center; }
   .escolha-opcao .botao .seta-circ { display: none; }
   .escolha-opcao p { font-size: 13px; }
 }

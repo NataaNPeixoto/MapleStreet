@@ -58,7 +58,7 @@ describe('montarEscolha', () => {
     document.body.innerHTML = montarEscolha({ protagonistas: [LIA, NOAH], atual: NOAH, modo: 'troca' });
 
     expect(botao('noah').getAttribute('aria-pressed')).toBe('true');
-    expect(botao('noah').textContent).toBe('Continuar com o Noah');
+    expect(botao('noah').textContent).toBe('Ficar com o Noah');
     expect(botao('lia').textContent).toBe('Trocar para a Lia');
     expect(document.querySelector('.escolha-opcao.atual .selo')!.textContent).toBe('Mora aqui');
     expect(document.querySelector('#escolha-texto')!.textContent).toContain('Hoje quem mora aqui é o Noah.');

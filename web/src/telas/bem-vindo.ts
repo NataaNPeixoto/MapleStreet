@@ -26,7 +26,7 @@ export const VIZINHOS: readonly { codigo: string; nome: string; frase: string }[
   { codigo: 'grace', nome: 'Grace', frase: 'conhece a rua desde 1970' },
   { codigo: 'theo', nome: 'Theo', frase: 'neto da Grace, pergunta tudo' },
   { codigo: 'priya', nome: 'Priya', frase: 'colega de estúdio, adora uma reunião' },
-  { codigo: 'garcom', nome: 'Ben', frase: 'garçom do bistrô, sempre guarda um canto' },
+  { codigo: 'garcom', nome: 'Ben', frase: 'garçom do bistrô, guarda um canto' },
 ];
 
 /** "Quem vai se mudar para a Maple Street?": a Lia e o Noah lado a lado; a escolha é feita ao criar a conta. */
@@ -42,7 +42,7 @@ function montarProtagonistas(): string {
                 <div class="protagonista-texto"><h3>${escaparHtml(p.nome)}</h3><p>${escaparHtml(apresentacaoDoProtagonista(p))}</p></div>
               </li>`).join('')}
             </ul>
-            <a class="botao" href="${CADASTRO}">Escolher na hora de criar a conta${SETA}</a>
+            <a class="botao" href="${CADASTRO}">Criar conta e escolher${SETA}</a>
           </section>`;
 }
 

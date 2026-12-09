@@ -31,7 +31,7 @@ export interface OpcoesDaEscolha {
 function textoDoBotao(protagonista: PersonagemResumo, { atual, modo }: OpcoesDaEscolha): string {
   const { oNome } = textosDoProtagonista(protagonista);
   if (modo === 'inicial') return `Mudar com ${oNome}`;
-  return protagonista.codigo === atual.codigo ? `Continuar com ${oNome}` : `Trocar para ${oNome}`;
+  return protagonista.codigo === atual.codigo ? `Ficar com ${oNome}` : `Trocar para ${oNome}`;
 }
 
 function montarOpcao(protagonista: PersonagemResumo, opcoes: OpcoesDaEscolha): string {

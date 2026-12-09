@@ -167,7 +167,10 @@ export function montarTelaDeEntrada(modo: Modo): string {
       <div class="entrar-envelope">
         <div class="entrar-lado" aria-hidden="true">
           <p class="entrar-frase" data-frase>${TEXTOS[modo].frase}</p>
-          <svg class="entrar-lia" data-personagem="lia" focusable="false"></svg>
+          <div class="entrar-dupla">
+            <svg class="entrar-personagem" data-personagem="lia" focusable="false"></svg>
+            <svg class="entrar-personagem" data-personagem="noah" focusable="false"></svg>
+          </div>
         </div>
         <article class="ficha">
           <div class="ficha-selo" aria-hidden="true"><span>MAPLE ST.</span><b>correio</b></div>

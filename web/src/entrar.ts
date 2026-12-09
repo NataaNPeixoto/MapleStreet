@@ -16,9 +16,10 @@ document.title = TITULOS[modo];
 raiz.innerHTML = montarTelaDeEntrada(modo);
 ligarControles(raiz, { relogio });
 
-// A Lia, de pé na calçada (só no desktop), olha para o formulário e acena.
-const [lia] = montarElencoAnimado(raiz, { olhar: { lia: [3, 0] } });
-lia?.acenarDepoisDe(700, 'direito');
+// A Lia e o Noah, de pé na calçada (só no desktop), olham para o formulário e acenam.
+const protagonistas = montarElencoAnimado(raiz, { olhar: { lia: [3, 0], noah: [3, 0] } });
+const acenar = (espera: number) => protagonistas.forEach((ator, indice) => ator.acenarDepoisDe(espera + indice * 450, 'direito'));
+acenar(700);
 
 ligarTelaDeEntrada(raiz, {
   criarConta,
@@ -29,7 +30,7 @@ ligarTelaDeEntrada(raiz, {
     const url = new URL(window.location.href);
     url.searchParams.set('modo', novo);
     history.replaceState(null, '', url);
-    lia?.acenarDepoisDe(150, 'direito');
+    acenar(150);
   },
 });
 

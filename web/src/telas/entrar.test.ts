@@ -301,12 +301,12 @@ describe('ligarTelaDeEntrada', () => {
 });
 
 describe('identidade Maple Street na tela de entrada', () => {
-  it('tem a marca, o seletor de hora e a Lia decorativa', () => {
+  it('tem a marca, o seletor de hora e os dois protagonistas decorativos (Lia e Noah)', () => {
     document.body.innerHTML = montarTelaDeEntrada('entrar');
     expect(document.querySelector('.marca')!.getAttribute('aria-label')).toContain('Maple Street');
     expect(document.querySelector('.botao-hora')).not.toBeNull();
     expect(document.querySelector('.entrar-lado')!.getAttribute('aria-hidden')).toBe('true');
-    expect(document.querySelector('svg[data-personagem="lia"]')).not.toBeNull();
+    expect([...document.querySelectorAll<SVGElement>('.entrar-lado svg[data-personagem]')].map(svg => svg.dataset.personagem)).toEqual(['lia', 'noah']);
     expect(document.querySelector('#painel-entrar .botao-enviar')!.textContent).toContain('Entrar na Maple Street');
   });
 });

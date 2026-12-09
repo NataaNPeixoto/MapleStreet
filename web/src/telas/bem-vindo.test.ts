@@ -41,6 +41,23 @@ describe('montarApresentacao', () => {
     expect(document.querySelector('.mini-balao')!.getAttribute('lang')).toBe('en');
   });
 
+  it('mostra os dois protagonistas lado a lado, com figura, nome e frase, e diz que a escolha é ao criar a conta', () => {
+    const secao = document.querySelector<HTMLElement>('.protagonistas')!;
+    expect(secao.getAttribute('aria-labelledby')).toBe('titulo-protagonistas');
+    expect(document.querySelector('#titulo-protagonistas')!.textContent).toContain('Quem vai se mudar');
+    const cartoes = [...secao.querySelectorAll<HTMLElement>('.protagonista')];
+    expect(cartoes.map(c => c.querySelector('svg[data-personagem]')!.getAttribute('data-personagem'))).toEqual(['lia', 'noah']);
+    expect(cartoes.map(c => c.querySelector('h3')!.textContent)).toEqual(['Lia', 'Noah']);
+    expect(cartoes[1].textContent).toContain('chaves da casa nova');
+    expect(secao.querySelector('a')!.getAttribute('href')).toBe(CADASTRO);
+  });
+
+  it('os protagonistas não entram na lista dos vizinhos', () => {
+    expect(VIZINHOS.map(v => v.codigo)).not.toContain('lia');
+    expect(VIZINHOS.map(v => v.codigo)).not.toContain('noah');
+    expect(VIZINHOS).toHaveLength(6);
+  });
+
   it('fala dos vizinhos na terceira pessoa (sem misturar "você" com um personagem)', () => {
     for (const v of VIZINHOS) expect(v.frase).not.toMatch(/você/i);
   });

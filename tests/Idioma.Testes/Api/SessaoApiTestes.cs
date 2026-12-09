@@ -3,6 +3,9 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Idioma.Aplicacao.Contas;
 using Idioma.Aplicacao.Inicio;
+using Idioma.Infraestrutura.Contas;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace Idioma.Testes.Api;
@@ -164,5 +167,31 @@ public class SessaoApiTestes(FabricaDaApi fabrica)
         var cookie = CookieDaSessao(resposta).ToLowerInvariant();
         Assert.Contains("httponly", cookie);
         Assert.DoesNotContain("expires=", cookie);
+    }
+
+    [Fact]
+    public async Task Cookie_que_nao_vale_mais_responde_401_e_nao_500()
+    {
+        // Cookie de outro banco, conta apagada ou senha trocada: o validador do carimbo de segurança derruba a sessão.
+        // Antes ele tentava encerrar os cookies de 2FA, que não estavam registrados, e a API respondia 500 em toda rota.
+        var (cliente, nome) = await fabrica.CriarClienteComNovaConta();
+        using (var escopo = fabrica.Services.CreateScope())
+        {
+            var contas = escopo.ServiceProvider.GetRequiredService<UserManager<ContaDeUsuario>>();
+            await contas.UpdateSecurityStampAsync((await contas.FindByNameAsync(nome))!);
+        }
+
+        HttpResponseMessage resposta;
+        fabrica.RelogioDoCarimbo.Adiantamento = TimeSpan.FromMinutes(31);
+        try
+        {
+            resposta = await cliente.GetAsync("/api/inicio");
+        }
+        finally
+        {
+            fabrica.RelogioDoCarimbo.Adiantamento = TimeSpan.Zero;
+        }
+
+        Assert.Equal(HttpStatusCode.Unauthorized, resposta.StatusCode);
     }
 }

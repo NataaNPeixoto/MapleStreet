@@ -7,6 +7,7 @@ using Idioma.Infraestrutura.Dados;
 using Microsoft.EntityFrameworkCore;
 using Idioma.Testes.Aplicacao;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
@@ -38,6 +39,9 @@ public sealed class FabricaDaApi : WebApplicationFactory<Program>
     /// Só anota os pedidos de reposição: nenhum teste de API dispara geração em segundo plano.
     public FilaDeReservaFalsa FilaDeReserva { get; } = new();
 
+    /// Relógio que o validador do carimbo de segurança usa; `Adiantar` faz a próxima requisição conferir o carimbo.
+    public RelogioAjustavel RelogioDoCarimbo { get; } = new();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testes");
@@ -60,6 +64,8 @@ public sealed class FabricaDaApi : WebApplicationFactory<Program>
             servicos.AddSingleton<IFilaDeReserva>(FilaDeReserva);
             servicos.RemoveAll<IEstadoDaReserva>();
             servicos.AddSingleton<IEstadoDaReserva>(FilaDeReserva);
+            // Relógio do validador do carimbo de segurança (confere a cada 30 min): adiantável para testar a sessão que deixou de valer.
+            servicos.Configure<SecurityStampValidatorOptions>(opcoes => opcoes.TimeProvider = RelogioDoCarimbo);
         });
     }
 
@@ -117,4 +123,12 @@ public sealed class FabricaDaApi : WebApplicationFactory<Program>
             Directory.Delete(PastaDosAudios, recursive: true);
         }
     }
+}
+
+/// A hora do sistema mais um adiantamento que o teste controla.
+public sealed class RelogioAjustavel : TimeProvider
+{
+    public TimeSpan Adiantamento { get; set; }
+
+    public override DateTimeOffset GetUtcNow() => System.GetUtcNow() + Adiantamento;
 }

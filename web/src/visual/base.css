@@ -167,6 +167,8 @@ html[data-hora="noite"] :focus-visible { outline-color: #FFFFFF; }
 .menu [role="radio"][aria-checked="true"] { background: color-mix(in srgb, var(--acento) 16%, transparent); font-weight: 800; }
 .menu .item-menu[aria-current="page"] { font-weight: 800; background: color-mix(in srgb, var(--texto) 7%, transparent); }
 .menu .item-menu .icone { width: 18px; height: 18px; }
+.menu .item-texto { display: grid; gap: 1px; }
+.menu .item-texto small { font-size: 12px; font-weight: 600; color: var(--suave); }
 .menu .sair { color: var(--erro); font-weight: 700; }
 .menu .sair:disabled { opacity: .7; cursor: progress; }
 .bolinha { width: 18px; height: 18px; border-radius: 50%; flex: none; border: 1.5px solid rgba(0, 0, 0, .15); }

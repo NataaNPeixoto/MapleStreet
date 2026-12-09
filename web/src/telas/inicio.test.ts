@@ -30,7 +30,8 @@ const semAjuda = { perguntasEmIngles: false, traducaoEscondida: false, devagarSo
 const feito = { historiasConcluidas: 2, acertoMedio: 0.9 };
 
 const exemplo: Inicio = {
-  usuario: { nome: 'Natan' },
+  usuario: { nome: 'Natan', protagonista: { codigo: 'lia', nome: 'Lia' }, escolheuProtagonista: true },
+  protagonistas: [{ codigo: 'lia', nome: 'Lia' }, { codigo: 'noah', nome: 'Noah' }],
   nivel: { codigo: 'A2', nome: 'Básico', temasConcluidos: 1, totalDeTemas: 4, bairro: 'Maple Street', atual: true, ajuda: semAjuda },
   nivelAtual: 'A2',
   niveis: [{ codigo: 'A2', nome: 'Básico', bairro: 'Maple Street', atual: true, concluido: false }],
@@ -207,6 +208,41 @@ describe('montarTelaInicial', () => {
     expect(html).toContain('&quot;&gt;&lt;em data-x&gt;');
     expect(html).not.toContain('<u>');
     expect(html).toContain('&lt;b&gt;X&lt;/b&gt;');
+  });
+});
+
+describe('protagonista da conta (entrega 20)', () => {
+  const noah = { codigo: 'noah', nome: 'Noah' };
+  const comNoah: Inicio = {
+    ...exemplo,
+    usuario: { ...exemplo.usuario, protagonista: noah },
+    continuar: { ...exemplo.continuar!, personagens: [noah, marcus] },
+    temas: exemplo.temas.map(t => ({ ...t, personagens: t.personagens.map(p => (p.codigo === 'lia' ? noah : p)) })),
+  };
+
+  it('o Noah fica diante da primeira casa, a Lia não aparece, e o café separou a xícara dele', () => {
+    montar(comNoah);
+    expect(document.querySelector('[data-morador="noah"]')).not.toBeNull();
+    expect(document.querySelector('[data-morador="lia"]')).toBeNull();
+    expect(cartao().querySelector('.voz')!.textContent).toBe('Cheirinho de café passado agora. O Marcus já separou a xícara do Noah.');
+    expect(cartao().querySelector('.elenco-mini')!.textContent).toContain('Noah e Marcus');
+    expect(document.body.textContent).not.toContain('Lia');
+  });
+
+  it('o menu da conta diz quem é o protagonista e "Trocar de protagonista" chama a troca', () => {
+    const raiz = montar(comNoah);
+    const aoTrocarProtagonista = vi.fn();
+    ligarTelaInicial(raiz, comNoah, { relogio: new RelogioDaRua(document.documentElement, 'manha'), aoSair: async () => {}, movimentoReduzido: true, aoTrocarProtagonista });
+    const trocar = document.querySelector<HTMLButtonElement>('[data-acao="trocar-protagonista"]')!;
+    expect(trocar.textContent).toContain('Hoje: Noah');
+    trocar.click();
+    expect(aoTrocarProtagonista).toHaveBeenCalledTimes(1);
+  });
+
+  it('numa resposta antiga, sem o protagonista, vale a Lia', () => {
+    montar({ ...exemplo, usuario: { nome: 'Natan' }, protagonistas: undefined });
+    expect(document.querySelector('[data-morador="lia"]')).not.toBeNull();
+    expect(cartao().querySelector('.voz')!.textContent).toContain('a xícara da Lia');
   });
 });
 

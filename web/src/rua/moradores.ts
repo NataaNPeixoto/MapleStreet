@@ -1,5 +1,6 @@
 import { montarElencoAnimado, type PersonagemDecorativo } from '../telas/elenco-animado';
 import { obterFicha } from '../personagens/fichas';
+import { ehProtagonista } from '../util/protagonista';
 import type { Hora, RelogioDaRua } from '../visual/hora';
 import type { EstiloDaRua, Rua } from './composicao';
 
@@ -34,13 +35,18 @@ const VIZINHOS: Readonly<Record<EstiloDaRua, { codigo: string; perto: string; fr
 /** Onde fica cada personagem do lugar diante da fachada (fração da largura), quando a loja mostra o elenco inteiro. */
 const FRACOES_DO_ELENCO = [0.24, 0.76];
 
+/** Onde fica o protagonista da conta: diante da primeira casa da rua, a casa nova dele (entrega 20). */
+const CASA_DO_PROTAGONISTA = { perto: 'casa-0', fracao: 0.5 };
+
 /**
- * Quem fica diante de cada loja. Na Maple Street (A2): o figurante do tema (o último personagem do tema que não é a
- * protagonista Lia, que existe no kit e, de preferência, não é vizinho fixo do bairro) diante da vitrine, e os vizinhos
- * fixos diante das casas. Na Maple Avenue e na Maple Heights: o elenco inteiro do lugar (sem a Lia) diante da própria
- * fachada, e mais ninguém. Ninguém aparece duas vezes, e ninguém anda: todos ficam parados no lugar.
+ * Quem fica diante de cada loja. Na Maple Street (A2): o figurante do tema (o último personagem do tema que não é
+ * protagonista, que existe no kit e, de preferência, não é vizinho fixo do bairro) diante da vitrine, e os vizinhos
+ * fixos diante das casas. Na Maple Avenue e na Maple Heights: o elenco inteiro do lugar (sem o protagonista) diante da
+ * própria fachada, e mais ninguém. Com `protagonista` (o código do protagonista da conta, na rua), ele fica diante da
+ * primeira casa, em qualquer bairro; o outro protagonista nunca aparece. Ninguém aparece duas vezes, e ninguém anda:
+ * todos ficam parados no lugar.
  */
-export function moradoresDaRua(rua: Rua, elencoDosTemas: Record<string, string[]>): MoradorNaRua[] {
+export function moradoresDaRua(rua: Rua, elencoDosTemas: Record<string, string[]>, protagonista?: string): MoradorNaRua[] {
   const usados = new Set<string>();
   const moradores: MoradorNaRua[] = [];
   const posicionar = (codigo: string, id: string, fracao: number) => {
@@ -53,7 +59,7 @@ export function moradoresDaRua(rua: Rua, elencoDosTemas: Record<string, string[]
   const vizinhos = VIZINHOS[estilo];
   const ehVizinho = (codigo: string) => vizinhos.some(vizinho => vizinho.codigo === codigo);
   for (const lugar of rua.lugares.filter(l => l.tipo === 'tema')) {
-    const candidatos = (elencoDosTemas[lugar.id] ?? []).filter(codigo => codigo !== 'lia' && obterFicha(codigo) && !usados.has(codigo));
+    const candidatos = (elencoDosTemas[lugar.id] ?? []).filter(codigo => !ehProtagonista(codigo) && obterFicha(codigo) && !usados.has(codigo));
     if (estilo !== 'rua') {
       candidatos.slice(0, FRACOES_DO_ELENCO.length).forEach((codigo, i) => posicionar(codigo, lugar.id, FRACOES_DO_ELENCO[i]));
       continue;
@@ -64,6 +70,7 @@ export function moradoresDaRua(rua: Rua, elencoDosTemas: Record<string, string[]
     if (figurante) posicionar(figurante, lugar.id, 0.28);
   }
   for (const vizinho of vizinhos) posicionar(vizinho.codigo, vizinho.perto, vizinho.fracao);
+  if (protagonista && ehProtagonista(protagonista)) posicionar(protagonista, CASA_DO_PROTAGONISTA.perto, CASA_DO_PROTAGONISTA.fracao);
   return moradores.sort((a, b) => a.x - b.x);
 }
 
@@ -80,6 +87,7 @@ const FALAS: Record<string, Record<Hora, string>> = {
   grace: { manha: 'Hi there!', tarde: 'Hello, dear!', entardecer: 'Lovely sunset!', noite: 'Sleep well!' },
   theo: { manha: "What's up?", tarde: 'Almost done!', entardecer: 'Long day...', noite: "I'm off!" },
   lia: { manha: 'Good morning!', tarde: 'Hi!', entardecer: 'Hello!', noite: 'Good night!' },
+  noah: { manha: 'Morning, neighbor!', tarde: 'Hey there!', entardecer: 'Nice evening!', noite: 'Night, everyone!' },
   recepcionista: { manha: 'Welcome!', tarde: 'Checking in?', entardecer: 'Enjoy your stay!', noite: 'Room 304?' },
   entrevistador: { manha: 'Great ideas!', tarde: "Let's talk!", entardecer: 'Big pitch today!', noite: 'One more draft...' },
   enfermeira: { manha: 'Next, please!', tarde: 'Feeling better?', entardecer: 'Take care!', noite: 'Night shift!' },

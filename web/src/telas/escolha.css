@@ -1,0 +1,106 @@
+/* =====================================================================
+   "Quem vai se mudar para a Maple Street?" — a escolha do protagonista (entrega 20, ADR 021).
+   Diálogo por cima da rua: o céu da hora, os prédios do fundo e a calçada (como no entrar); os dois protagonistas
+   em fichas de papel claro com tinta escura (contraste fixo em todas as horas), lado a lado também no celular.
+   ===================================================================== */
+html.com-escolha, html.com-escolha body { overflow: hidden; }
+.escolha {
+  --calcada: 48px;
+  position: fixed; inset: 0; z-index: 60; overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; color: var(--ceu-texto);
+}
+.escolha-fundo { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.escolha-skyline { position: absolute; left: 0; right: 0; bottom: calc(var(--calcada) - 2px); height: 30%; min-height: 150px; overflow: hidden; }
+.escolha-skyline svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.escolha-skyline .f-predio { fill: var(--fundo); }
+.escolha-skyline .f-janela { fill: var(--fundo-janela); }
+.escolha-skyline .f-janela.apagada { fill: var(--janela-apagada); }
+.escolha-calcada {
+  position: absolute; left: 0; right: 0; bottom: 0; height: var(--calcada); filter: var(--filtro);
+  background:
+    linear-gradient(180deg, #CDB9A0 0 14%, #B9A48A 14% 20%, transparent 20%),
+    repeating-linear-gradient(90deg, transparent 0 46px, rgba(0, 0, 0, .08) 46px 48px),
+    #DCCAB2;
+}
+
+.escolha-fechar {
+  position: fixed; z-index: 2; top: calc(12px + env(safe-area-inset-top)); right: 16px; width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center; border: 1.5px solid color-mix(in srgb, var(--ceu-texto) 28%, transparent);
+  background: color-mix(in srgb, var(--pilula-base) 70%, transparent); color: var(--ceu-texto);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.escolha-fechar:hover { background: color-mix(in srgb, var(--pilula-base) 90%, transparent); }
+.escolha-fechar .icone { width: 18px; height: 18px; }
+
+.escolha-envelope {
+  position: relative; z-index: 1; width: 100%; max-width: 860px; margin: auto; text-align: center;
+  padding: calc(22px + env(safe-area-inset-top)) 16px calc(var(--calcada) + 20px);
+}
+.escolha-envelope > .olho { color: var(--ceu-texto); opacity: .9; }
+.escolha h2 {
+  margin: 8px auto 8px; max-width: 18ch; font-family: var(--f-titulo); font-weight: 400; font-size: clamp(27px, 7vw, 46px); line-height: 1.06;
+  text-wrap: balance; text-shadow: 0 1px 14px color-mix(in srgb, var(--pilula-base) 45%, transparent);
+}
+.escolha h2 em { font-style: normal; font-family: var(--f-placa); color: var(--acento-forte); }
+html[data-hora="manha"] .escolha h2 em { color: #8A3216; }
+html[data-hora="tarde"] .escolha h2 em { color: #7A1F18; }
+html[data-hora="noite"] .escolha h2 em, html[data-hora="entardecer"] .escolha h2 em { color: var(--mostarda); }
+.escolha-texto { margin: 0 auto 18px; max-width: 46ch; font-size: 15px; line-height: 1.45; text-shadow: 0 1px 10px color-mix(in srgb, var(--pilula-base) 55%, transparent); }
+
+/* ---------- as fichas dos protagonistas ---------- */
+.escolha-opcoes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; text-align: left; }
+.escolha-opcao {
+  position: relative; display: flex; flex-direction: column; min-width: 0; padding: 0 12px 14px; border-radius: 22px;
+  background: #FFFCF5; color: #26170E; border: 2px solid #26170E; box-shadow: 6px 6px 0 var(--acento), 0 24px 50px -28px rgba(0, 0, 0, .5);
+}
+html[data-hora="noite"] .escolha-opcao { box-shadow: 6px 6px 0 var(--mostarda), 0 24px 50px -28px rgba(0, 0, 0, .7); }
+.escolha-opcao.atual { box-shadow: 6px 6px 0 var(--placa-verde), 0 24px 50px -28px rgba(0, 0, 0, .5); }
+.escolha-opcao :focus-visible { outline: 3px solid #B4461E; outline-offset: 3px; }
+.escolha-figura {
+  position: relative; height: clamp(170px, 30svh, 270px); margin: 0 -12px 10px; border-radius: 20px 20px 0 0; overflow: hidden;
+  background: radial-gradient(70% 60% at 50% 30%, #FFF1DC 0%, #F6E3C8 70%);
+}
+.escolha-opcao[data-protagonista="noah"] .escolha-figura { background: radial-gradient(70% 60% at 50% 30%, #EAF2E2 0%, #D9E6CC 70%); }
+.escolha-chao { position: absolute; left: 0; right: 0; bottom: 0; height: 14%; background: linear-gradient(180deg, #CDB9A0 0 18%, #DCCAB2 18%); }
+.escolha-figura svg { position: absolute; left: 50%; bottom: 3%; height: 94%; width: auto; aspect-ratio: 360 / 570; translate: -50% 0; overflow: visible; }
+.escolha-selo { position: absolute; top: 10px; right: 10px; background: var(--placa-verde); color: #FFFFFF; }
+.escolha-opcao h3 { margin: 0; font-family: var(--f-titulo); font-weight: 400; font-size: clamp(22px, 5.6vw, 28px); line-height: 1.1; }
+.escolha-opcao p { flex: 1; margin: 4px 0 12px; font-size: 13.5px; line-height: 1.4; color: #5E4232; }
+.escolha-opcao .botao { width: 100%; justify-content: center; --b-bg: #B4461E; --b-txt: #FFFFFF; --b-sombra: #6F2A10; font-size: 15px; padding-inline: 10px; }
+.escolha-opcao .botao.botao-papel { --b-bg: #FFFCF5; --b-txt: #26170E; --b-sombra: #26170E; border: 2px solid #26170E; }
+.escolha-opcao .botao[aria-disabled="true"] { opacity: .6; cursor: progress; transform: none; }
+.escolha[aria-busy="true"] .escolha-opcao .botao:not([aria-disabled]) { cursor: progress; }
+
+.escolha-erro {
+  margin: 14px auto 0; max-width: 46ch; padding: 10px 14px; border-radius: 14px;
+  background: #FBE1D9; border: 2px solid #B23A26; color: #7A2414; font-size: 14.5px; line-height: 1.4;
+}
+.escolha-erro[hidden] { display: none; }
+.escolha-depois {
+  margin: 16px auto 0; padding: 10px 14px; min-height: 44px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--pilula-base) 70%, transparent);
+  color: var(--ceu-texto); font-size: 14px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+
+/* Celular estreito: botões e frases um pouco menores para "Mudar com o Noah" caber numa linha. */
+@media (max-width: 400px) {
+  .escolha-opcoes { gap: 10px; }
+  .escolha-opcao { padding: 0 10px 12px; }
+  .escolha-figura { margin-inline: -10px; }
+  .escolha-opcao .botao { font-size: 13.5px; gap: 6px; padding-inline: 8px; }
+  .escolha-opcao .botao .seta-circ { display: none; }
+  .escolha-opcao p { font-size: 13px; }
+}
+/* Celular deitado: pouca altura, figuras menores (a página rola se precisar). */
+@media (orientation: landscape) and (max-height: 520px) {
+  .escolha-envelope { padding-top: 14px; }
+  .escolha h2 { font-size: 26px; max-width: none; }
+  .escolha-texto { margin-bottom: 12px; }
+  .escolha-figura { height: 150px; }
+}
+@media (min-width: 900px) {
+  .escolha-opcoes { gap: 28px; }
+  .escolha-opcao { padding: 0 18px 18px; }
+  .escolha-figura { margin-inline: -18px; }
+  .escolha-opcao p { font-size: 15px; }
+}

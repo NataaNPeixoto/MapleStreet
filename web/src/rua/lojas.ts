@@ -1,9 +1,12 @@
+import type { PersonagemResumo } from '../api/tipos';
+import { aplicarProtagonista } from '../util/protagonista';
 import type { Hora } from '../visual/hora';
 
 /**
  * Registro das lojas da Maple Street (A2), da Maple Avenue (B1) e da Maple Heights (B2) por código de tema (ADR 016, 018 e 019): a cor da loja (sombra do cartão e trilho de
  * progresso), a cor do texto da faixa (AA sobre o cartão claro), o nome do lugar no botão ("Entrar no café") e a
- * "voz" da loja — uma frase por hora do dia, na terceira pessoa quando fala dos moradores.
+ * "voz" da loja — uma frase por hora do dia, na terceira pessoa quando fala dos moradores. Uma voz que cita o
+ * protagonista usa as marcas de `aplicarProtagonista` (`{o protagonista}`, `{do protagonista}`): use `vozDaLoja`.
  * Um tema sem registro (ex.: um tema de um nível futuro) usa a loja genérica e a descrição do próprio tema.
  */
 export interface Loja {
@@ -18,7 +21,7 @@ const LOJAS: Readonly<Record<string, Loja>> = {
   cafe: {
     cor: '#C8432E', corDoTexto: '#A2351F', entrar: 'Entrar no café',
     voz: {
-      manha: 'Cheirinho de café passado agora. O Marcus já separou as xícaras.',
+      manha: 'Cheirinho de café passado agora. O Marcus já separou a xícara {do protagonista}.',
       tarde: 'Hora do café da tarde. O Marcus jura que o bolo de canela é de hoje.',
       entardecer: 'Últimas xícaras do dia — e uma história fresquinha esperando no balcão.',
       noite: 'O café já baixou metade da porta, mas o Marcus ainda serve mais uma.',
@@ -129,7 +132,7 @@ const LOJAS: Readonly<Record<string, Loja>> = {
     cor: '#2F6FBF', corDoTexto: '#245A9C', entrar: 'Entrar no escritório',
     voz: {
       manha: 'O Kenji já atualizou o quadro do projeto. Café na mão, gráficos na tela.',
-      tarde: 'A Ava e a Lia negociam o prazo do app de receitas na sala de vidro.',
+      tarde: 'A Ava e {o protagonista} negociam o prazo do app de receitas na sala de vidro.',
       entardecer: 'Última reunião do dia: o Kenji quer feedback sincero, mas com jeitinho.',
       noite: 'Andares quase vazios: só a sala de reunião continua acesa.',
     },
@@ -144,6 +147,12 @@ const LOJAS: Readonly<Record<string, Loja>> = {
     },
   },
 };
+
+/** A voz da loja na hora, com o protagonista da conta ("a xícara do Noah"); sem voz própria, `semVoz` (a descrição do tema). */
+export function vozDaLoja(codigo: string, hora: Hora, protagonista: PersonagemResumo | null | undefined, semVoz: string): string {
+  const { voz } = lojaDoTema(codigo);
+  return voz ? aplicarProtagonista(voz[hora], protagonista) : semVoz;
+}
 
 const GENERICA: Loja = { cor: '#8C6A4F', corDoTexto: '#6E5340', entrar: 'Entrar', voz: null };
 

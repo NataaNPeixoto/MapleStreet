@@ -233,6 +233,26 @@ describe('Maple Heights (B2)', () => {
     for (const tipo of ['arvore', 'banco', 'arvoreVerde', 'banca']) expect(tipos).not.toContain(tipo);
   });
 
+  it('o protagonista da conta fica diante da primeira casa (a casa nova), em qualquer bairro; o outro não aparece', () => {
+    for (const estilo of ['rua', 'avenida', 'heights'] as const) {
+      const bairro = comporRua(['cafe', 'restaurante'], 'B1', estilo);
+      const moradores = moradoresDaRua(bairro, { cafe: ['noah', 'marcus'], restaurante: ['noah', 'lia', 'garcom'] }, 'noah');
+      const casa = bairro.lugares.find(l => l.id === 'casa-0')!;
+      const noah = moradores.filter(m => m.codigo === 'noah');
+      expect(noah, estilo).toHaveLength(1);
+      const centro = noah[0].x + LARGURA_DO_MORADOR / 2;
+      expect(centro).toBeGreaterThan(casa.x);
+      expect(centro).toBeLessThan(casa.x + casa.w);
+      expect(moradores.map(m => m.codigo)).not.toContain('lia');
+    }
+    expect(falaDoMorador('noah', 'manha')).not.toBe(falaDoMorador('alguem', 'manha'));
+  });
+
+  it('sem o protagonista (a apresentação), ninguém fica diante da primeira casa', () => {
+    const moradores = moradoresDaRua(comporRua(['cafe'], 'B1'), { cafe: ['noah', 'marcus'] });
+    expect(moradores.map(m => m.codigo)).not.toContain('noah');
+  });
+
   it('cada fachada da Heights fica com o próprio elenco, parado, sem vizinhos de outro lugar', () => {
     const elenco = {
       jornal: ['lia', 'estagiario', 'editora'], assembleia: ['lia', 'moradora', 'presidente'],

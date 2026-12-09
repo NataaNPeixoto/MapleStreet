@@ -75,4 +75,32 @@ describe('controles do topo', () => {
     expect(sair.disabled).toBe(true);
     expect(sair.textContent).toContain('Saindo…');
   });
+
+  it('na rua, o menu da conta tem "Trocar de protagonista" com o atual; tocar fecha o menu e abre a escolha', () => {
+    document.body.innerHTML = montarControles({ pagina: 'rua', nome: 'natan', protagonista: { codigo: 'noah', nome: 'Noah' } });
+    const aoTrocarProtagonista = vi.fn();
+    ligarControles(document.body, { relogio: new RelogioDaRua(document.documentElement, 'manha'), aoTrocarProtagonista });
+    const conta = document.querySelector<HTMLButtonElement>('.botao-conta')!;
+    const trocar = document.querySelector<HTMLButtonElement>('[data-acao="trocar-protagonista"]')!;
+    expect(trocar.textContent).toContain('Trocar de protagonista');
+    expect(trocar.textContent).toContain('Hoje: Noah');
+
+    conta.click();
+    trocar.click();
+
+    expect(document.querySelector<HTMLElement>('.menu-conta')!.hidden).toBe(true);
+    expect(document.activeElement).toBe(conta);
+    expect(aoTrocarProtagonista).toHaveBeenCalledTimes(1);
+  });
+
+  it('no histórico (sem o início carregado), "Trocar de protagonista" leva para a rua com a escolha aberta', () => {
+    document.body.innerHTML = montarControles({ pagina: 'historico', nome: 'natan' });
+    const trocar = document.querySelector<HTMLAnchorElement>('a.item-menu[href="/?trocar=protagonista"]');
+    expect(trocar?.textContent).toContain('Trocar de protagonista');
+  });
+
+  it('sem sessão não há "Trocar de protagonista"', () => {
+    document.body.innerHTML = montarControles({ pagina: 'apresentacao' });
+    expect(document.body.textContent).not.toContain('Trocar de protagonista');
+  });
 });

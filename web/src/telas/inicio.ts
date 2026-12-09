@@ -2,12 +2,13 @@ import type { ResultadoDoAvanco } from '../api/cliente';
 import type { DegrauDoTema, Inicio, NivelAvancado, NivelDoSeletor, ProximoNivel, TemaResumo } from '../api/tipos';
 import { CenaDaRua, montarCena, type RotuloDoLugar } from '../rua/cena';
 import { comporRua, estiloDoNivel, type EstiloDaRua, type LoteDoFim, type LugarNaRua, type Rua } from '../rua/composicao';
-import { doLugar, lojaDoTema } from '../rua/lojas';
+import { doLugar, lojaDoTema, vozDaLoja } from '../rua/lojas';
 import { moradoresDaRua, VidaDosMoradores } from '../rua/moradores';
 import { montarDefinicoesDaRua } from '../rua/predios';
 import { escaparHtml } from '../util/html';
 import { rotuloDoDegrau } from '../util/degraus';
 import { ICONES } from '../util/icones';
+import { protagonistaDoInicio } from '../util/protagonista';
 import { ligarControles, montarControles } from '../visual/controles';
 import { formatarRelogio, HORAS, type Hora, type ModoDaHora, type RelogioDaRua } from '../visual/hora';
 import { montarMarca } from '../visual/marca';
@@ -49,7 +50,7 @@ export function descreverDegrau(tema: TemaResumo): string {
   return tema.degraus.length === 1 ? 'O degrau concluído' : `Os ${tema.degraus.length} degraus concluídos`;
 }
 
-/** "Lia", "Lia e Marcus", "Lia, Maya e Mrs. Carter". */
+/** "Noah", "Lia e Marcus", "Lia, Maya e Mrs. Carter". */
 export function juntarNomes(nomes: string[]): string {
   if (nomes.length <= 1) return nomes.join('');
   return `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}`;
@@ -247,7 +248,7 @@ export function montarCartaoDaLoja(tema: TemaResumo, dados: Inicio, hora: Hora):
   const loja = lojaDoTema(tema.codigo);
   const sugerido = dados.continuar?.codigoDoTema === tema.codigo ? dados.continuar : null;
   const titulo = sugerido?.tituloDaHistoria ?? tema.descricao;
-  const voz = loja.voz ? loja.voz[hora] : tema.descricao;
+  const voz = vozDaLoja(tema.codigo, hora, protagonistaDoInicio(dados), tema.descricao);
   const elenco = tema.personagens;
   const acao = tema.temHistoria
     ? `<a class="botao" href="/historia.html?tema=${encodeURIComponent(tema.codigo)}">${textoDoBotao(tema)}${SETA}</a>`
@@ -418,13 +419,13 @@ export function montarTelaInicial(dados: Inicio, hora: Hora, modo: ModoDaHora = 
   const bairro = escaparHtml(dados.nivel.bairro);
   const hud = `
       <header class="hud">
-        <div class="hud-topo">${montarMarca('/', `${bairro}, início`)}${montarSeletorDeBairro(dados)}<span class="espaco"></span>${montarControles({ pagina: 'rua', nome: dados.usuario.nome })}</div>
+        <div class="hud-topo">${montarMarca('/', `${bairro}, início`)}${montarSeletorDeBairro(dados)}<span class="espaco"></span>${montarControles({ pagina: 'rua', nome: dados.usuario.nome, protagonista: protagonistaDoInicio(dados) })}</div>
         <h1 class="saudacao" id="saudacao"><span class="olho" data-relogio>${escaparHtml(textoDoRelogio(modo, hora, agora, dados.nivel))}</span><span data-saudacao>${montarSaudacao(dados.usuario.nome, hora, rua.estilo)}</span></h1>
       </header>`;
   return `
     ${montarDefinicoesDaRua()}
     <main class="tela-rua tela-${rua.estilo}" aria-labelledby="saudacao" data-nivel="${escaparHtml(dados.nivel.codigo)}">
-      ${montarCena(rua, moradoresDaRua(rua, elenco), { interativa: true, rotular: rotularLugar(dados), sobreOCeu: hud, nomeDaRua: `A ${bairro}` })}
+      ${montarCena(rua, moradoresDaRua(rua, elenco, protagonistaDoInicio(dados).codigo), { interativa: true, rotular: rotularLugar(dados), sobreOCeu: hud, nomeDaRua: `A ${bairro}` })}
       <section class="balcao" aria-label="O lugar escolhido e o seu progresso">
         <div class="balcao-grade">
           <article class="cartao cartao-loja" aria-live="polite" data-cartao-loja${inicial ? ` data-tema="${escaparHtml(inicial.codigo)}" style="--cor-loja:${lojaDoTema(inicial.codigo).cor};--cor-loja-txt:${lojaDoTema(inicial.codigo).corDoTexto}"` : ''}>
@@ -446,17 +447,20 @@ export interface DependenciasDaRua {
   avancar?: () => Promise<ResultadoDoAvanco>;
   /** Depois da mudança (e da animação): na página, recarrega a rua no bairro novo. */
   aoMudar?: (nivel: NivelAvancado) => void;
+  /** "Trocar de protagonista", no menu da conta: na página, abre a escolha (`telas/escolha.ts`). */
+  aoTrocarProtagonista?: () => void;
 }
 
 /**
  * Liga a rua já montada: cena (parallax, setas, arrastar), moradores, escolha da loja (abre a fachada e troca o
- * cartão do balcão), saudação e cartão que acompanham a hora, controles do topo (inclusive o seletor de bairro), os
+ * cartão do balcão), saudação e cartão que acompanham a hora, controles do topo (inclusive o seletor de bairro e
+ * "Trocar de protagonista"), os
  * avatares do cartão e o botão de mudar de bairro (chamada à API, animação da mudança e recarga).
  */
 export function ligarTelaInicial(
   raiz: HTMLElement,
   dados: Inicio,
-  { relogio, aoSair, movimentoReduzido, avancar, aoMudar }: DependenciasDaRua,
+  { relogio, aoSair, movimentoReduzido, avancar, aoMudar, aoTrocarProtagonista }: DependenciasDaRua,
 ): { escolher: (id: string) => void; mudando: () => Promise<void> | null } {
   const reduzido = movimentoReduzido ?? prefereMovimentoReduzido();
   const rua = comporRuaDoInicio(dados);
@@ -550,7 +554,7 @@ export function ligarTelaInicial(
     mudanca = mudar().finally(() => { mudanca = null; });
   });
 
-  ligarControles(raiz, { relogio, aoSair });
+  ligarControles(raiz, { relogio, aoSair, aoTrocarProtagonista });
   const relogioDoTopo = raiz.querySelector<HTMLElement>('[data-relogio]');
   const saudacao = raiz.querySelector<HTMLElement>('[data-saudacao]');
   let ultimaHora = relogio.hora;

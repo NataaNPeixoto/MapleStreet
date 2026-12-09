@@ -1,4 +1,5 @@
-import { ajudaCompleta, obterInicio, registrarTentativa } from '../api/cliente';
+import { ajudaCompleta } from '../api/ajuda';
+import { obterInicio, registrarTentativa } from '../api/cliente';
 import type { Ajuda, Emocao, Fala, Historia, RespostaEnviada } from '../api/tipos';
 import { rotuloDoDegrau } from '../util/degraus';
 import { escaparHtml } from '../util/html';

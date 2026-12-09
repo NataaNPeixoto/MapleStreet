@@ -4,10 +4,11 @@ vi.mock('../util/navegar', () => ({ irPara: vi.fn(), PAGINAS: { inicio: '/', boa
 
 import { irPara } from '../util/navegar';
 import {
-  ajudaCompleta, avancarNivel, consultarSessao, criarConta, entrar, exigirSessao, interpretarAcesso, NivelNaoAlcancadoErro, obterHistoria, obterHistorico,
+  avancarNivel, consultarSessao, criarConta, entrar, exigirSessao, interpretarAcesso, NivelNaoAlcancadoErro, obterHistoria, obterHistorico,
   obterInicio, obterProximaHistoria, registrarTentativa,
   sair, SemSessaoErro,
 } from './cliente';
+import { ajudaCompleta } from './ajuda';
 
 const resposta = (status: number, corpo?: unknown) =>
   new Response(corpo === undefined ? null : JSON.stringify(corpo), { status, headers: { 'Content-Type': 'application/json' } });

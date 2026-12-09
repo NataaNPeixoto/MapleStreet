@@ -4,6 +4,8 @@ App pessoal para praticar inglês com histórias interativas (modo *Stories*), g
 
 **O MVP (spec §2) está completo desde a entrega 08:** os 4 temas do A2 (Café, Restaurante, Saúde e farmácia, Trabalho) são jogáveis do início ao fim, cada um com cenário próprio, os 10 personagens do kit (6 fixos + 4 figurantes) e uma história-base escrita à mão; o nível B1 já aparece na tela inicial como próximo nível, "em breve".
 
+**Desde a entrega 16, o A2 tem 6 lugares** — aos 4 do MVP somam-se o **Mercado** (Grace e a caixa Rosa; degraus Encontrar, Quantidades, No caixa) e a **Estação** (Theo e o bilheteiro Frank; degraus Passagem, Direções, Atraso) —, com 18 degraus, uma história-base escrita à mão por degrau e 12 personagens no kit (6 fixos + 6 figurantes). O B1 só libera com os 6 lugares concluídos.
+
 ## Como rodar
 
 Pré-requisitos e configuração: [guias/configurar-ambiente.md](guias/configurar-ambiente.md).

@@ -4,8 +4,8 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Idioma.Infraestrutura.Dados.Configuracoes;
 
-/// Os 3 degraus de cada lugar do A2 (spec 2026-12-07 §2.3). O degrau 1 de cada lugar herdou o conteúdo
-/// que o tema tinha até a entrega 14 (situações e vocabulário), enxugado para o foco do degrau.
+/// Os 3 degraus de cada lugar do A2 (spec 2026-12-07 §2.3 e, para mercado e estação, §3). O degrau 1 dos 4
+/// primeiros lugares herdou o conteúdo que o tema tinha até a entrega 14 (situações e vocabulário), enxugado para o foco do degrau.
 public sealed class DegrauConfiguracao : IEntityTypeConfiguration<Degrau>
 {
     public void Configure(EntityTypeBuilder<Degrau> degrau)
@@ -87,7 +87,44 @@ public sealed class DegrauConfiguracao : IEntityTypeConfiguration<Degrau>
                 "Combinar reuniões e relatar o que foi feito. Passado simples (\"I finished...\", \"I sent...\"); \"going to\" "
                 + "(\"I'm going to finish it today\"); dias da semana, datas e horas (\"by Friday at three o'clock\").",
                 "marcar uma reunião\ncontar o que fez ontem\ncombinar um prazo\nadiar uma reunião\napresentar o projeto à chefe",
-                "meeting\ndeadline\nfinished\nsent\ngoing to\nby Friday\nschedule\nat three o'clock\nnext week\nyesterday"));
+                "meeting\ndeadline\nfinished\nsent\ngoing to\nby Friday\nschedule\nat three o'clock\nnext week\nyesterday"),
+
+            // Mercado (entrega 16)
+            Novo(13, temaId: 5, ordem: 1, "Encontrar",
+                "Achar as coisas no mercado. \"Where is...?\" e \"Where are...?\"; \"Is there...?\" e \"Are there...?\"; "
+                + "\"there is / there are\"; lugares simples (aisle 3, on the top shelf, next to, at the back); comida do dia a dia.",
+                "procurar os itens da lista de compras\nperguntar onde fica o leite e os ovos\nachar a padaria do mercado\nperguntar se tem um produto\nachar as frutas da estação",
+                "where is\nwhere are\nthere is\nthere are\naisle\nshelf\nnext to\nat the back\neggs\nbread"),
+            Novo(14, temaId: 5, ordem: 2, "Quantidades",
+                "Falar de quantidades e preços. \"How much...?\" (incontáveis e preço) e \"How many...?\" (contáveis); "
+                + "\"a kilo of\", \"a pound of\", \"a dozen\", \"a bag of\", \"a bottle of\"; \"a few\", \"a little\", \"enough\"; "
+                + "preços (\"three dollars a pound\").",
+                "comprar ingredientes para uma receita\nperguntar o preço das frutas\npedir uma quantidade no balcão de frios\ncontar quantos itens levar\ncomparar dois tamanhos de pacote",
+                "how much\nhow many\na kilo of\na pound of\na dozen\na bag of\na bottle of\na few\na little\nenough"),
+            Novo(15, temaId: 5, ordem: 3, "No caixa",
+                "Pagar e resolver problemas no caixa. Passado simples (\"I bought...\", \"I paid...\", \"It was...\"); "
+                + "pedidos com \"Can I...?\" (\"Can I pay by card?\", \"Can I exchange this?\"); sacola, recibo, troca e reembolso.",
+                "pagar com cartão ou em dinheiro\ntrocar um produto vencido\no preço passou errado no caixa\npedir uma sacola\ndevolver algo que comprou ontem",
+                "checkout\ncan I\npay by card\ncash\nreceipt\nbag\nexchange\nbought\nexpired\nrefund"),
+
+            // Estação (entrega 16)
+            Novo(16, temaId: 6, ordem: 1, "Passagem",
+                "Comprar bilhete e perguntar horários. Horas (\"at ten fifteen\", \"at half past nine\"); \"one-way\" e "
+                + "\"round-trip\" (americano; \"return\" no inglês britânico); \"When's the next train to...?\", "
+                + "\"How much is a ticket?\"; números e preços.",
+                "comprar um bilhete só de ida\ncomprar ida e volta\nperguntar o horário do próximo trem\nperguntar o preço do bilhete\nperguntar a plataforma",
+                "ticket\none-way\nround-trip\nnext train\nplatform\nleaves at\nhalf past\nhow much\nschedule\nat ten fifteen"),
+            Novo(17, temaId: 6, ordem: 2, "Direções",
+                "Pedir e dar direções na estação e por perto. Imperativo (\"Turn left\", \"Go straight\", \"Take the stairs\"); "
+                + "preposições de lugar (next to, across from, between, behind, in front of); \"How do I get to...?\" e \"Where's...?\".",
+                "achar a plataforma certa\nprocurar o banheiro ou a lanchonete\nperguntar como chegar ao museu\nseguir as placas da estação\nexplicar o caminho a outra pessoa",
+                "turn left\nturn right\ngo straight\ntake the stairs\nnext to\nacross from\nbetween\nbehind\nexit\nhow do I get to"),
+            Novo(18, temaId: 6, ordem: 3, "Atraso",
+                "Lidar com atraso e mudar de plano. Passado simples (\"We missed...\", \"It left at...\", \"They said...\"); "
+                + "\"will\" para decisões na hora e previsões (\"I'll call Grace\", \"It will arrive at...\"); "
+                + "\"delayed\", \"canceled\", \"instead\".",
+                "o trem está atrasado\nperder o trem por pouco\no trem foi cancelado\nmudar de plano e pegar outro trem\navisar alguém do atraso",
+                "delayed\ncanceled\nmissed\nlate\nwill\ninstead\nannouncement\nwait\nthe next one\non time"));
     }
 
     /// Limite do A2: 10, 12 e 14 palavras por frase nos degraus 1, 2 e 3.

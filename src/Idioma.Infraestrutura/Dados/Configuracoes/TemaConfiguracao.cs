@@ -41,6 +41,21 @@ public sealed class TemaConfiguracao : IEntityTypeConfiguration<Tema>
                 Id = 4, NivelId = 1, Codigo = "trabalho", Nome = "Trabalho", Ordem = 4,
                 Descricao = "O dia a dia da Lia no novo emprego de designer.",
                 Cenario = "O estúdio de design onde a Lia começou a trabalhar. Maya é a colega de mesa e Mrs. Carter é a chefe."
+            },
+            // Entrega 16 (spec 2026-12-07 §3): os dois lugares novos do A2.
+            new
+            {
+                Id = 5, NivelId = 1, Codigo = "mercado", Nome = "Mercado", Ordem = 5,
+                Descricao = "Achar, pesar e pagar as compras no mercadinho da Maple Street.",
+                Cenario = "O Fresh Market, mercadinho de frutas e mantimentos da Maple Street. A Lia faz as compras da semana com a Grace, "
+                    + "a vizinha que conhece cada corredor; Rosa é a caixa."
+            },
+            new
+            {
+                Id = 6, NivelId = 1, Codigo = "estacao", Nome = "Estação", Ordem = 6,
+                Descricao = "Bilhetes, plataformas e trens atrasados na estação do bairro.",
+                Cenario = "A estação de trem da Maple Street. A Lia leva o Theo, neto da Grace, para passear no centro da cidade; "
+                    + "Frank vende os bilhetes no guichê e sabe todos os horários de cor."
             });
     }
 }

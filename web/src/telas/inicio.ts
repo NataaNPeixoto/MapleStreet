@@ -1,7 +1,7 @@
 import type { DegrauDoTema, Inicio, ProximoNivel, TemaResumo } from '../api/tipos';
 import { CenaDaRua, montarCena, type RotuloDoLugar } from '../rua/cena';
 import { comporRua, type LugarNaRua, type Rua } from '../rua/composicao';
-import { lojaDoTema } from '../rua/lojas';
+import { doLugar, lojaDoTema } from '../rua/lojas';
 import { moradoresDaRua, VidaDosMoradores } from '../rua/moradores';
 import { montarDefinicoesDaRua } from '../rua/predios';
 import { escaparHtml } from '../util/html';
@@ -121,10 +121,6 @@ function estadoDoDegrau(degrau: DegrauDoTema): keyof typeof ESTADO_DO_DEGRAU {
   return degrau.atual ? 'atual' : 'bloqueado';
 }
 
-/** "do Café", "da Saúde e farmácia". */
-function doLugar(tema: TemaResumo): string {
-  return `${tema.codigo === 'saude' ? 'da' : 'do'} ${tema.nome}`;
-}
 
 /**
  * A escadinha do lugar: um degrau por etapa, subindo da esquerda para a direita. Cada um traz o estado em texto

@@ -24,6 +24,13 @@ public sealed class TemaPersonagemConfiguracao : IEntityTypeConfiguration<TemaPe
             new { TemaId = 3, PersonagemId = 8, Protagonista = false },
             new { TemaId = 4, PersonagemId = 1, Protagonista = true },
             new { TemaId = 4, PersonagemId = 9, Protagonista = false },
-            new { TemaId = 4, PersonagemId = 10, Protagonista = false });
+            new { TemaId = 4, PersonagemId = 10, Protagonista = false },
+            // Mercado: Lia, Grace e Rosa (caixa). Estação: Lia, Theo e Frank (bilheteiro).
+            new { TemaId = 5, PersonagemId = 1, Protagonista = true },
+            new { TemaId = 5, PersonagemId = 3, Protagonista = false },
+            new { TemaId = 5, PersonagemId = 11, Protagonista = false },
+            new { TemaId = 6, PersonagemId = 1, Protagonista = true },
+            new { TemaId = 6, PersonagemId = 4, Protagonista = false },
+            new { TemaId = 6, PersonagemId = 12, Protagonista = false });
     }
 }

@@ -3,9 +3,9 @@ import { montarMarcacaoDoPersonagem } from '../marcacao';
 import { ELENCO, obterFicha } from './index';
 
 describe('fichas do elenco', () => {
-  it('tem os seis personagens fixos e os quatro figurantes com os mesmos códigos do banco', () => {
+  it('tem os seis personagens fixos e os seis figurantes com os mesmos códigos do banco', () => {
     expect(ELENCO.map(ficha => ficha.codigo)).toEqual([
-      'lia', 'oliver', 'grace', 'theo', 'priya', 'marcus', 'garcom', 'farmaceutico', 'colega', 'chefe',
+      'lia', 'oliver', 'grace', 'theo', 'priya', 'marcus', 'garcom', 'farmaceutico', 'colega', 'chefe', 'caixa', 'bilheteiro',
     ]);
   });
 
@@ -32,6 +32,9 @@ describe('fichas do elenco', () => {
     expect(obterFicha('farmaceutico')?.nome).toBe('Mr. Lee');
     expect(obterFicha('colega')?.nome).toBe('Maya');
     expect(obterFicha('chefe')?.nome).toBe('Mrs. Carter');
+    expect(obterFicha('caixa')?.nome).toBe('Rosa');
+    expect(obterFicha('bilheteiro')?.nome).toBe('Frank');
+    expect(obterFicha('bilheteiro')?.camadas.sobreRosto).toBeDefined();
     expect(obterFicha('farmaceutico')?.camadas.sobreRosto).toBeDefined();
     expect(obterFicha('chefe')?.camadas.sobreRosto).toBeDefined();
     expect(obterFicha('colega')?.camadas.brincos).toBeDefined();

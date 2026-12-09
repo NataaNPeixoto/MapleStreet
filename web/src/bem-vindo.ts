@@ -6,7 +6,7 @@ import { CenaDaRua } from './rua/cena';
 import { comporRua } from './rua/composicao';
 import { VidaDosMoradores } from './rua/moradores';
 import { montarAvatares } from './telas/avatares';
-import { montarApresentacao } from './telas/bem-vindo';
+import { montarApresentacao, TEMAS_DA_VITRINE } from './telas/bem-vindo';
 import { prefereMovimentoReduzido } from './telas/elenco-animado';
 import { irPara, PAGINAS } from './util/navegar';
 import { ligarControles } from './visual/controles';
@@ -18,7 +18,7 @@ const reduzido = prefereMovimentoReduzido();
 raiz.innerHTML = montarApresentacao();
 
 // A cena da apresentação é só ilustração: mede a escala, fica centrada no café e os vizinhos cumprimentam.
-const cena = new CenaDaRua(raiz.querySelector<HTMLElement>('.cena')!, comporRua(['cafe', 'restaurante', 'saude', 'trabalho'], 'B1'), { movimentoReduzido: reduzido });
+const cena = new CenaDaRua(raiz.querySelector<HTMLElement>('.cena')!, comporRua(TEMAS_DA_VITRINE, 'B1'), { movimentoReduzido: reduzido });
 requestAnimationFrame(() => cena.centralizar('cafe'));
 new VidaDosMoradores(cena.elemento, relogio, reduzido).iniciar();
 montarAvatares(raiz.querySelector('.vizinhos')!);

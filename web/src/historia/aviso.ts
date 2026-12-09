@@ -1,14 +1,11 @@
 import type { Historia } from '../api/tipos';
-import { lojaDoTema } from '../rua/lojas';
+import { doLugar, lojaDoTema } from '../rua/lojas';
 import { fachadaDoTema } from '../rua/predios';
 import { escaparHtml } from '../util/html';
 
-/** Temas cujo nome pede "da" ("da Saúde e farmácia"); os demais usam "do" ("do Café"). */
-const TEMAS_FEMININOS = new Set(['saude']);
-
-/** "do Café", "da Saúde e farmácia". */
+/** "do Café", "da Saúde e farmácia", "da Estação" (ver `doLugar`). */
 export function doTema(tema: Historia['tema']): string {
-  return `${TEMAS_FEMININOS.has(tema.codigo) ? 'da' : 'do'} ${tema.nome}`;
+  return doLugar(tema);
 }
 
 /** Título e texto do aviso de quem abre um tema cuja próxima história já jogou. */

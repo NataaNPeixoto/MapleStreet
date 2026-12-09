@@ -191,7 +191,7 @@ describe('montarResumo', () => {
 
 describe('cupom das lojas da Maple Avenue (B1)', () => {
   it('hotel, agência, clínica e apartamento têm nome, título e carimbo próprios', () => {
-    expect(cupomDaLoja('hotel', 'Hotel')).toEqual({ loja: 'Avenue Hotel', titulo: ['Check-in', 'feito!'], carimbo: 'HÓSPEDE' });
+    expect(cupomDaLoja('hotel', 'Hotel')).toEqual({ loja: 'Avenue Hotel', titulo: ['Check-in', 'feito!'], carimbo: 'VIP' });
     expect(cupomDaLoja('entrevista', 'Entrevista de emprego').titulo).toEqual(['Entrevista', 'encerrada!']);
     expect(cupomDaLoja('consulta', 'Consulta médica').titulo).toEqual(['Consulta', 'encerrada!']);
     expect(cupomDaLoja('apartamento', 'Alugar apartamento').titulo).toEqual(['Contrato', 'assinado!']);

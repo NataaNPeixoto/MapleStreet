@@ -112,6 +112,12 @@ html[data-hora="noite"] .lugares-nivel span::after { background: #FFD27A; }
 .pilula-seta { width: 8px; height: 8px; margin: -3px 2px 0 0; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); opacity: .7; }
 .botao-bairro[aria-expanded="true"] .pilula-seta { transform: rotate(225deg); margin-top: 4px; }
 .menu-bairro { left: 0; right: auto; min-width: 270px; }
+/* no celular, o menu dos bairros abre centrado sob a barra do topo (preso à pílula, ele vazava pela direita) */
+@media (max-width: 600px) {
+  .hud-topo { position: relative; }
+  .caixa-bairro { position: static; }
+  .menu-bairro { left: 0; right: 0; margin-inline: auto; width: min(320px, 100%); min-width: 0; }
+}
 .menu .item-bairro { display: flex; align-items: center; gap: 10px; }
 .bairro-codigo {
   display: grid; place-items: center; flex: none; width: 36px; height: 30px; border-radius: 8px; background: var(--placa-verde);

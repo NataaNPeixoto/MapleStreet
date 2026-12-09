@@ -29,10 +29,10 @@ const CUPONS: Readonly<Record<string, CupomDaLoja>> = {
   trabalho: { loja: 'Studio 5', titulo: ['Reunião', 'encerrada!'], carimbo: 'FEITO' },
   mercado: { loja: 'Fresh Market', titulo: ['Compra', 'feita!'], carimbo: 'PAGO' },
   estacao: { loja: 'Maple Station', titulo: ['Bilhete', 'na mão!'], carimbo: 'VÁLIDO' },
-  hotel: { loja: 'Avenue Hotel', titulo: ['Check-in', 'feito!'], carimbo: 'HÓSPEDE' },
+  hotel: { loja: 'Avenue Hotel', titulo: ['Check-in', 'feito!'], carimbo: 'VIP' },
   entrevista: { loja: 'Avenue Creative', titulo: ['Entrevista', 'encerrada!'], carimbo: 'FEITO' },
-  consulta: { loja: 'Avenue Clinic', titulo: ['Consulta', 'encerrada!'], carimbo: 'ATENDIDO' },
-  apartamento: { loja: 'Apartamento 12', titulo: ['Contrato', 'assinado!'], carimbo: 'ASSINADO' },
+  consulta: { loja: 'Avenue Clinic', titulo: ['Consulta', 'encerrada!'], carimbo: 'ALTA' },
+  apartamento: { loja: 'Apartamento 12', titulo: ['Contrato', 'assinado!'], carimbo: 'FECHADO' },
 };
 
 /** O cupom da loja do tema; um tema sem loja própria usa o nome do tema. */

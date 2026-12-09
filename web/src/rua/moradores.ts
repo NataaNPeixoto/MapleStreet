@@ -26,7 +26,7 @@ const VIZINHOS: Readonly<Record<EstiloDaRua, { codigo: string; perto: string; fr
   ],
   avenida: [
     { codigo: 'oliver', perto: 'casa-1', fracao: 0.45 },
-    { codigo: 'grace', perto: 'casa-2', fracao: 0.4 },
+    { codigo: 'grace', perto: 'casa-0', fracao: 0.55 },
     { codigo: 'marcus', perto: 'casa-3', fracao: 0.55 },
     { codigo: 'theo', perto: 'obra', fracao: 0.82 },
   ],

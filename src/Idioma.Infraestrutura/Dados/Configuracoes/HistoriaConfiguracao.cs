@@ -26,6 +26,7 @@ public sealed class HistoriaConfiguracao : IEntityTypeConfiguration<Historia>
         var entrega15 = new DateTime(2026, 12, 7, 0, 0, 0, DateTimeKind.Utc);
         var entrega16 = new DateTime(2026, 12, 8, 0, 0, 0, DateTimeKind.Utc);
         var entrega17 = new DateTime(2026, 12, 9, 0, 0, 0, DateTimeKind.Utc);
+        var entrega18 = new DateTime(2026, 12, 9, 12, 0, 0, DateTimeKind.Utc);
         historia.HasData(
             // Degrau 1 de cada lugar (até a entrega 14, a única história-base do tema).
             Base(1, temaId: 1, degrauId: 1, HistoriaBaseDoCafe.Titulo, HistoriaBaseDoCafe.Json, new DateTime(2026, 11, 7, 0, 0, 0, DateTimeKind.Utc)),
@@ -63,7 +64,21 @@ public sealed class HistoriaConfiguracao : IEntityTypeConfiguration<Historia>
             Base(1209, temaId: 9, degrauId: 27, HistoriaBaseDaConsultaTratamento.Titulo, HistoriaBaseDaConsultaTratamento.Json, entrega17),
             Base(1210, temaId: 10, degrauId: 28, HistoriaBaseDoApartamento.Titulo, HistoriaBaseDoApartamento.Json, entrega17),
             Base(1211, temaId: 10, degrauId: 29, HistoriaBaseDoApartamentoDecidir.Titulo, HistoriaBaseDoApartamentoDecidir.Json, entrega17),
-            Base(1212, temaId: 10, degrauId: 30, HistoriaBaseDoApartamentoContrato.Titulo, HistoriaBaseDoApartamentoContrato.Json, entrega17));
+            Base(1212, temaId: 10, degrauId: 30, HistoriaBaseDoApartamentoContrato.Titulo, HistoriaBaseDoApartamentoContrato.Json, entrega17),
+            // B2 — Maple Heights (entrega 18). Ids a partir de 1301: narração e perguntas em inglês, escuta da fala inteira
+            // e de 12 a 18 falas.
+            Base(1301, temaId: 11, degrauId: 31, HistoriaBaseDoJornal.Titulo, HistoriaBaseDoJornal.Json, entrega18),
+            Base(1302, temaId: 11, degrauId: 32, HistoriaBaseDoJornalEntrevistar.Titulo, HistoriaBaseDoJornalEntrevistar.Json, entrega18),
+            Base(1303, temaId: 11, degrauId: 33, HistoriaBaseDoJornalPublicar.Titulo, HistoriaBaseDoJornalPublicar.Json, entrega18),
+            Base(1304, temaId: 12, degrauId: 34, HistoriaBaseDaAssembleia.Titulo, HistoriaBaseDaAssembleia.Json, entrega18),
+            Base(1305, temaId: 12, degrauId: 35, HistoriaBaseDaAssembleiaArgumentar.Titulo, HistoriaBaseDaAssembleiaArgumentar.Json, entrega18),
+            Base(1306, temaId: 12, degrauId: 36, HistoriaBaseDaAssembleiaAcordo.Titulo, HistoriaBaseDaAssembleiaAcordo.Json, entrega18),
+            Base(1307, temaId: 13, degrauId: 37, HistoriaBaseDoEscritorio.Titulo, HistoriaBaseDoEscritorio.Json, entrega18),
+            Base(1308, temaId: 13, degrauId: 38, HistoriaBaseDoEscritorioNegociar.Titulo, HistoriaBaseDoEscritorioNegociar.Json, entrega18),
+            Base(1309, temaId: 13, degrauId: 39, HistoriaBaseDoEscritorioFeedback.Titulo, HistoriaBaseDoEscritorioFeedback.Json, entrega18),
+            Base(1310, temaId: 14, degrauId: 40, HistoriaBaseDoCineclube.Titulo, HistoriaBaseDoCineclube.Json, entrega18),
+            Base(1311, temaId: 14, degrauId: 41, HistoriaBaseDoCineclubeCriticar.Titulo, HistoriaBaseDoCineclubeCriticar.Json, entrega18),
+            Base(1312, temaId: 14, degrauId: 42, HistoriaBaseDoCineclubeFinal.Titulo, HistoriaBaseDoCineclubeFinal.Json, entrega18));
     }
 
     /// Uma história-base escrita à mão (sem usuário, pronta para jogar). `degrauId` precisa ser um degrau de `temaId`.

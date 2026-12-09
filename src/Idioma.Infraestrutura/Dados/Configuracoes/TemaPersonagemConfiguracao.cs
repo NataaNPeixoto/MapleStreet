@@ -45,6 +45,20 @@ public sealed class TemaPersonagemConfiguracao : IEntityTypeConfiguration<TemaPe
             new { TemaId = 9, PersonagemId = 15, Protagonista = false },
             new { TemaId = 10, PersonagemId = 1, Protagonista = true },
             new { TemaId = 10, PersonagemId = 2, Protagonista = false },
-            new { TemaId = 10, PersonagemId = 16, Protagonista = false });
+            new { TemaId = 10, PersonagemId = 16, Protagonista = false },
+            // Maple Heights (B2). Jornal: Lia, Theo e Nora. Assembleia: Lia, Mrs. Carter e Mr. Okafor.
+            // Escritório: Lia, Oliver e Kenji. Cineclube: Lia, Priya e Ruby.
+            new { TemaId = 11, PersonagemId = 1, Protagonista = true },
+            new { TemaId = 11, PersonagemId = 4, Protagonista = false },
+            new { TemaId = 11, PersonagemId = 17, Protagonista = false },
+            new { TemaId = 12, PersonagemId = 1, Protagonista = true },
+            new { TemaId = 12, PersonagemId = 10, Protagonista = false },
+            new { TemaId = 12, PersonagemId = 18, Protagonista = false },
+            new { TemaId = 13, PersonagemId = 1, Protagonista = true },
+            new { TemaId = 13, PersonagemId = 2, Protagonista = false },
+            new { TemaId = 13, PersonagemId = 19, Protagonista = false },
+            new { TemaId = 14, PersonagemId = 1, Protagonista = true },
+            new { TemaId = 14, PersonagemId = 5, Protagonista = false },
+            new { TemaId = 14, PersonagemId = 20, Protagonista = false });
     }
 }

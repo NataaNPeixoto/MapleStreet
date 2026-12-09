@@ -393,6 +393,42 @@ describe('TelaDaHistoria: ajuda do nível (B1, ADR 018)', () => {
   });
 });
 
+describe('TelaDaHistoria: ajuda do B2 (ADR 019)', () => {
+  beforeEach(() => {
+    falasPendentes.length = 0;
+    agora = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => agora);
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  const narracao: Passo = { tipo: 'narracao', texto: 'Lia walks into the newsroom.' };
+  const falaDaNora: Passo = { tipo: 'fala', falante: 'marcus', emocao: 'neutra', trechos: [{ en: 'The bridge is closed.', pt: 'A ponte está fechada.' }] };
+  const doB2 = (): Historia => ({
+    ...historiaCom(narracao, falaDaNora),
+    nivel: { codigo: 'B2', nome: 'Intermediário superior', bairro: 'Maple Heights' },
+    ajuda: {
+      perguntasEmIngles: true, traducaoEscondida: true, devagarSoDepoisDeOuvir: true, escutaFraseInteira: true,
+      traducaoSoNoResumo: true, escutaFalaInteira: true, narracaoEmIngles: true,
+    },
+  });
+
+  it('narração em inglês com lang="en", fala sem tradução nem "ver tradução" e o Devagar travado até ouvir', async () => {
+    abrir(doB2());
+    expect(document.querySelector('.abertura')!.textContent).toContain('resumo');
+    expect(document.querySelector<HTMLButtonElement>('.botao-devagar')!.getAttribute('aria-disabled')).toBe('true');
+    clicarNoPrincipal(); // Começar -> narração
+    expect(document.querySelector<HTMLElement>('.narracao')!.lang).toBe('en');
+    clicarNoPrincipal(); // narração -> fala
+    document.querySelector<HTMLElement>('.fala .trecho')!.click();
+    expect(document.querySelector('.traducao')!.classList.contains('visivel')).toBe(false);
+    expect(document.querySelector('.fala .botao-traducao')).toBeNull();
+    expect(document.querySelector('.historico')!.textContent).not.toContain('A ponte está fechada.');
+    falasPendentes[0]();
+    await esvaziarPromessas();
+    expect(document.querySelector<HTMLButtonElement>('.botao-devagar')!.hasAttribute('aria-disabled')).toBe(false);
+  });
+});
+
 describe('doTema na Maple Avenue', () => {
   it('"da Entrevista de emprego", "da Consulta médica", "do Hotel" e "do Apartamento"', async () => {
     const { doTema } = await import('./aviso');

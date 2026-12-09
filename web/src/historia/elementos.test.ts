@@ -265,3 +265,38 @@ describe('ajuda do nível (B1, ADR 018)', () => {
     expect(opcoes.classList.contains('opcoes-tres')).toBe(false);
   });
 });
+
+describe('ajuda do B2 (ADR 019)', () => {
+  it('com a tradução só no resumo, a fala não tem tradução ao tocar nem o botão "ver tradução"', () => {
+    const montada = montarFala(fala, 'Marcus', 'direita', { traducaoEscondida: true, traducaoSoNoResumo: true });
+    expect(montada.elemento.querySelector('.botao-traducao')).toBeNull();
+    expect(montada.elemento.querySelector('.fala-traducao')).toBeNull();
+    expect(montada.elemento.querySelector('.sr-only')).toBeNull();
+    expect([...montada.elemento.querySelectorAll<HTMLElement>('.trecho')].every(trecho => trecho.dataset.traducao === undefined)).toBe(true);
+    montada.marcarPalavraDita(0);
+    expect(montada.elemento.querySelectorAll('.trecho.dito')).toHaveLength(1);
+  });
+
+  it('a dica da abertura do B2 diz que a tradução fica para o resumo (sem falar em "ver tradução")', () => {
+    const dica = dicaDaAbertura({ traducaoEscondida: true, devagarSoDepoisDeOuvir: true, traducaoSoNoResumo: true });
+    expect(dica).toContain('resumo');
+    expect(dica).not.toContain('ver tradução');
+    expect(dica).toContain('O Devagar libera depois de ouvir');
+  });
+
+  it('a narração em inglês ganha lang="en"; a de sempre, não', () => {
+    expect(montarNarracao('Lia walks into the newsroom.', true).lang).toBe('en');
+    expect(montarNarracao('A Lia entra no café.').lang).toBe('');
+  });
+
+  it('na escuta da fala inteira, as opções longas vão uma por linha e quebram linha; o botão diz "Ouvir a fala"', () => {
+    const longa = 'The bridge was closed this morning. Nobody was hurt, but the buses are being sent around the hill.';
+    const escuta: Interacao = { tipo: 'escuta', termo: 't', pergunta: 'What did Nora say?', opcoes: [longa, 'Short.', 'Also short.'], correta: 0, falante: 'editora', audio: longa };
+    const montada = montarInteracao(escuta, () => {}, () => {}, { perguntasEmIngles: true, escutaFraseInteira: true, escutaFalaInteira: true });
+    const opcoes = montada.elemento.querySelector('.opcoes')!;
+    expect(opcoes.classList.contains('opcoes-frases')).toBe(true);
+    expect(opcoes.classList.contains('opcoes-falas')).toBe(true);
+    expect(montada.elemento.querySelector('.botao-escutar')!.textContent).toContain('Ouvir a fala');
+    expect(opcoes.querySelector('.opcao-texto')!.getAttribute('lang')).toBe('en');
+  });
+});

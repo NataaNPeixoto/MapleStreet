@@ -1,4 +1,5 @@
-import type { Historia, Passo, ResultadoDaTentativa, TermoDoVocabulario } from '../api/tipos';
+import { ajudaCompleta } from '../api/ajuda';
+import type { Fala, Historia, Passo, ResultadoDaTentativa, TermoDoVocabulario } from '../api/tipos';
 import { escaparHtml } from '../util/html';
 import { ICONES } from '../util/icones';
 import { montarMarca } from '../visual/marca';
@@ -33,6 +34,10 @@ const CUPONS: Readonly<Record<string, CupomDaLoja>> = {
   entrevista: { loja: 'Avenue Creative', titulo: ['Entrevista', 'encerrada!'], carimbo: 'FEITO' },
   consulta: { loja: 'Avenue Clinic', titulo: ['Consulta', 'encerrada!'], carimbo: 'ALTA' },
   apartamento: { loja: 'Apartamento 12', titulo: ['Contrato', 'assinado!'], carimbo: 'FECHADO' },
+  jornal: { loja: 'Heights Gazette', titulo: ['Matéria', 'publicada!'], carimbo: 'NA CAPA' },
+  assembleia: { loja: "Residents' Hall", titulo: ['Assembleia', 'encerrada!'], carimbo: 'VOTADO' },
+  escritorio: { loja: 'Heights Hub', titulo: ['Reunião', 'encerrada!'], carimbo: 'FEITO' },
+  cineclube: { loja: 'Heights Cine', titulo: ['Sessão', 'encerrada!'], carimbo: 'FIM' },
 };
 
 /** O cupom da loja do tema; um tema sem loja própria usa o nome do tema. */
@@ -103,6 +108,52 @@ export function palavrasParaLevar(vocabulario: readonly TermoDoVocabulario[], te
     }
   }
   return palavras;
+}
+
+export interface FalaTraduzida {
+  nome: string;
+  protagonista: boolean;
+  en: string;
+  pt: string;
+}
+
+/**
+ * As falas da história com a tradução, na ordem em que foram ditas (as falas e as falas seguintes de "Sua vez" e
+ * "Completar"): o que o B2 guarda para o resumo (`traducaoSoNoResumo`, ADR 019). O `pt` vem dos trechos do conteúdo.
+ */
+export function falasTraduzidas(historia: Pick<Historia, 'conteudo' | 'personagens'>): FalaTraduzida[] {
+  const falas: Fala[] = historia.conteudo.passos.flatMap(passo => {
+    if (passo.tipo === 'fala') return [passo];
+    if (passo.tipo === 'suaVez' || passo.tipo === 'completar') return [passo.falaSeguinte];
+    return [];
+  });
+  return falas.map(fala => {
+    const participante = historia.personagens.find(personagem => personagem.codigo === fala.falante);
+    return {
+      nome: participante?.nome ?? fala.falante,
+      protagonista: participante?.protagonista ?? false,
+      en: fala.trechos.map(trecho => trecho.en).join(' '),
+      pt: fala.trechos.map(trecho => trecho.pt).join(' '),
+    };
+  });
+}
+
+/** A seção "A conversa traduzida" do resumo do B2: cada fala em inglês (`lang="en"`) e logo abaixo em português. */
+function montarConversaTraduzida(historia: Historia): string {
+  const falas = falasTraduzidas(historia);
+  if (falas.length === 0) return '';
+  return `
+      <section class="conversa-traduzida" aria-labelledby="resumo-conversa">
+        <h2 id="resumo-conversa">A conversa traduzida</h2>
+        <p class="conversa-traduzida-dica">Na história, só inglês. Aqui, cada fala com a tradução — leia em voz alta as que ficaram difíceis.</p>
+        <ol class="conversa-falas">
+          ${falas.map(fala => `<li class="conversa-fala${fala.protagonista ? ' protagonista' : ''}">
+            <span class="conversa-nome">${escaparHtml(fala.nome)}</span>
+            <p class="conversa-en" lang="en">${escaparHtml(fala.en)}</p>
+            <p class="conversa-pt" lang="pt-BR">${escaparHtml(fala.pt)}</p>
+          </li>`).join('')}
+        </ol>
+      </section>`;
 }
 
 /** A frase do resumo, na voz de morador e sempre na terceira pessoa ao falar dos personagens. */
@@ -223,6 +274,7 @@ export function montarResumo(dados: DadosDoResumo, aoTentarDeNovo?: () => void):
         <div class="total"><span>Total da visita</span><b class="resumo-xp">${salvo ? `+${xpGanho} XP` : '—'}</b></div>
         ${xpGanho !== undefined ? `<div class="pago" aria-hidden="true">${escaparHtml(cupom.carimbo)}</div>${montarCartao(graosDoCartao(xpGanho, dados.xpTotal ?? null))}` : ''}
       </article>
+      ${ajudaCompleta(historia.ajuda).traducaoSoNoResumo ? montarConversaTraduzida(historia) : ''}
       <section class="levar" aria-labelledby="resumo-levar">
         <h2 id="resumo-levar">Pra levar no bolso</h2>
         ${palavras.length > 0

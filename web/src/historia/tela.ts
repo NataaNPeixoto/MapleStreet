@@ -173,7 +173,7 @@ export class TelaDaHistoria {
       return;
     }
     if (passo.tipo === 'narracao') {
-      this.adicionar(montarNarracao(passo.texto));
+      this.adicionar(montarNarracao(passo.texto, this.ajuda.narracaoEmIngles));
       this.definirRodape('neutro', 'Continuar', true);
       this.aoClicarNoPrincipal = () => this.proximo();
     } else if (passo.tipo === 'fala') {
@@ -191,7 +191,9 @@ export class TelaDaHistoria {
   private encenar(fala: Fala): Promise<void> {
     const participante = this.historia.personagens.find(p => p.codigo === fala.falante);
     const lado: LadoDaFala = participante?.protagonista ? 'esquerda' : 'direita';
-    const montada = montarFala(fala, participante?.nome ?? fala.falante, lado, { traducaoEscondida: this.ajuda.traducaoEscondida });
+    const montada = montarFala(fala, participante?.nome ?? fala.falante, lado, {
+      traducaoEscondida: this.ajuda.traducaoEscondida, traducaoSoNoResumo: this.ajuda.traducaoSoNoResumo,
+    });
     const dizer = () => this.falar(fala.falante, textoDaFala(fala), fala.emocao, montada.marcarPalavraDita);
     montada.botaoOuvir.addEventListener('click', () => void dizer());
     this.falaAtual?.classList.remove('fala-atual');

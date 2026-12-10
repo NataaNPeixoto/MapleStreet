@@ -23,7 +23,7 @@ const LOJAS: Readonly<Record<string, Loja>> = {
     voz: {
       manha: 'Cheirinho de café passado agora. O Marcus já separou a xícara {do protagonista}.',
       tarde: 'Hora do café da tarde. O Marcus jura que o bolo de canela é de hoje.',
-      entardecer: 'Últimas xícaras do dia — e uma história fresquinha esperando no balcão.',
+      entardecer: 'Últimas xícaras do dia, e uma história fresquinha esperando no balcão.',
       noite: 'O café já baixou metade da porta, mas o Marcus ainda serve mais uma.',
     },
   },
@@ -59,7 +59,7 @@ const LOJAS: Readonly<Record<string, Loja>> = {
     voz: {
       manha: 'Os caixotes de fruta acabaram de chegar. A Rosa já abriu o caixa.',
       tarde: 'A Grace está no corredor três, procurando o fermento de sempre.',
-      entardecer: 'Pão do fim do dia pela metade do preço — a Rosa avisa quem passa.',
+      entardecer: 'Pão do fim do dia pela metade do preço. A Rosa avisa quem passa.',
       noite: 'Últimas compras: a Rosa fecha o caixa daqui a pouco.',
     },
   },
@@ -141,7 +141,7 @@ const LOJAS: Readonly<Record<string, Loja>> = {
     cor: '#B23A48', corDoTexto: '#952F3C', entrar: 'Entrar no cineclube',
     voz: {
       manha: 'A Ruby troca as letras da marquise: o filme de hoje é surpresa até o meio-dia.',
-      tarde: 'A Zoe passou na bilheteria só para ver o cartaz — e já tem uma teoria sobre o final.',
+      tarde: 'A Zoe passou na bilheteria só para ver o cartaz e já tem uma teoria sobre o final.',
       entardecer: 'As lâmpadas da marquise acenderam. Pipoca pronta, cadeiras de veludo esperando.',
       noite: 'Sessão das dez: depois do filme, todo mundo fica para discutir o final.',
     },

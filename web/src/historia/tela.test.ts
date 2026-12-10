@@ -112,7 +112,7 @@ describe('TelaDaHistoria: aviso antes de rejogar', () => {
   it('sem nada em preparo, diz que já jogou e que uma nova está sendo preparada', () => {
     abrir(jaJogada(false), { avisarSeJaJogada: true });
 
-    expect(aviso()!.textContent).toContain('Você já jogou esta história. Estamos preparando uma nova — quer jogar de novo esta enquanto isso?');
+    expect(aviso()!.textContent).toContain('Você já jogou esta história. Estamos preparando uma nova. Quer jogar esta de novo enquanto isso?');
   });
 
   it('abre com o foco em "Jogar de novo" e deixa o resto da tela inerte', () => {
@@ -219,7 +219,7 @@ describe('TelaDaHistoria: rodapé depois de verificar', () => {
 
     expect(document.querySelector('.rodape')!.classList.contains('rodape-errou')).toBe(true);
     expect(mensagem().querySelector('strong')?.textContent).toBe('Quase!');
-    expect(mensagem().textContent).toContain('Resposta certa: “Café” — essa volta nas próximas histórias.');
+    expect(mensagem().textContent).toContain('Resposta certa: “Café”. Essa volta nas próximas histórias.');
     expect(document.querySelector('.interacao .carimbo')?.textContent).toBe('quase!');
   });
 
@@ -320,7 +320,7 @@ describe('TelaDaHistoria: resumo', () => {
 
     await terminar();
     expect(document.querySelector('.resumo [role="alert"]')).not.toBeNull();
-    expect(document.querySelector('.resumo-xp')?.textContent).toBe('—');
+    expect(document.querySelector('.resumo-xp')?.textContent).toBe('0 XP');
 
     document.querySelector<HTMLButtonElement>('.resumo-tentar')!.click();
     await esvaziarPromessas();

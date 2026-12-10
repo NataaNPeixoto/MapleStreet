@@ -34,7 +34,7 @@ function montarProtagonistas(): string {
   return `
           <section class="protagonistas" aria-labelledby="titulo-protagonistas">
             <h2 class="titulo-vizinhos" id="titulo-protagonistas">Quem vai se mudar <em>para a Maple Street?</em></h2>
-            <p class="protagonistas-texto">Dois recém-chegados, a mesma rua. Você escolhe com quem vai passear ao criar a conta — e pode trocar depois, sem perder nada.</p>
+            <p class="protagonistas-texto">Dois recém-chegados, a mesma rua. Você escolhe com quem vai passear ao criar a conta e pode trocar depois, sem perder nada.</p>
             <ul class="protagonistas-lista">
               ${PROTAGONISTAS.map(p => `
               <li class="protagonista" data-protagonista="${escaparHtml(p.codigo)}">
@@ -59,7 +59,7 @@ function montarHeroi(): string {
         <div class="heroi-texto">
           <span class="olho">Uma rua inteira que fala inglês</span>
           <h1 id="titulo-heroi">Inglês se aprende <em>de conversa em conversa.</em></h1>
-          <p>Histórias de poucos minutos com os vizinhos da Maple Street. Eles falam em voz alta, você responde e a correção vem na hora — com carinho.</p>
+          <p>Histórias de poucos minutos com os vizinhos da Maple Street. Eles falam em voz alta, você responde e a correção vem na hora.</p>
         </div>
         <div class="heroi-acoes">
           <a class="botao" href="${CADASTRO}">Criar conta${SETA}</a>

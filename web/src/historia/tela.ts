@@ -300,7 +300,7 @@ export class TelaDaHistoria {
       'Continuar',
       false,
       resultado.correta ? 'Muito bem!' : 'Quase!',
-      resultado.correta ? 'Essa ficou certinha.' : `Resposta certa: “${resultado.respostaCerta}” — essa volta nas próximas histórias.`,
+      resultado.correta ? 'Essa ficou certinha.' : `Resposta certa: “${resultado.respostaCerta}”. Essa volta nas próximas histórias.`,
     );
     this.aoClicarNoPrincipal = () => this.proximo();
     const liberarContinuar = () => {

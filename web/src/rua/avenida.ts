@@ -273,11 +273,16 @@ export function predioPortal(bairro: string, codigoDoNivel: string, comCaminhao:
   if (comCaminhao) luzes.push('<rect x="296" y="508" width="20" height="10" rx="3" fill="#FFF6C8"/>');
   const base = `
     <g>
-      <rect class="f-predio" x="96" y="120" width="56" height="200"/><rect class="f-predio" x="156" y="60" width="64" height="260"/><rect class="f-predio" x="224" y="100" width="48" height="220"/>
-      ${[[106, 140], [124, 180], [168, 80], [196, 120], [168, 160], [232, 130], [250, 200]].map(([x, y]) => `<rect class="f-janela" x="${x}" y="${y}" width="12" height="18"/>`).join('')}
+      <rect class="f-predio" x="84" y="110" width="62" height="220"/><rect class="f-predio" x="214" y="90" width="62" height="240"/>
+      ${[[96, 130], [120, 170], [96, 210], [226, 110], [250, 150], [226, 190], [250, 240]].map(([x, y]) => `<rect class="f-janela" x="${x}" y="${y}" width="12" height="18"/>`).join('')}
+      <g opacity=".75">
+        <rect class="f-predio" x="146" y="286" width="22" height="44"/><rect class="f-predio" x="170" y="296" width="20" height="34"/><rect class="f-predio" x="192" y="280" width="22" height="50"/>
+        ${[[151, 294], [174, 304], [197, 288]].map(([x, y]) => `<rect class="f-janela" x="${x}" y="${y}" width="6" height="8"/>`).join('')}
+      </g>
     </g>
-    <path d="M84 560L276 560L214 320L146 320Z" fill="#4A4650"/><path d="M180 556v-28M180 508v-24M180 466v-20M180 430v-16M180 400v-12M180 376v-10M180 356v-8" stroke="#F2D58A" stroke-width="4"/>
-    <path d="M84 560L146 320L136 320L60 560Z" fill="#CDB9A0"/><path d="M276 560L214 320L224 320L300 560Z" fill="#CDB9A0"/>
+    <path d="M84 560L276 560L192 330L168 330Z" fill="#4A4650"/><path d="M180 556v-28M180 508v-24M180 468v-18M180 432v-14M180 404v-10M180 382v-8M180 364v-6M180 350v-4" stroke="#F2D58A" stroke-width="4"/>
+    <path d="M84 560L168 330L160 330L60 560Z" fill="#CDB9A0"/><path d="M276 560L192 330L200 330L300 560Z" fill="#CDB9A0"/>
+    ${[[128, 446, 1], [150, 388, .7], [232, 446, 1], [210, 388, .7]].map(([x, y, e]) => `<g transform="translate(${x} ${y}) scale(${e})"><path d="M0 0v-46" stroke="#22242A" stroke-width="3"/><circle cx="0" cy="-50" r="6" fill="#F4EFE4" stroke="#22242A" stroke-width="2"/></g>`).join('')}
     ${pilar(30)}${pilar(278)}
     <path d="M82 248Q180 284 278 248" fill="none" stroke="#2A1F17" stroke-width="2"/>${bandeirolas}
     <path d="M100 236V222M260 236V222" stroke="#22242A" stroke-width="4"/>

@@ -100,7 +100,7 @@ export function montarTelaDoHistorico(dados: Historico, agora = new Date(), nome
       <aside class="historico-cabeca">
         <span class="olho olho-pagina">Caderninho da rua</span>
         <h1 id="titulo-historico">Seus passeios</h1>
-        <p>Tudo o que já aconteceu na Maple Street — e cada história pode ser jogada de novo.</p>
+        <p>Tudo o que já aconteceu na Maple Street. Cada história pode ser jogada de novo.</p>
         ${jogadas.length ? montarPlacar(jogadas) : ''}
       </aside>
       <div class="dias">${lista}</div>

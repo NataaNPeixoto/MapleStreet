@@ -145,7 +145,7 @@ function montarConversaTraduzida(historia: Historia): string {
   return `
       <section class="conversa-traduzida" aria-labelledby="resumo-conversa">
         <h2 id="resumo-conversa">A conversa traduzida</h2>
-        <p class="conversa-traduzida-dica">Na história, só inglês. Aqui, cada fala com a tradução — leia em voz alta as que ficaram difíceis.</p>
+        <p class="conversa-traduzida-dica">Na história, só inglês. Aqui, cada fala vem com a tradução. Leia em voz alta as que ficaram difíceis.</p>
         <ol class="conversa-falas">
           ${falas.map(fala => `<li class="conversa-fala${fala.protagonista ? ' protagonista' : ''}">
             <span class="conversa-nome">${escaparHtml(fala.nome)}</span>
@@ -163,7 +163,7 @@ export function textoDoResumo(acertos: number, total: number, nomeDeQuemAtende: 
   if (acertos >= total) return `Zero tropeço. ${quem} entendeu tudo de primeira.`;
   const erros = total - acertos;
   const comeco = acertos === 0 ? 'Visita difícil.' : `${erros === 1 ? 'Um tropeço' : `${erros} tropeços`} no caminho.`;
-  return `${comeco} O que escapou volta nas próximas histórias — ${quem} não se importa de repetir.`;
+  return `${comeco} O que escapou volta nas próximas histórias, e ${quem} não se importa de repetir.`;
 }
 
 /** O que a tentativa fez avançar no lugar (do resultado do servidor). */
@@ -271,7 +271,7 @@ export function montarResumo(dados: DadosDoResumo, aoTentarDeNovo?: () => void):
           <li class="item"><span>Acertos</span><span class="pontilhado"></span><b class="resumo-acertos">${acertos} de ${total}</b></li>
         </ul>
         <hr />
-        <div class="total"><span>Total da visita</span><b class="resumo-xp">${salvo ? `+${xpGanho} XP` : '—'}</b></div>
+        <div class="total"><span>Total da visita</span><b class="resumo-xp">${salvo ? `+${xpGanho} XP` : '0 XP'}</b></div>
         ${xpGanho !== undefined ? `<div class="pago" aria-hidden="true">${escaparHtml(cupom.carimbo)}</div>${montarCartao(graosDoCartao(xpGanho, dados.xpTotal ?? null))}` : ''}
       </article>
       ${ajudaCompleta(historia.ajuda).traducaoSoNoResumo ? montarConversaTraduzida(historia) : ''}

@@ -165,7 +165,7 @@ describe('montarResumo', () => {
     const tentar = vi.fn();
     const resumo = montarResumo(dados({ xpGanho: undefined, xpTotal: undefined }), tentar);
 
-    expect(resumo.querySelector('.resumo-xp')?.textContent).toBe('—');
+    expect(resumo.querySelector('.resumo-xp')?.textContent).toBe('0 XP');
     expect(resumo.querySelector('.cartao-fidelidade')).toBeNull();
     expect(resumo.querySelector('.pago')).toBeNull();
     expect(resumo.querySelector('[role="alert"]')?.textContent).toContain('Não foi possível salvar o resultado.');

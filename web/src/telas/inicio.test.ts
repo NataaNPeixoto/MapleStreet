@@ -178,7 +178,7 @@ describe('montarTelaInicial', () => {
     expect(obra.querySelector('a')).toBeNull();
 
     montar({ ...exemplo, proximoNivel: { codigo: 'B1', nome: 'Intermediário', bairro: 'Maple Avenue', liberado: true, emBreve: true } });
-    expect(document.querySelector('.cartao-obra')!.textContent).toContain('Liberado — em breve');
+    expect(document.querySelector('.cartao-obra')!.textContent).toContain('Liberado em breve');
 
     montar({ ...exemplo, proximoNivel: null });
     expect(document.querySelector('.cartao-obra')).toBeNull();
@@ -461,6 +461,16 @@ describe('bairros e seletor', () => {
     expect(document.querySelector('.cartao-convite')).toBeNull();
     // as lojas do bairro anterior continuam abrindo a história normalmente
     expect(cartao().querySelector('a.botao')!.getAttribute('href')).toBe('/historia.html?tema=cafe');
+  });
+
+  it('revisitando o A2, tocar na esquina leva direto ao bairro atual (sem passar pelo cartão do balcão)', () => {
+    const raiz = montar(revisitandoA2);
+    const aoIrParaOBairroAtual = vi.fn();
+    const { escolher } = ligarTelaInicial(raiz, revisitandoA2, {
+      relogio: new RelogioDaRua(document.documentElement, 'manha'), aoSair: async () => {}, movimentoReduzido: true, aoIrParaOBairroAtual,
+    });
+    escolher('obra');
+    expect(aoIrParaOBairroAtual).toHaveBeenCalledOnce();
   });
 
   it('a Maple Avenue tem o próprio estilo: fachadas do B1, sobrados, saudação da avenida e o B2 em obra', () => {

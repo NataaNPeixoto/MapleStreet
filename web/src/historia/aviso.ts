@@ -17,7 +17,7 @@ export function textoDoAvisoDeRejogar(historia: Historia): { titulo: string; tex
       }
     : {
         titulo: 'Esta você já conhece',
-        texto: 'Você já jogou esta história. Estamos preparando uma nova — quer jogar de novo esta enquanto isso?',
+        texto: 'Você já jogou esta história. Estamos preparando uma nova. Quer jogar esta de novo enquanto isso?',
       };
 }
 

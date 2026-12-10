@@ -276,7 +276,7 @@ export function montarCartaoDaLoja(tema: TemaResumo, dados: Inicio, hora: Hora):
 export function textoDoProximoNivel(proximo: ProximoNivel, nivel: Inicio['nivel']): string {
   if (podeMudar(proximo)) return `Liberado! Os lugares da ${proximo.bairro} já estão de portas abertas.`;
   return proximo.liberado
-    ? 'Liberado — em breve. A obra ainda não terminou.'
+    ? 'Liberado em breve. A obra ainda não terminou.'
     : `Em breve · conclua os ${nivel.totalDeTemas} lugares do ${nivel.codigo} e a ${proximo.bairro} abre.`;
 }
 
@@ -304,7 +304,7 @@ export function montarConvite(proximo: ProximoNivel, nivel: Inicio['nivel']): st
           ${ICONE_DO_CAMINHAO}
           <small class="olho">Bairro novo · ${escaparHtml(proximo.codigo)} · ${escaparHtml(proximo.nome)}</small>
           <h2 id="convite-titulo">A ${escaparHtml(proximo.bairro)} abriu!</h2>
-          <p>Os ${nivel.totalDeTemas} lugares do ${escaparHtml(nivel.codigo)} estão concluídos. Do outro lado da esquina, ${escaparHtml(NOVIDADES_DO_BAIRRO[proximo.codigo] ?? 'lugares novos e conversas mais difíceis')} — e a ${escaparHtml(nivel.bairro)} continua aqui para rever.</p>
+          <p>Os ${nivel.totalDeTemas} lugares do ${escaparHtml(nivel.codigo)} estão concluídos. Do outro lado da esquina, ${escaparHtml(NOVIDADES_DO_BAIRRO[proximo.codigo] ?? 'lugares novos e conversas mais difíceis')}. A ${escaparHtml(nivel.bairro)} continua aqui para rever.</p>
           <div class="linha-acao">${montarBotaoDeMudar(proximo)}</div>
         </article>`;
 }
@@ -391,7 +391,7 @@ function rotularLugar(dados: Inicio): (lugar: LugarNaRua) => RotuloDoLugar | nul
       const codigo = escaparHtml(lote.codigo);
       const bairro = escaparHtml(lote.bairro);
       if (lote.estado === 'aberto') return { rotulo: `A ${bairro} (${codigo}) abriu! Mostrar o convite no balcão`, tabuleta: `${bairro} · <b>aberta!</b>` };
-      if (lote.estado === 'esquina') return { rotulo: `${bairro} · ${codigo}, o seu bairro atual. Mostrar no balcão`, tabuleta: `${bairro} · <b>seu bairro</b>` };
+      if (lote.estado === 'esquina') return { rotulo: `${bairro} · ${codigo}, o seu bairro atual. Ir para lá`, tabuleta: `${bairro} · <b>seu bairro</b>` };
       return { rotulo: `Obra do ${codigo} · ${bairro}, em breve`, tabuleta: `${codigo} · <b>em obra</b>` };
     }
     const tema = dados.temas.find(t => t.codigo === lugar.id);
@@ -449,6 +449,8 @@ export interface DependenciasDaRua {
   aoMudar?: (nivel: NivelAvancado) => void;
   /** "Trocar de protagonista", no menu da conta: na página, abre a escolha (`telas/escolha.ts`). */
   aoTrocarProtagonista?: () => void;
+  /** Revisitando um bairro anterior, tocar na esquina do fim da rua: na página, vai para a rua do bairro atual. */
+  aoIrParaOBairroAtual?: () => void;
 }
 
 /**
@@ -460,7 +462,7 @@ export interface DependenciasDaRua {
 export function ligarTelaInicial(
   raiz: HTMLElement,
   dados: Inicio,
-  { relogio, aoSair, movimentoReduzido, avancar, aoMudar, aoTrocarProtagonista }: DependenciasDaRua,
+  { relogio, aoSair, movimentoReduzido, avancar, aoMudar, aoTrocarProtagonista, aoIrParaOBairroAtual }: DependenciasDaRua,
 ): { escolher: (id: string) => void; mudando: () => Promise<void> | null } {
   const reduzido = movimentoReduzido ?? prefereMovimentoReduzido();
   const rua = comporRuaDoInicio(dados);
@@ -502,6 +504,11 @@ export function ligarTelaInicial(
   const cena = new CenaDaRua(raiz.querySelector<HTMLElement>('.cena')!, rua, {
     movimentoReduzido: reduzido,
     aoEscolher: id => {
+      // A esquina é a saída para o bairro atual: tocar nela vai direto para lá, como atravessar a rua.
+      if (id === 'obra' && lote?.estado === 'esquina' && aoIrParaOBairroAtual) {
+        aoIrParaOBairroAtual();
+        return;
+      }
       escolhido = id;
       cena.abrir(id === 'obra' ? null : id);
       cartao.dataset.tema = id;

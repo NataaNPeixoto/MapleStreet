@@ -40,6 +40,7 @@ Promise.all([exigirSessao(), obterInicio(nivel)])
     ligarTelaInicial(raiz, dados, {
       relogio, aoSair: sair, avancar: avancarNivel, aoMudar: () => irPara(PAGINAS.inicio),
       aoTrocarProtagonista: () => abrirEscolhaDeProtagonista(dados, 'troca'),
+      aoIrParaOBairroAtual: () => irPara(PAGINAS.inicio),
     });
     // ?trocar=protagonista vem do menu da conta no histórico: abre a troca e tira o parâmetro da URL.
     const pediuTroca = parametros.get('trocar') === 'protagonista';

@@ -198,5 +198,7 @@ public class PrepararAudioTestes
     {
         public Task<string?> ObterVoz(string codigo, CancellationToken cancelamento)
             => Task.FromResult(vozes.GetValueOrDefault(codigo));
+
+        public Task<IReadOnlyList<Idioma.Dominio.Entidades.Personagem>> ListarProtagonistas(CancellationToken cancelamento) => throw new NotSupportedException();
     }
 }

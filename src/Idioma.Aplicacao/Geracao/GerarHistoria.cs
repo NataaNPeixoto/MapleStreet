@@ -2,6 +2,7 @@ using System.Text.Json;
 using Idioma.Aplicacao.Comum;
 using Idioma.Aplicacao.Niveis;
 using Idioma.Aplicacao.Tentativas;
+using Idioma.Aplicacao.Usuarios;
 using Idioma.Dominio.Entidades;
 using Idioma.Dominio.Historias;
 using Idioma.Dominio.Progresso;
@@ -15,7 +16,10 @@ namespace Idioma.Aplicacao.Geracao;
 /// O pedido leva as palavras que o usuário mais erra (`SelecionarPalavrasDeReforco`) e é escrito para o degrau em jogo
 /// do usuário no lugar (meta, situações, vocabulário e limite de palavras do degrau; ver `ProgressoDoTema.EmJogo`),
 /// com as regras do nível do lugar (`Nivel.RegrasParaHistorias`) no pedido e no validador.
+/// A história é escrita para o protagonista da conta (ADR 021): o outro protagonista sai do elenco do pedido e o validador
+/// reprova uma história que o cite.
 public sealed class GerarHistoria(
+    IRepositorioDeUsuarios usuarios,
     IRepositorioDeGeracao repositorio,
     IRepositorioDePalavras palavras,
     IRepositorioDeTentativas tentativas,
@@ -42,7 +46,8 @@ public sealed class GerarHistoria(
         var situacoesRecentes = await repositorio.SituacoesRecentes(usuarioId, tema.Id, QuantidadeDeSituacoesRecentes, cancelamento);
         var palavrasDeReforco = SelecionarPalavrasDeReforco.Selecionar(await palavras.ListarDoUsuario(usuarioId, cancelamento));
         var degrau = await DegrauEmJogo(usuarioId, tema, cancelamento);
-        var pedido = MontarPedido(tema, degrau, situacoesRecentes, palavrasDeReforco);
+        var protagonistaId = (await usuarios.ObterComNivelAtual(usuarioId, cancelamento))?.ProtagonistaId ?? Usuario.ProtagonistaPadraoId;
+        var pedido = MontarPedido(tema, degrau, protagonistaId, situacoesRecentes, palavrasDeReforco);
         log.LogInformation("Gerando uma história de '{Tema}' (degrau {Degrau}) para o usuário {UsuarioId}; palavras de reforço: {Palavras}.",
             codigoDoTema, degrau.Ordem, usuarioId, palavrasDeReforco.Count == 0 ? "nenhuma" : string.Join(", ", palavrasDeReforco));
         var contexto = new ContextoDaValidacao(
@@ -50,7 +55,11 @@ public sealed class GerarHistoria(
             pedido.Participantes.Single(p => p.Protagonista).Codigo,
             pedido.PalavrasDeReforco,
             degrau.MaximoDePalavrasPorFrase,
-            pedido.Regras);
+            pedido.Regras,
+            OutrosProtagonistas: tema.Personagens
+                .Where(p => p.Protagonista && p.PersonagemId != protagonistaId)
+                .Select(p => p.Personagem!.Nome)
+                .ToList());
 
         var errosDoResultado = new List<string>();
         for (var numero = 1; numero <= MaximoDeTentativas; numero++)
@@ -91,6 +100,7 @@ public sealed class GerarHistoria(
                     TemaId = tema.Id,
                     DegrauId = degrau.Id,
                     UsuarioId = usuarioId,
+                    ProtagonistaId = protagonistaId,
                     Origem = OrigemDaHistoria.Gerada,
                     Situacao = SituacaoDaHistoria.Pronta,
                     Titulo = avaliacao.Conteudo!.TituloPt,
@@ -184,17 +194,19 @@ public sealed class GerarHistoria(
                ?? throw new InvalidOperationException($"O tema '{tema.Codigo}' não tem degraus.");
     }
 
-    private static PedidoDeGeracao MontarPedido(Tema tema, Degrau degrau, IReadOnlyList<string> situacoesRecentes, IReadOnlyList<string> palavrasDeReforco)
+    private static PedidoDeGeracao MontarPedido(
+        Tema tema, Degrau degrau, int protagonistaId, IReadOnlyList<string> situacoesRecentes, IReadOnlyList<string> palavrasDeReforco)
     {
         var nivel = tema.Nivel ?? throw new InvalidOperationException("O tema precisa vir com o nível carregado.");
         var participantes = tema.Personagens
+            .Where(p => !p.Protagonista || p.PersonagemId == protagonistaId)
             .OrderByDescending(p => p.Protagonista)
             .ThenBy(p => p.Personagem!.Nome)
-            .Select(p => new ParticipanteDoPedido(p.Personagem!.Codigo, p.Personagem.Nome, p.Personagem.Personalidade, p.Personagem.JeitoDeFalar, p.Protagonista))
+            .Select(p => new ParticipanteDoPedido(p.Personagem!.Codigo, p.Personagem.Nome, p.Personagem.Personalidade, p.Personagem.JeitoDeFalar, p.Protagonista, p.Personagem.Genero))
             .ToList();
         if (participantes.Count(p => p.Protagonista) != 1)
         {
-            throw new InvalidOperationException($"O tema '{tema.Codigo}' precisa de exatamente um protagonista.");
+            throw new InvalidOperationException($"O tema '{tema.Codigo}' não tem o protagonista {protagonistaId} da conta.");
         }
 
         return new PedidoDeGeracao(

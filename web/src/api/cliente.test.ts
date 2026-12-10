@@ -4,7 +4,7 @@ vi.mock('../util/navegar', () => ({ irPara: vi.fn(), PAGINAS: { inicio: '/', boa
 
 import { irPara } from '../util/navegar';
 import {
-  avancarNivel, consultarSessao, criarConta, entrar, exigirSessao, interpretarAcesso, NivelNaoAlcancadoErro, obterHistoria, obterHistorico,
+  avancarNivel, consultarSessao, criarConta, entrar, escolherProtagonista, exigirSessao, interpretarAcesso, NivelNaoAlcancadoErro, obterHistoria, obterHistorico,
   obterInicio, obterProximaHistoria, registrarTentativa,
   sair, SemSessaoErro,
 } from './cliente';
@@ -214,5 +214,30 @@ describe('ajuda do B2 (ADR 019)', () => {
     expect(ajudaCompleta(doB1)).toEqual({ ...doB1, traducaoSoNoResumo: false, escutaFalaInteira: false, narracaoEmIngles: false });
     expect(Object.values(ajudaCompleta(undefined)).every(valor => valor === false)).toBe(true);
     expect(ajudaCompleta({ ...doB1, narracaoEmIngles: true }).narracaoEmIngles).toBe(true);
+  });
+});
+
+describe('escolha do protagonista (entrega 20)', () => {
+  it('escolherProtagonista faz PUT /api/conta/protagonista com o código e devolve ok no 204', async () => {
+    fetchFalso.mockResolvedValue(resposta(204));
+
+    await expect(escolherProtagonista('noah')).resolves.toEqual({ ok: true });
+    expect(fetchFalso).toHaveBeenCalledWith('/api/conta/protagonista', {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ codigo: 'noah' }),
+    });
+  });
+
+  it('no 400 devolve o detail da API; sem rede ou sem detail, uma mensagem geral; o 401 vai para a apresentação', async () => {
+    fetchFalso
+      .mockResolvedValueOnce(resposta(400, { title: 'Protagonista inválido.', detail: "'x' não é um protagonista; escolha lia ou noah." }))
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce(resposta(500))
+      .mockResolvedValueOnce(resposta(401));
+
+    await expect(escolherProtagonista('x')).resolves.toEqual({ ok: false, mensagem: "'x' não é um protagonista; escolha lia ou noah." });
+    await expect(escolherProtagonista('noah')).resolves.toMatchObject({ ok: false, mensagem: expect.stringContaining('conexão') });
+    await expect(escolherProtagonista('noah')).resolves.toEqual({ ok: false, mensagem: 'O servidor respondeu 500. Tente de novo.' });
+    await expect(escolherProtagonista('noah')).rejects.toBeInstanceOf(SemSessaoErro);
+    expect(irPara).toHaveBeenCalledWith('/bem-vindo.html');
   });
 });

@@ -167,5 +167,43 @@ public class RegrasDeProgressoTestes
         Assert.False(RegrasDeProgresso.PodeAvancar([concluido], semLugares));
         Assert.False(RegrasDeProgresso.PodeAvancar([concluido], null));
     }
+
+    // Entrega 20 (ADR 021): a versão do Noah de uma história-base conta como a mesma história que a da Lia.
+    private static Tentativa TentativaNaVersao(Degrau degrau, int historiaId, int? originalId, int acertos, int total, int dia)
+    {
+        var tentativa = Tentativa(degrau, historiaId, acertos, total, dia);
+        tentativa.Historia!.HistoriaOriginalId = originalId;
+        return tentativa;
+    }
+
+    [Fact]
+    public void As_duas_versoes_de_uma_historia_base_contam_como_uma_historia_so()
+    {
+        // A base 1 (Lia) e a versão 2001 do Noah: a mesma história, jogada duas vezes.
+        var tentativas = new[] { TentativaNaVersao(Pedir, 1, null, 4, 4, 1), TentativaNaVersao(Pedir, 2001, 1, 4, 4, 2) };
+
+        var degrau = RegrasDeProgresso.CalcularProgressoDoDegrau(Pedir, tentativas);
+
+        Assert.Equal((1, (decimal?)1m, false), (degrau.HistoriasConcluidas, degrau.AcertoMedio, degrau.Concluido));
+    }
+
+    [Fact]
+    public void Uma_versao_do_Noah_e_outra_historia_da_Lia_concluem_o_degrau()
+    {
+        var tentativas = new[] { TentativaNaVersao(Pedir, 2001, 1, 4, 4, 1), TentativaNaVersao(Pedir, 7, null, 3, 4, 2) };
+
+        var degrau = RegrasDeProgresso.CalcularProgressoDoDegrau(Pedir, tentativas);
+
+        Assert.Equal((2, true), (degrau.HistoriasConcluidas, degrau.Concluido));
+    }
+
+    [Fact]
+    public void A_chave_da_historia_e_a_original_ou_o_proprio_id()
+    {
+        Assert.Equal(1, RegrasDeProgresso.ChaveDa(new Historia { Id = 2001, HistoriaOriginalId = 1 }));
+        Assert.Equal(7, RegrasDeProgresso.ChaveDa(new Historia { Id = 7 }));
+        Assert.Equal(1, RegrasDeProgresso.ChaveDa(TentativaNaVersao(Pedir, 2001, 1, 1, 1, 1)));
+        Assert.Equal(9, RegrasDeProgresso.ChaveDa(new Tentativa { HistoriaId = 9 }));
+    }
 }
 

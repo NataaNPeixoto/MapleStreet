@@ -4,6 +4,7 @@ using Idioma.Aplicacao.Geracao;
 using Idioma.Aplicacao.Historias;
 using Idioma.Aplicacao.Niveis;
 using Idioma.Aplicacao.Progresso;
+using Idioma.Aplicacao.Usuarios;
 using Idioma.Dominio.Entidades;
 using Idioma.Dominio.Historias;
 using Microsoft.Extensions.Logging;
@@ -15,7 +16,9 @@ namespace Idioma.Aplicacao.Reserva;
 /// pronta, gera uma (com as palavras de reforço) e, aprovada, sintetiza de antemão o áudio de cada fala
 /// em velocidade normal. Se já há, só completa os áudios que faltarem (os que já existem vêm do cache).
 /// Um lugar de nível que o usuário ainda não alcançou não é reposto (`ForaDoNivel`).
+/// A reserva é do protagonista da conta (ADR 021): a gerada pronta de outro protagonista também é descartada.
 public sealed class ReporReserva(
+    IRepositorioDeUsuarios usuarios,
     ObterProgressoDoTema obterProgresso,
     IRepositorioDeHistorias historias,
     GerarHistoria gerarHistoria,
@@ -34,15 +37,17 @@ public sealed class ReporReserva(
             return new ResultadoDaReposicao(SituacaoDaReposicao.ForaDoNivel, null, 0, 0);
         }
 
-        // A reserva de um degrau já concluído não será mais oferecida: sai do caminho antes de olhar a do degrau em jogo.
-        var descartadas = await historias.DescartarGeradasProntasForaDoDegrau(usuarioId, progresso.Tema.Id, degrau.Id, cancelamento);
+        // A reserva de um degrau já concluído ou de outro protagonista não será mais oferecida: sai do caminho antes de
+        // olhar a do degrau em jogo.
+        var protagonistaId = (await usuarios.ObterComNivelAtual(usuarioId, cancelamento))?.ProtagonistaId ?? Usuario.ProtagonistaPadraoId;
+        var descartadas = await historias.DescartarGeradasProntasForaDe(usuarioId, progresso.Tema.Id, degrau.Id, protagonistaId, cancelamento);
         if (descartadas > 0)
         {
-            log.LogInformation("Reserva de '{Tema}' (usuário {UsuarioId}): {Quantidade} história(s) de degrau já concluído descartada(s).",
+            log.LogInformation("Reserva de '{Tema}' (usuário {UsuarioId}): {Quantidade} história(s) de degrau já concluído ou de outro protagonista descartada(s).",
                 codigoDoTema, usuarioId, descartadas);
         }
 
-        var existente = await historias.ObterGeradaPronta(usuarioId, degrau.Id, cancelamento);
+        var existente = await historias.ObterGeradaPronta(usuarioId, degrau.Id, protagonistaId, cancelamento);
         if (existente is not null)
         {
             var (prontos, pendentes) = await PrepararAudios(existente, cancelamento);

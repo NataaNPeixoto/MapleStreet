@@ -1,4 +1,6 @@
 using System.Buffers.Binary;
+using System.Collections.Concurrent;
+using System.Globalization;
 using Idioma.Aplicacao.Audios;
 using Idioma.Infraestrutura.Audios;
 using KokoroSharp;
@@ -81,10 +83,43 @@ public sealed class GeradorDeVozKokoro : IGeradorDeVoz, IDisposable
         umaPorVez.Dispose();
     }
 
+    /// Uma voz do Kokoro pelo nome (`am_michael`) ou uma mistura de vozes (`am_fenrir+am_puck`, pesos iguais; ou
+    /// `am_fenrir*0.6+am_puck*0.4`), feita com `KokoroVoiceManager.Mix` (média ponderada dos vetores de estilo; os pesos
+    /// são normalizados para somar 1). Cada mistura é montada uma vez e guardada (ADR 021).
     /// Lança <see cref="TextoOuVozInvalidos"/> (nunca <see cref="ArgumentException"/>) para não derrubar a API com 500.
     internal static KokoroVoice ObterVoz(string nome)
-        => KokoroVoiceManager.Voices.FirstOrDefault(v => v.Name.Equals(nome, StringComparison.OrdinalIgnoreCase))
+        => nome.Contains('+') ? Misturas.GetOrAdd(nome.Trim(), Misturar) : ObterVozSimples(nome);
+
+    private static readonly ConcurrentDictionary<string, KokoroVoice> Misturas = new(StringComparer.OrdinalIgnoreCase);
+
+    private static KokoroVoice ObterVozSimples(string nome)
+        => KokoroVoiceManager.Voices.FirstOrDefault(v => v.Name.Equals(nome.Trim(), StringComparison.OrdinalIgnoreCase))
             ?? throw new TextoOuVozInvalidos($"A voz '{nome}' não existe no Kokoro.");
+
+    private static KokoroVoice Misturar(string nome)
+    {
+        var partes = nome.Split('+', StringSplitOptions.TrimEntries).Select(parte =>
+        {
+            var pedacos = parte.Split('*', StringSplitOptions.TrimEntries);
+            if (pedacos.Length > 2 || pedacos[0].Length == 0)
+            {
+                throw new TextoOuVozInvalidos($"A mistura de vozes '{nome}' é inválida (use 'voz1+voz2' ou 'voz1*0.6+voz2*0.4').");
+            }
+
+            var peso = 1f;
+            if (pedacos.Length == 2
+                && (!float.TryParse(pedacos[1], NumberStyles.Float, CultureInfo.InvariantCulture, out peso) || !float.IsFinite(peso) || peso <= 0))
+            {
+                throw new TextoOuVozInvalidos($"O peso '{pedacos[1]}' da mistura de vozes '{nome}' precisa ser um número maior que zero.");
+            }
+
+            return (Voz: ObterVozSimples(pedacos[0]), Peso: peso);
+        }).ToList();
+
+        var total = partes.Sum(parte => parte.Peso);
+        var mistura = KokoroVoiceManager.Mix([.. partes.Select(parte => (parte.Voz, parte.Peso / total))]);
+        return new KokoroVoice { Name = nome, Features = mistura.Features };
+    }
 
     /// Tokeniza o texto para o fonemizador (MisakiSharp). Lança <see cref="TextoOuVozInvalidos"/>
     /// quando o texto não pode ser processado (ex.: só emoji, o MisakiSharp lança ArgumentException)

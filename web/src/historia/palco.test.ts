@@ -42,6 +42,17 @@ describe('Palco', () => {
     expect(atores[0].querySelector('.ator-nome')?.textContent).toBe('Lia');
   });
 
+  it('aceita o Noah como protagonista (entrega 20): ele fica à esquerda e comemora', () => {
+    const raiz = criarRaiz();
+
+    const palco = new Palco(raiz, [{ codigo: 'marcus', nome: 'Marcus', protagonista: false }, { codigo: 'noah', nome: 'Noah', protagonista: true }], 'cafe');
+
+    const atores = [...raiz.querySelectorAll<HTMLElement>('.ator')];
+    expect(atores.map(ator => ator.dataset.personagem)).toEqual(['noah', 'marcus']);
+    expect(atores[0].dataset.lugar).toBe('esquerda');
+    expect(palco.protagonista).toBe(palco.personagem('noah'));
+  });
+
   it('usa um prefixo próprio por personagem nos ids do SVG', () => {
     const raiz = criarRaiz();
 

@@ -7,9 +7,10 @@ namespace Idioma.Infraestrutura.Dados;
 
 public sealed class RepositorioDeHistorias(IdiomaDbContext banco) : IRepositorioDeHistorias
 {
-    public Task<Historia?> ObterBaseDoDegrau(int degrauId, CancellationToken cancelamento)
+    public Task<Historia?> ObterBaseDoDegrau(int degrauId, int protagonistaId, CancellationToken cancelamento)
         => Completa()
             .Where(h => h.DegrauId == degrauId
+                        && h.ProtagonistaId == protagonistaId
                         && h.Origem == OrigemDaHistoria.Base
                         && h.Situacao == SituacaoDaHistoria.Pronta)
             .OrderBy(h => h.Id)
@@ -20,10 +21,11 @@ public sealed class RepositorioDeHistorias(IdiomaDbContext banco) : IRepositorio
             .Where(h => h.Situacao != SituacaoDaHistoria.Gerando && h.Situacao != SituacaoDaHistoria.Descartada)
             .FirstOrDefaultAsync(h => h.Id == id, cancelamento);
 
-    public Task<Historia?> ObterGeradaPronta(int usuarioId, int degrauId, CancellationToken cancelamento)
+    public Task<Historia?> ObterGeradaPronta(int usuarioId, int degrauId, int protagonistaId, CancellationToken cancelamento)
         => Completa()
             .Where(h => h.DegrauId == degrauId
                         && h.UsuarioId == usuarioId
+                        && h.ProtagonistaId == protagonistaId
                         && h.Origem == OrigemDaHistoria.Gerada
                         && h.Situacao == SituacaoDaHistoria.Pronta)
             .OrderBy(h => h.CriadaEm)
@@ -35,11 +37,19 @@ public sealed class RepositorioDeHistorias(IdiomaDbContext banco) : IRepositorio
             .Where(h => h.Id == historiaId && h.Origem == OrigemDaHistoria.Gerada && h.Situacao == SituacaoDaHistoria.Pronta)
             .ExecuteUpdateAsync(atualizacao => atualizacao.SetProperty(h => h.Situacao, SituacaoDaHistoria.Jogada), cancelamento);
 
-    public Task<int> DescartarGeradasProntasForaDoDegrau(int usuarioId, int temaId, int degrauId, CancellationToken cancelamento)
+    public Task<int> DescartarGeradasProntasDeOutroProtagonista(int usuarioId, int protagonistaId, CancellationToken cancelamento)
+        => banco.Historias
+            .Where(h => h.UsuarioId == usuarioId
+                        && h.ProtagonistaId != protagonistaId
+                        && h.Origem == OrigemDaHistoria.Gerada
+                        && h.Situacao == SituacaoDaHistoria.Pronta)
+            .ExecuteUpdateAsync(atualizacao => atualizacao.SetProperty(h => h.Situacao, SituacaoDaHistoria.Descartada), cancelamento);
+
+    public Task<int> DescartarGeradasProntasForaDe(int usuarioId, int temaId, int degrauId, int protagonistaId, CancellationToken cancelamento)
         => banco.Historias
             .Where(h => h.UsuarioId == usuarioId
                         && h.TemaId == temaId
-                        && h.DegrauId != degrauId
+                        && (h.DegrauId != degrauId || h.ProtagonistaId != protagonistaId)
                         && h.Origem == OrigemDaHistoria.Gerada
                         && h.Situacao == SituacaoDaHistoria.Pronta)
             .ExecuteUpdateAsync(atualizacao => atualizacao.SetProperty(h => h.Situacao, SituacaoDaHistoria.Descartada), cancelamento);
@@ -61,11 +71,12 @@ public sealed class RepositorioDeHistorias(IdiomaDbContext banco) : IRepositorio
             .ThenBy(h => h.Id)
             .ToListAsync(cancelamento);
 
-    /// A história com o degrau e o tema com o nível, os degraus, as participações e os personagens.
+    /// A história com o degrau, o protagonista e o tema com o nível, os degraus, as participações e os personagens.
     private IQueryable<Historia> Completa()
         => banco.Historias
             .AsNoTracking()
             .Include(h => h.Degrau)
+            .Include(h => h.Protagonista)
             .Include(h => h.Tema!)
                 .ThenInclude(t => t.Nivel)
             .Include(h => h.Tema!)

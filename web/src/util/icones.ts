@@ -20,6 +20,7 @@ export const ICONES = {
   cadeado: svg(`<rect x="4.5" y="10.5" width="15" height="10.5" rx="2.6" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" ${TRACO} stroke-width="2.2"/>`),
   olho: svg(`<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" ${TRACO} stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/>`),
   olhoFechado: svg(`<path d="M4 9.5c2 2.6 4.8 4 8 4s6-1.4 8-4M12 13.5V17M7 12.3l-1.8 2.8M17 12.3l1.8 2.8" ${TRACO} stroke-width="2"/>`),
+  trocar: svg(`<path d="M4 8.5h13.5M14 4.5l4 4-4 4M20 15.5H6.5M10 11.5l-4 4 4 4" ${TRACO} stroke-width="2.2"/>`),
   seta: svg(`<path d="M4.5 12h14M13 6.5l5.5 5.5-5.5 5.5" ${TRACO} stroke-width="2.4"/>`),
   abaixo: svg(`<path d="M6.5 9.5 12 15l5.5-5.5" ${TRACO} stroke-width="2.4"/>`),
   alerta: svg('<path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 13.6a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z" fill="currentColor"/><path d="M12 9v4.5" stroke="#FFFCF6" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17" r="1.4" fill="#FFFCF6"/>'),

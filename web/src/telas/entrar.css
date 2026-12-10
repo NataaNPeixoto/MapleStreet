@@ -86,7 +86,7 @@ html[data-hora="noite"] .ficha { box-shadow: 8px 8px 0 var(--mostarda), 0 30px 6
 .trocar { margin: 16px 0 0; padding-top: 12px; border-top: 2px dashed #E7D3B8; font-size: 14px; color: #5E4232; text-align: center; }
 .link { border: 0; background: none; padding: 2px 4px; font-weight: 800; color: #A63F1A; text-decoration: underline; text-underline-offset: 3px; }
 
-/* ---------- desktop: a frase e a Lia de pé na calçada, à esquerda ---------- */
+/* ---------- desktop: a frase e os dois protagonistas de pé na calçada, à esquerda ---------- */
 @media (min-width: 900px) {
   .tela-entrar .topo-heroi { padding: 22px 32px 0; }
   .entrar-envelope { grid-template-columns: minmax(0, 1fr) 440px; justify-items: stretch; align-items: stretch; gap: 56px; padding: 10px 32px var(--calcada); }
@@ -97,8 +97,10 @@ html[data-hora="noite"] .ficha { box-shadow: 8px 8px 0 var(--mostarda), 0 30px 6
   html[data-hora="manha"] .entrar-frase em { color: #8A3216; }
   html[data-hora="tarde"] .entrar-frase em { color: #7A1F18; }
   html[data-hora="noite"] .entrar-frase em, html[data-hora="entardecer"] .entrar-frase em { color: var(--mostarda); }
-  /* Os pés da Lia (y ≈ 552 de 570 no desenho do kit) pousam na borda de cima da calçada. */
-  .entrar-lia { --altura-lia: clamp(220px, 36svh, 320px); display: block; flex: none; height: var(--altura-lia); width: auto; aspect-ratio: 360 / 570; margin: 0 0 calc(var(--altura-lia) * -0.03) 8%; overflow: visible; filter: var(--filtro-gente); }
+  /* Os pés (y ≈ 552 de 570 no desenho do kit) pousam na borda de cima da calçada; o Noah um passo atrás da Lia. */
+  .entrar-dupla { --altura-gente: clamp(220px, 36svh, 320px); display: flex; align-items: flex-end; flex: none; margin: 0 0 calc(var(--altura-gente) * -0.03) 4%; }
+  .entrar-personagem { display: block; flex: none; height: var(--altura-gente); width: auto; aspect-ratio: 360 / 570; overflow: visible; filter: var(--filtro-gente); }
+  .entrar-personagem + .entrar-personagem { margin-left: calc(var(--altura-gente) * -0.16); }
 }
 @media (orientation: landscape) and (max-height: 520px) {
   .tela-entrar { --calcada: 32px; }

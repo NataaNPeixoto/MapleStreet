@@ -16,9 +16,15 @@ public sealed class GeradorDeVozFalso : IGeradorDeVoz
 
     public int Chamadas(string texto) => chamadasPorTexto.GetValueOrDefault(texto);
 
+    private readonly ConcurrentDictionary<string, string> vozPorTexto = new();
+
+    /// A voz pedida na última síntese do texto (nula se o texto nunca foi sintetizado).
+    public string? VozDe(string texto) => vozPorTexto.GetValueOrDefault(texto);
+
     public Task<VozGerada> Gerar(string texto, string voz, double velocidade, CancellationToken cancelamento)
     {
         chamadasPorTexto.AddOrUpdate(texto, 1, (_, atual) => atual + 1);
+        vozPorTexto[texto] = voz;
         if (Falha is not null)
         {
             throw Falha;

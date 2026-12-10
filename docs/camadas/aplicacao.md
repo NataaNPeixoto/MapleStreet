@@ -19,10 +19,12 @@ Orquestra os casos de uso. Conhece o domínio e declara, por interfaces, tudo o 
 | `IRepositorioDePalavras` | Listar as palavras do usuário com rastreamento (`ListarDoUsuario`) e adicionar uma nova (`Adicionar`) — as alterações são gravadas pela unidade de trabalho | `RepositorioDePalavras` na Infraestrutura |
 | `IGeradorDeVoz` | Sintetizar uma fala (texto + voz + velocidade → WAV + fonemas com tempos); `Pronto` diz se o modelo já está carregado | `GeradorDeVozKokoro` na Infraestrutura (ver [ADR 010](../decisoes/010-voz-local-com-kokoro.md)) |
 | `IArmazenamentoDeAudios` | Guardar e ler do cache em disco os áudios gerados, pelo hash do pedido | `ArmazenamentoDeAudiosEmDisco` na Infraestrutura |
-| `IRepositorioDePersonagens` | Achar a voz de um personagem pelo código (`ObterVoz`) | `RepositorioDePersonagens` na Infraestrutura |
+| `IRepositorioDePersonagens` | Achar a voz de um personagem pelo código (`ObterVoz`); listar os protagonistas (`ListarProtagonistas`, entrega 20) | `RepositorioDePersonagens` na Infraestrutura; `PersonagensFalsos` nos testes |
 | `IGeradorDeHistorias` | Pedir ao Gemini o JSON de uma história nova (`Gerar`), no schema da spec §7.2 | `GeradorDeHistoriasGemini` na Infraestrutura (ver [ADR 011](../decisoes/011-geracao-de-historias-com-gemini.md)) |
 | `IRevisorDeHistorias` | Segunda chamada ao Gemini que revisa uma história já validada (`Revisar`) e devolve problemas com gravidade `erro`/`sugestao` | `RevisorDeHistoriasGemini` na Infraestrutura |
 | `IRepositorioDeGeracao` | Gravar cada tentativa de geração (`Adicionar`) e a história aprovada (`AdicionarHistoria`); consultar as situações recentes do usuário no tema (`SituacoesRecentes`) e o tema com tudo que a geração precisa — nível, degraus e participantes (`ObterTemaParaGeracao`) | `RepositorioDeGeracao` na Infraestrutura |
+
+**Entrega 20 ([ADR 021](../decisoes/021-dois-protagonistas.md)):** `IRepositorioDeUsuarios` ganhou `MudarProtagonista(usuario, protagonista)` (grava na hora e tira a pendência) e `ObterComNivelAtual` traz o `Protagonista`; `IRepositorioDeHistorias.ObterBaseDoDegrau` e `ObterGeradaPronta` recebem o protagonista, `DescartarGeradasProntasForaDoDegrau` virou `DescartarGeradasProntasForaDe(usuario, tema, degrau, protagonista)` (outro degrau **ou** outro protagonista) e entrou `DescartarGeradasProntasDeOutroProtagonista(usuario, protagonista)`; `IRepositorioDeTentativas.UsuarioJaJogou` recebe a **chave** da história (`RegrasDeProgresso.ChaveDa`), não o id da versão.
 
 ## Outros tipos da camada
 
@@ -149,6 +151,16 @@ Função compartilhada por `ObterProximaHistoria` e `ObterHistoria` que monta o 
 ### `OrdemDoElenco` (interno, `Historias/OrdemDoElenco.cs`)
 
 Ordena os participantes de um tema para o front: o protagonista primeiro, depois os não figurantes, depois os figurantes, cada grupo em ordem alfabética pelo nome do personagem. Usada por `MapeamentoDeHistoria` (participantes do `HistoriaDto`) e por `ObterInicio` (participantes de `TemaResumoDto`/`ContinuarDto`) — é essa ordem que o `Palco` do front usa para decidir quem fica na ponta direita, junto do móvel de atendimento (ver [historia.md](historia.md)).
+
+### Dois protagonistas (entrega 20, [ADR 021](../decisoes/021-dois-protagonistas.md))
+
+- **`EscolherProtagonista`** (`Personagens/EscolherProtagonista.cs`): `Executar(usuario, codigo)` acha o protagonista pelo código (sem diferenciar maiúsculas, sem espaços nas pontas) entre `ListarProtagonistas` — senão `ErroDeValidacao` ("'x' não é um protagonista; escolha lia ou noah.") —, grava (`MudarProtagonista`, tira a pendência), descarta as geradas prontas de outro protagonista e, se o protagonista mudou (ou algo foi descartado), pede a reserva dos lugares do nível atual (`EnfileirarTemas`). Falso se o usuário não existir. Escolher o mesmo só tira a pendência.
+- **`ObterProximaHistoria`** recebe `IRepositorioDeUsuarios`: a gerada pronta e a base do degrau são as **do protagonista da conta**; `JaJogada` usa a chave (a outra versão da mesma base já jogada conta).
+- **`ObterInicio`** recebe `IRepositorioDePersonagens`: `UsuarioDto(Nome, Protagonista, EscolheuProtagonista)` (`EscolheuProtagonista = !EscolhaDeProtagonistaPendente`), `InicioDto.Protagonistas` (as opções da tela de escolha), as geradas e as bases filtradas pelo protagonista da conta (o título do "Continuar" é o da versão dele) e os `Personagens` dos lugares e do "Continuar" com o protagonista da conta e sem o outro (`OrdemDoElenco.ComProtagonista`).
+- **`MapeamentoDeHistoria`**: `HistoriaDto.Protagonista` (`ProtagonistaDto(Codigo, Nome)`, de `Personagens/ProtagonistaDto.cs`) é o **da história** (da participação do tema ou, sem ela, do `Historia.Protagonista`); `Personagens` traz só ele entre os protagonistas. Pelo id (Histórico), vem a versão jogada.
+- **`GerarHistoria`** recebe `IRepositorioDeUsuarios`: o pedido leva só o protagonista da conta (`ParticipanteDoPedido` ganhou `Genero`), a história aprovada grava o `ProtagonistaId` e o `ContextoDaValidacao` leva os nomes dos outros protagonistas (`OutrosProtagonistas`, regra 19).
+- **`ReporReserva`** recebe `IRepositorioDeUsuarios`: descarta as geradas prontas do lugar de outro degrau **ou de outro protagonista** e só reaproveita a do protagonista da conta.
+- **Progresso** (`RegistrarTentativa`, `ObterInicio`, `ObterProgressoDoTema`): sem mudança de código — `RegrasDeProgresso` já conta pela `ChaveDa`.
 
 ## DTOs
 

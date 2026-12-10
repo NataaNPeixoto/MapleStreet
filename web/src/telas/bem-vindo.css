@@ -63,6 +63,23 @@ html[data-hora="noite"] .passo-card { border-color: #0B0820; }
 .arte-volta span:nth-child(2) { rotate: 3deg; translate: 18px 0; }
 .arte-volta span:nth-child(3) { rotate: -2deg; border-style: dashed; }
 .como .titulo-vizinhos { margin-top: 48px; }
+
+/* ---------- os dois protagonistas (entrega 20) ---------- */
+.protagonistas { margin-top: 48px; text-align: center; }
+.protagonistas .titulo-vizinhos { margin: 0 auto 10px; max-width: 20ch; text-wrap: balance; }
+.protagonistas .titulo-vizinhos em { font-style: normal; font-family: var(--f-placa); font-size: .8em; color: var(--acento-forte); }
+.protagonistas-texto { margin: 0 auto 22px; max-width: 48ch; color: var(--suave); line-height: 1.5; font-size: 15.5px; }
+.protagonistas-lista { list-style: none; margin: 0 auto 22px; padding: 0; max-width: 760px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; text-align: left; }
+.protagonista { display: flex; flex-direction: column; min-width: 0; border-radius: 22px; overflow: hidden; background: var(--cartao); border: 2px solid var(--tinta); box-shadow: 5px 5px 0 var(--acento); }
+html[data-hora="noite"] .protagonista { border-color: #0B0820; box-shadow: 5px 5px 0 var(--mostarda); }
+.protagonista-figura { position: relative; height: clamp(180px, 46vw, 280px); background: radial-gradient(70% 60% at 50% 30%, #FFF1DC 0%, #F6E3C8 70%); }
+.protagonista[data-protagonista="noah"] .protagonista-figura { background: radial-gradient(70% 60% at 50% 30%, #EAF2E2 0%, #D9E6CC 70%); }
+.protagonista-figura::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 13%; background: linear-gradient(180deg, #CDB9A0 0 18%, #DCCAB2 18%); }
+.protagonista-figura svg { position: absolute; z-index: 1; left: 50%; bottom: 3%; height: 94%; width: auto; aspect-ratio: 360 / 570; translate: -50% 0; overflow: visible; }
+.protagonista-texto { padding: 12px 14px 16px; }
+.protagonista h3 { margin: 0 0 4px; font-family: var(--f-titulo); font-weight: 400; font-size: 24px; }
+.protagonista p { margin: 0; color: var(--suave); font-size: 14px; line-height: 1.45; }
+.protagonistas > .botao { margin: 0 auto; }
 .vizinhos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
 .vizinhos li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: var(--cartao); border: 2px solid var(--linha); min-width: 0; }
 .vizinhos .rosto { flex: none; width: 46px; height: 46px; border-radius: 50%; background: #F5DCC4; overflow: hidden; }

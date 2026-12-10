@@ -14,6 +14,7 @@ export interface PerfilDeVoz {
 /** Provisório: vozes do navegador parecidas com o personagem, até a entrega 05 definir as vozes da Azure. */
 export const PERFIS_DE_VOZ: Record<string, PerfilDeVoz> = {
   lia: { preferencias: ['ava', 'emma', 'aria'], feminina: true },
+  noah: { preferencias: ['eric', 'davis', 'steffan'], feminina: false },
   oliver: { preferencias: ['andrew', 'brian', 'christopher'], feminina: false },
   grace: { preferencias: ['michelle', 'jenny', 'sonia', 'libby'], feminina: true },
   theo: { preferencias: ['ana'], feminina: false },

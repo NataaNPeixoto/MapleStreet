@@ -3,6 +3,7 @@ using Idioma.Aplicacao.Contas;
 using Idioma.Aplicacao.Geracao;
 using Idioma.Aplicacao.Historias;
 using Idioma.Aplicacao.Niveis;
+using Idioma.Aplicacao.Personagens;
 using Idioma.Aplicacao.Reserva;
 using Idioma.Aplicacao.Temas;
 using Idioma.Aplicacao.Tentativas;
@@ -50,6 +51,31 @@ internal sealed class UsuariosFalsos(Usuario? usuario) : IRepositorioDeUsuarios
 
     public Task<IReadOnlyList<int>> ListarIdsComConta(CancellationToken cancelamento)
         => Task.FromResult<IReadOnlyList<int>>(usuario is null ? [] : [usuario.Id]);
+
+    /// Os pedidos de troca de protagonista (usuário, protagonista), na ordem.
+    public List<(int UsuarioId, int ProtagonistaId)> Protagonistas { get; } = [];
+
+    public Task<bool> MudarProtagonista(int usuarioId, int protagonistaId, CancellationToken cancelamento)
+    {
+        if (usuario?.Id != usuarioId)
+        {
+            return Task.FromResult(false);
+        }
+
+        Protagonistas.Add((usuarioId, protagonistaId));
+        usuario.ProtagonistaId = protagonistaId;
+        usuario.EscolhaDeProtagonistaPendente = false;
+        return Task.FromResult(true);
+    }
+}
+
+/// Personagens em memória: os protagonistas dados (e nenhuma voz).
+internal sealed class PersonagensFalsos(params Personagem[] protagonistas) : IRepositorioDePersonagens
+{
+    public Task<string?> ObterVoz(string codigo, CancellationToken cancelamento) => Task.FromResult<string?>(null);
+
+    public Task<IReadOnlyList<Personagem>> ListarProtagonistas(CancellationToken cancelamento)
+        => Task.FromResult<IReadOnlyList<Personagem>>(protagonistas.OrderBy(p => p.Id).ToList());
 }
 
 /// Qualquer usuário está no nível dado (para os casos de uso que só conferem se o lugar já foi alcançado).
@@ -57,8 +83,11 @@ internal sealed class UsuariosNoNivel(Nivel nivel) : IRepositorioDeUsuarios
 {
     public Nivel Nivel { get; set; } = nivel;
 
+    /// O protagonista de todos os usuários (a Lia, por padrão).
+    public int ProtagonistaId { get; set; } = Usuario.ProtagonistaPadraoId;
+
     public Task<Usuario?> ObterComNivelAtual(int usuarioId, CancellationToken cancelamento)
-        => Task.FromResult<Usuario?>(new Usuario { Id = usuarioId, Nome = "Natan", NivelAtualId = Nivel.Id, NivelAtual = Nivel });
+        => Task.FromResult<Usuario?>(new Usuario { Id = usuarioId, Nome = "Natan", NivelAtualId = Nivel.Id, NivelAtual = Nivel, ProtagonistaId = ProtagonistaId });
 
     public Task<IReadOnlyList<string>> ListarTemasDoNivelAtual(int usuarioId, CancellationToken cancelamento)
         => Task.FromResult<IReadOnlyList<string>>(Nivel.Temas.OrderBy(t => t.Ordem).Select(t => t.Codigo).ToList());
@@ -66,6 +95,8 @@ internal sealed class UsuariosNoNivel(Nivel nivel) : IRepositorioDeUsuarios
     public Task<bool> MudarNivelAtual(int usuarioId, int deNivelId, int paraNivelId, CancellationToken cancelamento) => throw new NotSupportedException();
 
     public Task<IReadOnlyList<int>> ListarIdsComConta(CancellationToken cancelamento) => Task.FromResult<IReadOnlyList<int>>([]);
+
+    public Task<bool> MudarProtagonista(int usuarioId, int protagonistaId, CancellationToken cancelamento) => throw new NotSupportedException();
 }
 
 internal sealed class NiveisFalsos : IRepositorioDeNiveis
@@ -103,8 +134,11 @@ internal sealed class HistoriasFalsas(params Historia[] historias) : IRepositori
     public List<int> MarcadasComoJogadas { get; } = [];
     public int ChamadasDeMarcar { get; private set; }
 
-    public Task<Historia?> ObterBaseDoDegrau(int degrauId, CancellationToken cancelamento)
-        => Task.FromResult(historias.Where(h => h.DegrauId == degrauId && h.Origem == OrigemDaHistoria.Base).OrderBy(h => h.Id).FirstOrDefault());
+    public Task<Historia?> ObterBaseDoDegrau(int degrauId, int protagonistaId, CancellationToken cancelamento)
+        => Task.FromResult(historias
+            .Where(h => h.DegrauId == degrauId && h.ProtagonistaId == protagonistaId && h.Origem == OrigemDaHistoria.Base)
+            .OrderBy(h => h.Id)
+            .FirstOrDefault());
 
     public Task<Historia?> ObterPorId(int id, CancellationToken cancelamento)
         => Task.FromResult(historias.FirstOrDefault(h => h.Id == id));
@@ -118,17 +152,27 @@ internal sealed class HistoriasFalsas(params Historia[] historias) : IRepositori
             .OrderBy(h => h.CriadaEm)
             .ToList());
 
-    public Task<Historia?> ObterGeradaPronta(int usuarioId, int degrauId, CancellationToken cancelamento)
+    public Task<Historia?> ObterGeradaPronta(int usuarioId, int degrauId, int protagonistaId, CancellationToken cancelamento)
         => Task.FromResult(historias
-            .Where(h => h.DegrauId == degrauId && h.UsuarioId == usuarioId
+            .Where(h => h.DegrauId == degrauId && h.UsuarioId == usuarioId && h.ProtagonistaId == protagonistaId
                         && h.Origem == OrigemDaHistoria.Gerada && h.Situacao == SituacaoDaHistoria.Pronta)
             .OrderBy(h => h.CriadaEm)
             .FirstOrDefault());
 
-    public Task<int> DescartarGeradasProntasForaDoDegrau(int usuarioId, int temaId, int degrauId, CancellationToken cancelamento)
+    public Task<int> DescartarGeradasProntasDeOutroProtagonista(int usuarioId, int protagonistaId, CancellationToken cancelamento)
     {
         var descartar = historias
-            .Where(h => h.UsuarioId == usuarioId && h.TemaId == temaId && h.DegrauId != degrauId
+            .Where(h => h.UsuarioId == usuarioId && h.ProtagonistaId != protagonistaId
+                        && h is { Origem: OrigemDaHistoria.Gerada, Situacao: SituacaoDaHistoria.Pronta })
+            .ToList();
+        descartar.ForEach(h => h.Situacao = SituacaoDaHistoria.Descartada);
+        return Task.FromResult(descartar.Count);
+    }
+
+    public Task<int> DescartarGeradasProntasForaDe(int usuarioId, int temaId, int degrauId, int protagonistaId, CancellationToken cancelamento)
+    {
+        var descartar = historias
+            .Where(h => h.UsuarioId == usuarioId && h.TemaId == temaId && (h.DegrauId != degrauId || h.ProtagonistaId != protagonistaId)
                         && h is { Origem: OrigemDaHistoria.Gerada, Situacao: SituacaoDaHistoria.Pronta })
             .ToList();
         descartar.ForEach(h => h.Situacao = SituacaoDaHistoria.Descartada);
@@ -183,8 +227,8 @@ internal sealed class TentativasFalsas : IRepositorioDeTentativas
     public Task<IReadOnlyList<Tentativa>> ListarDoUsuario(int usuarioId, CancellationToken cancelamento)
         => Task.FromResult<IReadOnlyList<Tentativa>>(Todas.Where(t => t.UsuarioId == usuarioId).OrderByDescending(t => t.ConcluidaEm).ToList());
 
-    public Task<bool> UsuarioJaJogou(int usuarioId, int historiaId, CancellationToken cancelamento)
-        => Task.FromResult(Todas.Any(t => t.UsuarioId == usuarioId && t.HistoriaId == historiaId));
+    public Task<bool> UsuarioJaJogou(int usuarioId, int chaveDaHistoria, CancellationToken cancelamento)
+        => Task.FromResult(Todas.Any(t => t.UsuarioId == usuarioId && Idioma.Dominio.Progresso.RegrasDeProgresso.ChaveDa(t) == chaveDaHistoria));
 }
 
 internal sealed class PalavrasFalsas : IRepositorioDePalavras

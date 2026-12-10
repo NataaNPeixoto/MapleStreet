@@ -35,8 +35,8 @@ public class GerarHistoriaTestes
             Nivel = new Nivel { Codigo = "A2", Nome = "Básico", Regras = "Presente simples e passado simples." },
             Personagens =
             [
-                new TemaPersonagem { Personagem = new Personagem { Codigo = "marcus", Nome = "Marcus", Personalidade = "Simpático", JeitoDeFalar = "Frases curtas" } },
-                new TemaPersonagem { Protagonista = true, Personagem = new Personagem { Codigo = "lia", Nome = "Lia", Personalidade = "Curiosa", JeitoDeFalar = "Educada" } },
+                new TemaPersonagem { Personagem = new Personagem { Codigo = "marcus", Nome = "Marcus", Personalidade = "Simpático", JeitoDeFalar = "Frases curtas", Genero = Genero.Masculino } },
+                new TemaPersonagem { PersonagemId = 1, Protagonista = true, Personagem = new Personagem { Id = 1, Codigo = "lia", Nome = "Lia", Personalidade = "Curiosa", JeitoDeFalar = "Educada" } },
             ],
         };
         var degraus = DegrausDeTeste.Para(cafe, primeiroId: 1);
@@ -46,6 +46,45 @@ public class GerarHistoriaTestes
     }
 
     private readonly UsuariosNoNivel usuarios = new(NiveisDeTeste.A2());
+
+    /// O café com o Noah também protagonista (como no seed da entrega 20) e a conta com o Noah.
+    private void ComONoah()
+    {
+        repositorio.Temas[0].Personagens.Add(new TemaPersonagem
+        {
+            PersonagemId = 29, Protagonista = true,
+            Personagem = new Personagem { Id = 29, Codigo = "noah", Nome = "Noah", Personalidade = "Curioso", JeitoDeFalar = "Educado", Genero = Genero.Masculino },
+        });
+        usuarios.ProtagonistaId = 29;
+    }
+
+    [Fact]
+    public async Task Gera_para_o_protagonista_da_conta_sem_o_outro_protagonista_no_pedido()
+    {
+        ComONoah();
+        var (caso, gerador) = Criar(new RevisorFalso(), HistoriaBaseDoCafe.JsonDoNoah);
+
+        var resultado = await caso.Executar(1, "cafe");
+
+        Assert.True(resultado.Sucesso);
+        Assert.Equal(["noah", "marcus"], gerador.Pedidos[0].Participantes.Select(p => p.Codigo));
+        Assert.Equal(Genero.Masculino, gerador.Pedidos[0].Participantes[0].Genero);
+        Assert.Equal(29, Assert.Single(repositorio.Historias).ProtagonistaId);
+    }
+
+    [Fact]
+    public async Task Historia_com_o_outro_protagonista_e_reprovada()
+    {
+        ComONoah();
+        var (caso, _) = Criar(new RevisorFalso(), Valido, Valido, Valido);
+
+        var resultado = await caso.Executar(1, "cafe");
+
+        Assert.False(resultado.Sucesso);
+        Assert.Contains(resultado.Erros, erro => erro.Contains("'lia'"));
+        Assert.Contains(resultado.Erros, erro => erro.Contains("cita 'Lia', que é outro protagonista"));
+        Assert.Empty(repositorio.Historias);
+    }
 
     [Fact]
     public async Task Lugar_de_nivel_nao_alcancado_nao_e_gerado()
@@ -77,7 +116,7 @@ public class GerarHistoriaTestes
     private (GerarHistoria Caso, GeradorFalso Gerador) Criar(RevisorFalso revisor, params object[] respostas)
     {
         var gerador = new GeradorFalso(() => relogio.Avancar(TempoDaIa), respostas);
-        return (new GerarHistoria(repositorio, palavras, tentativas, gerador, revisor, unidade, new AcessoAoNivel(usuarios), relogio, NullLogger<GerarHistoria>.Instance), gerador);
+        return (new GerarHistoria(usuarios, repositorio, palavras, tentativas, gerador, revisor, unidade, new AcessoAoNivel(usuarios), relogio, NullLogger<GerarHistoria>.Instance), gerador);
     }
 
     [Fact]
@@ -222,7 +261,7 @@ public class GerarHistoriaTestes
         Assert.Equal(["pedir no balcão", "perguntar uma recomendação", "pagar e receber o troco"], pedido.Situacoes);
         Assert.Equal(["coffee", "latte", "here you are"], pedido.VocabularioAlvo);
         Assert.Equal(
-            [new ParticipanteDoPedido("lia", "Lia", "Curiosa", "Educada", true), new ParticipanteDoPedido("marcus", "Marcus", "Simpático", "Frases curtas", false)],
+            [new ParticipanteDoPedido("lia", "Lia", "Curiosa", "Educada", true, Genero.Feminino), new ParticipanteDoPedido("marcus", "Marcus", "Simpático", "Frases curtas", false, Genero.Masculino)],
             pedido.Participantes);
         Assert.Equal(["pedir um muffin", "pagar com cartão"], pedido.SituacoesRecentes);
         Assert.Empty(pedido.PalavrasDeReforco);
@@ -286,7 +325,7 @@ public class GerarHistoriaTestes
     {
         var revisor = new RevisorQueFalha(new TimeoutException("Demorou demais."));
         var gerador = new GeradorFalso(null, Valido);
-        var caso = new GerarHistoria(repositorio, palavras, tentativas, gerador, revisor, unidade, new AcessoAoNivel(usuarios), relogio, NullLogger<GerarHistoria>.Instance);
+        var caso = new GerarHistoria(usuarios, repositorio, palavras, tentativas, gerador, revisor, unidade, new AcessoAoNivel(usuarios), relogio, NullLogger<GerarHistoria>.Instance);
 
         await Assert.ThrowsAsync<TimeoutException>(() => caso.Executar(1, "cafe"));
 
@@ -304,7 +343,7 @@ public class GerarHistoriaTestes
             () => { relogio.Avancar(TempoDaIa); if (++chamadas == 2) { cancelador.Cancel(); } },
             NaoEJson,
             new OperationCanceledException(cancelador.Token));
-        var caso = new GerarHistoria(repositorio, palavras, tentativas, gerador, new RevisorFalso(), unidade, new AcessoAoNivel(usuarios), relogio, NullLogger<GerarHistoria>.Instance);
+        var caso = new GerarHistoria(usuarios, repositorio, palavras, tentativas, gerador, new RevisorFalso(), unidade, new AcessoAoNivel(usuarios), relogio, NullLogger<GerarHistoria>.Instance);
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => caso.Executar(1, "cafe", cancelador.Token));
 

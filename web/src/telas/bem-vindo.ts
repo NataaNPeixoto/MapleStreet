@@ -2,7 +2,9 @@ import { montarCena } from '../rua/cena';
 import { comporRua } from '../rua/composicao';
 import { moradoresDaRua } from '../rua/moradores';
 import { montarDefinicoesDaRua, predioBistro, predioCafe, predioFarmacia } from '../rua/predios';
+import { escaparHtml } from '../util/html';
 import { ICONES } from '../util/icones';
+import { apresentacaoDoProtagonista, LIA, NOAH } from '../util/protagonista';
 import { PAGINAS } from '../util/navegar';
 import { montarControles } from '../visual/controles';
 import { montarMarca, NOME_DO_PRODUTO } from '../visual/marca';
@@ -14,14 +16,35 @@ export const ENTRAR = `${PAGINAS.entrar}?modo=entrar`;
 export const TEMAS_DA_VITRINE = ['cafe', 'restaurante', 'saude', 'trabalho', 'mercado', 'estacao'];
 const FIGURANTES: Record<string, string[]> = { cafe: ['marcus'], restaurante: ['garcom'], saude: ['farmaceutico'], trabalho: ['chefe'], mercado: ['caixa'], estacao: ['bilheteiro'] };
 
+/** Os protagonistas (ADR 021): a página é pública, então são os dois, na ordem da escolha. */
+export const PROTAGONISTAS = [LIA, NOAH];
+
+/** Os vizinhos que a pessoa encontra (os protagonistas ficam na seção própria). */
 export const VIZINHOS: readonly { codigo: string; nome: string; frase: string }[] = [
-  { codigo: 'lia', nome: 'Lia', frase: 'curiosa, pede sempre o mesmo café' },
   { codigo: 'marcus', nome: 'Marcus', frase: 'barista, lembra de todo pedido' },
   { codigo: 'oliver', nome: 'Oliver', frase: 'o vizinho que fala do tempo' },
   { codigo: 'grace', nome: 'Grace', frase: 'conhece a rua desde 1970' },
   { codigo: 'theo', nome: 'Theo', frase: 'neto da Grace, pergunta tudo' },
   { codigo: 'priya', nome: 'Priya', frase: 'colega de estúdio, adora uma reunião' },
+  { codigo: 'garcom', nome: 'Ben', frase: 'garçom do bistrô, guarda um canto' },
 ];
+
+/** "Quem vai se mudar para a Maple Street?": a Lia e o Noah lado a lado; a escolha é feita ao criar a conta. */
+function montarProtagonistas(): string {
+  return `
+          <section class="protagonistas" aria-labelledby="titulo-protagonistas">
+            <h2 class="titulo-vizinhos" id="titulo-protagonistas">Quem vai se mudar <em>para a Maple Street?</em></h2>
+            <p class="protagonistas-texto">Dois recém-chegados, a mesma rua. Você escolhe com quem vai passear ao criar a conta — e pode trocar depois, sem perder nada.</p>
+            <ul class="protagonistas-lista">
+              ${PROTAGONISTAS.map(p => `
+              <li class="protagonista" data-protagonista="${escaparHtml(p.codigo)}">
+                <div class="protagonista-figura" aria-hidden="true"><svg data-personagem="${escaparHtml(p.codigo)}" focusable="false"></svg></div>
+                <div class="protagonista-texto"><h3>${escaparHtml(p.nome)}</h3><p>${escaparHtml(apresentacaoDoProtagonista(p))}</p></div>
+              </li>`).join('')}
+            </ul>
+            <a class="botao" href="${CADASTRO}">Criar conta e escolher${SETA}</a>
+          </section>`;
+}
 
 const SETA = `<span class="seta-circ" aria-hidden="true">${ICONES.seta}</span>`;
 
@@ -94,6 +117,7 @@ export function montarApresentacao(): string {
               <p>${passo.texto}</p>
             </li>`).join('')}
           </ol>
+          ${montarProtagonistas()}
           <h2 class="titulo-vizinhos" id="titulo-vizinhos">Quem você vai encontrar</h2>
           <ul class="vizinhos" aria-labelledby="titulo-vizinhos">
             ${VIZINHOS.map(v => `<li><svg class="rosto" data-avatar="${v.codigo}" aria-hidden="true" focusable="false"></svg><div><b>${v.nome}</b><span>${v.frase}</span></div></li>`).join('')}

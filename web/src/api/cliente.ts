@@ -137,6 +137,15 @@ export async function obterInicio(nivel?: string): Promise<Inicio> {
 
 export type ResultadoDoAvanco = { ok: true; nivel: NivelAvancado } | { ok: false; mensagem: string };
 
+const SEM_CONEXAO = 'Não foi possível falar com o servidor. Confira a conexão e tente de novo.';
+
+/** O `detail` de um ProblemDetails ou, sem ele, "O servidor respondeu N". */
+async function mensagemDoErro(resposta: Response): Promise<string> {
+  const corpo = await resposta.json().catch(() => null) as { detail?: unknown } | null;
+  const detalhe = typeof corpo?.detail === 'string' && corpo.detail ? corpo.detail : null;
+  return detalhe ?? `O servidor respondeu ${resposta.status}. Tente de novo.`;
+}
+
 /**
  * Entra no próximo nível (`POST /api/nivel/avancar`). `409` (lugares por concluir ou nenhum nível seguinte) e outras
  * falhas voltam como mensagem para a tela, com o `detail` da API quando houver.
@@ -147,12 +156,28 @@ export async function avancarNivel(): Promise<ResultadoDoAvanco> {
     resposta = await chamar('/api/nivel/avancar', { method: 'POST' });
   } catch (erro) {
     if (erro instanceof SemSessaoErro) throw erro;
-    return { ok: false, mensagem: 'Não foi possível falar com o servidor. Confira a conexão e tente de novo.' };
+    return { ok: false, mensagem: SEM_CONEXAO };
   }
   if (resposta.ok) return { ok: true, nivel: (await resposta.json()) as NivelAvancado };
-  const corpo = await resposta.json().catch(() => null) as { detail?: unknown } | null;
-  const detalhe = typeof corpo?.detail === 'string' && corpo.detail ? corpo.detail : null;
-  return { ok: false, mensagem: detalhe ?? `O servidor respondeu ${resposta.status}. Tente de novo.` };
+  return { ok: false, mensagem: await mensagemDoErro(resposta) };
+}
+
+export type ResultadoDaEscolha = { ok: true } | { ok: false; mensagem: string };
+
+/**
+ * Escolhe ou troca o protagonista da conta (`PUT /api/conta/protagonista`, ADR 021): `204` → ok; o `400` (código que
+ * não é de um protagonista) e outras falhas voltam como mensagem para a tela, com o `detail` da API quando houver.
+ * O progresso não muda; a próxima história de cada lugar passa a ser a versão do protagonista novo.
+ */
+export async function escolherProtagonista(codigo: string): Promise<ResultadoDaEscolha> {
+  let resposta: Response;
+  try {
+    resposta = await chamar('/api/conta/protagonista', comJson('PUT', { codigo }));
+  } catch (erro) {
+    if (erro instanceof SemSessaoErro) throw erro;
+    return { ok: false, mensagem: SEM_CONEXAO };
+  }
+  return resposta.ok ? { ok: true } : { ok: false, mensagem: await mensagemDoErro(resposta) };
 }
 
 export async function obterProximaHistoria(codigoDoTema: string): Promise<Historia> {

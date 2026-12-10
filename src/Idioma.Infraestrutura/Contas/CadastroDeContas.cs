@@ -7,7 +7,8 @@ namespace Idioma.Infraestrutura.Contas;
 
 /// Cria contas. Regra da primeira conta: enquanto o usuário 1 (o progresso de antes das contas) não tem
 /// conta, a nova conta o herda e o renomeia para o nome de usuário escolhido; depois disso, cada conta ganha
-/// um usuário novo, no nível inicial (A2), sem progresso.
+/// um usuário novo, no nível inicial (A2), sem progresso. Toda conta nova (inclusive a que herda) nasce com a escolha do
+/// protagonista pendente (ADR 021): o front mostra a tela de escolha logo depois do cadastro.
 /// Atomicidade: conta e usuário (novo ou renomeado) são gravados num único `SaveChanges` (uma transação).
 /// Se duas contas tentarem herdar ao mesmo tempo, o índice único em `Contas.UsuarioId` recusa a segunda,
 /// que então é criada com um usuário novo.
@@ -45,12 +46,17 @@ public sealed class CadastroDeContas(IdiomaDbContext banco, UserManager<ContaDeU
         {
             var usuario = await banco.Usuarios.SingleAsync(u => u.Id == UsuarioDoProgressoAnterior, cancelamento);
             usuario.Nome = nomeDeUsuario;
+            usuario.EscolhaDeProtagonistaPendente = true;
             conta.Usuario = usuario;
         }
         else
         {
             var nivelInicial = await banco.Niveis.Where(n => n.Codigo == CodigoDoNivelInicial).Select(n => n.Id).SingleAsync(cancelamento);
-            conta.Usuario = new Usuario { Nome = nomeDeUsuario, NivelAtualId = nivelInicial, CriadoEm = relogio.GetUtcNow().UtcDateTime };
+            conta.Usuario = new Usuario
+            {
+                Nome = nomeDeUsuario, NivelAtualId = nivelInicial, CriadoEm = relogio.GetUtcNow().UtcDateTime,
+                EscolhaDeProtagonistaPendente = true,
+            };
         }
 
         try

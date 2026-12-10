@@ -1,5 +1,6 @@
 using Idioma.Aplicacao.Geracao;
 using Idioma.Aplicacao.Historias;
+using Idioma.Aplicacao.Personagens;
 using Idioma.Aplicacao.Temas;
 using Idioma.Dominio.Entidades;
 using Idioma.Dominio.Historias;
@@ -39,14 +40,19 @@ public sealed class RepositoriosDaGeracaoTestes(FabricaDaApi fabrica) : IAsyncLi
         }
     }
 
-    private async Task<int> CriarHistoria(SituacaoDaHistoria situacao, DateTime criadaEm, string situacaoDoConteudo = "pedir no balcão", int usuario = UsuarioPrincipal, int degrau = DegrauPedir)
+    private const int Lia = 1;
+    private const int Noah = 29;
+
+    private async Task<int> CriarHistoria(
+        SituacaoDaHistoria situacao, DateTime criadaEm, string situacaoDoConteudo = "pedir no balcão", int usuario = UsuarioPrincipal,
+        int degrau = DegrauPedir, int protagonista = Lia)
     {
         using var escopo = fabrica.Services.CreateScope();
         var banco = escopo.ServiceProvider.GetRequiredService<IdiomaDbContext>();
         var conteudo = SerializacaoDaHistoria.Ler(HistoriaBaseDoCafe.Json) with { Situacao = situacaoDoConteudo };
         var historia = new Historia
         {
-            TemaId = TemaDoCafe, DegrauId = degrau, UsuarioId = usuario, Origem = OrigemDaHistoria.Gerada, Situacao = situacao,
+            TemaId = TemaDoCafe, DegrauId = degrau, UsuarioId = usuario, ProtagonistaId = protagonista, Origem = OrigemDaHistoria.Gerada, Situacao = situacao,
             Titulo = "Gerada", Conteudo = SerializacaoDaHistoria.Escrever(conteudo), CriadaEm = criadaEm,
         };
         banco.Historias.Add(historia);
@@ -87,13 +93,16 @@ public sealed class RepositoriosDaGeracaoTestes(FabricaDaApi fabrica) : IAsyncLi
         await CriarHistoria(SituacaoDaHistoria.Pronta, Ontem);
 
         await CriarHistoria(SituacaoDaHistoria.Pronta, Ontem.AddHours(-4), degrau: DegrauEscolher);
+        var doNoah = await CriarHistoria(SituacaoDaHistoria.Pronta, Ontem.AddHours(-5), protagonista: Noah);
 
-        var historia = await Usar(s => Historias(s).ObterGeradaPronta(UsuarioPrincipal, DegrauPedir, default));
+        var historia = await Usar(s => Historias(s).ObterGeradaPronta(UsuarioPrincipal, DegrauPedir, Lia, default));
 
         Assert.Equal(maisAntiga, historia!.Id);
-        Assert.Equal(["lia", "marcus"], historia.Tema!.Personagens.Select(p => p.Personagem!.Codigo).Order());
+        Assert.Equal(["lia", "marcus", "noah"], historia.Tema!.Personagens.Select(p => p.Personagem!.Codigo).Order());
         Assert.Equal(("Pedir", 3), (historia.Degrau!.Nome, historia.Tema.Degraus.Count));
-        Assert.Null(await Usar(s => Historias(s).ObterGeradaPronta(UsuarioPrincipal, 4, default)));
+        Assert.Equal("lia", historia.Protagonista!.Codigo);
+        Assert.Null(await Usar(s => Historias(s).ObterGeradaPronta(UsuarioPrincipal, 4, Lia, default)));
+        Assert.Equal(doNoah, (await Usar(s => Historias(s).ObterGeradaPronta(UsuarioPrincipal, DegrauPedir, Noah, default)))!.Id);
     }
 
     [Fact]
@@ -128,25 +137,77 @@ public sealed class RepositoriosDaGeracaoTestes(FabricaDaApi fabrica) : IAsyncLi
         var jogadaDoPedir = await CriarHistoria(SituacaoDaHistoria.Jogada, Ontem);
         var doEscolher = await CriarHistoria(SituacaoDaHistoria.Pronta, Ontem, degrau: DegrauEscolher);
 
-        var descartadas = await Usar(s => Historias(s).DescartarGeradasProntasForaDoDegrau(UsuarioPrincipal, TemaDoCafe, DegrauEscolher, default));
+        var doEscolherDoNoah = await CriarHistoria(SituacaoDaHistoria.Pronta, Ontem, degrau: DegrauEscolher, protagonista: Noah);
 
-        Assert.Equal(1, descartadas);
+        var descartadas = await Usar(s => Historias(s).DescartarGeradasProntasForaDe(UsuarioPrincipal, TemaDoCafe, DegrauEscolher, Lia, default));
+
+        Assert.Equal(2, descartadas);
         Assert.Equal(SituacaoDaHistoria.Descartada, await SituacaoDa(doPedir));
+        Assert.Equal(SituacaoDaHistoria.Descartada, await SituacaoDa(doEscolherDoNoah));
         Assert.Equal(SituacaoDaHistoria.Jogada, await SituacaoDa(jogadaDoPedir));
         Assert.Equal(SituacaoDaHistoria.Pronta, await SituacaoDa(doEscolher));
         Assert.Equal(SituacaoDaHistoria.Pronta, await SituacaoDa(1));
-        Assert.Equal(0, await Usar(s => Historias(s).DescartarGeradasProntasForaDoDegrau(UsuarioPrincipal, 2, 4, default)));
+        Assert.Equal(0, await Usar(s => Historias(s).DescartarGeradasProntasForaDe(UsuarioPrincipal, 2, 4, Lia, default)));
+    }
+
+    [Fact]
+    public async Task Descartar_de_outro_protagonista_muda_as_geradas_prontas_do_usuario_em_qualquer_tema()
+    {
+        var daLia = await CriarHistoria(SituacaoDaHistoria.Pronta, Ontem);
+        var daLiaNoEscolher = await CriarHistoria(SituacaoDaHistoria.Pronta, Ontem, degrau: DegrauEscolher);
+        var jogadaDaLia = await CriarHistoria(SituacaoDaHistoria.Jogada, Ontem);
+        var doNoah = await CriarHistoria(SituacaoDaHistoria.Pronta, Ontem, protagonista: Noah);
+
+        var descartadas = await Usar(s => Historias(s).DescartarGeradasProntasDeOutroProtagonista(UsuarioPrincipal, Noah, default));
+
+        Assert.Equal(2, descartadas);
+        Assert.Equal(SituacaoDaHistoria.Descartada, await SituacaoDa(daLia));
+        Assert.Equal(SituacaoDaHistoria.Descartada, await SituacaoDa(daLiaNoEscolher));
+        Assert.Equal(SituacaoDaHistoria.Jogada, await SituacaoDa(jogadaDaLia));
+        Assert.Equal(SituacaoDaHistoria.Pronta, await SituacaoDa(doNoah));
+        Assert.Equal(SituacaoDaHistoria.Pronta, await SituacaoDa(2001));
     }
 
     [Fact]
     public async Task Base_do_degrau_vem_com_o_degrau_e_os_degraus_do_tema()
     {
-        var doEscolher = await Usar(s => Historias(s).ObterBaseDoDegrau(DegrauEscolher, default));
+        var doEscolher = await Usar(s => Historias(s).ObterBaseDoDegrau(DegrauEscolher, Lia, default));
 
         Assert.Equal((1001, "Escolher", 3), (doEscolher!.Id, doEscolher.Degrau!.Nome, doEscolher.Tema!.Degraus.Count));
-        Assert.Equal(["lia", "marcus"], doEscolher.Tema.Personagens.Select(p => p.Personagem!.Codigo).Order());
-        Assert.Equal(1, (await Usar(s => Historias(s).ObterBaseDoDegrau(DegrauPedir, default)))!.Id);
-        Assert.Null(await Usar(s => Historias(s).ObterBaseDoDegrau(999, default)));
+        Assert.Equal(["lia", "marcus", "noah"], doEscolher.Tema.Personagens.Select(p => p.Personagem!.Codigo).Order());
+        Assert.Equal(1, (await Usar(s => Historias(s).ObterBaseDoDegrau(DegrauPedir, Lia, default)))!.Id);
+        Assert.Null(await Usar(s => Historias(s).ObterBaseDoDegrau(999, Lia, default)));
+    }
+
+    [Fact]
+    public async Task A_base_do_degrau_na_versao_do_Noah_aponta_para_a_da_Lia()
+    {
+        var doNoah = await Usar(s => Historias(s).ObterBaseDoDegrau(DegrauPedir, Noah, default));
+        var escolherDoNoah = await Usar(s => Historias(s).ObterBaseDoDegrau(DegrauEscolher, Noah, default));
+
+        Assert.Equal((2001, 1, "noah"), (doNoah!.Id, doNoah.HistoriaOriginalId, doNoah.Protagonista!.Codigo));
+        Assert.Equal((2005, 1001), (escolherDoNoah!.Id, escolherDoNoah.HistoriaOriginalId));
+        Assert.Equal(doNoah.Titulo, (await Usar(s => Historias(s).ObterPorId(1, default)))!.Titulo);
+        Assert.Contains("\"falante\": \"noah\"", doNoah.Conteudo);
+    }
+
+    [Fact]
+    public async Task As_bases_prontas_tem_as_duas_versoes_de_cada_degrau()
+    {
+        var bases = await Usar(s => Historias(s).ListarBasesProntas(default));
+
+        Assert.Equal(84, bases.Count);
+        Assert.Equal(42, bases.Count(h => h.ProtagonistaId == Noah));
+        Assert.All(bases.Where(h => h.ProtagonistaId == Noah), versao =>
+            Assert.Contains(bases, original => original.Id == versao.HistoriaOriginalId && original.DegrauId == versao.DegrauId && original.ProtagonistaId == Lia));
+    }
+
+    [Fact]
+    public async Task Os_protagonistas_sao_a_Lia_e_o_Noah()
+    {
+        var protagonistas = await Usar(s => s.GetRequiredService<IRepositorioDePersonagens>().ListarProtagonistas(default));
+
+        Assert.Equal([("lia", "Lia"), ("noah", "Noah")], protagonistas.Select(p => (p.Codigo, p.Nome)));
     }
 
     [Fact]
@@ -156,7 +217,7 @@ public sealed class RepositoriosDaGeracaoTestes(FabricaDaApi fabrica) : IAsyncLi
 
         Assert.Equal([(1, "Sintomas", 10), (2, "Posologia", 12), (3, "Remarcar e aconselhar", 14)],
             tema!.Degraus.OrderBy(d => d.Ordem).Select(d => (d.Ordem, d.Nome, d.MaximoDePalavrasPorFrase)));
-        Assert.Equal(3, tema.Personagens.Count);
+        Assert.Equal(4, tema.Personagens.Count);
         Assert.Null(await Usar(s => s.GetRequiredService<IRepositorioDeTemas>().ObterComDegraus("padaria", default)));
     }
 
@@ -209,8 +270,7 @@ public sealed class RepositoriosDaGeracaoTestes(FabricaDaApi fabrica) : IAsyncLi
 
         Assert.Equal("A2", tema!.Nivel!.Codigo);
         Assert.Equal(["Pedir", "Escolher", "Resolver"], tema.Degraus.OrderBy(d => d.Ordem).Select(d => d.Nome));
-        var protagonista = Assert.Single(tema.Personagens, p => p.Protagonista);
-        Assert.Equal("lia", protagonista.Personagem!.Codigo);
+        Assert.Equal(["lia", "noah"], tema.Personagens.Where(p => p.Protagonista).Select(p => p.Personagem!.Codigo).Order());
         Assert.Null(await Usar(s => Geracao(s).ObterTemaParaGeracao("inexistente", default)));
     }
 

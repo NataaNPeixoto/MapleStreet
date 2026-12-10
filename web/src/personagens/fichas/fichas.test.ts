@@ -3,9 +3,9 @@ import { montarMarcacaoDoPersonagem } from '../marcacao';
 import { ELENCO, obterFicha } from './index';
 
 describe('fichas do elenco', () => {
-  it('tem os seis personagens fixos, os figurantes e o elenco exclusivo do B1 e do B2 com os mesmos códigos do banco', () => {
+  it('tem os dois protagonistas, os personagens fixos, os figurantes e o elenco exclusivo do B1 e do B2 com os mesmos códigos do banco', () => {
     expect(ELENCO.map(ficha => ficha.codigo)).toEqual([
-      'lia', 'oliver', 'grace', 'theo', 'priya', 'marcus', 'garcom', 'farmaceutico', 'colega', 'chefe', 'caixa', 'bilheteiro',
+      'lia', 'noah', 'oliver', 'grace', 'theo', 'priya', 'marcus', 'garcom', 'farmaceutico', 'colega', 'chefe', 'caixa', 'bilheteiro',
       'recepcionista', 'entrevistador', 'enfermeira', 'proprietario', 'editora', 'presidente', 'gerente', 'programadora',
       'hospede', 'assistente', 'medico', 'inquilino', 'estagiario', 'moradora', 'socia', 'cinefila',
     ]);
@@ -65,5 +65,17 @@ describe('fichas do elenco', () => {
     expect(obterFicha('socia')?.nome).toBe('Ava');
     expect(obterFicha('cinefila')?.nome).toBe('Zoe');
     expect(obterFicha('ninguem')).toBeUndefined();
+  });
+
+  it('dá ao Noah um visual próprio, longe da Lia: mochila com planta nas costas, alças e chaveiro da casa nova no peito', () => {
+    const noah = obterFicha('noah')!;
+    const lia = obterFicha('lia')!;
+    expect(noah.nome).toBe('Noah');
+    expect(noah.escala ?? 1).toBe(lia.escala ?? 1);
+    expect(noah.bracos.mangaLonga).toBe(true);
+    expect(noah.camadas.costas).toContain('ellipse');
+    expect(noah.camadas.frenteDoTronco).toContain('#2E3A4A');
+    expect(noah.camadas.cabeloFrontal).not.toBe(lia.camadas.cabeloFrontal);
+    expect(noah.expressoesProprias?.neutra?.boca).toBe('sorrisoTorto');
   });
 });

@@ -30,7 +30,14 @@ public static class RegrasDeProgresso
 
     public static int CalcularXp(int acertos) => XpPorHistoria + XpPorAcerto * acertos;
 
-    /// Histórias concluídas = histórias distintas jogadas; acerto médio = média da última tentativa de cada uma.
+    /// A história que conta para o progresso: a original, numa versão de outro protagonista de uma história-base
+    /// (ADR 021), ou a própria. As duas versões de uma base são a mesma história: jogar uma depois da outra não soma.
+    public static int ChaveDa(Historia historia) => historia.HistoriaOriginalId ?? historia.Id;
+
+    /// A chave da história da tentativa (precisa da história carregada para reconhecer uma versão; sem ela, o id).
+    public static int ChaveDa(Tentativa tentativa) => tentativa.Historia is null ? tentativa.HistoriaId : ChaveDa(tentativa.Historia);
+
+    /// Histórias concluídas = histórias distintas jogadas (pela `ChaveDa`); acerto médio = média da última tentativa de cada uma.
     /// O degrau conclui quando, depois de alguma tentativa (na ordem de `ConcluidaEm`), havia ao menos
     /// `MinimoDeHistorias` histórias e a média (arredondada a 4 casas) era ≥ `AcertoMinimo`; rejogar mal depois
     /// não desfaz a conclusão (não rebloqueia o degrau seguinte).
@@ -40,7 +47,7 @@ public static class RegrasDeProgresso
         var alcancou = false;
         foreach (var tentativa in tentativasDoDegrau.OrderBy(t => t.ConcluidaEm).ThenBy(t => t.Id))
         {
-            ultimas[tentativa.HistoriaId] = tentativa;
+            ultimas[ChaveDa(tentativa)] = tentativa;
             alcancou |= ultimas.Count >= degrau.MinimoDeHistorias && Media(ultimas.Values) >= degrau.AcertoMinimo;
         }
 

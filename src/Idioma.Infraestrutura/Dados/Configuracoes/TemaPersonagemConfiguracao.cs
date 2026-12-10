@@ -59,6 +59,22 @@ public sealed class TemaPersonagemConfiguracao : IEntityTypeConfiguration<TemaPe
             new { TemaId = 13, PersonagemId = 19, Protagonista = false },
             new { TemaId = 14, PersonagemId = 1, Protagonista = true },
             new { TemaId = 14, PersonagemId = 28, Protagonista = false },
-            new { TemaId = 14, PersonagemId = 20, Protagonista = false });
+            new { TemaId = 14, PersonagemId = 20, Protagonista = false },
+            // Entrega 20 (ADR 021): o Noah, segundo protagonista, participa de todos os temas, como a Lia. Cada história
+            // tem um protagonista só: a do protagonista da conta.
+            new { TemaId = 1, PersonagemId = 29, Protagonista = true },
+            new { TemaId = 2, PersonagemId = 29, Protagonista = true },
+            new { TemaId = 3, PersonagemId = 29, Protagonista = true },
+            new { TemaId = 4, PersonagemId = 29, Protagonista = true },
+            new { TemaId = 5, PersonagemId = 29, Protagonista = true },
+            new { TemaId = 6, PersonagemId = 29, Protagonista = true },
+            new { TemaId = 7, PersonagemId = 29, Protagonista = true },
+            new { TemaId = 8, PersonagemId = 29, Protagonista = true },
+            new { TemaId = 9, PersonagemId = 29, Protagonista = true },
+            new { TemaId = 10, PersonagemId = 29, Protagonista = true },
+            new { TemaId = 11, PersonagemId = 29, Protagonista = true },
+            new { TemaId = 12, PersonagemId = 29, Protagonista = true },
+            new { TemaId = 13, PersonagemId = 29, Protagonista = true },
+            new { TemaId = 14, PersonagemId = 29, Protagonista = true });
     }
 }

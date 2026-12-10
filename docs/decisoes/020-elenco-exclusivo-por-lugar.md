@@ -8,7 +8,7 @@ Nas entregas 17 e 18, cada lugar do B1 e do B2 ganhou um figurante novo, mas o o
 
 ## Decisão
 
-- **Regra:** a protagonista (Lia) participa de todos os temas; **qualquer outro personagem participa de um tema só**. Um teste no seed (`ElencoDosTemasTestes`) garante a regra para os níveis futuros.
+- **Regra:** a protagonista (Lia) participa de todos os temas; **qualquer outro personagem participa de um tema só**. (Desde a entrega 20, [ADR 021](021-dois-protagonistas.md): os **dois protagonistas**, Lia e Noah, participam de todos.) Um teste no seed (`ElencoDosTemasTestes`) garante a regra para os níveis futuros.
 - **Os personagens do A2 ficam nos lugares deles** (café, restaurante, saúde, trabalho, mercado, estação), sem mudar nada.
 - **8 personagens novos** (Ids 21–28) assumem os papéis repetidos no B1 e no B2:
 

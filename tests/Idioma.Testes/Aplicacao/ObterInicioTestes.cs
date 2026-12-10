@@ -33,7 +33,7 @@ public class ObterInicioTestes
         cafe = new Tema
         {
             Id = 1, Codigo = "cafe", Nome = "Café", Descricao = "Pedido no balcão", Ordem = 1,
-            Personagens = [new TemaPersonagem { Personagem = marcus }, new TemaPersonagem { Personagem = lia, Protagonista = true }]
+            Personagens = [new TemaPersonagem { PersonagemId = 2, Personagem = marcus }, new TemaPersonagem { PersonagemId = 1, Personagem = lia, Protagonista = true }]
         };
         trabalho = new Tema { Id = 2, Codigo = "trabalho", Nome = "Trabalho", Descricao = "Reunião no escritório", Ordem = 2 };
         DegrausDeTeste.Para(cafe, primeiroId: 1);
@@ -47,10 +47,14 @@ public class ObterInicioTestes
         historiaDoCafe = Base(1, cafe, ordem: 1, "O primeiro café");
     }
 
+    private static readonly PersonagensFalsos Protagonistas = new(
+        new Personagem { Id = 1, Codigo = "lia", Nome = "Lia", Genero = Genero.Feminino },
+        new Personagem { Id = 29, Codigo = "noah", Nome = "Noah", Genero = Genero.Masculino });
+
     private ObterInicio CriarCaso(bool semNivel = false, params Historia[] outrasHistorias)
     {
         var usuarioFinal = semNivel ? new Usuario { Id = 1, Nome = "Natan" } : usuario;
-        return new ObterInicio(new UsuariosFalsos(usuarioFinal), tentativas, palavras, new HistoriasFalsas([historiaDoCafe, .. outrasHistorias]), niveis, reserva);
+        return new ObterInicio(new UsuariosFalsos(usuarioFinal), tentativas, palavras, new HistoriasFalsas([historiaDoCafe, .. outrasHistorias]), niveis, Protagonistas, reserva);
     }
 
     private static Historia Base(int id, Tema tema, int ordem, string titulo)

@@ -5,6 +5,7 @@ using Idioma.Aplicacao.Historias;
 using Idioma.Aplicacao.Historico;
 using Idioma.Aplicacao.Inicio;
 using Idioma.Aplicacao.Niveis;
+using Idioma.Aplicacao.Personagens;
 using Idioma.Aplicacao.Progresso;
 using Idioma.Aplicacao.Reserva;
 using Idioma.Aplicacao.Tentativas;
@@ -31,6 +32,7 @@ public static class InjecaoDeDependencia
         servicos.AddScoped<ReporReserva>();
         servicos.AddScoped<CriarConta>();
         servicos.AddScoped<Entrar>();
+        servicos.AddScoped<EscolherProtagonista>();
         servicos.TryAddSingleton(TimeProvider.System);
         return servicos;
     }

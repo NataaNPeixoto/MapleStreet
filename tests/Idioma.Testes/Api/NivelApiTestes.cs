@@ -215,7 +215,7 @@ public sealed class NivelApiTestes(FabricaDaApi fabrica) : IAsyncLifetime
     {
         using var escopo = fabrica.Services.CreateScope();
         var banco = escopo.ServiceProvider.GetRequiredService<IdiomaDbContext>();
-        var bases = await banco.Historias.Where(h => h.TemaId == temaId && h.Origem == OrigemDaHistoria.Base).ToListAsync();
+        var bases = await banco.Historias.Where(h => h.TemaId == temaId && h.Origem == OrigemDaHistoria.Base && h.ProtagonistaId == Usuario.ProtagonistaPadraoId).ToListAsync();
         Assert.Equal(3, bases.Count);
         var quando = new DateTime(2026, 12, 9, 9, 0, 0, DateTimeKind.Utc);
         foreach (var historiaBase in bases)
